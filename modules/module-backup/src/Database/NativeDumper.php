@@ -24,20 +24,20 @@ final class NativeDumper
     /** Path of the dump tool for this driver, or null (not MySQL/PostgreSQL, not found, or processes disabled). */
     public function dumpBinary(): ?string
     {
-        return $this->binary(match ($this->db->getDriverName()) {
-            'mysql', 'mariadb' => 'mysqldump',
-            'pgsql' => 'pg_dump',
+        return match ($this->db->getDriverName()) {
+            'mysql', 'mariadb' => $this->mysqlTool('mariadb-dump', 'mysqldump'),
+            'pgsql' => $this->binary('pg_dump'),
             default => null,
-        });
+        };
     }
 
     public function restoreBinary(): ?string
     {
-        return $this->binary(match ($this->db->getDriverName()) {
-            'mysql', 'mariadb' => 'mysql',
-            'pgsql' => 'psql',
+        return match ($this->db->getDriverName()) {
+            'mysql', 'mariadb' => $this->mysqlTool('mariadb', 'mysql'),
+            'pgsql' => $this->binary('psql'),
             default => null,
-        });
+        };
     }
 
     public function dump(string $file): void
@@ -75,6 +75,31 @@ final class NativeDumper
         if (! $result->successful()) {
             throw new RuntimeException(trim($result->errorOutput()) ?: 'Restore failed.');
         }
+    }
+
+    /**
+     * A MariaDB server needs MariaDB's own tools (MySQL's mysqldump queries
+     * tables MariaDB does not have); without them the PHP dumper is used.
+     */
+    private function mysqlTool(string $mariadbName, string $mysqlName): ?string
+    {
+        if (! $this->isMariaDbServer()) {
+            return $this->binary($mysqlName);
+        }
+
+        foreach ([$mariadbName, $mysqlName] as $name) {
+            if (($binary = $this->binary($name)) !== null && $this->isMariaDbTool($binary)) {
+                return $binary;
+            }
+        }
+
+        return null;
+    }
+
+    private function isMariaDbServer(): bool
+    {
+        return $this->db->getDriverName() === 'mariadb'
+            || str_contains((string) $this->db->getPdo()->getAttribute(\PDO::ATTR_SERVER_VERSION), 'MariaDB');
     }
 
     private function isMariaDbTool(string $binary): bool

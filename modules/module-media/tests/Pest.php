@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->beforeEach(function () {
     Storage::fake('public');
     Storage::fake('local');
-})->in('Feature', 'Unit');
+})->in('Feature');
 
 function makeUser(string $username, array $roles = []): User
 {

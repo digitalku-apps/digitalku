@@ -5,7 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 
-pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature', 'Unit');
+pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
 
 /** Frontend routes like an app: home + a page, in every language. */
 function frontendRoutes(?Closure $page = null): void

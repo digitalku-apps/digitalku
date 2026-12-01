@@ -19,5 +19,8 @@ return [
         'mysql' => env('DK_BACKUP_MYSQL'),
         'pg_dump' => env('DK_BACKUP_PG_DUMP'),
         'psql' => env('DK_BACKUP_PSQL'),
+        // MariaDB servers use these (MySQL's tools are not compatible with MariaDB).
+        'mariadb-dump' => env('DK_BACKUP_MARIADB_DUMP'),
+        'mariadb' => env('DK_BACKUP_MARIADB'),
     ],
 ];
