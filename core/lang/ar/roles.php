@@ -34,6 +34,7 @@ return [
         'delete' => 'حذف',
         'export' => 'تصدير',
         'import' => 'استيراد',
+        'view_all' => 'عرض الكل',
         'impersonate' => 'الدخول باسم',
         'manage' => 'إدارة',
         'general' => 'عام',

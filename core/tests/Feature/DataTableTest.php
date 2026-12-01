@@ -3,6 +3,8 @@
 use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\Tests\Fixtures\Tables\UsersTable;
 use Digitalku\Core\Tests\Fixtures\User;
+use Digitalku\Core\UI\Table\ExportSource;
+use Digitalku\Core\UI\Table\TableExporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
@@ -96,4 +98,26 @@ it('keeps state in the URL', function () {
     Livewire::withQueryParams(['q' => 'ani', 'f' => ['is_active' => '0']])
         ->test(UsersTable::class)
         ->assertSet('search', 'ani')->assertSee('Ani Lestari')->assertDontSee('Budi Santoso');
+});
+
+it('offers export only when an exporter is registered, with the rows as shown', function () {
+    Livewire::test(UsersTable::class)->assertDontSee(__('dk::ui.table.export'))->call('runExport', 'csv')->assertForbidden();
+
+    $captured = null;
+    app(TableExporter::class)->register(['csv'], function ($source, $format) use (&$captured) {
+        $captured = $source;
+
+        return null;
+    });
+
+    Livewire::test(UsersTable::class)->assertSee(__('dk::ui.table.export'))
+        ->set('search', 'budi')->call('runExport', 'csv');
+
+    expect($captured->headings())->toBe(['Name', 'Username', 'Peran', 'Aktif'])
+        ->and($captured->query()->get()->map(fn ($u) => $captured->row($u))->all())->toBe([['Budi Santoso', 'budi', 'admin', 'Yes']])
+        ->and($captured->state['search'])->toBe('budi');
+
+    $restored = ExportSource::restore(UsersTable::class, $captured->state);
+    expect($restored->query()->count())->toBe(1);
+    Livewire::test(UsersTable::class)->call('runExport', 'pdf')->assertNotFound();
 });

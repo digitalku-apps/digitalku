@@ -25,6 +25,11 @@ class UsersTable extends DataTable
         return static::$hiddenId ? $query->whereKeyNot(static::$hiddenId) : $query;
     }
 
+    protected function exportable(): bool|string
+    {
+        return true;
+    }
+
     protected function columns(): array
     {
         return [

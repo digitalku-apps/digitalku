@@ -29,6 +29,12 @@ return [
     'no' => 'Tidak',
     'confirm_message' => 'Lanjutkan aksi ini?',
     'table' => [
+        'export' => 'Ekspor',
+        'export_formats' => [
+            'xlsx' => 'Excel (XLSX)',
+            'csv' => 'CSV',
+            'pdf' => 'PDF',
+        ],
         'search' => 'Cari…',
         'all' => 'Semua',
         'filters' => 'Filter',

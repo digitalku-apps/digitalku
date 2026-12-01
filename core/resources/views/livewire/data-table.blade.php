@@ -42,6 +42,19 @@
                 </x-dk::button>
             @endif
 
+            @if ($exportFormats !== [])
+                <x-dk::dropdown width="w-44">
+                    <x-slot:trigger>
+                        <x-dk::button variant="outline" size="sm" icon="download" :aria-label="__('dk::ui.table.export')"><span class="hidden sm:inline">{{ __('dk::ui.table.export') }}</span></x-dk::button>
+                    </x-slot:trigger>
+                    @foreach ($exportFormats as $format)
+                        <x-dk::dropdown.item :icon="['pdf' => 'file-text', 'csv' => 'file', 'xlsx' => 'file-spreadsheet'][$format] ?? 'file'" wire:click="runExport('{{ $format }}')">
+                            {{ __('dk::ui.table.export_formats.'.$format) }}
+                        </x-dk::dropdown.item>
+                    @endforeach
+                </x-dk::dropdown>
+            @endif
+
             <x-dk::dropdown width="w-56">
                 <x-slot:trigger>
                     <x-dk::button variant="outline" size="sm" icon="columns-3" :aria-label="__('dk::ui.table.columns')"><span class="hidden sm:inline">{{ __('dk::ui.table.columns') }}</span></x-dk::button>

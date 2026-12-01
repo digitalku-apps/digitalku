@@ -29,6 +29,12 @@ return [
     'no' => 'No',
     'confirm_message' => 'Continue with this action?',
     'table' => [
+        'export' => 'Export',
+        'export_formats' => [
+            'xlsx' => 'Excel (XLSX)',
+            'csv' => 'CSV',
+            'pdf' => 'PDF',
+        ],
         'search' => 'Search…',
         'all' => 'All',
         'filters' => 'Filters',

@@ -13,6 +13,7 @@
         "php": "^8.4",
         "digitalku-apps/core": "@dev",
         "digitalku-apps/module-backup": "@dev",
+        "digitalku-apps/module-import-export": "@dev",
         "digitalku-apps/module-installer": "@dev",
         "digitalku-apps/module-media": "@dev",
         "digitalku-apps/module-updater": "@dev",

@@ -34,6 +34,7 @@ return [
         'delete' => 'Delete',
         'export' => 'Export',
         'import' => 'Import',
+        'view_all' => 'View all',
         'impersonate' => 'Impersonate',
         'manage' => 'Manage',
         'general' => 'General',

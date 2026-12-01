@@ -29,6 +29,12 @@ return [
     'no' => 'لا',
     'confirm_message' => 'هل تريد متابعة هذا الإجراء؟',
     'table' => [
+        'export' => 'تصدير',
+        'export_formats' => [
+            'xlsx' => 'إكسل (XLSX)',
+            'csv' => 'CSV',
+            'pdf' => 'PDF',
+        ],
         'search' => 'بحث…',
         'all' => 'الكل',
         'filters' => 'عوامل التصفية',

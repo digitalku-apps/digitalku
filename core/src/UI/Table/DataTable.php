@@ -85,6 +85,21 @@ abstract class DataTable extends Component
         return $query;
     }
 
+    /**
+     * Offer Export (Excel/CSV/PDF) when an exporter module is installed.
+     * Return false, true (anyone who sees the table) or a permission name.
+     */
+    protected function exportable(): bool|string
+    {
+        return false;
+    }
+
+    /** Title of exported files and PDF headings. */
+    protected function exportTitle(): string
+    {
+        return Str::headline(Str::of(static::class)->afterLast('\\')->beforeLast('Table')->toString());
+    }
+
     /** Key used to remember per-user table state. */
     protected function tableKey(): string
     {
@@ -194,6 +209,38 @@ abstract class DataTable extends Component
         return $action->run($records);
     }
 
+    public function runExport(string $format): mixed
+    {
+        abort_unless($this->canExport(), 403);
+
+        return app(TableExporter::class)->export(ExportSource::fromTable($this), $format);
+    }
+
+    protected function canExport(): bool
+    {
+        $exportable = $this->exportable();
+        if ($exportable === false || ! app(TableExporter::class)->available()) {
+            return false;
+        }
+
+        return $exportable === true || (auth()->user()?->can($exportable) ?? false);
+    }
+
+    protected function exportSource(): ExportSource
+    {
+        $columns = array_values(array_filter($this->columns(), fn (Column $c) => $c->isExportable() && ! in_array($c->name, $this->hiddenColumns, true)));
+        $relations = collect($columns)->filter->isRelation()
+            ->map(fn (Column $c) => Str::before($c->relationName(), '.'))->unique()->values()->all();
+
+        return new ExportSource(
+            static::class,
+            ['search' => $this->search, 'sort' => $this->sort, 'direction' => $this->direction, 'filters' => $this->filters, 'hidden' => $this->hiddenColumns],
+            $this->exportTitle(),
+            $columns,
+            fn () => $this->filteredQuery()->with($relations),
+        );
+    }
+
     public function render(): View
     {
         $columns = $this->columns();
@@ -212,6 +259,7 @@ abstract class DataTable extends Component
             'emptyMessage' => $this->emptyMessage(),
             'tableId' => 'dk-table-'.$this->getId(),
             'toolbarView' => $this->toolbarView(),
+            'exportFormats' => $this->canExport() ? app(TableExporter::class)->formats() : [],
         ]);
     }
 

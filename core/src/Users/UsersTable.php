@@ -33,6 +33,16 @@ class UsersTable extends DataTable
         return 'core.users';
     }
 
+    protected function exportable(): bool|string
+    {
+        return 'core.users.export';
+    }
+
+    protected function exportTitle(): string
+    {
+        return __('dk::menu.users');
+    }
+
     protected function columns(): array
     {
         $t = fn (string $k) => __('dk::users.columns.'.$k);
@@ -40,7 +50,8 @@ class UsersTable extends DataTable
 
         return [
             Column::make('name')->label($t('name'))->searchable()->sortable()->notToggleable()
-                ->html(fn (Model $u) => new HtmlString(view('dk::admin.users.name-cell', ['user' => $u])->render())),
+                ->html(fn (Model $u) => new HtmlString(view('dk::admin.users.name-cell', ['user' => $u])->render()))
+                ->exportUsing(fn ($name) => $name),
             Column::make('username')->label($t('username'))->searchable()->sortable()->priority(2),
             Column::make('email')->label($t('email'))->searchable()->priority(3),
             Column::make('roles.name')->label($t('roles'))->badge([$registry->roleLabel(PermissionRegistry::SUPER_ADMIN) => 'danger', $registry->roleLabel(PermissionRegistry::ADMIN) => 'primary'])

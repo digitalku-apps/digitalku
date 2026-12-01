@@ -44,6 +44,10 @@ class Column
 
     private string $align = 'start';
 
+    private ?Closure $exportUsing = null;
+
+    private bool $exportable = true;
+
     final public function __construct(public readonly string $name) {}
 
     public static function make(string $name): static
@@ -251,6 +255,50 @@ class Column
             'boolean' => (bool) $value,
             'badge' => array_map(fn ($v) => (string) $v, is_array($value) ? $value : ($value === null ? [] : [$value])),
             default => is_array($value) ? implode(', ', $value) : $value,
+        };
+    }
+
+    /** Value written to exports (Excel/CSV/PDF); receives the raw value and the record. */
+    public function exportUsing(Closure $callback): static
+    {
+        $this->exportUsing = $callback;
+
+        return $this;
+    }
+
+    public function notExportable(): static
+    {
+        $this->exportable = false;
+
+        return $this;
+    }
+
+    public function isExportable(): bool
+    {
+        return $this->exportable;
+    }
+
+    /** Plain value for exports: no HTML, lists joined, booleans as Yes/No. */
+    public function exportValue(Model $record): string|int|float|null
+    {
+        if ($this->exportUsing !== null) {
+            $value = ($this->exportUsing)($this->value($record), $record);
+        } elseif ($this->html !== null && $this->formatter === null) {
+            $value = $this->value($record); // the raw value reads better than stripped markup
+        } else {
+            $value = $this->display($record);
+        }
+
+        return match (true) {
+            $value === null => null,
+            is_bool($value) => __($value ? 'dk::ui.yes' : 'dk::ui.no'),
+            is_int($value), is_float($value) => $value,
+            is_array($value) => implode(', ', array_map(fn ($v) => is_scalar($v) ? (string) $v : '', $value)),
+            $value instanceof HtmlString => trim(html_entity_decode(strip_tags($value->toHtml()), ENT_QUOTES | ENT_HTML5)),
+            $value instanceof DateTimeInterface => $this->formatDate($value),
+            $value instanceof \BackedEnum => (string) $value->value,
+            is_scalar($value) || $value instanceof \Stringable => (string) $value,
+            default => null,
         };
     }
 

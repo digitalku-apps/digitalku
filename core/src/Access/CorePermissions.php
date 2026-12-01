@@ -17,7 +17,7 @@ final class CorePermissions
             ->role(PermissionRegistry::USER, 'dk::access.roles.user');
 
         $registry->group('core', 'dk::access.groups.core')
-            ->resource('users', ['view', 'create', 'update', 'delete', 'impersonate'], 'dk::access.resources.users')
+            ->resource('users', ['view', 'create', 'update', 'delete', 'impersonate', 'export'], 'dk::access.resources.users')
             ->resource('roles', ['view', 'create', 'update', 'delete'], 'dk::access.resources.roles')
             ->resource('settings', ['general', 'branding', 'appearance', 'security', 'email', 'language', 'notifications', 'storage', 'system', 'custom_code'], 'dk::access.resources.settings')
             ->resource('modules', ['view', 'manage'], 'dk::access.resources.modules')

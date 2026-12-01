@@ -34,6 +34,7 @@ return [
         'delete' => 'Hapus',
         'export' => 'Export',
         'import' => 'Import',
+        'view_all' => 'Lihat semua',
         'impersonate' => 'Masuk sebagai',
         'manage' => 'Kelola',
         'general' => 'Umum',
