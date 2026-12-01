@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\UI\Form;
 
+use Digitalku\Core\UI\MediaPicker;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -187,6 +188,8 @@ abstract class Form extends Component
                 $upload = $this->uploads[$field->name] ?? null;
                 if ($upload instanceof UploadedFile) {
                     $out[$field->name] = $upload->store($field->getDirectory(), $field->getDisk());
+                } elseif (MediaPicker::isUrl($upload) && $field->allowsMediaPicker()) {
+                    $out[$field->name] = $upload; // chosen from the media library
                 }
 
                 continue;

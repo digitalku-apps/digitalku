@@ -127,6 +127,11 @@ class MediaLibrary extends Component
     {
         $item = MediaItem::query()->findOrFail($id);
         if ($this->mode === 'pick') {
+            if ($item->visibility !== 'public') {
+                $this->dispatch('dk-toast', message: __('media::media.messages.private_pick'), type: 'warning');
+
+                return;
+            }
             $this->dispatch('dk-media-picked', id: $item->id, url: $item->url(), thumb: $item->url('small'), name: $item->name, alt: $item->altText(), kind: $item->kind);
 
             return;

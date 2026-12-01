@@ -15,6 +15,7 @@ use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\Settings\SettingsStore;
 use Digitalku\Core\UI\Form\Field;
 use Digitalku\Core\UI\Form\Form;
+use Digitalku\Core\UI\MediaPicker;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
@@ -136,7 +137,7 @@ class SettingsCard extends Form
             $values[$setting->name] = match (true) {
                 $setting->type === 'secret' => null,
                 in_array($setting->type, ['json', 'key-value', 'repeater'], true) => $value === null ? '' : json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                in_array($setting->type, ['image', 'file'], true) => null,
+                in_array($setting->type, ['image', 'file'], true) => is_string($value) ? $value : null, // shown as the current file
                 $setting->isTranslatable() => is_array($value) ? $value : (filled($value) ? [config('app.locale') => $value] : []),
                 is_array($value) && $setting->type !== 'multiselect' => json_encode($value),
                 default => $value,
@@ -169,7 +170,8 @@ class SettingsCard extends Form
 
             if (in_array($setting->type, ['image', 'file'], true)) {
                 if (isset($data[$setting->name]) && is_string($data[$setting->name])) {
-                    $store->set($setting->key, Storage::disk('public')->url($data[$setting->name]), is_int($userId) ? $userId : null);
+                    $value = MediaPicker::isUrl($data[$setting->name]) ? $data[$setting->name] : Storage::disk('public')->url($data[$setting->name]);
+                    $store->set($setting->key, $value, is_int($userId) ? $userId : null);
                 } elseif ($data['__remove_'.$setting->name] ?? false) {
                     $store->forget($setting->key);
                 }

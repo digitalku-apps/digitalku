@@ -53,6 +53,7 @@ return [
     'messages' => [
         'uploaded' => ':count file diunggah.',
         'saved' => 'Detail disimpan.',
+        'private_pick' => 'File privat tidak bisa dipakai di sini. Jadikan publik dulu.',
         'moved' => 'File dipindahkan.',
         'edited' => 'Gambar diperbarui.',
         'deleted' => 'File dihapus.',

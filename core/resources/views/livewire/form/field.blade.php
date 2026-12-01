@@ -131,14 +131,17 @@
                         @php
                             $upload = $uploadsState[$field->name] ?? null;
                             $current = $dataState[$field->name] ?? null;
+                            $picked = \Digitalku\Core\UI\MediaPicker::isUrl($upload) ? $upload : null;
+                            $shown = $picked ?? (is_string($current) && $current !== '' ? $current : null);
                             $preview = null;
                             if ($field->type === 'image') {
                                 if ($upload instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile && $upload->isPreviewable()) {
                                     $preview = $upload->temporaryUrl();
-                                } elseif (is_string($current) && $current !== '') {
-                                    $preview = Storage::disk($field->getDisk())->url($current);
+                                } elseif ($shown !== null) {
+                                    $preview = \Digitalku\Core\UI\MediaPicker::isUrl($shown) ? $shown : Storage::disk($field->getDisk())->url($shown);
                                 }
                             }
+                            $canPick = $field->allowsMediaPicker() && ! $field->isDisabled() && app(\Digitalku\Core\UI\MediaPicker::class)->available();
                         @endphp
                         <label for="{{ $id }}" x-data="{ over: false }" @dragover.prevent="over = true" @dragleave="over = false" @drop="over = false"
                                :class="over ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-gray-300 dark:border-gray-700'"
@@ -148,9 +151,9 @@
                             @else
                                 <x-dk::icon :name="$field->type === 'image' ? 'image-up' : 'upload'" class="size-6 text-gray-400" />
                             @endif
-                            <span>
-                                @if ($upload){{ $upload->getClientOriginalName() }}
-                                @elseif (is_string($current) && $current !== ''){{ basename($current) }}
+                            <span class="max-w-full truncate">
+                                @if ($upload instanceof \Illuminate\Http\UploadedFile){{ $upload->getClientOriginalName() }}
+                                @elseif ($shown !== null){{ basename((string) parse_url($shown, PHP_URL_PATH)) }}
                                 @else{{ __('dk::ui.form.drop_file') }}@endif
                             </span>
                             @if ($field->getAccept())<span class="text-xs text-gray-400">{{ strtoupper(implode(', ', $field->getAccept())) }}</span>@endif
@@ -158,6 +161,12 @@
                                    @if ($field->getAccept()) accept="{{ collect($field->getAccept())->map(fn ($e) => '.'.$e)->implode(',') }}" @endif @disabled($field->isDisabled())>
                             <span wire:loading wire:target="{{ $path }}" class="text-xs text-primary-600">{{ __('dk::ui.loading') }}</span>
                         </label>
+                        @if ($canPick)
+                            <button type="button" class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                                    x-on:click="dk.media.pick((m) => $wire.set({{ Js::from($path) }}, m.url), { kind: {{ Js::from($field->type === 'image' ? 'image' : '') }} })">
+                                <x-dk::icon name="images" class="size-4" /> {{ __('dk::ui.form.choose_media') }}
+                            </button>
+                        @endif
                         @break
                     @default
                         @php

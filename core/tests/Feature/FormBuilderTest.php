@@ -3,6 +3,8 @@
 use Digitalku\Core\Tests\Fixtures\Forms\KitchenSinkForm;
 use Digitalku\Core\Tests\Fixtures\Forms\UserForm;
 use Digitalku\Core\Tests\Fixtures\User;
+use Digitalku\Core\UI\Form\Field;
+use Digitalku\Core\UI\MediaPicker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -108,10 +110,35 @@ it('stores uploaded images', function () {
 });
 
 it('shows a field when another field has any of several values', function () {
-    $field = Digitalku\Core\UI\Form\Field::text('time')->visibleWhen('frequency', ['daily', 'weekly']);
+    $field = Field::text('time')->visibleWhen('frequency', ['daily', 'weekly']);
 
     expect($field->isVisible(['frequency' => 'daily']))->toBeTrue()
         ->and($field->isVisible(['frequency' => 'weekly']))->toBeTrue()
         ->and($field->isVisible(['frequency' => 'off']))->toBeFalse()
         ->and($field->isVisible([]))->toBeFalse();
+});
+
+it('accepts an image chosen from the media picker as a URL', function () {
+    app(MediaPicker::class)->register('dk-test-picker');
+
+    Livewire::test(KitchenSinkForm::class)
+        ->assertSee(__('dk::ui.form.choose_media'))
+        ->set('uploads.cover', 'javascript:alert(1)')->assertHasErrors('uploads.cover')
+        ->set('uploads.cover', 'https://cdn.test/media/1/doc.pdf')->assertHasErrors('uploads.cover')
+        ->set('uploads.cover', '/storage/media/1/cover.webp')->assertHasNoErrors('uploads.cover')
+        ->set('data.title.id', 'X')->set('data.type', 'news')
+        ->call('submit')->assertHasNoErrors();
+
+    expect(KitchenSinkForm::$saved['cover'])->toBe('/storage/media/1/cover.webp');
+});
+
+it('hides the media picker when none is registered or it is not allowed', function () {
+    Livewire::test(KitchenSinkForm::class)->assertDontSee(__('dk::ui.form.choose_media'));
+
+    app(MediaPicker::class)->register('dk-test-picker', fn () => false);
+    Livewire::test(KitchenSinkForm::class)->assertDontSee(__('dk::ui.form.choose_media'));
+
+    expect(MediaPicker::isUrl('//evil.test/x.png'))->toBeFalse()
+        ->and(MediaPicker::isUrl('https://a.test/x.png'))->toBeTrue()
+        ->and(MediaPicker::isUrl('settings/x.png'))->toBeFalse();
 });

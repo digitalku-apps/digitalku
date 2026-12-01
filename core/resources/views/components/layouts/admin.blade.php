@@ -59,6 +59,7 @@
     <x-dk::partials.confirm-host />
     <x-dk::partials.toast-host />
     <x-dk::partials.command-palette />
+    <x-dk::partials.media-picker />
     {{ $drawers ?? '' }}
     @livewireScripts
 </body>

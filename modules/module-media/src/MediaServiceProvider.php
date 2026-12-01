@@ -12,7 +12,10 @@ use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\System\RemoteStorage;
+use Digitalku\Core\UI\MediaPicker as CorePicker;
 use Digitalku\Modules\Media\Livewire\MediaLibrary;
+use Digitalku\Modules\Media\Livewire\MediaPicker;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 class MediaServiceProvider extends ModuleServiceProvider
@@ -43,6 +46,10 @@ class MediaServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Livewire::component('dk-media-library', MediaLibrary::class);
+        Livewire::component('dk-media-picker', MediaPicker::class);
+
+        // "Choose from media" in core image/file fields and the editor (not on the media page itself).
+        $this->app->make(CorePicker::class)->register('dk-media-picker', fn () => Gate::allows('media.files.view') && ! request()->routeIs('dk.media.admin.*'));
 
         // Livewire's temporary upload limit follows the largest category limit.
         $this->app->booted(function () {

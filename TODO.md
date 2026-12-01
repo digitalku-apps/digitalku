@@ -156,7 +156,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] `module-updater`: cek GitHub Release, backup → unduh → verifikasi checksum + tanda tangan → ganti file → migrasi → rollback [spec 09 §5]
 - [x] `module-backup`: dump DB (+ dumper PHP murni), file, tujuan lokal/S3/R2, jadwal, retensi, riwayat, unduh, restore [spec 09 §4]
 - [x] `module-media`: media manager, thumbnail/WebP, publik/privat, pindah disk [spec 09 §9]
-- [ ] Integrasi media: field `image`/`file`, editor Tiptap, logo settings memakai pemilih media
+- [x] Integrasi media: field `image`/`file`, editor Tiptap, logo settings memakai pemilih media (titik ekstensi `Digitalku\Core\UI\MediaPicker`)
 - [ ] `module-import-export`: Excel/CSV/PDF, template, preview error per baris, queue [spec 09 §10]
 - [ ] `module-seo`: meta, OG, sitemap per bahasa, hreflang
 - [ ] `module-api`: Sanctum, token berizin terbatas (kelola di Profil lewat `ProfileRegistry`), rate limit, OpenAPI [spec 09 §11]

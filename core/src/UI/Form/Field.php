@@ -7,6 +7,7 @@ namespace Digitalku\Core\UI\Form;
 use Closure;
 use Digitalku\Core\Support\HtmlSanitizer;
 use Digitalku\Core\Support\Label;
+use Digitalku\Core\UI\MediaPicker;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -47,6 +48,8 @@ class Field implements Node
     private int|string $span = 1;
 
     private bool $disabled = false;
+
+    private bool $mediaPicker = true;
 
     private bool $translatable = false;
 
@@ -296,6 +299,19 @@ class Field implements Node
         return $this;
     }
 
+    /** Offer "choose from media" on image/file fields (when a picker module is installed). */
+    public function mediaPicker(bool $enabled = true): static
+    {
+        $this->mediaPicker = $enabled;
+
+        return $this;
+    }
+
+    public function allowsMediaPicker(): bool
+    {
+        return $this->mediaPicker && $this->isUpload();
+    }
+
     public function maxSize(int $kilobytes): static
     {
         $this->maxKb = $kilobytes;
@@ -487,7 +503,15 @@ class Field implements Node
         $required = $this->isRequired($creating) ? 'required' : 'nullable';
 
         if ($this->isUpload()) {
-            return ['uploads.'.$this->name => ['nullable', ...$base]];
+            $key = 'uploads.'.$this->name;
+            $accept = $this->accept;
+            $picked = ['string', 'max:2048', function (string $attribute, mixed $value, Closure $fail) use ($accept) {
+                if (! MediaPicker::isUrl($value) || ! MediaPicker::urlHasExtension((string) $value, $accept)) {
+                    $fail(__('validation.extensions', ['attribute' => $this->getLabel(), 'values' => implode(', ', $accept)]));
+                }
+            }];
+
+            return [$key => ['nullable', Rule::when(fn ($input) => is_string(data_get($input, $key)), $picked, $base)]];
         }
 
         if ($this->translatable) {

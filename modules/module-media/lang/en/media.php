@@ -53,6 +53,7 @@ return [
     'messages' => [
         'uploaded' => ':count file(s) uploaded.',
         'saved' => 'Details saved.',
+        'private_pick' => 'Private files cannot be used here. Make it public first.',
         'moved' => 'File moved.',
         'edited' => 'Image updated.',
         'deleted' => 'File deleted.',

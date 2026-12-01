@@ -223,6 +223,10 @@ document.addEventListener('alpine:init', () => {
                 url === '' ? this.run('unsetLink') : this.run('setLink', { href: url });
             },
             image() {
+                if (window.dk?.media?.available()) {
+                    window.dk.media.pick((m) => this.run('setImage', { src: m.url, alt: m.alt || '' }), { kind: 'image' });
+                    return;
+                }
                 const src = window.prompt(config.labels?.image ?? 'Image URL', 'https://');
                 if (src) this.run('setImage', { src });
             },
@@ -384,7 +388,29 @@ document.addEventListener('alpine:init', () => {
         theme: {
             set: (mode) => Alpine.store('dkTheme').set(mode),
         },
+        media: mediaPicker,
     });
+});
+
+// "Choose from media" (only when a module rendered the dk-media-picker drawer).
+const mediaPicker = {
+    callback: null,
+    kind: '',
+    available: () => document.querySelector('[data-dk-media-picker]') !== null,
+    pick(callback, options = {}) {
+        this.callback = callback;
+        this.kind = options.kind ?? '';
+        window.Livewire?.dispatch('dk-media-picker-kind', { kind: this.kind });
+        window.dk.drawer.open('dk-media-picker');
+    },
+};
+window.addEventListener('dk-media-picked', (event) => {
+    const detail = Array.isArray(event.detail) ? event.detail[0] : event.detail;
+    const callback = mediaPicker.callback;
+    if (!callback) return;
+    mediaPicker.callback = null;
+    window.dk.drawer.close('dk-media-picker');
+    callback(detail);
 });
 
 // Esc closes the top drawer (confirm dialog handles its own Esc first).

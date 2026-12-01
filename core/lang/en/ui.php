@@ -53,6 +53,8 @@ return [
         'edit' => 'Edit record',
         'choose' => 'Choose…',
         'drop_file' => 'Click or drop a file here',
+        'choose_media' => 'Choose from media',
+        'media_picker' => 'Choose media',
         'show' => 'Show',
         'hide' => 'Hide',
         'has_errors' => 'Has errors',

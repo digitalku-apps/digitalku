@@ -21,8 +21,10 @@ $item->url('medium');                                          // URL publik ata
 app(MediaManager::class)->syncUsage($post, 'cover', [$item->id]); // catat "dipakai di mana"
 ```
 
-Mode pemilih: `<livewire:dk-media-library mode="pick" />` mengirim event `dk-media-picked` (id, url, thumb, name, alt, kind).
-Integrasi dengan field `image`/`file`, editor Tiptap, dan logo dikerjakan di langkah berikutnya.
+Pemilih media: modul ini mendaftarkan `dk-media-picker` ke `Digitalku\Core\UI\MediaPicker`. Hasilnya, semua field
+`image`/`file` (termasuk logo di Pengaturan) punya tombol **Pilih dari media**, dan tombol gambar editor Tiptap membuka
+pemilih (tanpa modul ini: unggah biasa / isi URL). Nilai yang dipilih disimpan sebagai URL. File privat tidak bisa dipilih.
+Matikan per field dengan `->mediaPicker(false)`. Dari JS: `dk.media.pick((m) => ..., { kind: 'image' })`.
 
 ## Lisensi
 AGPL-3.0-only + syarat atribusi Pasal 7(b). Lihat `LICENSE`.

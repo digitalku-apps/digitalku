@@ -1,6 +1,7 @@
 <?php
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\UI\MediaPicker;
 use Digitalku\Modules\Media\Livewire\MediaLibrary;
 use Digitalku\Modules\Media\MediaFolder;
 use Digitalku\Modules\Media\MediaItem;
@@ -54,4 +55,22 @@ it('needs the media permissions', function () {
     $viewer->givePermissionTo('media.files.view');
     $this->actingAs($viewer);
     Livewire::test(MediaLibrary::class)->set('uploads', [pngUpload()])->assertForbidden();
+});
+
+it('offers itself as the core media picker, without private files', function () {
+    $this->actingAs(makeUser('admin', [PermissionRegistry::ADMIN]));
+    $core = app(MediaPicker::class);
+    expect($core->component())->toBe('dk-media-picker')->and($core->available())->toBeTrue();
+
+    $public = app(MediaManager::class)->upload(pngUpload());
+    $private = app(MediaManager::class)->upload(pngUpload('rahasia.png'), null, 'private');
+
+    Livewire::test(Digitalku\Modules\Media\Livewire\MediaPicker::class)
+        ->dispatch('dk-media-picker-kind', kind: 'document')->assertSet('kind', 'document')
+        ->dispatch('dk-media-picker-kind', kind: 'image')->assertSet('kind', 'image')
+        ->call('select', $private->id)->assertNotDispatched('dk-media-picked')
+        ->call('select', $public->id)->assertDispatched('dk-media-picked', id: $public->id, url: $public->url());
+
+    $this->actingAs(makeUser('guest'));
+    expect($core->available())->toBeFalse();
 });

@@ -53,6 +53,8 @@ return [
         'edit' => 'Ubah data',
         'choose' => 'Pilih…',
         'drop_file' => 'Klik atau seret file ke sini',
+        'choose_media' => 'Pilih dari media',
+        'media_picker' => 'Pilih media',
         'show' => 'Tampilkan',
         'hide' => 'Sembunyikan',
         'has_errors' => 'Ada kesalahan',

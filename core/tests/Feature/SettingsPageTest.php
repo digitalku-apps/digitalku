@@ -6,6 +6,7 @@ use Digitalku\Core\Settings\Page\SettingsCard;
 use Digitalku\Core\Settings\Page\SettingsPage;
 use Digitalku\Core\Settings\SettingsTransfer;
 use Digitalku\Core\Tests\Fixtures\User;
+use Digitalku\Core\UI\MediaPicker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -165,4 +166,16 @@ it('rejects files that are not exports', function () {
     Livewire::test(SettingsPage::class)
         ->set('importFile', UploadedFile::fake()->createWithContent('x.json', '{"a":1}'))
         ->assertHasErrors('importFile');
+});
+
+it('stores a logo chosen from the media picker as its URL', function () {
+    app(MediaPicker::class)->register('dk-test-picker');
+    $this->actingAs(admin());
+
+    Livewire::test(SettingsCard::class, ['category' => 'branding', 'card' => 'logos'])
+        ->set('uploads.logo_light', 'https://cdn.test/media/7/logo.png')->call('submit')->assertHasNoErrors();
+    expect(setting('branding.logos.logo_light'))->toBe('https://cdn.test/media/7/logo.png');
+
+    Livewire::test(SettingsCard::class, ['category' => 'branding', 'card' => 'logos'])
+        ->assertSee('logo.png')->assertSee(__('dk::ui.form.choose_media'));
 });
