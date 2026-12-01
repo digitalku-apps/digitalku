@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Digitalku\Core\Modules;
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use ReflectionClass;
+
+/**
+ * Base provider for Digitalku modules.
+ *
+ * Loads resources from the standard module layout automatically:
+ *   config/{name}.php            → config('dk-{name}')
+ *   database/migrations/
+ *   resources/views/             → view('{name}::...')
+ *   lang/                        → __('{name}::...')
+ *   routes/web.php, admin.php, api.php
+ *
+ * Registry hooks (menus, permissions, settings, widgets, installer steps)
+ * are added to this class as the corresponding core registries land.
+ */
+abstract class ModuleServiceProvider extends ServiceProvider
+{
+    /** Module name as written in module.json. */
+    abstract public function name(): string;
+
+    public function register(): void
+    {
+        $config = $this->modulePath('config/'.$this->name().'.php');
+
+        if (is_file($config)) {
+            $this->mergeConfigFrom($config, 'dk-'.$this->name());
+        }
+    }
+
+    public function boot(): void
+    {
+        $name = $this->name();
+
+        $this->loadMigrationsFrom($this->modulePath('database/migrations'));
+
+        if (is_dir($views = $this->modulePath('resources/views'))) {
+            $this->loadViewsFrom($views, $name);
+        }
+
+        if (is_dir($lang = $this->modulePath('lang'))) {
+            $this->loadTranslationsFrom($lang, $name);
+        }
+
+        $this->bootRoutes();
+    }
+
+    protected function bootRoutes(): void
+    {
+        if ($this->app->routesAreCached()) {
+            return;
+        }
+
+        $name = $this->name();
+
+        if (is_file($web = $this->modulePath('routes/web.php'))) {
+            Route::middleware('web')->name("dk.{$name}.")->group($web);
+        }
+
+        if (is_file($admin = $this->modulePath('routes/admin.php'))) {
+            Route::middleware(config('dk.admin.middleware', ['web']))
+                ->prefix(config('dk.admin.prefix', 'admin').'/'.$name)
+                ->name("dk.{$name}.admin.")
+                ->group($admin);
+        }
+
+        if (is_file($api = $this->modulePath('routes/api.php'))) {
+            Route::middleware('api')->prefix('api/v1/'.$name)->name("dk.{$name}.api.")->group($api);
+        }
+    }
+
+    /** Root directory of the module (the folder containing module.json). */
+    protected function moduleRoot(): string
+    {
+        $file = (string) (new ReflectionClass($this))->getFileName();
+        $dir = dirname($file);
+
+        while ($dir !== dirname($dir)) {
+            if (is_file($dir.'/module.json')) {
+                return $dir;
+            }
+            $dir = dirname($dir);
+        }
+
+        return dirname($file, 2);
+    }
+
+    protected function modulePath(string $path = ''): string
+    {
+        return rtrim($this->moduleRoot().'/'.$path, '/');
+    }
+}

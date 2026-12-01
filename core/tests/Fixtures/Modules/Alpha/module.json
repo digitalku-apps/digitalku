@@ -1,0 +1,7 @@
+{
+    "name": "alpha",
+    "title": { "id": "Alfa", "en": "Alpha" },
+    "version": "1.2.0",
+    "requires": { "core": "^0.1" },
+    "provider": "Digitalku\\Core\\Tests\\Fixtures\\Modules\\Alpha\\AlphaServiceProvider"
+}

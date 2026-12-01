@@ -1,0 +1,5 @@
+{
+    "name": "gamma",
+    "version": "1.0.0",
+    "requires": { "core": "^9.0", "modules": { "missing": "^1.0" } }
+}

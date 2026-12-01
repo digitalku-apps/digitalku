@@ -1,0 +1,5 @@
+{
+    "name": "beta",
+    "version": "0.3.0",
+    "requires": { "core": "^0.1", "modules": { "alpha": "^1.0" } }
+}

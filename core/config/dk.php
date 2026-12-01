@@ -33,4 +33,19 @@ return [
 
     'table_prefix' => 'dk_',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Modules
+    |--------------------------------------------------------------------------
+    |
+    | Modules are discovered from Composer packages of type "digitalku-module".
+    | Extra directories (glob patterns) containing a module.json can be added
+    | here, e.g. base_path('modules/*') for app-local modules.
+    |
+    */
+
+    'modules' => [
+        'paths' => [],
+    ],
+
 ];
