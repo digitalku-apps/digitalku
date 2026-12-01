@@ -8,6 +8,7 @@
         {"path": "modules/module-backup", "repo": "module-backup"},
         {"path": "modules/module-media", "repo": "module-media"},
         {"path": "modules/module-import-export", "repo": "module-import-export"},
+        {"path": "modules/module-seo", "repo": "module-seo"},
         {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"}
     ]
 }

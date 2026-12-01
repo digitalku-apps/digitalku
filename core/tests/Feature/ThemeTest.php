@@ -9,6 +9,7 @@ use Digitalku\Core\Theme\CustomCode;
 use Digitalku\Core\Theme\CustomCodeHistory;
 use Digitalku\Core\Theme\CustomCodeVersion;
 use Digitalku\Core\Theme\FrontMenu;
+use Digitalku\Core\Theme\HeadRegistry;
 use Digitalku\Core\Theme\Theme;
 use Digitalku\Core\Theme\ThemeException;
 use Digitalku\Core\Theme\ThemeManager;
@@ -198,4 +199,29 @@ it('warns when an RTL language is active and the theme has no RTL support', func
 
     Livewire::test(SettingsCard::class, ['category' => 'language', 'card' => 'default'])
         ->assertSee(__('dk::theme.rtl_warning', ['theme' => 'Aurora EN', 'languages' => 'العربية']));
+});
+
+it('renders page meta and extra head tags from modules', function () {
+    Route::middleware('web')->get('/news', function () {
+        page_meta()->title('Wisuda 2026')->description('<p>Wisuda   angkatan</p> 2026')->noindex();
+
+        return view('theme::pages.home');
+    });
+
+    $this->get('/news')->assertOk()
+        ->assertSee('<title>Wisuda 2026 · Digitalku</title>', false)
+        ->assertSee('<meta name="description" content="Wisuda angkatan 2026">', false)
+        ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+
+    app()->forgetScopedInstances(); // a new request (scoped per request, like Octane)
+    app(HeadRegistry::class)
+        ->resolving(fn ($meta) => $meta->description ??= 'Default description')
+        ->formatTitleUsing(fn (?string $title, string $site) => $title ? "{$title} | {$site}" : $site)
+        ->add('test', fn ($meta) => '<meta property="og:title" content="'.e($meta->title ?? 'none').'">');
+
+    $this->get('/')->assertOk()
+        ->assertSee('<title>Digitalku</title>', false)
+        ->assertSee('content="Default description"', false)
+        ->assertSee('<meta property="og:title" content="none">', false)
+        ->assertDontSee('noindex');
 });

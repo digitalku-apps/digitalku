@@ -16,6 +16,7 @@
         "digitalku-apps/module-import-export": "@dev",
         "digitalku-apps/module-installer": "@dev",
         "digitalku-apps/module-media": "@dev",
+        "digitalku-apps/module-seo": "@dev",
         "digitalku-apps/module-updater": "@dev",
         "digitalku-apps/theme-siakad-kampus": "@dev",
         "laravel/framework": "^13.17",

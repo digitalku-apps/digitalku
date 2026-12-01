@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\Settings\SettingsStore;
 use Digitalku\Core\Theme\FrontMenu;
+use Digitalku\Core\Theme\PageMeta;
 use Digitalku\Core\Theme\ThemeManager;
 use Illuminate\Contracts\Auth\Authenticatable;
 
@@ -64,5 +65,13 @@ if (! function_exists('menu')) {
     function menu(string $location): array
     {
         return app(FrontMenu::class)->get($location);
+    }
+}
+
+if (! function_exists('page_meta')) {
+    /** Meta of the current frontend page: page_meta()->title('...')->description('...'). */
+    function page_meta(): PageMeta
+    {
+        return app(PageMeta::class);
     }
 }

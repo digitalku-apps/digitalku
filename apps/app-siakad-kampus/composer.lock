@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d0048381418dd06dda2c5e01489f5a33",
+    "content-hash": "53804591921a57baa283cf04f40e5d06",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -975,6 +975,52 @@
                 "digitalku",
                 "laravel",
                 "media"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-seo",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-seo",
+                "reference": "584e480fa58794c7bf4f2a66af35fd51dc830a4b"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Seo\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Seo\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku SEO: meta & Open Graph, canonical, structured data, sitemap per language with hreflang, robots.txt, per-page SEO fields.",
+            "homepage": "https://digitalku.com",
+            "keywords": [
+                "digitalku",
+                "laravel",
+                "open-graph",
+                "seo",
+                "sitemap"
             ],
             "transport-options": {
                 "relative": true
@@ -12389,6 +12435,7 @@
         "digitalku-apps/module-import-export": 20,
         "digitalku-apps/module-installer": 20,
         "digitalku-apps/module-media": 20,
+        "digitalku-apps/module-seo": 20,
         "digitalku-apps/module-updater": 20,
         "digitalku-apps/theme-siakad-kampus": 20
     },
