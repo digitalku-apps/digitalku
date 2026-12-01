@@ -11,10 +11,11 @@
     "license": "AGPL-3.0-only",
     "require": {
         "php": "^8.4",
-        "laravel/framework": "^13.17",
-        "laravel/tinker": "^3.0",
         "digitalku-apps/core": "@dev",
-        "digitalku-apps/theme-siakad-kampus": "@dev"
+        "digitalku-apps/module-installer": "@dev",
+        "digitalku-apps/theme-siakad-kampus": "@dev",
+        "laravel/framework": "^13.17",
+        "laravel/tinker": "^3.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

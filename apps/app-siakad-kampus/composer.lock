@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6bc11317a6783dae63a3cbabc7801f99",
+    "content-hash": "289e1178707eaeff508dcf53630504a9",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -707,6 +707,50 @@
             "homepage": "https://digitalku.com",
             "keywords": [
                 "digitalku",
+                "laravel"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-installer",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-installer",
+                "reference": "4d4da02e0a4ddb6d01bfbc27e315964d9d0b6918"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Installer\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Installer\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku installer: web, interactive CLI and non-interactive (answers file) installation.",
+            "homepage": "https://digitalku.com",
+            "keywords": [
+                "digitalku",
+                "installer",
                 "laravel"
             ],
             "transport-options": {
@@ -11288,6 +11332,7 @@
     "minimum-stability": "stable",
     "stability-flags": {
         "digitalku-apps/core": 20,
+        "digitalku-apps/module-installer": 20,
         "digitalku-apps/theme-siakad-kampus": 20
     },
     "prefer-stable": true,

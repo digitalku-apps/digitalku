@@ -3,6 +3,7 @@
     "packages": [
         {"path": "core", "repo": "core"},
         {"path": "apps/app-siakad-kampus", "repo": "app-siakad-kampus"},
+        {"path": "modules/module-installer", "repo": "module-installer"},
         {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"}
     ]
 }

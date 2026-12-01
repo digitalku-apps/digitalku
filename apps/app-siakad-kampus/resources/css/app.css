@@ -3,3 +3,6 @@
 
 @source '../views';
 @source '../../app';
+/* Digitalku modules (core adds its own sources in dk.css). */
+@source '../../vendor/digitalku-apps/module-*/resources/views';
+@source '../../vendor/digitalku-apps/module-*/src';

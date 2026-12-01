@@ -8,11 +8,14 @@ return [
     |--------------------------------------------------------------------------
     |
     | Machine name of the host application, e.g. "app-siakad-kampus".
-    | Used by the theme engine, installer and updater.
+    | Used by the theme engine, installer and updater. Falls back to the
+    | "name" in the app's app.json (e.g. before .env exists during install).
     |
     */
 
-    'app' => env('DK_APP', 'app'),
+    'app' => env('DK_APP', is_file(base_path('app.json'))
+        ? (json_decode((string) file_get_contents(base_path('app.json')), true)['name'] ?? 'app')
+        : 'app'),
 
     /*
     |--------------------------------------------------------------------------
