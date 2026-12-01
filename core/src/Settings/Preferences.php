@@ -73,6 +73,22 @@ class Preferences
             ->all();
     }
 
+    /** UI state of a user (table columns, collapsed panels …), stored under "ui.{key}". */
+    public function ui(Authenticatable $user, string $key, mixed $default = null): mixed
+    {
+        return $this->forUser($user)['ui.'.$key] ?? $default;
+    }
+
+    public function setUi(Authenticatable $user, string $key, mixed $value): void
+    {
+        $this->query()->updateOrInsert(
+            ['user_id' => $user->getAuthIdentifier(), 'key' => 'ui.'.$key],
+            ['value' => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'updated_at' => now(), 'created_at' => now()],
+        );
+
+        unset($this->loaded[$user->getAuthIdentifier()]);
+    }
+
     /** @return array<string, Field> */
     public function overridableFields(): array
     {

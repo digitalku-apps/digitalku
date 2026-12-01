@@ -93,7 +93,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] `dk:user:password`, `dk:user:unlock`
 
 ### 1.7 UI kit — data ⬅️ **berikutnya**
-- [ ] Table builder (cari, filter + drawer filter, sort, pagination, kolom pilihan, bulk action, state di URL, kartu di HP, scope)
+- [x] Table builder (cari, filter + drawer filter, sort, pagination, kolom pilihan, bulk action, state di URL, kartu di HP; hook `scope()` — data scope otomatis bersama item "Data scope" di 1.3)
 - [ ] Form builder (drawer/halaman, grid, validasi realtime, tab/section)
 - [ ] Field `translatable` (tab bahasa), `date`, `file/image`, `color`, `code`, `multiselect` dengan pencarian
 - [ ] Editor Tiptap (ekstensi MIT, sanitasi HTML di server)
