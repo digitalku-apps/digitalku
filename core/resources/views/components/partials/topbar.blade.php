@@ -21,9 +21,9 @@
             <x-dk::icon name="sun" class="hidden size-5 dark:block" />
         </button>
 
-        <button type="button" class="rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="{{ __('dk::ui.notifications') }}">
-            <x-dk::icon name="bell" class="size-5" />
-        </button>
+        @if ($user)
+            <livewire:dk-notification-bell />
+        @endif
 
         @if ($user)
             <x-dk::dropdown width="w-56">

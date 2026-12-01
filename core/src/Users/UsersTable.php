@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\Users;
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Auth\Notifications\AccountChangedByAdmin;
 use Digitalku\Core\Auth\PasswordConfirmation;
 use Digitalku\Core\Auth\Users;
 use Digitalku\Core\UI\Table\Action;
@@ -132,6 +133,9 @@ class UsersTable extends DataTable
 
         if (method_exists($user, 'resetTwoFactor')) {
             $user->resetTwoFactor();
+        }
+        if (method_exists($user, 'notify')) {
+            $user->notify(new AccountChangedByAdmin('two_factor_reset', (string) $this->actor()?->getAttribute('name')));
         }
         $this->dispatch('dk-toast', message: __('dk::users.messages.two_factor_reset'));
 

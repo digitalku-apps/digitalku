@@ -8,6 +8,7 @@ use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\ScopeRegistry;
 use Digitalku\Core\Dashboard\WidgetRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
+use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\UI\Commands\CommandRegistry;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,7 @@ use ReflectionClass;
  *   widgets(WidgetRegistry)          dashboard widgets
  *   scopes(ScopeRegistry)            data scope types
  *   commandPalette(CommandRegistry)  command palette sources
+ *   notifications(NotificationRegistry) notification types and default channels
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -68,6 +70,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->widgets($this->app->make(WidgetRegistry::class));
         $this->scopes($this->app->make(ScopeRegistry::class));
         $this->commandPalette($this->app->make(CommandRegistry::class));
+        $this->notifications($this->app->make(NotificationRegistry::class));
     }
 
     public function settings(SettingsRegistry $settings): void {}
@@ -81,6 +84,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
     public function scopes(ScopeRegistry $scopes): void {}
 
     public function commandPalette(CommandRegistry $commands): void {}
+
+    public function notifications(NotificationRegistry $notifications): void {}
 
     protected function bootRoutes(): void
     {

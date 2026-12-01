@@ -4,40 +4,52 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Auth\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\Notification as Notifier;
+use Digitalku\Core\Notifications\DkNotification;
 
-class NewDeviceLogin extends Notification implements ShouldQueue
+class NewDeviceLogin extends DkNotification
 {
-    use Queueable;
-
     public function __construct(
         public readonly string $device,
         public readonly string $ip,
         public readonly string $time,
     ) {}
 
-    /** @return list<string> */
-    public function via(mixed $notifiable): array
+    public function type(): string
     {
-        return ['mail'];
+        return 'core.security.new_device';
     }
 
-    public function toMail(mixed $notifiable): MailMessage
+    public function title(): string
     {
-        return (new MailMessage)
-            ->subject(__('dk::auth.new_device_mail.subject', ['app' => setting('general.identity.name')]))
-            ->line(__('dk::auth.new_device_mail.intro'))
-            ->line(__('dk::auth.new_device_mail.details', ['device' => $this->device, 'ip' => $this->ip, 'time' => $this->time]))
-            ->line(__('dk::auth.new_device_mail.not_you'))
-            ->action(__('dk::auth.new_device_mail.action'), route('dk.admin.profile.security'));
+        return __('dk::auth.new_device_mail.subject', ['app' => setting('general.identity.name')]);
     }
 
-    public function sendTo(string $email): void
+    public function lines(): array
     {
-        Notifier::route('mail', $email)->notify($this);
+        return [
+            __('dk::auth.new_device_mail.intro'),
+            __('dk::auth.new_device_mail.details', ['device' => $this->device, 'ip' => $this->ip, 'time' => $this->time]),
+            __('dk::auth.new_device_mail.not_you'),
+        ];
+    }
+
+    public function url(): ?string
+    {
+        return route('dk.admin.profile.security');
+    }
+
+    public function actionLabel(): ?string
+    {
+        return __('dk::auth.new_device_mail.action');
+    }
+
+    public function icon(): string
+    {
+        return 'monitor-smartphone';
+    }
+
+    public function level(): string
+    {
+        return 'warning';
     }
 }

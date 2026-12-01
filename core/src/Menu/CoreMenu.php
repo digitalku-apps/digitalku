@@ -28,6 +28,7 @@ final class CoreMenu
         $menu->item('tools')->label('dk::menu.tools')->icon('wrench')->group('system')->order(90);
         $menu->item('audit')->label('dk::menu.audit')->route('dk.admin.audit.index')->can('core.audit.view')->parent('tools')->order(10);
         $menu->item('translations')->label('dk::menu.translations')->route('dk.admin.translations.index')->can('core.translations.view')->parent('tools')->order(20);
+        $menu->item('mail-log')->label('dk::menu.mail_log')->route('dk.admin.mail-log.index')->can('core.settings.email')->parent('tools')->order(25);
         $menu->item('health')->label('dk::menu.health')->route('dk.admin.health')->can('core.health.view')->parent('tools')->order(30);
         $menu->item('logs')->label('dk::menu.logs')->route('dk.admin.logs.index')->can('core.logs.view')->parent('tools')->order(40);
     }

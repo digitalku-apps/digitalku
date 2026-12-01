@@ -54,9 +54,9 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Export/import JSON dengan preview
 - [x] Pencarian multi-bahasa
 - [x] Kategori core + label id/en, helper `setting()` / `preference()`, perintah `dk:settings:*`
-- [ ] Terapkan settings ke config Laravel saat boot (SMTP → `mail`, zona waktu, bahasa default)
-- [ ] Riwayat perubahan ke audit log (secret disamarkan) — setelah 1.9
-- [ ] Halaman Settings (sidebar kategori, card, simpan per card, cari `/`, export/import) — setelah UI kit
+- [x] Terapkan settings ke config Laravel (SMTP & pengirim → `mail` saat mailer dibuat; bahasa default → middleware 1.10; zona waktu dipakai per tampilan, `app.timezone` tetap)
+- [x] Riwayat perubahan ke audit log (secret disamarkan)
+- [ ] Halaman Settings (sidebar kategori, card, simpan per card, cari `/`, export/import) ⬅️ **berikutnya**
 - [ ] Halaman Profil → Preferensi — setelah UI kit
 
 ### 1.5 UI kit — fondasi [spec 08, spec 05 §6]
@@ -123,10 +123,10 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [ ] Bar saran "Halaman ini tersedia dalam …" & peringatan theme tanpa RTL → bersama theme engine
 - [x] CI: key bahasa id ↔ en ↔ ar lengkap (test); `dk:lang:missing|export|import`
 
-### 1.11 Notifikasi & email [spec 09 §3] ⬅️ **berikutnya**
-- [ ] Jenis notifikasi (registry), kanal in-app + email, preferensi user
-- [ ] Lonceng topbar + halaman semua notifikasi
-- [ ] Template email berbranding, tes kirim SMTP, log pengiriman 30 hari
+### 1.11 Notifikasi & email ✅ [spec 09 §3]
+- [x] Jenis notifikasi (registry + hook modul), kanal in-app + email, preferensi user (Profil → Notifikasi), tipe wajib; base `DkNotification` (queue)
+- [x] Lonceng topbar + halaman semua notifikasi; hapus otomatis sesuai masa simpan (default 90 hari)
+- [x] Template email berbranding (logo/nama, warna brand, RTL, tanpa credit — spec 10), tes kirim SMTP (`dk:mail:test` + halaman Log Email), log pengiriman 30 hari
 
 ### 1.12 Theme engine [spec 05]
 - [ ] `ThemeRegistry` (scan `themes/`), validasi `theme.json` (tanpa PHP, versi core, app)

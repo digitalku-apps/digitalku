@@ -71,7 +71,7 @@ it('records devices and notifies on a new one', function () {
     Notification::assertNothingSent();
 
     $login(SAFARI_IPHONE, '10.0.0.9');
-    Notification::assertSentOnDemand(NewDeviceLogin::class, fn (NewDeviceLogin $n) => $n->device === 'Safari · iOS');
+    Notification::assertSentTo($user, NewDeviceLogin::class, fn (NewDeviceLogin $n, array $channels) => $n->device === 'Safari · iOS' && $channels === ['database', 'mail']);
     expect(DB::table('dk_user_devices')->where('user_id', $user->id)->count())->toBe(2);
 });
 

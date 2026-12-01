@@ -2,6 +2,8 @@
     <div class="mx-auto max-w-3xl space-y-6" x-data @dk-profile-saved.window="setTimeout(() => window.location.reload(), 600)">
         <livewire:dk-profile-form />
 
+        <livewire:dk-notification-preferences />
+
         <x-dk::card :title="__('dk::auth.profile.security')" :description="__('dk::auth.profile.security_intro')">
             <x-slot:actions>
                 <x-dk::button variant="outline" size="sm" icon="shield-check" :href="route('dk.admin.profile.security')">{{ __('dk::users.profile.manage_security') }}</x-dk::button>

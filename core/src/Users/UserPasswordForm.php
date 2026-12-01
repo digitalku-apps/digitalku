@@ -6,6 +6,7 @@ namespace Digitalku\Core\Users;
 
 use Digitalku\Core\Audit\Audit;
 use Digitalku\Core\Auth\Devices;
+use Digitalku\Core\Auth\Notifications\AccountChangedByAdmin;
 use Digitalku\Core\Auth\PasswordRules;
 use Digitalku\Core\Auth\Users;
 use Digitalku\Core\UI\Form\DrawerForm;
@@ -70,6 +71,9 @@ class UserPasswordForm extends DrawerForm
         $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
 
         Audit::record('user.password_set', subject: $user);
+        if (method_exists($user, 'notify')) {
+            $user->notify(new AccountChangedByAdmin('password_set', (string) auth()->user()?->getAttribute('name')));
+        }
 
         if ($data['logout_sessions'] ?? false) {
             app(Devices::class)->logoutOthers($user, null);

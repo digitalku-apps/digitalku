@@ -76,13 +76,31 @@ class Preferences
     /** UI state of a user (table columns, collapsed panels …), stored under "ui.{key}". */
     public function ui(Authenticatable $user, string $key, mixed $default = null): mixed
     {
-        return $this->forUser($user)['ui.'.$key] ?? $default;
+        return $this->raw($user, 'ui.'.$key, $default);
     }
 
     public function setUi(Authenticatable $user, string $key, mixed $value): void
     {
+        $this->setRaw($user, 'ui.'.$key, $value);
+    }
+
+    /** Per-user value that is not a setting (UI state, notification channels …). */
+    public function raw(Authenticatable $user, string $key, mixed $default = null): mixed
+    {
+        return $this->forUser($user)[$key] ?? $default;
+    }
+
+    /** Store a non-setting value; null removes it. */
+    public function setRaw(Authenticatable $user, string $key, mixed $value): void
+    {
+        if ($value === null) {
+            $this->forget($user, $key);
+
+            return;
+        }
+
         $this->query()->updateOrInsert(
-            ['user_id' => $user->getAuthIdentifier(), 'key' => 'ui.'.$key],
+            ['user_id' => $user->getAuthIdentifier(), 'key' => $key],
             ['value' => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'updated_at' => now(), 'created_at' => now()],
         );
 

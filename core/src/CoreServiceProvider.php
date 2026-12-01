@@ -32,6 +32,8 @@ use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Authorizable;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Notifications\Events\NotificationFailed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +51,10 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->booting(function () {
             $this->configurePermissionTables();
             $this->configureAuditLog();
+            // Branded email layout/button from core, the rest from Laravel.
+            $this->app['config']->set('mail.markdown.paths', array_values(array_unique([
+                __DIR__.'/../resources/views/mail', ...(array) $this->app['config']->get('mail.markdown.paths', []),
+            ])));
         });
 
         $this->app->singleton(PermissionRegistry::class, fn () => tap(new PermissionRegistry, CorePermissions::register(...)));
@@ -57,6 +63,11 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(MenuRegistry::class, fn () => tap(new MenuRegistry, CoreMenu::register(...)));
         $this->app->singleton(SettingsRegistry::class, fn () => tap(new SettingsRegistry, CoreSettings::register(...)));
         $this->app->singleton(SettingsStore::class);
+        $this->app->singleton(Notifications\NotificationRegistry::class, fn () => tap(new Notifications\NotificationRegistry, Notifications\CoreNotifications::register(...)));
+        $this->app->singleton(Notifications\NotificationChannels::class);
+        $this->app->singleton(Notifications\MailLog::class);
+        // SMTP and sender from Settings → Email, applied before any mailer is built.
+        $this->app->resolving('mail.manager', fn () => Notifications\MailSettings::apply($this->app['config']));
         $this->app->singleton(Localization\TranslationOverrides::class);
         $this->app->singleton(Localization\TranslationCatalog::class);
         $this->app->extend('translation.loader', fn ($loader, $app) => new Localization\DatabaseLoader($loader, $app->make(Localization\TranslationOverrides::class)));
@@ -97,7 +108,10 @@ class CoreServiceProvider extends ServiceProvider
 
         Event::listen(ModuleEnabled::class, SyncPermissionsOnModuleEnabled::class);
         Event::subscribe(Audit\AuditSubscriber::class);
+        Event::listen(MessageSent::class, [Notifications\MailLog::class, 'onSent']);
+        Event::listen(NotificationFailed::class, [Notifications\MailLog::class, 'onFailed']);
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:audit:prune')->dailyAt('02:15'));
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:notifications:prune')->dailyAt('02:30'));
 
         Livewire::component('dk-users-table', Users\UsersTable::class);
         Livewire::component('dk-user-form', Users\UserForm::class);
@@ -106,6 +120,10 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-audit-table', Audit\AuditTable::class);
         Livewire::component('dk-audit-detail', Audit\AuditDetail::class);
         Livewire::component('dk-translations-editor', Localization\TranslationsEditor::class);
+        Livewire::component('dk-notification-bell', Notifications\NotificationBell::class);
+        Livewire::component('dk-notifications-table', Notifications\NotificationsTable::class);
+        Livewire::component('dk-notification-preferences', Notifications\NotificationPreferences::class);
+        Livewire::component('dk-mail-log-table', Notifications\MailLogTable::class);
 
         if ($this->app->environment('local', 'testing')) {
             Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);
@@ -131,6 +149,8 @@ class CoreServiceProvider extends ServiceProvider
             $this->commands([
                 Console\AboutCommand::class,
                 Console\Audit\PruneCommand::class,
+                Console\Notifications\PruneCommand::class,
+                Console\Notifications\TestMailCommand::class,
                 Console\Lang\MissingCommand::class,
                 Console\Lang\ExportCommand::class,
                 Console\Lang\ImportCommand::class,

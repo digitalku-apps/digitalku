@@ -41,10 +41,8 @@ class Devices
             'last_seen_at' => now(),
         ]);
 
-        if ($hadDevices && setting('security.session.notify_new_device', true)
-            && filled($user->getAttribute('email')) && Mail::isConfigured()) {
-            (new NewDeviceLogin(UserAgent::parse($agent)->label(), $ip, now()->toDateTimeString()))
-                ->sendTo((string) $user->getAttribute('email'));
+        if ($hadDevices && setting('security.session.notify_new_device', true) && method_exists($user, 'notify')) {
+            $user->notify(new NewDeviceLogin(UserAgent::parse($agent)->label(), (string) $ip, now()->toDateTimeString()));
         }
 
         return true;

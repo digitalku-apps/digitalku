@@ -14,5 +14,6 @@ return [
     'audit' => 'Log Audit',
     'translations' => 'Terjemahan',
     'health' => 'Kesehatan Sistem',
+    'mail_log' => 'Log Email',
     'logs' => 'Log Sistem',
 ];
