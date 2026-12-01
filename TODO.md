@@ -154,7 +154,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 ## Fase 2 — Modul bersama
 - [x] `module-installer`: web + CLI + `--answers`, langkah bertahap & bisa dilanjutkan, data demo, `DK_INSTALL_TOKEN`, langkah setuju lisensi pakai `<x-dk::license-notice>` [spec 07, 10]
 - [x] `module-updater`: cek GitHub Release, backup → unduh → verifikasi checksum + tanda tangan → ganti file → migrasi → rollback [spec 09 §5]
-- [ ] `module-backup`: dump DB (+ dumper PHP murni), file, tujuan lokal/S3/R2, jadwal, retensi, riwayat, unduh, restore [spec 09 §4]
+- [x] `module-backup`: dump DB (+ dumper PHP murni), file, tujuan lokal/S3/R2, jadwal, retensi, riwayat, unduh, restore [spec 09 §4]
 - [ ] `module-media`: media manager, thumbnail/WebP, publik/privat, pindah disk [spec 09 §9]
 - [ ] `module-import-export`: Excel/CSV/PDF, template, preview error per baris, queue [spec 09 §10]
 - [ ] `module-seo`: meta, OG, sitemap per bahasa, hreflang

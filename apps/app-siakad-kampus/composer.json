@@ -12,6 +12,7 @@
     "require": {
         "php": "^8.4",
         "digitalku-apps/core": "@dev",
+        "digitalku-apps/module-backup": "@dev",
         "digitalku-apps/module-installer": "@dev",
         "digitalku-apps/module-updater": "@dev",
         "digitalku-apps/theme-siakad-kampus": "@dev",

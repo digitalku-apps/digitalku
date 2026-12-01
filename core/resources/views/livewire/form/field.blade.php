@@ -9,7 +9,7 @@
     $inputClass = 'dk-input'.($error ? ' dk-input-invalid' : '');
 @endphp
 <div wire:key="field-{{ $field->name }}"
-     @if ($visible) x-show="((v, want) => Array.isArray(v) ? v.map(String).includes(want) : (typeof v === 'boolean' ? String(v ? 1 : 0) : String(v ?? '')) === want)($wire.data[{{ Js::from($visible[0]) }}], {{ Js::from(is_bool($visible[1]) ? ($visible[1] ? '1' : '0') : (string) $visible[1]) }})" x-cloak @endif>
+     @if ($visible) x-show="((v, wants) => Array.isArray(v) ? v.map(String).some(x => wants.includes(x)) : wants.includes(typeof v === 'boolean' ? String(v ? 1 : 0) : String(v ?? '')))($wire.data[{{ Js::from($visible[0]) }}], {{ Js::from(array_map(fn ($w) => is_bool($w) ? ($w ? '1' : '0') : (string) $w, (array) $visible[1])) }})" x-cloak @endif>
     @if ($field->getComponent())
         @include($field->getComponent(), ['field' => $field, 'path' => $path, 'id' => $id, 'error' => $error])
     @elseif (in_array($field->type, ['checkbox', 'toggle'], true))

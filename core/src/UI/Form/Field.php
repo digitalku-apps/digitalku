@@ -409,6 +409,10 @@ class Field implements Node
         [$field, $value] = $this->visibleWhen;
         $current = $data[$field] ?? null;
 
+        if (is_array($value)) {
+            // Visible when the other field has any of these values.
+            return in_array((string) $current, array_map('strval', $value), true);
+        }
         if (is_array($current)) {
             return in_array((string) $value, array_map('strval', $current), true);
         }

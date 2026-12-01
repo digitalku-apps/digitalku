@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "50fe87a122397322470943418fc697c6",
+    "content-hash": "13f11be7af4cd9d0dccdd00025d49cce",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -708,6 +708,56 @@
             "keywords": [
                 "digitalku",
                 "laravel"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-backup",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-backup",
+                "reference": "7e90ae433306c297c7930347e1ffcfb82f759ff2"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "ext-zip": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "digitalku-apps/module-updater": "@dev",
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "suggest": {
+                "digitalku-apps/module-updater": "Full backup before every update"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Backup\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Backup\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku backup & restore: database (native or pure PHP dumper) and files, local/S3/R2, schedule, retention, history.",
+            "homepage": "https://digitalku.com",
+            "keywords": [
+                "backup",
+                "digitalku",
+                "laravel",
+                "restore"
             ],
             "transport-options": {
                 "relative": true
@@ -11378,6 +11428,7 @@
     "minimum-stability": "stable",
     "stability-flags": {
         "digitalku-apps/core": 20,
+        "digitalku-apps/module-backup": 20,
         "digitalku-apps/module-installer": 20,
         "digitalku-apps/module-updater": 20,
         "digitalku-apps/theme-siakad-kampus": 20

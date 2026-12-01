@@ -106,3 +106,12 @@ it('stores uploaded images', function () {
 
     Storage::disk('public')->assertExists(KitchenSinkForm::$saved['cover']);
 });
+
+it('shows a field when another field has any of several values', function () {
+    $field = Digitalku\Core\UI\Form\Field::text('time')->visibleWhen('frequency', ['daily', 'weekly']);
+
+    expect($field->isVisible(['frequency' => 'daily']))->toBeTrue()
+        ->and($field->isVisible(['frequency' => 'weekly']))->toBeTrue()
+        ->and($field->isVisible(['frequency' => 'off']))->toBeFalse()
+        ->and($field->isVisible([]))->toBeFalse();
+});

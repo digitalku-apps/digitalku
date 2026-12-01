@@ -29,3 +29,5 @@ Thumbs.db
 /storage/installed.lock
 /storage/dk-install
 /storage/dk-update
+/storage/dk-backups
+/storage/framework/dk-backup

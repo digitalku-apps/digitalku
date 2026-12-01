@@ -5,6 +5,7 @@
         {"path": "apps/app-siakad-kampus", "repo": "app-siakad-kampus"},
         {"path": "modules/module-installer", "repo": "module-installer"},
         {"path": "modules/module-updater", "repo": "module-updater"},
+        {"path": "modules/module-backup", "repo": "module-backup"},
         {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"}
     ]
 }
