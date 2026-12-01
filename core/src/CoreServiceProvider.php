@@ -4,8 +4,17 @@ declare(strict_types=1);
 
 namespace Digitalku\Core;
 
+use Digitalku\Core\Access\CorePermissions;
+use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Access\SyncPermissionsOnModuleEnabled;
+use Digitalku\Core\Menu\CoreMenu;
+use Digitalku\Core\Menu\MenuRegistry;
+use Digitalku\Core\Modules\Events\ModuleEnabled;
 use Digitalku\Core\Modules\ModuleDiscovery;
 use Digitalku\Core\Modules\ModuleManager;
+use Illuminate\Contracts\Auth\Access\Authorizable;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class CoreServiceProvider extends ServiceProvider
@@ -13,6 +22,11 @@ class CoreServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/dk.php', 'dk');
+        // After every provider registered (spatie merges its config in register()).
+        $this->app->booting(fn () => $this->configurePermissionTables());
+
+        $this->app->singleton(PermissionRegistry::class, fn () => tap(new PermissionRegistry, CorePermissions::register(...)));
+        $this->app->singleton(MenuRegistry::class, fn () => tap(new MenuRegistry, CoreMenu::register(...)));
 
         $this->app->singleton(ModuleDiscovery::class, fn ($app) => new ModuleDiscovery(
             vendorPath: $app->basePath('vendor'),
@@ -36,6 +50,12 @@ class CoreServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'dk');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
+        // Super Admin bypasses every permission check.
+        Gate::before(fn ($user) => $user instanceof Authorizable && method_exists($user, 'hasRole')
+            && $user->hasRole(PermissionRegistry::SUPER_ADMIN) ? true : null);
+
+        Event::listen(ModuleEnabled::class, SyncPermissionsOnModuleEnabled::class);
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/dk.php' => config_path('dk.php'),
@@ -43,6 +63,7 @@ class CoreServiceProvider extends ServiceProvider
 
             $this->commands([
                 Console\AboutCommand::class,
+                Console\SyncPermissionsCommand::class,
                 Console\Modules\ListCommand::class,
                 Console\Modules\EnableCommand::class,
                 Console\Modules\DisableCommand::class,
@@ -56,5 +77,26 @@ class CoreServiceProvider extends ServiceProvider
                 key: 'dk-modules',
             );
         }
+    }
+
+    /**
+     * Use dk_-prefixed tables for spatie/laravel-permission unless the app
+     * published its own configuration with custom table names.
+     */
+    private function configurePermissionTables(): void
+    {
+        $config = $this->app['config'];
+
+        if (! in_array($config->get('permission.table_names.roles'), [null, 'roles'], true)) {
+            return;
+        }
+
+        $config->set('permission.table_names', [
+            'roles' => 'dk_roles',
+            'permissions' => 'dk_permissions',
+            'model_has_permissions' => 'dk_model_has_permissions',
+            'model_has_roles' => 'dk_model_has_roles',
+            'role_has_permissions' => 'dk_role_has_permissions',
+        ]);
     }
 }

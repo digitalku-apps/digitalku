@@ -6,6 +6,8 @@ namespace Digitalku\Core\Modules;
 
 use Composer\Semver\Semver;
 use Digitalku\Core\Digitalku;
+use Digitalku\Core\Modules\Events\ModuleDisabled;
+use Digitalku\Core\Modules\Events\ModuleEnabled;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
@@ -137,6 +139,12 @@ class ModuleManager
         }
 
         $this->writeState($module, true);
+
+        if ($module->provider !== null && class_exists($module->provider)) {
+            $this->app->register($module->provider);
+        }
+
+        $this->app['events']->dispatch(new ModuleEnabled($module));
     }
 
     /**
@@ -152,6 +160,8 @@ class ModuleManager
         }
 
         $this->writeState($module, false);
+
+        $this->app['events']->dispatch(new ModuleDisabled($module));
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Digitalku\Core\Tests;
 
 use Digitalku\Core\CoreServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Spatie\Permission\PermissionServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
@@ -25,7 +26,10 @@ abstract class TestCase extends Orchestra
 
     protected function getPackageProviders($app): array
     {
-        return [CoreServiceProvider::class];
+        return [
+            PermissionServiceProvider::class,
+            CoreServiceProvider::class,
+        ];
     }
 
     /**
@@ -38,6 +42,12 @@ abstract class TestCase extends Orchestra
 
         $app['config']->set('dk.modules.paths', [__DIR__.'/Fixtures/Modules/*']);
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
+        $app['config']->set('auth.providers.users.model', Fixtures\User::class);
+    }
+
+    protected function defineDatabaseMigrations(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/Fixtures/database/migrations');
     }
 
     protected function clearModuleCache(): void

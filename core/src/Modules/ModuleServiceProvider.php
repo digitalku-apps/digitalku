@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Modules;
 
+use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Menu\MenuRegistry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
@@ -18,8 +20,9 @@ use ReflectionClass;
  *   lang/                        → __('{name}::...')
  *   routes/web.php, admin.php, api.php
  *
- * Registry hooks (menus, permissions, settings, widgets, installer steps)
- * are added to this class as the corresponding core registries land.
+ * Override the registry hooks to contribute to core:
+ *   permissions(PermissionRegistry)  roles, permissions, default grants
+ *   menus(MenuRegistry)              admin sidebar items
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -50,7 +53,14 @@ abstract class ModuleServiceProvider extends ServiceProvider
         }
 
         $this->bootRoutes();
+
+        $this->permissions($this->app->make(PermissionRegistry::class));
+        $this->menus($this->app->make(MenuRegistry::class));
     }
+
+    public function permissions(PermissionRegistry $permissions): void {}
+
+    public function menus(MenuRegistry $menu): void {}
 
     protected function bootRoutes(): void
     {
