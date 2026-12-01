@@ -14,5 +14,7 @@ final readonly class Banner
         public string $type = 'info',
         public ?string $actionLabel = null,
         public ?string $actionUrl = null,
+        /** POST endpoint that hides the banner for the current session. */
+        public ?string $dismissUrl = null,
     ) {}
 }

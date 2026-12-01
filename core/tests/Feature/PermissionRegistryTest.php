@@ -13,7 +13,7 @@ function registry(): PermissionRegistry
     return app(PermissionRegistry::class);
 }
 
-function makeUser(string ...$roles): User
+function userWithRoles(string ...$roles): User
 {
     $user = User::create(['name' => 'Test', 'email' => uniqid().'@example.test', 'password' => 'secret']);
     $user->assignRole($roles);
@@ -68,8 +68,8 @@ it('prunes permissions that are no longer registered', function () {
 
 it('lets super admins pass every gate check', function () {
     registry()->sync();
-    $super = makeUser('super-admin');
-    $user = makeUser('user');
+    $super = userWithRoles('super-admin');
+    $user = userWithRoles('user');
 
     expect($super->can('core.modules.manage'))->toBeTrue()
         ->and($super->can('anything.at.all'))->toBeTrue()

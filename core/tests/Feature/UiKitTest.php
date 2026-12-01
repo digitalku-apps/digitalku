@@ -43,7 +43,7 @@ it('renders a drawer bound to its name', function () {
 });
 
 it('renders the admin dashboard with menu, credit and direction', function () {
-    $this->get('/admin')
+    $this->actingAs(makeUser())->get('/admin')
         ->assertOk()
         ->assertSee('dir="ltr"', false)
         ->assertSee('Powered by', false)
@@ -54,7 +54,7 @@ it('renders the admin dashboard with menu, credit and direction', function () {
 it('renders right-to-left for Arabic', function () {
     app()->setLocale('ar');
 
-    $this->get('/admin')->assertOk()->assertSee('dir="rtl"', false);
+    $this->actingAs(makeUser())->get('/admin')->assertOk()->assertSee('dir="rtl"', false);
 });
 
 it('shows system banners in priority order', function () {
@@ -63,7 +63,7 @@ it('shows system banners in priority order', function () {
         ->add('impersonate', fn () => new Banner('Anda masuk sebagai Budi', 'danger', 'Kembali', '/back'), 10)
         ->add('hidden', fn () => null);
 
-    $this->get('/admin')->assertOk()->assertSeeInOrder(['Anda masuk sebagai Budi', 'Mode demo aktif']);
+    $this->actingAs(makeUser())->get('/admin')->assertOk()->assertSeeInOrder(['Anda masuk sebagai Budi', 'Mode demo aktif']);
 });
 
 it('compiles the component showcase', function () {
@@ -71,5 +71,5 @@ it('compiles the component showcase', function () {
 });
 
 it('does not expose the component showcase outside local', function () {
-    $this->get('/admin/dev/ui')->assertNotFound();
+    $this->actingAs(makeUser())->get('/admin/dev/ui')->assertNotFound();
 });

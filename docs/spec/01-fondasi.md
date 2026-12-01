@@ -19,7 +19,7 @@ PHP 8.4 dipilih karena `spatie/laravel-activitylog` 5.x dan `spatie/laravel-tran
 | Paket | Fungsi |
 |---|---|
 | `laravel/framework` ^13 | Framework |
-| `laravel/fortify` | Login, 2FA TOTP, recovery code |
+| `pragmarx/google2fa`, `bacon/bacon-qr-code` | 2FA TOTP + QR (login & 2FA ditulis sendiri, tanpa Fortify) |
 | `livewire/livewire` ^4 | UI admin interaktif |
 | `spatie/laravel-permission` ^8 | Role & permission |
 | `spatie/laravel-activitylog` ^5 | Audit log |
@@ -74,7 +74,7 @@ core/
 ├── routes/{web,admin}.php
 ├── src/
 │   ├── CoreServiceProvider.php
-│   ├── Auth/                   ← Fortify, 2FA, banner, wajib-2FA per role
+│   ├── Auth/                   ← login, 2FA, banner, wajib-2FA per role
 │   ├── Access/                 ← role, permission, PermissionRegistry
 │   ├── Users/                  ← manajemen user & profil
 │   ├── Settings/               ← SettingsRegistry, store, cache, enkripsi

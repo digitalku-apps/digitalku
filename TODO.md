@@ -77,18 +77,20 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Route admin dasar + dashboard kosong
 
 ### 1.6 Auth & 2FA ⬅️ **berikutnya** [spec 02]
-- [ ] Kolom user: `username`, email nullable, `two_factor_*`, `is_active`, `locale`, `last_login_*`
-- [ ] Login dengan username (Fortify), rate limit, akun nonaktif ditolak
+- [x] Kolom user: `username`, email nullable, `two_factor_*`, `is_active`, `locale`, `last_login_*`
+- [x] Login dengan username (tanpa Fortify), rate limit, akun nonaktif ditolak
 - [ ] Lupa/reset password (hanya jika ada email + SMTP)
-- [ ] 2FA TOTP (QR + konfirmasi) + 8 recovery code
-- [ ] 2FA email OTP (6 digit, 10 menit, maks 5 salah, jeda kirim ulang)
-- [ ] Wajib 2FA per role (paksa ke halaman setup), banner peringatan
-- [ ] Reset 2FA oleh admin + `dk:2fa:reset`
+- [x] 2FA TOTP (QR + konfirmasi) + 8 recovery code
+- [x] 2FA email OTP (6 digit, 10 menit, maks 5 salah, jeda kirim ulang)
+- [x] Wajib 2FA per role (paksa ke halaman setup), banner peringatan
+- [x] `dk:2fa:reset`
+- [ ] Reset 2FA oleh admin dari UI (konfirmasi password, aturan Super Admin) → bersama 1.8
 - [ ] Sesi `database`, daftar perangkat (`dk_user_devices`), logout perangkat lain, notifikasi perangkat baru
-- [ ] Konfirmasi password untuk aksi sensitif (15 menit)
-- [ ] Aturan password dari settings
-- [ ] Halaman: login, tantangan 2FA, lupa/reset password, setup 2FA, Profil → Keamanan
-- [ ] `dk:user:password`, `dk:user:unlock`
+- [x] Konfirmasi password untuk aksi sensitif (15 menit)
+- [x] Aturan password dari settings
+- [x] Halaman: login, tantangan 2FA, setup 2FA, kode pemulihan, konfirmasi password
+- [ ] Halaman: lupa/reset password, Profil → Keamanan
+- [x] `dk:user:password`, `dk:user:unlock`
 
 ### 1.7 UI kit — data
 - [ ] Table builder (cari, filter + drawer filter, sort, pagination, kolom pilihan, bulk action, state di URL, kartu di HP, scope)

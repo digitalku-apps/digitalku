@@ -38,8 +38,8 @@
                 @if (Route::has('dk.admin.profile'))
                     <x-dk::dropdown.item :href="route('dk.admin.profile')" icon="user">{{ __('dk::ui.profile') }}</x-dk::dropdown.item>
                 @endif
-                @if (Route::has('logout'))
-                    <form method="POST" action="{{ route('logout') }}">
+                @if (Route::has('dk.logout'))
+                    <form method="POST" action="{{ route('dk.logout') }}">
                         @csrf
                         <x-dk::dropdown.item type="submit" icon="log-out" danger>{{ __('dk::ui.logout') }}</x-dk::dropdown.item>
                     </form>

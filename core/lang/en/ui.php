@@ -18,6 +18,7 @@ return [
     'logout' => 'Log out',
     'home' => 'Home',
     'dismiss' => 'Dismiss',
+    'copied' => 'Copied',
     'loading' => 'Loading…',
     'no_data' => 'No data yet',
     'dashboard_welcome' => 'Welcome',

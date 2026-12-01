@@ -12,5 +12,11 @@
         @if ($banner->actionLabel && $banner->actionUrl)
             <a href="{{ $banner->actionUrl }}" class="font-semibold underline underline-offset-2">{{ $banner->actionLabel }}</a>
         @endif
+        @if ($banner->dismissUrl)
+            <form method="POST" action="{{ $banner->dismissUrl }}" class="inline">
+                @csrf
+                <button type="submit" class="opacity-70 hover:opacity-100" aria-label="{{ __('dk::ui.dismiss') }}"><x-dk::icon name="x" class="size-4" /></button>
+            </form>
+        @endif
     </div>
 @endforeach

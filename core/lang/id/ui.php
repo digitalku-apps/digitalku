@@ -18,6 +18,7 @@ return [
     'logout' => 'Keluar',
     'home' => 'Beranda',
     'dismiss' => 'Tutup',
+    'copied' => 'Disalin',
     'loading' => 'Memuat…',
     'no_data' => 'Belum ada data',
     'dashboard_welcome' => 'Selamat datang',

@@ -1,7 +1,9 @@
 # 02 — Auth & 2FA
 
 Status: disepakati · 2026-11-30
-Lokasi: `core/src/Auth/` · Basis: `laravel/fortify`
+Lokasi: `core/src/Auth/` · Basis: implementasi sendiri + `pragmarx/google2fa` + `bacon/bacon-qr-code`
+
+> Revisi 2026-12-01: Fortify tidak dipakai. Email OTP, paksa setup per role, dan rute di dalam paket core lebih sederhana ditulis sendiri. Library TOTP/QR sama dengan yang dipakai Fortify.
 
 ## 1. Login
 - Login dengan **username + password**.
@@ -129,7 +131,7 @@ username + password
 | Login, tantangan 2FA, lupa password, reset password | Layout auth (tanpa sidebar) |
 | Setup 2FA (pilih metode, QR, konfirmasi, recovery code) | Halaman penuh |
 | Profil → Keamanan (password, 2FA, perangkat) | Halaman, aksi edit di drawer kanan |
-| Konfirmasi password | Modal tengah |
+| Konfirmasi password | Halaman auth (modal tengah menyusul) |
 
 ## 8. Perintah CLI
 | Perintah | Fungsi |

@@ -1,0 +1,80 @@
+<?php
+
+return [
+    'login' => [
+        'title' => 'Sign in',
+        'username' => 'Username',
+        'password' => 'Password',
+        'remember' => 'Remember me',
+        'submit' => 'Sign in',
+        'forgot' => 'Forgot password?',
+    ],
+    'logout' => 'Sign out',
+    'failed' => 'Incorrect username or password.',
+    'inactive' => 'This account is disabled. Contact your administrator.',
+    'throttled' => 'Too many attempts. Try again in :seconds seconds.',
+    'password_mismatch' => 'Incorrect password.',
+
+    'confirm' => [
+        'title' => 'Confirm password',
+        'intro' => 'This is a secure area. Enter your password to continue.',
+        'submit' => 'Confirm',
+    ],
+
+    'two_factor' => [
+        'challenge_title' => 'Two-step verification',
+        'challenge_totp' => 'Enter the 6-digit code from your authenticator app.',
+        'challenge_email' => 'We sent a 6-digit code to your email. It is valid for 10 minutes.',
+        'code' => 'Code',
+        'recovery_code' => 'Recovery code',
+        'use_recovery' => 'Use a recovery code',
+        'use_code' => 'Use a verification code',
+        'verify' => 'Verify',
+        'resend' => 'Resend code',
+        'resend_wait' => 'Wait :seconds seconds before requesting a new code.',
+        'email_sent' => 'A new code has been sent.',
+        'invalid' => 'The code is invalid or has expired.',
+        'back_to_login' => 'Back to sign in',
+
+        'setup_title' => 'Turn on two-step verification',
+        'setup_intro' => 'Two-step verification protects your account even if someone learns your password.',
+        'required' => 'Your role requires two-step verification. Finish this setup to continue.',
+        'choose_method' => 'Choose a method',
+        'method_totp' => 'Authenticator app',
+        'method_totp_help' => 'Google Authenticator, Authy, Microsoft Authenticator, etc. Recommended.',
+        'method_email' => 'Code by email',
+        'method_email_help' => 'A code is sent to :email at every sign-in. Less secure if your email is compromised.',
+        'email_unavailable' => 'Codes by email need an email address on your profile and a configured SMTP server.',
+        'recommended' => 'Recommended',
+        'scan' => 'Scan this QR code with your authenticator app, then enter the code it shows.',
+        'manual' => 'Can\'t scan? Enter this key manually:',
+        'send_code' => 'Send a code to :email',
+        'enter_email_code' => 'Enter the code sent to :email.',
+        'confirm' => 'Turn on',
+        'change_method' => 'Change method',
+        'enabled' => 'Two-step verification is on.',
+        'enable' => 'Turn on now',
+        'banner' => 'Two-step verification is off. Your account is easier to break into.',
+
+        'recovery_title' => 'Save your recovery codes',
+        'recovery_intro' => 'Use one of these codes if you lose access to your device or email. Each code works once. They will not be shown again.',
+        'copy' => 'Copy',
+        'download' => 'Download',
+        'saved' => 'I have saved them',
+    ],
+
+    'otp_mail' => [
+        'subject' => ':app verification code',
+        'intro' => 'Use this code to finish signing in:',
+        'expires' => 'The code is valid for :minutes minutes.',
+        'ignore' => 'If you are not signing in, ignore this email and change your password right away.',
+    ],
+
+    'cli' => [
+        'not_found' => 'User ":username" not found.',
+        '2fa_reset' => 'Two-step verification turned off for ":username".',
+        'new_password' => 'New password',
+        'password_set' => 'Password for ":username" updated.',
+        'unlocked' => 'Login lockout for ":username" cleared.',
+    ],
+];

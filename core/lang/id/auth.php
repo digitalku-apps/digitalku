@@ -1,0 +1,80 @@
+<?php
+
+return [
+    'login' => [
+        'title' => 'Masuk',
+        'username' => 'Username',
+        'password' => 'Password',
+        'remember' => 'Ingat saya',
+        'submit' => 'Masuk',
+        'forgot' => 'Lupa password?',
+    ],
+    'logout' => 'Keluar',
+    'failed' => 'Username atau password salah.',
+    'inactive' => 'Akun ini dinonaktifkan. Hubungi admin.',
+    'throttled' => 'Terlalu banyak percobaan. Coba lagi dalam :seconds detik.',
+    'password_mismatch' => 'Password salah.',
+
+    'confirm' => [
+        'title' => 'Konfirmasi password',
+        'intro' => 'Ini area sensitif. Masukkan password Anda untuk melanjutkan.',
+        'submit' => 'Konfirmasi',
+    ],
+
+    'two_factor' => [
+        'challenge_title' => 'Verifikasi dua langkah',
+        'challenge_totp' => 'Masukkan 6 digit kode dari aplikasi authenticator Anda.',
+        'challenge_email' => 'Kami mengirim 6 digit kode ke email Anda. Kode berlaku 10 menit.',
+        'code' => 'Kode',
+        'recovery_code' => 'Kode pemulihan',
+        'use_recovery' => 'Pakai kode pemulihan',
+        'use_code' => 'Pakai kode verifikasi',
+        'verify' => 'Verifikasi',
+        'resend' => 'Kirim ulang kode',
+        'resend_wait' => 'Tunggu :seconds detik sebelum meminta kode baru.',
+        'email_sent' => 'Kode baru sudah dikirim.',
+        'invalid' => 'Kode tidak valid atau kedaluwarsa.',
+        'back_to_login' => 'Kembali ke halaman masuk',
+
+        'setup_title' => 'Aktifkan verifikasi dua langkah',
+        'setup_intro' => 'Verifikasi dua langkah melindungi akun Anda walaupun password diketahui orang lain.',
+        'required' => 'Peran Anda mewajibkan verifikasi dua langkah. Selesaikan pengaturan ini untuk melanjutkan.',
+        'choose_method' => 'Pilih metode',
+        'method_totp' => 'Aplikasi authenticator',
+        'method_totp_help' => 'Google Authenticator, Authy, Microsoft Authenticator, dll. Direkomendasikan.',
+        'method_email' => 'Kode lewat email',
+        'method_email_help' => 'Kode dikirim ke :email setiap masuk. Kurang aman bila email Anda diretas.',
+        'email_unavailable' => 'Kode lewat email butuh alamat email di profil dan SMTP yang sudah diatur.',
+        'recommended' => 'Rekomendasi',
+        'scan' => 'Pindai QR code ini dengan aplikasi authenticator, lalu masukkan kode yang muncul.',
+        'manual' => 'Tidak bisa memindai? Masukkan kunci ini secara manual:',
+        'send_code' => 'Kirim kode ke :email',
+        'enter_email_code' => 'Masukkan kode yang dikirim ke :email.',
+        'confirm' => 'Aktifkan',
+        'change_method' => 'Ganti metode',
+        'enabled' => 'Verifikasi dua langkah aktif.',
+        'enable' => 'Aktifkan sekarang',
+        'banner' => 'Verifikasi dua langkah belum aktif. Akun Anda lebih mudah dibobol.',
+
+        'recovery_title' => 'Simpan kode pemulihan',
+        'recovery_intro' => 'Pakai salah satu kode ini jika Anda kehilangan akses ke perangkat atau email. Setiap kode hanya bisa dipakai sekali. Kode ini tidak akan ditampilkan lagi.',
+        'copy' => 'Salin',
+        'download' => 'Unduh',
+        'saved' => 'Sudah saya simpan',
+    ],
+
+    'otp_mail' => [
+        'subject' => 'Kode verifikasi :app',
+        'intro' => 'Gunakan kode berikut untuk menyelesaikan proses masuk:',
+        'expires' => 'Kode berlaku :minutes menit.',
+        'ignore' => 'Jika Anda tidak sedang masuk, abaikan email ini dan segera ganti password Anda.',
+    ],
+
+    'cli' => [
+        'not_found' => 'User ":username" tidak ditemukan.',
+        '2fa_reset' => 'Verifikasi dua langkah untuk ":username" dinonaktifkan.',
+        'new_password' => 'Password baru',
+        'password_set' => 'Password ":username" diperbarui.',
+        'unlocked' => 'Kunci login ":username" dibuka.',
+    ],
+];
