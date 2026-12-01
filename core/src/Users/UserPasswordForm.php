@@ -12,10 +12,12 @@ use Digitalku\Core\UI\Form\Field;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 
 /** Admin sets a new password for another user. */
 class UserPasswordForm extends DrawerForm
 {
+    #[Locked]
     public string $userName = '';
 
     protected function drawerName(): string

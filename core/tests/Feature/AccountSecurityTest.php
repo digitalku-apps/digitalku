@@ -84,7 +84,7 @@ it('parses user agents and subnets', function () {
 
 it('protects the security page with password confirmation', function () {
     $this->actingAs(makeUser())->get(route('dk.admin.profile.security'))->assertRedirect(route('dk.password.confirm'));
-    $this->get('/admin/profile')->assertRedirect('/admin/profile/security');
+    $this->get('/admin/profile')->assertOk()->assertSee(__('dk::users.profile.personal'));
 });
 
 it('shows the security page', function () {

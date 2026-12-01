@@ -101,12 +101,13 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Command palette Ctrl/Cmd+K + `CommandRegistry`, daftar shortcut (`/`, `?`, Ctrl/Cmd+S)
 - [x] Dashboard widget registry
 
-### 1.8 Manajemen user ⬅️ **berikutnya**
+### 1.8 Manajemen user
 - [x] Daftar user (table builder), buat/edit di drawer, aktif/nonaktif, reset password, reset 2FA, hapus
 - [x] Beri role + scope (aturan: Super Admin hanya oleh Super Admin, Super Admin aktif terakhir dilindungi)
-- [ ] Profil: data diri, foto, keamanan, preferensi, token API (setelah module-api)
+- [x] Profil: data diri, foto, keamanan, preferensi (zona waktu, format tanggal, mode tampilan, kepadatan, bahasa)
+- [ ] Token API di profil (setelah module-api)
 
-### 1.9 Audit log [spec 09 §2]
+### 1.9 Audit log [spec 09 §2] ⬅️ **berikutnya**
 - [ ] `spatie/laravel-activitylog`, trait `Auditable`, kejadian sistem (login, 2FA, settings, role, modul, impersonate)
 - [ ] Samarkan nilai sensitif
 - [ ] Halaman audit (filter, diff di drawer, export)

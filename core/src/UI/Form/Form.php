@@ -7,6 +7,7 @@ namespace Digitalku\Core\UI\Form;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -25,6 +26,8 @@ abstract class Form extends Component
     /** @var array<string, mixed> temporary uploads per field */
     public array $uploads = [];
 
+    /** Set only on the server (mount/open); the browser cannot change it. */
+    #[Locked]
     public string|int|null $recordId = null;
 
     /** @return list<Node> */

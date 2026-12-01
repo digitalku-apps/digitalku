@@ -39,6 +39,16 @@ return [
         'logout_sessions' => 'Keluarkan dari semua perangkat',
         'saved' => 'Password diperbarui.',
     ],
+    'profile' => [
+        'personal' => 'Data diri',
+        'username_help' => 'Username hanya bisa diubah admin.',
+        'photo' => 'Foto profil',
+        'photo_help' => 'JPG, PNG atau WebP, maks. 1 MB.',
+        'remove_photo' => 'Hapus foto',
+        'preferences' => 'Preferensi',
+        'system_default' => 'Default sistem (:value)',
+        'manage_security' => 'Kelola keamanan',
+    ],
     'messages' => [
         'activated' => ':count pengguna diaktifkan.',
         'deactivated' => ':count pengguna dinonaktifkan.',

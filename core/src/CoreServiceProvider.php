@@ -91,6 +91,7 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-users-table', Users\UsersTable::class);
         Livewire::component('dk-user-form', Users\UserForm::class);
         Livewire::component('dk-user-password-form', Users\UserPasswordForm::class);
+        Livewire::component('dk-profile-form', Users\ProfileForm::class);
 
         if ($this->app->environment('local', 'testing')) {
             Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);

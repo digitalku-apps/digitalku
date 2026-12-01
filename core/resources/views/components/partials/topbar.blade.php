@@ -27,7 +27,7 @@
             <x-dk::dropdown width="w-56">
                 <x-slot:trigger>
                     <button type="button" class="ms-1 flex items-center gap-2 rounded-md p-1 hover:bg-gray-100 dark:hover:bg-gray-800">
-                        <x-dk::avatar :name="$user->name ?? ''" size="sm" />
+                        <x-dk::avatar :name="$user->name ?? ''" :src="\Digitalku\Core\Users\Avatar::url($user)" size="sm" />
                         <span class="hidden max-w-32 truncate text-sm font-medium md:block">{{ $user->name ?? '' }}</span>
                     </button>
                 </x-slot:trigger>

@@ -39,6 +39,16 @@ return [
         'logout_sessions' => 'Sign out of all devices',
         'saved' => 'Password updated.',
     ],
+    'profile' => [
+        'personal' => 'Personal details',
+        'username_help' => 'Only an admin can change the username.',
+        'photo' => 'Profile photo',
+        'photo_help' => 'JPG, PNG or WebP, max 1 MB.',
+        'remove_photo' => 'Remove photo',
+        'preferences' => 'Preferences',
+        'system_default' => 'System default (:value)',
+        'manage_security' => 'Manage security',
+    ],
     'messages' => [
         'activated' => ':count user(s) activated.',
         'deactivated' => ':count user(s) deactivated.',
