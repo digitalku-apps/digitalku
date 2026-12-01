@@ -137,6 +137,10 @@
 }
 
 @layer components {
+    .dk-highlight {
+        @apply rounded-md ring-2 ring-primary-400 ring-offset-4 transition-shadow dark:ring-offset-gray-950;
+    }
+
     .dk-card {
         @apply rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900;
     }

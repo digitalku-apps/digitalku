@@ -1,5 +1,5 @@
 @props(['label' => null, 'for' => null, 'help' => null, 'error' => null, 'required' => false])
-<div {{ $attributes }}>
+<div {{ $attributes->merge(['data-dk-field' => true]) }}>
     @if ($label)
         <label @if ($for) for="{{ $for }}" @endif class="dk-label">
             {{ $label }}@if ($required)<span class="text-danger-500"> *</span>@endif

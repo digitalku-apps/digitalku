@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Settings;
 
+use Digitalku\Core\Settings\Actions\SendTestEmail;
 use Digitalku\Core\Settings\Fields\Options;
 
 /**
@@ -96,6 +97,7 @@ final class CoreSettings
                 $c->text('username')->label($t('email.smtp.username'))->rules('nullable|string|max:255');
                 $c->secret('password')->label($t('email.smtp.password'))->rules('nullable|string|max:255');
                 $c->keywords(['smtp', 'mail', 'surel']);
+                $c->action('test', $t('email.smtp.test'), SendTestEmail::class);
             })
             ->card('sender', $t('email.sender.label'), function (Card $c) use ($t) {
                 $c->text('from_name')->label($t('email.sender.from_name'))->rules('nullable|string|max:150');

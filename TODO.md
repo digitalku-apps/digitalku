@@ -56,7 +56,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Kategori core + label id/en, helper `setting()` / `preference()`, perintah `dk:settings:*`
 - [x] Terapkan settings ke config Laravel (SMTP & pengirim → `mail` saat mailer dibuat; bahasa default → middleware 1.10; zona waktu dipakai per tampilan, `app.timezone` tetap)
 - [x] Riwayat perubahan ke audit log (secret disamarkan)
-- [ ] Halaman Settings (sidebar kategori, card, simpan per card, cari `/`, export/import) ⬅️ **berikutnya**
+- [x] Halaman Settings (sidebar kategori, card, simpan per card, cari `/`, export/import, reset per card, aksi card "Kirim email tes")
 - [ ] Halaman Profil → Preferensi — setelah UI kit
 
 ### 1.5 UI kit — fondasi [spec 08, spec 05 §6]

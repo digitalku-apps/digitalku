@@ -10,6 +10,7 @@ Route::get('/', DashboardController::class)->name('dashboard');
 Route::view('users', 'dk::admin.users.index')->middleware('can:core.users.view')->name('users.index');
 Route::view('audit', 'dk::admin.audit.index')->middleware('can:core.audit.view')->name('audit.index');
 Route::view('translations', 'dk::admin.translations.index')->middleware('can:core.translations.view')->name('translations.index');
+Route::view('settings', 'dk::admin.settings.index')->name('settings');
 Route::view('notifications', 'dk::admin.notifications.index')->name('notifications.index');
 Route::view('mail-log', 'dk::admin.mail-log.index')->middleware('can:core.settings.email')->name('mail-log.index');
 Route::get('command-palette', CommandPaletteController::class)->middleware('throttle:120,1')->name('command-palette');

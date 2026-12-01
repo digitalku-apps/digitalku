@@ -124,6 +124,8 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-notifications-table', Notifications\NotificationsTable::class);
         Livewire::component('dk-notification-preferences', Notifications\NotificationPreferences::class);
         Livewire::component('dk-mail-log-table', Notifications\MailLogTable::class);
+        Livewire::component('dk-settings-page', Settings\Page\SettingsPage::class);
+        Livewire::component('dk-settings-card', Settings\Page\SettingsCard::class);
 
         if ($this->app->environment('local', 'testing')) {
             Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);
