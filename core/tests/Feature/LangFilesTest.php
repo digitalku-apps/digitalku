@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Arr;
+use Illuminate\Translation\FileLoader;
 
 /** Keys of core language files must match across languages (spec 06 §7). */
 function langKeys(string $locale, string $file): array
@@ -44,3 +45,38 @@ it('keeps placeholders in translations', function (string $locale) {
         }
     }
 })->with(['en', 'ar']);
+
+it('translates every Laravel message with the same placeholders', function (string $locale) {
+    $framework = dirname((new ReflectionClass(FileLoader::class))->getFileName()).'/lang/en';
+    foreach (['validation', 'auth', 'pagination', 'passwords'] as $file) {
+        $en = Arr::dot(require "{$framework}/{$file}.php");
+        $ours = Arr::dot(require dirname(__DIR__, 2)."/lang/laravel/{$locale}/{$file}.php");
+        $en = array_filter($en, 'is_string');
+        unset($en['custom.attribute-name.rule-name']);
+        expect(array_values(array_diff(array_keys($en), array_keys($ours))))->toBe([], "{$locale}/{$file} is missing keys");
+        foreach ($en as $key => $text) {
+            preg_match_all('/:[a-z_]+/', (string) $text, $a);
+            preg_match_all('/:[a-z_]+/', (string) ($ours[$key] ?? ''), $b);
+            expect(array_unique($b[0]))->toEqualCanonicalizing(array_unique($a[0]), "{$locale}/{$file}.{$key}");
+        }
+    }
+})->with(['id', 'ar']);
+
+it('shows validation messages in the user language and lets the app override them', function () {
+    expect(__('validation.required', ['attribute' => 'Email'], 'id'))->toBe('Email wajib diisi.')
+        ->and(__('validation.required', ['attribute' => 'Email'], 'en'))->toBe('The Email field is required.')
+        ->and(__('auth.failed', [], 'ar'))->toBe('بيانات الدخول غير صحيحة.');
+
+    $dir = lang_path('id');
+    File::ensureDirectoryExists($dir);
+    File::put("{$dir}/validation.php", "<?php return ['required' => ':attribute harus ada (app).'];");
+    app()->forgetInstance('translation.loader');
+    app()->forgetInstance('translator');
+
+    try {
+        expect(__('validation.required', ['attribute' => 'Email'], 'id'))->toBe('Email harus ada (app).')
+            ->and(__('validation.email', ['attribute' => 'Email'], 'id'))->toBe('Email harus alamat email yang valid.');
+    } finally {
+        File::delete("{$dir}/validation.php");
+    }
+});

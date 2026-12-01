@@ -74,7 +74,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->resolving('mail.manager', fn () => Notifications\MailSettings::apply($this->app['config']));
         $this->app->singleton(Localization\TranslationOverrides::class);
         $this->app->singleton(Localization\TranslationCatalog::class);
-        $this->app->extend('translation.loader', fn ($loader, $app) => new Localization\DatabaseLoader($loader, $app->make(Localization\TranslationOverrides::class)));
+        $this->app->extend('translation.loader', fn ($loader, $app) => new Localization\DatabaseLoader(Localization\LaravelTranslations::apply($loader, $app['files']), $app->make(Localization\TranslationOverrides::class)));
         $this->app->singleton(Preferences::class);
         $this->app->singleton(SettingsTransfer::class);
         $this->app->singleton(BrandStyles::class);
