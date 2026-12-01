@@ -114,7 +114,13 @@ class CoreServiceProvider extends ServiceProvider
 
         // CLI uses the default language (spec 06 §2); tests keep their own locale.
         if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
-            $this->app->booted(fn () => Localization\Locales::apply(Localization\Locales::default()));
+            $this->app->booted(function () {
+                try {
+                    Localization\Locales::apply(Localization\Locales::default());
+                } catch (\Throwable) {
+                    // not installed / no app key yet (installer, static analysis): keep config locale
+                }
+            });
         }
 
         if ($this->app->runningInConsole()) {

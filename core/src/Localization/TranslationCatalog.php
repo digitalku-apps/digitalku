@@ -114,11 +114,11 @@ class TranslationCatalog
     {
         $have = $this->effective($locale);
 
-        return array_values(array_keys(array_filter(
+        return array_keys(array_filter(
             $this->effective($reference),
             fn ($value, $key) => $value !== '' && ($have[$key] ?? '') === '',
             ARRAY_FILTER_USE_BOTH,
-        )));
+        ));
     }
 
     /**
