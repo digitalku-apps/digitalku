@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Http\Controllers\Profile;
 
+use Digitalku\Core\Audit\Audit;
 use Digitalku\Core\Auth\Devices;
 use Digitalku\Core\Auth\PasswordRules;
 use Digitalku\Core\Auth\TwoFactor\RecoveryCodes;
@@ -43,6 +44,7 @@ class SecurityController
         $user->forceFill(['password' => (string) $request->input('password')])->save();
         $devices->logoutOthers($user, $request->session()->getId());
         $request->session()->regenerate();
+        Audit::record('auth.password_changed', subject: $user);
 
         return back()->with('status', __('dk::auth.profile.password_updated'));
     }

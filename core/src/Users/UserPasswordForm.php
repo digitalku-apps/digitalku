@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Users;
 
+use Digitalku\Core\Audit\Audit;
 use Digitalku\Core\Auth\Devices;
 use Digitalku\Core\Auth\PasswordRules;
 use Digitalku\Core\Auth\Users;
@@ -67,6 +68,8 @@ class UserPasswordForm extends DrawerForm
         $user = $this->target($this->recordId);
 
         $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
+
+        Audit::record('user.password_set', subject: $user);
 
         if ($data['logout_sessions'] ?? false) {
             app(Devices::class)->logoutOthers($user, null);

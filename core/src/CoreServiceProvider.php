@@ -30,12 +30,15 @@ use Digitalku\Core\UI\Commands\CoreCommands;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Spatie\Activitylog\Actions\LogActivityAction;
+use Spatie\Activitylog\Models\Activity;
 
 class CoreServiceProvider extends ServiceProvider
 {
@@ -43,7 +46,10 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/dk.php', 'dk');
         // After every provider registered (spatie merges its config in register()).
-        $this->app->booting(fn () => $this->configurePermissionTables());
+        $this->app->booting(function () {
+            $this->configurePermissionTables();
+            $this->configureAuditLog();
+        });
 
         $this->app->singleton(PermissionRegistry::class, fn () => tap(new PermissionRegistry, CorePermissions::register(...)));
         $this->app->singleton(Access\Scopes\ScopeRegistry::class);
@@ -87,11 +93,15 @@ class CoreServiceProvider extends ServiceProvider
             && $user->hasRole(PermissionRegistry::SUPER_ADMIN) ? true : null);
 
         Event::listen(ModuleEnabled::class, SyncPermissionsOnModuleEnabled::class);
+        Event::subscribe(Audit\AuditSubscriber::class);
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:audit:prune')->dailyAt('02:15'));
 
         Livewire::component('dk-users-table', Users\UsersTable::class);
         Livewire::component('dk-user-form', Users\UserForm::class);
         Livewire::component('dk-user-password-form', Users\UserPasswordForm::class);
         Livewire::component('dk-profile-form', Users\ProfileForm::class);
+        Livewire::component('dk-audit-table', Audit\AuditTable::class);
+        Livewire::component('dk-audit-detail', Audit\AuditDetail::class);
 
         if ($this->app->environment('local', 'testing')) {
             Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);
@@ -105,6 +115,7 @@ class CoreServiceProvider extends ServiceProvider
 
             $this->commands([
                 Console\AboutCommand::class,
+                Console\Audit\PruneCommand::class,
                 Console\SyncPermissionsCommand::class,
                 Console\Settings\GetCommand::class,
                 Console\Settings\SetCommand::class,
@@ -161,6 +172,22 @@ class CoreServiceProvider extends ServiceProvider
      * Use dk_-prefixed tables for spatie/laravel-permission unless the app
      * published its own configuration with custom table names.
      */
+    /** spatie/laravel-activitylog → dk_audit_log with masking and request context. */
+    private function configureAuditLog(): void
+    {
+        $config = $this->app['config'];
+
+        if (in_array($config->get('activitylog.activity_model'), [null, Activity::class], true)) {
+            $config->set('activitylog.activity_model', Audit\AuditEntry::class);
+        }
+        if (in_array($config->get('activitylog.actions.log_activity'), [null, LogActivityAction::class], true)) {
+            $config->set('activitylog.actions.log_activity', Audit\AuditLogAction::class);
+        }
+        if ($config->get('activitylog.default_log_name') === 'default') {
+            $config->set('activitylog.default_log_name', 'core');
+        }
+    }
+
     private function configurePermissionTables(): void
     {
         $config = $this->app['config'];

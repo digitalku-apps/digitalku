@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Settings;
 
+use Digitalku\Core\Audit\Audit;
+use Digitalku\Core\Audit\Sensitive;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionResolverInterface;
@@ -79,6 +81,7 @@ class SettingsStore
     {
         $field = $this->registry->field($key);
         $encrypted = $field?->isSecret() ?? false;
+        $old = $this->get($key);
         $json = (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $this->query()->updateOrInsert(['key' => $key], [
@@ -90,6 +93,11 @@ class SettingsStore
         ]);
 
         $this->flush();
+
+        if ($old !== $value) {
+            $mask = fn (mixed $v) => $encrypted && $v !== null && $v !== '' ? Sensitive::MASK : $v;
+            Audit::record('settings.updated', properties: ['key' => $key], changes: ['old' => [$key => $mask($old)], 'attributes' => [$key => $mask($value)]]);
+        }
     }
 
     /** @param array<string, mixed> $values */

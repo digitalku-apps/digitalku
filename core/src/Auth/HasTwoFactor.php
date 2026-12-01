@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\Auth;
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Audit\Audit;
 use Illuminate\Support\Carbon;
 
 /**
@@ -71,6 +72,8 @@ trait HasTwoFactor
             'two_factor_recovery_codes' => $recoveryCodes,
             'two_factor_confirmed_at' => now(),
         ])->save();
+
+        Audit::record('auth.2fa_enabled', subject: $this, properties: ['method' => $method]);
     }
 
     public function resetTwoFactor(): void
@@ -81,5 +84,7 @@ trait HasTwoFactor
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ])->save();
+
+        Audit::record('auth.2fa_reset', subject: $this);
     }
 }

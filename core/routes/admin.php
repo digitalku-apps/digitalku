@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::view('users', 'dk::admin.users.index')->middleware('can:core.users.view')->name('users.index');
+Route::view('audit', 'dk::admin.audit.index')->middleware('can:core.audit.view')->name('audit.index');
 Route::get('command-palette', CommandPaletteController::class)->middleware('throttle:120,1')->name('command-palette');
 
 Route::view('profile', 'dk::admin.profile.index')->name('profile');

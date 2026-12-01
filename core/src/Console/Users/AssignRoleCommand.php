@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Console\Users;
 
+use Digitalku\Core\Audit\Audit;
 use Illuminate\Console\Command;
 use Spatie\Permission\Models\Role;
 
@@ -31,6 +32,7 @@ class AssignRoleCommand extends Command
         }
 
         $user->assignRole($role);
+        Audit::record('access.role_assigned', subject: $user, properties: ['role' => $role->name, 'via' => 'cli']);
         $this->components->info(__('dk::access.cli.role_assigned', ['role' => $role->name, 'username' => $user->getAttribute('username')]));
 
         return self::SUCCESS;

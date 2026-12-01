@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Digitalku\Core\Access\HasAccess;
+use Digitalku\Core\Audit\Auditable;
 use Digitalku\Core\Auth\HasTwoFactor;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -17,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasAccess, HasFactory, HasTwoFactor, Notifiable;
+    use Auditable, HasAccess, HasFactory, HasTwoFactor, Notifiable;
 
     /**
      * Get the attributes that should be cast.

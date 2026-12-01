@@ -65,4 +65,19 @@ return [
         'paths' => [],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Audit log
+    |--------------------------------------------------------------------------
+    |
+    | Extra key fragments whose values are never written to the audit log
+    | (password, secret, token, recovery_codes, api_key, private_key are
+    | always masked). Retention: Settings → System → Data retention.
+    |
+    */
+
+    'audit' => [
+        'sensitive' => [],
+    ],
+
 ];

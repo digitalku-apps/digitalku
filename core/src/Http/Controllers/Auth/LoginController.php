@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Http\Controllers\Auth;
 
+use Digitalku\Core\Audit\Audit;
 use Digitalku\Core\Auth\Authenticator;
 use Digitalku\Core\Auth\LoginThrottle;
 use Digitalku\Core\Auth\TwoFactor\EmailOtp;
@@ -38,11 +39,13 @@ class LoginController
 
         if ($user === null) {
             $throttle->hit($data['username'], $ip);
+            Audit::record('auth.failed', properties: ['username' => mb_substr((string) $data['username'], 0, 100)]);
 
             throw ValidationException::withMessages(['username' => __('dk::auth.failed')]);
         }
 
         if (method_exists($user, 'isActive') && ! $user->isActive()) {
+            Audit::record('auth.inactive', subject: $user, causer: $user);
             throw ValidationException::withMessages(['username' => __('dk::auth.inactive')]);
         }
 

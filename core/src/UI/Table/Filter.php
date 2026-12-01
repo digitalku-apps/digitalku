@@ -47,6 +47,15 @@ class Filter
         return new static($name, 'text');
     }
 
+    /**
+     * Date picker. Default: same day. Date ranges are two filters with their own
+     * query, e.g. Filter::date('from')->query(fn ($q, $v) => $q->whereDate('created_at', '>=', $v)).
+     */
+    public static function date(string $name): static
+    {
+        return new static($name, 'date');
+    }
+
     /** @param  string|array<array-key, string>  $label */
     public function label(string|array $label): static
     {
@@ -63,7 +72,7 @@ class Filter
         return $this;
     }
 
-    /** @param  Closure(Builder<Model> $query, string $value): mixed  $query */
+    /** @param  Closure(Builder<covariant Model> $query, string $value): mixed  $query */
     public function query(Closure $query): static
     {
         $this->query = $query;
@@ -109,10 +118,14 @@ class Filter
     /** Human label of the active value (for chips). */
     public function valueLabel(string $value): string
     {
-        return $this->type === 'text' ? $value : ($this->getOptions()[$value] ?? $value);
+        return match ($this->type) {
+            'text' => $value,
+            'date' => strtotime($value) !== false ? date((string) preference('general.regional.date_format', null, 'd/m/Y'), (int) strtotime($value)) : $value,
+            default => $this->getOptions()[$value] ?? $value,
+        };
     }
 
-    /** @param  Builder<Model>  $query */
+    /** @param  Builder<covariant Model>  $query */
     public function apply(Builder $query, string $value): void
     {
         if ($this->query !== null) {
@@ -125,6 +138,7 @@ class Filter
             match ($this->type) {
                 'toggle' => $q->where($column, $value === '1'),
                 'text' => $q->whereLike($column, '%'.$value.'%'),
+                'date' => $q->whereDate($column, $value),
                 default => $q->where($column, $value),
             };
         };

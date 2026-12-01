@@ -21,6 +21,8 @@
         @foreach ($quickFilters as $filter)
             @if ($filter->type === 'text')
                 <input type="text" wire:model.live.debounce.400ms="filters.{{ $filter->key() }}" placeholder="{{ $filter->getLabel() }}" class="dk-input w-auto">
+            @elseif ($filter->type === 'date')
+                <input type="date" wire:model.live="filters.{{ $filter->key() }}" aria-label="{{ $filter->getLabel() }}" title="{{ $filter->getLabel() }}" class="dk-input w-auto">
             @else
                 <select wire:model.live="filters.{{ $filter->key() }}" aria-label="{{ $filter->getLabel() }}" class="dk-input w-auto">
                     <option value="">{{ $filter->getLabel() }}: {{ __('dk::ui.table.all') }}</option>
@@ -32,6 +34,7 @@
         @endforeach
 
         <div class="ms-auto flex items-center gap-2">
+            @if ($toolbarView)@include($toolbarView)@endif
             @if ($advancedFilters !== [])
                 <x-dk::button variant="outline" size="sm" icon="sliders-horizontal" @click="dk.drawer.open('{{ $filterDrawer }}')">
                     {{ __('dk::ui.table.filters') }}
@@ -197,6 +200,8 @@
                     <x-dk::field :label="$filter->getLabel()">
                         @if ($filter->type === 'text')
                             <input type="text" wire:model.live.debounce.400ms="filters.{{ $filter->key() }}" class="dk-input">
+                        @elseif ($filter->type === 'date')
+                            <input type="date" wire:model.live="filters.{{ $filter->key() }}" class="dk-input">
                         @else
                             <select wire:model.live="filters.{{ $filter->key() }}" class="dk-input">
                                 <option value="">{{ __('dk::ui.table.all') }}</option>

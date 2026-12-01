@@ -7,6 +7,7 @@ namespace Digitalku\Core\Users;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\DataScopes;
 use Digitalku\Core\Access\Scopes\ScopeRegistry;
+use Digitalku\Core\Audit\Audit;
 use Digitalku\Core\Auth\PasswordRules;
 use Digitalku\Core\Auth\Users;
 use Digitalku\Core\UI\Form\DrawerForm;
@@ -132,11 +133,13 @@ class UserForm extends DrawerForm
 
         $user->forceFill($attributes)->save();
 
+        $scopes = app(DataScopes::class);
+        $before = ['roles' => $this->roleNames($user), 'scopes' => $scopes->assignments($user)];
+
         if (method_exists($user, 'syncRoles')) {
             $user->syncRoles($roles);
         }
 
-        $scopes = app(DataScopes::class);
         $registry = app(ScopeRegistry::class);
         foreach ($roles as $role) {
             $assigned = [];
@@ -151,6 +154,11 @@ class UserForm extends DrawerForm
             $scopes->set($user, $role, $assigned);
         }
         $scopes->prune($user);
+
+        $after = ['roles' => $this->roleNames($user->refresh()), 'scopes' => $scopes->assignments($user)];
+        if ($after != $before) {
+            Audit::record('access.roles_changed', subject: $user, changes: ['old' => $before, 'attributes' => $after]);
+        }
 
         return $user;
     }
@@ -174,6 +182,15 @@ class UserForm extends DrawerForm
         if (UserGuard::isSuperAdmin($user) && ! UserGuard::isSuperAdmin($this->actor())) {
             abort(403);
         }
+    }
+
+    /** @return list<string> */
+    private function roleNames(Model $user): array
+    {
+        $names = method_exists($user, 'getRoleNames') ? array_values(array_map('strval', $user->getRoleNames()->all())) : [];
+        sort($names);
+
+        return $names;
     }
 
     private function findUser(string|int|null $id): Model

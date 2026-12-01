@@ -50,7 +50,7 @@ abstract class DataTable extends Component
     /** @var list<string> */
     public array $hiddenColumns = [];
 
-    /** @return Builder<Model> */
+    /** @return Builder<covariant Model> */
     abstract protected function query(): Builder;
 
     /** @return list<Column> */
@@ -77,8 +77,8 @@ abstract class DataTable extends Component
     /**
      * Restrict rows to what the current user may see (data scope).
      *
-     * @param  Builder<Model>  $query
-     * @return Builder<Model>
+     * @param  Builder<covariant Model>  $query
+     * @return Builder<covariant Model>
      */
     protected function scope(Builder $query): Builder
     {
@@ -211,11 +211,30 @@ abstract class DataTable extends Component
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'emptyMessage' => $this->emptyMessage(),
             'tableId' => 'dk-table-'.$this->getId(),
+            'toolbarView' => $this->toolbarView(),
         ]);
     }
 
     /** @return LengthAwarePaginator<int, Model> */
     protected function rows(): LengthAwarePaginator
+    {
+        $query = $this->filteredQuery();
+
+        $relations = collect($this->columns())->filter->isRelation()
+            ->map(fn (Column $c) => Str::before($c->relationName(), '.'))->unique()->values()->all();
+        if ($relations !== []) {
+            $query->with($relations);
+        }
+
+        return $query->paginate($this->perPage);
+    }
+
+    /**
+     * Scope, search, filters and sort as currently shown (for exports).
+     *
+     * @return Builder<covariant Model>
+     */
+    protected function filteredQuery(): Builder
     {
         $query = $this->scopedQuery();
         $this->applySearch($query);
@@ -227,27 +246,36 @@ abstract class DataTable extends Component
             }
         }
 
-        $relations = collect($this->columns())->filter->isRelation()
-            ->map(fn (Column $c) => Str::before($c->relationName(), '.'))->unique()->values()->all();
-        if ($relations !== []) {
-            $query->with($relations);
-        }
-
         $sort = $this->column($this->sort);
         if ($sort !== null && $sort->isSortable()) {
             $query->orderBy($sort->name, $this->direction === 'desc' ? 'desc' : 'asc');
+        } else {
+            $this->defaultOrder($query);
         }
 
-        return $query->paginate($this->perPage);
+        return $query;
     }
 
-    /** @return Builder<Model> */
+    /**
+     * Order used when the user has not picked a sort column.
+     *
+     * @param  Builder<covariant Model>  $query
+     */
+    protected function defaultOrder(Builder $query): void {}
+
+    /** Extra toolbar buttons (Blade view name, receives the component as $table). */
+    protected function toolbarView(): ?string
+    {
+        return null;
+    }
+
+    /** @return Builder<covariant Model> */
     protected function scopedQuery(): Builder
     {
         return $this->scope($this->query());
     }
 
-    /** @param  Builder<Model>  $query */
+    /** @param  Builder<covariant Model>  $query */
     protected function applySearch(Builder $query): void
     {
         $term = trim($this->search);

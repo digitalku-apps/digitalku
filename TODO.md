@@ -107,13 +107,13 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Profil: data diri, foto, keamanan, preferensi (zona waktu, format tanggal, mode tampilan, kepadatan, bahasa)
 - [ ] Token API di profil (setelah module-api)
 
-### 1.9 Audit log [spec 09 §2] ⬅️ **berikutnya**
-- [ ] `spatie/laravel-activitylog`, trait `Auditable`, kejadian sistem (login, 2FA, settings, role, modul, impersonate)
-- [ ] Samarkan nilai sensitif
-- [ ] Halaman audit (filter, diff di drawer, export)
-- [ ] Hapus otomatis sesuai masa simpan (default 365 hari)
+### 1.9 Audit log ✅ [spec 09 §2]
+- [x] `spatie/laravel-activitylog` (tabel `dk_audit_log`), trait `Auditable`, `Audit::record()`, kejadian sistem (login/gagal/logout, 2FA, password, settings, role + cakupan, modul) — impersonate dicatat bersama fiturnya di 1.2
+- [x] Samarkan nilai sensitif (password, secret, token, recovery codes, api key + `dk.audit.sensitive`)
+- [x] Halaman audit (filter modul/aktivitas/user/tanggal, diff di drawer, export CSV; tidak bisa diedit/dihapus)
+- [x] Hapus otomatis sesuai masa simpan (default 365 hari, 0 = selamanya) — `dk:audit:prune` harian 02:15
 
-### 1.10 Multi-bahasa [spec 06]
+### 1.10 Multi-bahasa [spec 06] ⬅️ **berikutnya**
 - [ ] Middleware penentuan bahasa (admin: preferensi user; frontend: awalan URL; email: penerima)
 - [ ] Pemilih bahasa
 - [ ] Ubahan terjemahan di DB (`dk_translations`) + loader + cache

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Http\Controllers\Auth;
 
+use Digitalku\Core\Audit\Audit;
 use Digitalku\Core\Auth\Authenticator;
 use Digitalku\Core\Auth\LoginThrottle;
 use Digitalku\Core\Auth\TwoFactor\EmailOtp;
@@ -69,6 +70,7 @@ class TwoFactorChallengeController
 
         if (! $valid) {
             $throttle->hit($throttleKey, $ip);
+            Audit::record('auth.2fa_failed', subject: $user, causer: $user);
 
             throw ValidationException::withMessages([
                 $recoveryCode !== '' ? 'recovery_code' : 'code' => __('dk::auth.two_factor.invalid'),
