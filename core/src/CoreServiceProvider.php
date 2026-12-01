@@ -80,6 +80,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(BrandStyles::class);
         $this->app->singleton(CommandRegistry::class, fn () => tap(new CommandRegistry, CoreCommands::register(...)));
         $this->app->singleton(WidgetRegistry::class, fn () => tap(new WidgetRegistry, CoreWidgets::register(...)));
+        $this->app->singleton(Users\Profile\ProfileRegistry::class);
         $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, function (BannerRegistry $banners) {
             TwoFactorBanner::register($banners);
             System\MaintenanceBanner::register($banners);

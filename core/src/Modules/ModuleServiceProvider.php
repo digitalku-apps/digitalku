@@ -12,6 +12,7 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\UI\Commands\CommandRegistry;
+use Digitalku\Core\Users\Profile\ProfileRegistry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
@@ -35,6 +36,7 @@ use ReflectionClass;
  *   commandPalette(CommandRegistry)  command palette sources
  *   notifications(NotificationRegistry) notification types and default channels
  *   health(HealthRegistry)           health checks (Tools → Health)
+ *   profile(ProfileRegistry)         extra sections on the profile page
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -74,6 +76,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->commandPalette($this->app->make(CommandRegistry::class));
         $this->notifications($this->app->make(NotificationRegistry::class));
         $this->health($this->app->make(HealthRegistry::class));
+        $this->profile($this->app->make(ProfileRegistry::class));
     }
 
     public function settings(SettingsRegistry $settings): void {}
@@ -91,6 +94,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
     public function notifications(NotificationRegistry $notifications): void {}
 
     public function health(HealthRegistry $health): void {}
+
+    public function profile(ProfileRegistry $profile): void {}
 
     protected function bootRoutes(): void
     {

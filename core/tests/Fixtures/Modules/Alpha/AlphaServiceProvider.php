@@ -7,6 +7,7 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Core\Users\Profile\ProfileRegistry;
 
 class AlphaServiceProvider extends ModuleServiceProvider
 {
@@ -22,6 +23,12 @@ class AlphaServiceProvider extends ModuleServiceProvider
             ->resource('items', ['view', 'create']);
         $permissions->grant('alpha-operator', 'alpha.items.*');
         $permissions->grant('admin', 'alpha.*');
+    }
+
+    public function profile(ProfileRegistry $profile): void
+    {
+        $profile->section('alpha-keys', 'alpha::profile', order: 10);
+        $profile->section('alpha-hidden', 'alpha::profile', visible: fn () => false);
     }
 
     public function menus(MenuRegistry $menu): void

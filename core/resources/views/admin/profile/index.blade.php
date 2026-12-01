@@ -14,5 +14,9 @@
                 <x-dk::badge :variant="$twoFactor ? 'success' : 'warning'" dot>{{ __($twoFactor ? 'dk::auth.profile.two_factor_on' : 'dk::auth.profile.two_factor_off') }}</x-dk::badge>
             </p>
         </x-dk::card>
+
+        @foreach (app(\Digitalku\Core\Users\Profile\ProfileRegistry::class)->for(auth()->user()) as $key => $view)
+            <div data-profile-section="{{ $key }}">@include($view, ['user' => auth()->user()])</div>
+        @endforeach
     </div>
 </x-dk::layouts.admin>

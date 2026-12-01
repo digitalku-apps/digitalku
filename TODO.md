@@ -22,7 +22,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 
 ---
 
-## Fase 1 — Core
+## Fase 1 — Core ✅
 
 ### 1.1 Module manager ✅ [spec 01 §5]
 - [x] Discovery (Composer type `digitalku-module` + `dk.modules.paths`)
@@ -101,11 +101,11 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Command palette Ctrl/Cmd+K + `CommandRegistry`, daftar shortcut (`/`, `?`, Ctrl/Cmd+S)
 - [x] Dashboard widget registry
 
-### 1.8 Manajemen user
+### 1.8 Manajemen user ✅
 - [x] Daftar user (table builder), buat/edit di drawer, aktif/nonaktif, reset password, reset 2FA, hapus
 - [x] Beri role + scope (aturan: Super Admin hanya oleh Super Admin, Super Admin aktif terakhir dilindungi)
 - [x] Profil: data diri, foto, keamanan, preferensi (zona waktu, format tanggal, mode tampilan, kepadatan, bahasa)
-- [ ] Token API di profil (setelah module-api)
+- [x] Titik sambung profil (`ProfileRegistry`, hook modul `profile()`) — UI token API dipasang `module-api` (Fase 2)
 
 ### 1.9 Audit log ✅ [spec 09 §2]
 - [x] `spatie/laravel-activitylog` (tabel `dk_audit_log`), trait `Auditable`, `Audit::record()`, kejadian sistem (login/gagal/logout, 2FA, password, settings, role + cakupan, modul) — impersonate dicatat bersama fiturnya di 1.2
@@ -158,7 +158,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [ ] `module-media`: media manager, thumbnail/WebP, publik/privat, pindah disk [spec 09 §9]
 - [ ] `module-import-export`: Excel/CSV/PDF, template, preview error per baris, queue [spec 09 §10]
 - [ ] `module-seo`: meta, OG, sitemap per bahasa, hreflang
-- [ ] `module-api`: Sanctum, token berizin terbatas, rate limit, OpenAPI [spec 09 §11]
+- [ ] `module-api`: Sanctum, token berizin terbatas (kelola di Profil lewat `ProfileRegistry`), rate limit, OpenAPI [spec 09 §11]
 
 ---
 

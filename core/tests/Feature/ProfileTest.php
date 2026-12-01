@@ -84,3 +84,12 @@ it('saves the top bar light/dark toggle as a preference', function () {
     expect(app(Preferences::class)->forUser($user)['branding.colors.mode'] ?? null)->toBe('dark');
     $this->get(route('dk.admin.profile'))->assertSee('dataset.theme', false)->assertSee("let mode = 'dark'", false)->assertSee('themeUrl', false);
 });
+
+it('shows profile sections contributed by modules', function () {
+    $user = makeUser(['username' => 'sari']);
+
+    $this->actingAs($user)->get(route('dk.admin.profile'))->assertOk()
+        ->assertSee('Alpha keys for sari')
+        ->assertSee('data-profile-section="alpha-keys"', false)
+        ->assertDontSee('data-profile-section="alpha-hidden"', false);
+});
