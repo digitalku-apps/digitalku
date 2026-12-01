@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "289e1178707eaeff508dcf53630504a9",
+    "content-hash": "50fe87a122397322470943418fc697c6",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -752,6 +752,52 @@
                 "digitalku",
                 "installer",
                 "laravel"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-updater",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-updater",
+                "reference": "96fb4658b73b06ebea51ae483f1275664d0ab361"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "ext-sodium": "*",
+                "ext-zip": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Updater\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Updater\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku self-update from signed GitHub releases, with automatic rollback.",
+            "homepage": "https://digitalku.com",
+            "keywords": [
+                "digitalku",
+                "laravel",
+                "updater"
             ],
             "transport-options": {
                 "relative": true
@@ -11333,6 +11379,7 @@
     "stability-flags": {
         "digitalku-apps/core": 20,
         "digitalku-apps/module-installer": 20,
+        "digitalku-apps/module-updater": 20,
         "digitalku-apps/theme-siakad-kampus": 20
     },
     "prefer-stable": true,

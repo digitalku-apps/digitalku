@@ -46,6 +46,7 @@
                             $children = $entry['children'];
                             $active = $item->isActive() || collect($children)->contains(fn ($c) => $c->isActive());
                             $badge = $item->getBadge();
+                            $childBadges = collect($children)->mapWithKeys(fn ($c) => [$c->key => $c->getBadge()])->filter(fn ($b) => $b !== null);
                         @endphp
                         <li x-data="{ expanded: @js($active) }">
                             @if ($children)
@@ -55,6 +56,9 @@
                                             'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800' => ! $active])>
                                     <x-dk::icon :name="$item->getIcon() ?? 'circle'" class="size-5 shrink-0" />
                                     <span class="flex-1 truncate text-start" :class="{ 'lg:hidden': $store.dkSidebar.collapsed }">{{ $item->getLabel() }}</span>
+                                    @if ($badge !== null || $childBadges->isNotEmpty())
+                                        <span x-show="!expanded" class="size-2 rounded-full bg-primary-600" :class="{ 'lg:hidden': $store.dkSidebar.collapsed }" aria-hidden="true"></span>
+                                    @endif
                                     <span class="transition" :class="{ 'lg:hidden': $store.dkSidebar.collapsed, 'rotate-180': expanded }">
                                         <x-dk::icon name="chevron-down" class="size-4" />
                                     </span>
@@ -63,11 +67,14 @@
                                     @foreach ($children as $child)
                                         <li>
                                             <a href="{{ $child->getUrl() ?? '#' }}"
-                                               @class(['block rounded-md px-3 py-1.5 text-sm transition',
+                                               @class(['flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition',
                                                    'font-medium text-primary-700 dark:text-primary-300' => $child->isActive(),
                                                    'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100' => ! $child->isActive()])
                                                @if ($child->isActive()) aria-current="page" @endif>
-                                                {{ $child->getLabel() }}
+                                                <span class="flex-1 truncate">{{ $child->getLabel() }}</span>
+                                                @if ($childBadges->has($child->key))
+                                                    <x-dk::badge variant="primary">{{ $childBadges[$child->key] }}</x-dk::badge>
+                                                @endif
                                             </a>
                                         </li>
                                     @endforeach

@@ -13,6 +13,7 @@
         "php": "^8.4",
         "digitalku-apps/core": "@dev",
         "digitalku-apps/module-installer": "@dev",
+        "digitalku-apps/module-updater": "@dev",
         "digitalku-apps/theme-siakad-kampus": "@dev",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0"

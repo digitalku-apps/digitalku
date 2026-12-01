@@ -232,6 +232,7 @@ class CoreServiceProvider extends ServiceProvider
                 Console\Modules\DisableCommand::class,
                 Console\Modules\SyncCommand::class,
                 Console\Modules\CacheCommand::class,
+                Console\Modules\ClearCacheCommand::class,
                 Console\Users\ResetTwoFactorCommand::class,
                 Console\Users\SetPasswordCommand::class,
                 Console\Users\UnlockCommand::class,
@@ -240,7 +241,7 @@ class CoreServiceProvider extends ServiceProvider
 
             $this->optimizes(
                 optimize: 'dk:module:cache',
-                clear: 'dk:module:cache --clear',
+                clear: 'dk:module:clear',
                 key: 'dk-modules',
             );
         }

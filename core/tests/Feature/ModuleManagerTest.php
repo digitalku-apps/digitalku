@@ -130,3 +130,13 @@ it('refuses to uninstall a module another installed module needs', function () {
     modules()->sync();
     modules()->uninstall('alpha');
 })->throws(ModuleException::class, 'required by: beta');
+
+it('clears the module cache through optimize:clear', function () {
+    $manager = app(ModuleManager::class);
+    $manager->rebuildCache();
+    expect(is_file($manager->cachePath()))->toBeTrue();
+
+    $this->artisan('optimize:clear')->assertSuccessful();
+
+    expect(is_file($manager->cachePath()))->toBeFalse();
+});
