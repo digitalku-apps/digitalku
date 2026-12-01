@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'add' => 'Tambah pengguna',
+    'columns' => [
+        'name' => 'Nama',
+        'username' => 'Username',
+        'email' => 'Email',
+        'roles' => 'Role',
+        'active' => 'Aktif',
+        'two_factor' => '2FA',
+        'last_login' => 'Login terakhir',
+    ],
+    'actions' => [
+        'edit' => 'Edit',
+        'password' => 'Atur password',
+        'reset_2fa' => 'Reset 2FA',
+        'reset_2fa_confirm' => 'Reset 2FA pengguna ini? Ia harus mengatur ulang 2FA saat login berikutnya.',
+        'activate' => 'Aktifkan',
+        'deactivate' => 'Nonaktifkan',
+        'deactivate_confirm' => 'Nonaktifkan pengguna terpilih? Mereka tidak bisa login sampai diaktifkan lagi.',
+        'delete' => 'Hapus',
+        'delete_confirm' => 'Hapus pengguna ini secara permanen?',
+    ],
+    'form' => [
+        'create' => 'Tambah pengguna',
+        'edit' => 'Edit pengguna',
+        'account' => 'Akun',
+        'access' => 'Akses',
+        'username_help' => 'Huruf kecil, angka, titik, garis bawah, atau strip.',
+        'password' => 'Password',
+        'password_confirmation' => 'Ulangi password',
+        'password_keep' => 'Kosongkan jika tidak diubah.',
+        'scope' => 'Cakupan :role — :scope',
+        'scope_help' => 'Kosongkan semua cakupan role ini agar tidak dibatasi.',
+    ],
+    'password' => [
+        'title' => 'Atur password :name',
+        'logout_sessions' => 'Keluarkan dari semua perangkat',
+        'saved' => 'Password diperbarui.',
+    ],
+    'messages' => [
+        'activated' => ':count pengguna diaktifkan.',
+        'deactivated' => ':count pengguna dinonaktifkan.',
+        'skipped' => ':count dilewati (tidak diizinkan).',
+        'two_factor_reset' => '2FA pengguna direset.',
+        'deleted' => 'Pengguna dihapus.',
+        'last_super_admin' => 'Super Admin aktif terakhir tidak boleh dinonaktifkan atau dicabut rolenya.',
+        'not_self' => 'Anda tidak bisa menonaktifkan akun sendiri.',
+    ],
+];

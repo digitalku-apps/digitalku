@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -120,6 +121,10 @@ abstract class DataTable extends Component
             $this->resetPage();
         }
     }
+
+    /** Re-render after a form saved (rows changed). */
+    #[On('dk-form-saved')]
+    public function refreshRows(): void {}
 
     public function sortBy(string $column): void
     {

@@ -104,6 +104,12 @@ class PermissionRegistry
         return array_values(array_unique($names));
     }
 
+    /** Translated label of a registered role; custom roles show their name. */
+    public function roleLabel(string $name): string
+    {
+        return isset($this->roles[$name]) ? $this->roles[$name]['label']->resolve() : $name;
+    }
+
     public function isSystemRole(string $name): bool
     {
         return $this->roles[$name]['system'] ?? false;

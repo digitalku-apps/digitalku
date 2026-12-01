@@ -75,10 +75,16 @@ class Mahasiswa extends Model
 {
     use HasDataScope;
 
-    protected array $dataScopes = [
-        'prodi' => 'prodi_id',   // jenis scope → kolom
-        'self'  => 'user_id',
-    ];
+    public function dataScopeColumns(): array
+    {
+        return ['prodi' => 'prodi_id', 'self' => 'user_id'];   // jenis scope → kolom
+    }
+
+    // opsional: hanya role pemegang permission ini yang dihitung
+    public function dataScopePermission(): ?string
+    {
+        return 'siakad.mahasiswa.view';
+    }
 }
 ```
 - Global scope otomatis memfilter query sesuai scope user yang sedang login.

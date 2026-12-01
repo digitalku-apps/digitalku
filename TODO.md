@@ -38,10 +38,10 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Sinkronisasi tanpa menimpa perubahan admin, opsi prune, `dk:permissions:sync`
 - [x] Role core `super-admin` / `admin` / `user`, Super Admin bypass semua gate
 - [x] Tabel spatie berprefix `dk_`, trait `HasAccess`
-- [ ] Data scope: `dk_role_scopes`, registry jenis scope (hierarki, `self`), trait `HasDataScope`, cek di policy
+- [x] Data scope: `dk_role_scopes`, registry jenis scope (hierarki, `self`), trait `HasDataScope`, cek di policy (`isWithinDataScope`)
 - [ ] Impersonate: mulai/berhenti, batas 30 menit, aksi terblokir, banner, audit
 - [ ] Halaman Role (matriks permission di drawer) — setelah UI kit
-- [ ] `dk:role:assign {username} {role}`
+- [x] `dk:role:assign {username} {role}`
 
 ### 1.3 Menu registry ✅ [spec 08 §2]
 - [x] Grup, item, anak, filter permission, badge, status aktif
@@ -84,7 +84,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] 2FA email OTP (6 digit, 10 menit, maks 5 salah, jeda kirim ulang)
 - [x] Wajib 2FA per role (paksa ke halaman setup), banner peringatan
 - [x] `dk:2fa:reset`
-- [ ] Reset 2FA oleh admin dari UI (konfirmasi password, aturan Super Admin) → bersama 1.8
+- [x] Reset 2FA oleh admin dari UI (konfirmasi password, aturan Super Admin)
 - [x] Sesi `database`, daftar perangkat (`dk_user_devices`), logout perangkat lain, notifikasi perangkat baru (email; in-app menyusul 1.11)
 - [x] Konfirmasi password untuk aksi sensitif (15 menit)
 - [x] Aturan password dari settings
@@ -102,8 +102,8 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Dashboard widget registry
 
 ### 1.8 Manajemen user ⬅️ **berikutnya**
-- [ ] Daftar user (table builder), buat/edit di drawer, aktif/nonaktif, reset password, reset 2FA
-- [ ] Beri role + scope
+- [x] Daftar user (table builder), buat/edit di drawer, aktif/nonaktif, reset password, reset 2FA, hapus
+- [x] Beri role + scope (aturan: Super Admin hanya oleh Super Admin, Super Admin aktif terakhir dilindungi)
 - [ ] Profil: data diri, foto, keamanan, preferensi, token API (setelah module-api)
 
 ### 1.9 Audit log [spec 09 §2]

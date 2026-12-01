@@ -128,7 +128,11 @@ class Column
         return $this;
     }
 
-    /** @param  Closure(mixed $value, Model $record): (string|int|float|null)  $formatter  output is escaped */
+    /**
+     * Output matches the column type: scalar for text (escaped), bool for boolean, list<string> for badge.
+     *
+     * @param  Closure(mixed $value, Model $record): (string|int|float|bool|list<string>|null)  $formatter
+     */
     public function format(Closure $formatter): static
     {
         $this->formatter = $formatter;

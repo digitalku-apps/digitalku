@@ -58,7 +58,7 @@ it('resolves labels, urls and active state', function () {
 
     expect($item->getLabel())->toBe('Item')
         ->and($item->getUrl())->toEndWith('/admin/alpha/ping')
-        ->and(app(MenuRegistry::class)->item('users')->getUrl())->toBeNull(); // route not defined yet
+        ->and(app(MenuRegistry::class)->item('users')->getUrl())->toEndWith('/admin/users');
 
     $this->get('/admin/alpha/ping');
     expect($item->isActive())->toBeTrue();

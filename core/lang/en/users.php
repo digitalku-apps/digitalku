@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'add' => 'Add user',
+    'columns' => [
+        'name' => 'Name',
+        'username' => 'Username',
+        'email' => 'Email',
+        'roles' => 'Roles',
+        'active' => 'Active',
+        'two_factor' => '2FA',
+        'last_login' => 'Last login',
+    ],
+    'actions' => [
+        'edit' => 'Edit',
+        'password' => 'Set password',
+        'reset_2fa' => 'Reset 2FA',
+        'reset_2fa_confirm' => 'Reset this user\'s 2FA? They must set it up again on next login.',
+        'activate' => 'Activate',
+        'deactivate' => 'Deactivate',
+        'deactivate_confirm' => 'Deactivate the selected users? They cannot sign in until reactivated.',
+        'delete' => 'Delete',
+        'delete_confirm' => 'Permanently delete this user?',
+    ],
+    'form' => [
+        'create' => 'Add user',
+        'edit' => 'Edit user',
+        'account' => 'Account',
+        'access' => 'Access',
+        'username_help' => 'Lowercase letters, numbers, dot, underscore or dash.',
+        'password' => 'Password',
+        'password_confirmation' => 'Repeat password',
+        'password_keep' => 'Leave empty to keep the current password.',
+        'scope' => ':role scope — :scope',
+        'scope_help' => 'Leave every scope of this role empty for no restriction.',
+    ],
+    'password' => [
+        'title' => 'Set password for :name',
+        'logout_sessions' => 'Sign out of all devices',
+        'saved' => 'Password updated.',
+    ],
+    'messages' => [
+        'activated' => ':count user(s) activated.',
+        'deactivated' => ':count user(s) deactivated.',
+        'skipped' => ':count skipped (not allowed).',
+        'two_factor_reset' => 'User 2FA has been reset.',
+        'deleted' => 'User deleted.',
+        'last_super_admin' => 'The last active Super Admin cannot be deactivated or lose the role.',
+        'not_self' => 'You cannot deactivate your own account.',
+    ],
+];

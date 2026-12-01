@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\Modules;
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Access\Scopes\ScopeRegistry;
 use Digitalku\Core\Dashboard\WidgetRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Settings\SettingsRegistry;
@@ -28,6 +29,7 @@ use ReflectionClass;
  *   menus(MenuRegistry)              admin sidebar items
  *   settings(SettingsRegistry)       settings categories, cards and fields
  *   widgets(WidgetRegistry)          dashboard widgets
+ *   scopes(ScopeRegistry)            data scope types
  *   commandPalette(CommandRegistry)  command palette sources
  */
 abstract class ModuleServiceProvider extends ServiceProvider
@@ -64,6 +66,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->menus($this->app->make(MenuRegistry::class));
         $this->settings($this->app->make(SettingsRegistry::class));
         $this->widgets($this->app->make(WidgetRegistry::class));
+        $this->scopes($this->app->make(ScopeRegistry::class));
         $this->commandPalette($this->app->make(CommandRegistry::class));
     }
 
@@ -74,6 +77,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
     public function menus(MenuRegistry $menu): void {}
 
     public function widgets(WidgetRegistry $widgets): void {}
+
+    public function scopes(ScopeRegistry $scopes): void {}
 
     public function commandPalette(CommandRegistry $commands): void {}
 

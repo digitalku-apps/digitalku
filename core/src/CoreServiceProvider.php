@@ -46,6 +46,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->booting(fn () => $this->configurePermissionTables());
 
         $this->app->singleton(PermissionRegistry::class, fn () => tap(new PermissionRegistry, CorePermissions::register(...)));
+        $this->app->singleton(Access\Scopes\ScopeRegistry::class);
+        $this->app->singleton(Access\Scopes\DataScopes::class);
         $this->app->singleton(MenuRegistry::class, fn () => tap(new MenuRegistry, CoreMenu::register(...)));
         $this->app->singleton(SettingsRegistry::class, fn () => tap(new SettingsRegistry, CoreSettings::register(...)));
         $this->app->singleton(SettingsStore::class);
@@ -86,6 +88,10 @@ class CoreServiceProvider extends ServiceProvider
 
         Event::listen(ModuleEnabled::class, SyncPermissionsOnModuleEnabled::class);
 
+        Livewire::component('dk-users-table', Users\UsersTable::class);
+        Livewire::component('dk-user-form', Users\UserForm::class);
+        Livewire::component('dk-user-password-form', Users\UserPasswordForm::class);
+
         if ($this->app->environment('local', 'testing')) {
             Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);
             Livewire::component('dk-demo-table', UI\Demo\DemoTable::class);
@@ -112,6 +118,7 @@ class CoreServiceProvider extends ServiceProvider
                 Console\Users\ResetTwoFactorCommand::class,
                 Console\Users\SetPasswordCommand::class,
                 Console\Users\UnlockCommand::class,
+                Console\Users\AssignRoleCommand::class,
             ]);
 
             $this->optimizes(

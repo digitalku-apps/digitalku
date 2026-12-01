@@ -271,7 +271,7 @@ class Field implements Node
         return $this;
     }
 
-    /** Show (and validate) only when another field has the given value. */
+    /** Show (and validate) only when another field has the given value (or contains it, for multiselects). */
     public function visibleWhen(string $field, mixed $value): static
     {
         $this->visibleWhen = [$field, $value];
@@ -407,8 +407,13 @@ class Field implements Node
         }
 
         [$field, $value] = $this->visibleWhen;
+        $current = $data[$field] ?? null;
 
-        return ($data[$field] ?? null) == $value;
+        if (is_array($current)) {
+            return in_array((string) $value, array_map('strval', $current), true);
+        }
+
+        return is_bool($value) ? (bool) $current === $value : (string) $current === (string) $value;
     }
 
     public function isUpload(): bool

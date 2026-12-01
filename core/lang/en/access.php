@@ -19,4 +19,11 @@ return [
         'health' => 'System health',
         'logs' => 'System logs',
     ],
+    'scopes' => [
+        'self' => 'Own records only',
+    ],
+    'cli' => [
+        'role_not_found' => 'Role ":role" not found.',
+        'role_assigned' => 'Role ":role" given to ":username".',
+    ],
 ];

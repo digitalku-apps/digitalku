@@ -127,6 +127,23 @@ document.addEventListener('alpine:init', () => {
         multiple: !!config.multiple,
         open: false,
         query: '',
+        init() {
+            // Escape closes an open list first, even when focus left it (clicked option),
+            // without also closing the drawer around it.
+            this._onEscape = (e) => {
+                if (e.key === 'Escape' && this.open) {
+                    this.open = false;
+                    e.stopPropagation();
+                }
+            };
+            this._onDrawer = () => (this.open = false);
+            window.addEventListener('keydown', this._onEscape, true);
+            window.addEventListener('dk-drawer-open', this._onDrawer);
+        },
+        destroy() {
+            window.removeEventListener('keydown', this._onEscape, true);
+            window.removeEventListener('dk-drawer-open', this._onDrawer);
+        },
         get filtered() {
             const q = this.query.trim().toLowerCase();
             return q === '' ? this.options : this.options.filter((o) => o.label.toLowerCase().includes(q));
