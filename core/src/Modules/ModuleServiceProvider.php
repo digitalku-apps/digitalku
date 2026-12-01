@@ -25,7 +25,7 @@ use ReflectionClass;
  *   database/migrations/
  *   resources/views/             → view('{name}::...')
  *   lang/                        → __('{name}::...')
- *   routes/web.php, admin.php, api.php
+ *   routes/web.php, admin.php, api.php (api: /api/v1/{name}, only with an API module)
  *
  * Override the registry hooks to contribute to core:
  *   permissions(PermissionRegistry)  roles, permissions, default grants
@@ -117,8 +117,10 @@ abstract class ModuleServiceProvider extends ServiceProvider
                 ->group($admin);
         }
 
-        if (is_file($api = $this->modulePath('routes/api.php'))) {
-            Route::middleware('api')->prefix('api/v1/'.$name)->name("dk.{$name}.api.")->group($api);
+        // Only when an API module provides authentication (config dk.api.middleware).
+        $apiMiddleware = config('dk.api.middleware');
+        if (is_file($api = $this->modulePath('routes/api.php')) && is_array($apiMiddleware) && $apiMiddleware !== []) {
+            Route::middleware($apiMiddleware)->prefix('api/v1/'.$name)->name("dk.{$name}.api.")->group($api);
         }
     }
 

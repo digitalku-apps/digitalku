@@ -160,7 +160,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] `module-import-export`: Excel/CSV/PDF, template, preview error per baris, queue [spec 09 §10] (titik ekspor `DataTable::exportable()` di core)
 - [x] Terjemahan pesan validasi Laravel `id`/`ar` (saat ini pesan validasi tampil dalam bahasa Inggris)
 - [x] `module-seo`: meta, OG, sitemap per bahasa, hreflang (core: `page_meta()` + `HeadRegistry`)
-- [ ] `module-api`: Sanctum, token berizin terbatas (kelola di Profil lewat `ProfileRegistry`), rate limit, OpenAPI [spec 09 §11]
+- [x] `module-api`: Sanctum, token berizin terbatas (kelola di Profil lewat `ProfileRegistry`), rate limit, OpenAPI [spec 09 §11]
 
 ---
 

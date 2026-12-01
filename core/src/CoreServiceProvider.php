@@ -52,6 +52,8 @@ class CoreServiceProvider extends ServiceProvider
         // After every provider registered (spatie merges its config in register()).
         $this->app->booting(function () {
             $this->configurePermissionTables();
+            // Core registers the permission check itself, after AbilityLimit (see boot()).
+            $this->app['config']->set('permission.register_permission_check_method', false);
             $this->configureAuditLog();
             // Error pages (404, 500, …) with the license credit, after the app's own errors/ views.
             $this->app['config']->push('view.paths', __DIR__.'/../resources/error-views');
@@ -84,6 +86,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(UI\MediaPicker::class);
         $this->app->singleton(Theme\HeadRegistry::class);
         $this->app->scoped(Theme\PageMeta::class);
+        $this->app->scoped(Access\AbilityLimit::class);
         $this->app->singleton(UI\Table\TableExporter::class);
         $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, function (BannerRegistry $banners) {
             TwoFactorBanner::register($banners);
@@ -134,9 +137,19 @@ class CoreServiceProvider extends ServiceProvider
         $this->bootAuth();
         $this->bootAdminRoutes();
 
-        // Super Admin bypasses every permission check.
+        // A limited credential (e.g. API token) never gets more than it was given…
+        Gate::before(fn ($user, string $ability) => $this->app->make(Access\AbilityLimit::class)->denies($ability) ? false : null);
+        // …otherwise Super Admin bypasses every permission check.
         Gate::before(fn ($user) => $user instanceof Authorizable && method_exists($user, 'hasRole')
             && $user->hasRole(PermissionRegistry::SUPER_ADMIN) ? true : null);
+        // Then the user's own permissions (spatie's check, registered here to keep this order).
+        Gate::before(function ($user, string $ability, array &$args = []) {
+            if (is_string($args[0] ?? null) && ! class_exists($args[0])) {
+                $guard = array_shift($args);
+            }
+
+            return method_exists($user, 'checkPermissionTo') && $user->checkPermissionTo($ability, $guard ?? null) ? true : null;
+        });
 
         Event::listen(ModuleEnabled::class, SyncPermissionsOnModuleEnabled::class);
         Event::listen(Modules\Events\ModuleUninstalled::class, Access\RemovePermissionsOnModuleUninstalled::class);

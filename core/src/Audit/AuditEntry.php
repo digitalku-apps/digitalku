@@ -29,9 +29,17 @@ class AuditEntry extends Activity
     public function eventLabel(): string
     {
         $event = (string) ($this->event ?? $this->description);
-        $key = 'dk::audit.events.'.str_replace('.', '_', $event);
+        $suffix = 'audit.events.'.str_replace('.', '_', $event);
+        $log = (string) $this->log_name;
 
-        return __($key) !== $key ? __($key) : Str::headline(str_replace('.', ' ', $event));
+        // Module events: "{log}::audit.events.*" (e.g. api::audit.events.api_request).
+        foreach ($log !== '' && $log !== 'core' && $log !== 'default' ? ["{$log}::{$suffix}", "dk::{$suffix}"] : ["dk::{$suffix}"] as $key) {
+            if (is_string($label = __($key)) && $label !== $key) {
+                return $label;
+            }
+        }
+
+        return Str::headline(str_replace('.', ' ', $event));
     }
 
     /** "User #5" style label of the subject. */

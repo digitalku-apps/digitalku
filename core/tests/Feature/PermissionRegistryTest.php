@@ -1,5 +1,6 @@
 <?php
 
+use Digitalku\Core\Access\AbilityLimit;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Tests\Fixtures\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,4 +82,23 @@ it('syncs permissions from the command line', function () {
     $this->artisan('dk:permissions:sync')->assertSuccessful();
 
     expect(Permission::where('name', 'core.users.view')->exists())->toBeTrue();
+});
+
+it('limits a request to the given permissions, Super Admin included', function () {
+    $admin = makeSuperAdmin();
+    $limit = app(AbilityLimit::class);
+
+    expect($admin->can('core.users.view'))->toBeTrue()->and($admin->can('core.roles.view'))->toBeTrue();
+
+    $limit->limitTo(['core.users.view']);
+    expect($admin->can('core.users.view'))->toBeTrue()
+        ->and($admin->can('core.roles.view'))->toBeFalse()
+        ->and($admin->can('dk.maintenance.bypass'))->toBeTrue(); // not a permission: checked as usual
+
+    $editor = makeUser(roles: [PermissionRegistry::ADMIN]);
+    $limit->limitTo(['core.users.view', 'not.granted.anyway']);
+    expect($editor->can('core.users.view'))->toBeTrue()->and($editor->can('core.roles.view'))->toBeFalse();
+
+    $limit->clear();
+    expect($admin->can('core.roles.view'))->toBeTrue();
 });
