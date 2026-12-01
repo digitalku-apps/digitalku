@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Branding;
 
+use Digitalku\Core\Localization\Locales;
 use Digitalku\Core\Settings\SettingsStore;
 use Illuminate\Contracts\Cache\Repository as Cache;
 
@@ -50,7 +51,7 @@ class BrandStyles
     /** Google Fonts stylesheet URL for the configured fonts. */
     public function fontUrl(): string
     {
-        $families = array_unique(array_values($this->fonts()));
+        $families = array_unique([...array_values($this->fonts()), ...array_filter([Locales::font()])]);
         $query = implode('&', array_map(
             fn (string $family) => 'family='.str_replace(' ', '+', $family).':wght@400;500;600;700',
             $families,
@@ -63,9 +64,10 @@ class BrandStyles
     {
         $colors = $this->colors();
         $fonts = $this->fonts();
-        $key = 'dk.brand-css.'.md5((string) json_encode([$colors, $fonts]));
+        $script = Locales::font(); // e.g. an Arabic font first for "ar", Latin fallback after
+        $key = 'dk.brand-css.'.md5((string) json_encode([$colors, $fonts, $script]));
 
-        return $this->cache->rememberForever($key, function () use ($colors, $fonts) {
+        return $this->cache->rememberForever($key, function () use ($colors, $fonts, $script) {
             $vars = [];
 
             foreach ($colors as $role => $hex) {
@@ -80,8 +82,9 @@ class BrandStyles
             }
 
             $fallback = 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-            $vars[] = "--dk-font-heading:\"{$fonts['heading']}\",{$fallback}";
-            $vars[] = "--dk-font-body:\"{$fonts['body']}\",{$fallback}";
+            $first = $script !== null ? "\"{$script}\"," : '';
+            $vars[] = "--dk-font-heading:{$first}\"{$fonts['heading']}\",{$fallback}";
+            $vars[] = "--dk-font-body:{$first}\"{$fonts['body']}\",{$fallback}";
 
             return ':root{'.implode(';', $vars).'}';
         });

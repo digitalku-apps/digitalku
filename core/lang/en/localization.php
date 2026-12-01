@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'intro' => 'Change interface texts per language. Changes are stored separately, so the original files stay untouched and are not overwritten by updates.',
+    'namespace' => 'Source',
+    'namespace_app' => 'Application',
+    'namespace_core' => 'Core',
+    'namespace_module' => 'Module :name',
+    'group' => 'Group',
+    'key' => 'Key',
+    'filter' => 'Show',
+    'filter_all' => 'All texts',
+    'filter_missing' => 'Not translated',
+    'filter_changed' => 'Changed',
+    'original' => 'Original',
+    'revert' => 'Revert',
+    'saved' => 'Translation saved.',
+    'reverted' => 'Text reverted to the original.',
+    'export' => 'Export',
+    'import' => 'Import',
+    'import_help' => 'JSON file from an export (key → text). Texts equal to the original file are not stored.',
+    'imported' => ':count texts imported.',
+    'file' => 'File',
+    'count' => ':count texts',
+    'cli' => [
+        'none_missing' => 'Every :reference text exists in :locale.',
+        'missing' => ':count texts not translated to :locale (compared with :reference).',
+        'exported' => ':count texts exported.',
+        'imported' => ':count texts imported.',
+        'invalid' => 'Unknown language or invalid JSON file.',
+    ],
+];

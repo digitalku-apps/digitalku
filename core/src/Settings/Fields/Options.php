@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Settings\Fields;
 
+use Digitalku\Core\Localization\Locales;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -14,7 +15,7 @@ final class Options
     /** @return array<string, string> */
     public static function locales(): array
     {
-        return ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ar' => 'العربية'];
+        return Locales::options();
     }
 
     /** @return array<string, string> */

@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'intro' => 'عدّل نصوص الواجهة لكل لغة. تُحفظ التعديلات بشكل منفصل، فلا تتغير الملفات الأصلية ولا تُستبدل عند التحديث.',
+    'namespace' => 'المصدر',
+    'namespace_app' => 'التطبيق',
+    'namespace_core' => 'النواة',
+    'namespace_module' => 'الوحدة :name',
+    'group' => 'المجموعة',
+    'key' => 'المفتاح',
+    'filter' => 'عرض',
+    'filter_all' => 'كل النصوص',
+    'filter_missing' => 'غير مترجمة',
+    'filter_changed' => 'معدّلة',
+    'original' => 'الأصلي',
+    'revert' => 'استعادة',
+    'saved' => 'تم حفظ الترجمة.',
+    'reverted' => 'تمت استعادة النص الأصلي.',
+    'export' => 'تصدير',
+    'import' => 'استيراد',
+    'import_help' => 'ملف JSON ناتج عن التصدير (مفتاح ← نص). لا تُحفظ النصوص المطابقة للملف الأصلي.',
+    'imported' => 'تم استيراد :count نص.',
+    'file' => 'الملف',
+    'count' => ':count نص',
+    'cli' => [
+        'none_missing' => 'كل نصوص :reference موجودة في :locale.',
+        'missing' => ':count نص غير مترجم إلى :locale (مقارنة بـ :reference).',
+        'exported' => 'تم تصدير :count نص.',
+        'imported' => 'تم استيراد :count نص.',
+        'invalid' => 'لغة غير معروفة أو ملف JSON غير صالح.',
+    ],
+];

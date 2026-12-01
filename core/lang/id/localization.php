@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'intro' => 'Ubah teks antarmuka per bahasa. Ubahan disimpan terpisah, jadi file asli tidak berubah dan tidak tertimpa saat update.',
+    'namespace' => 'Sumber',
+    'namespace_app' => 'Aplikasi',
+    'namespace_core' => 'Core',
+    'namespace_module' => 'Modul :name',
+    'group' => 'Grup',
+    'key' => 'Key',
+    'filter' => 'Tampilkan',
+    'filter_all' => 'Semua teks',
+    'filter_missing' => 'Belum diterjemahkan',
+    'filter_changed' => 'Sudah diubah',
+    'original' => 'Asli',
+    'revert' => 'Kembalikan',
+    'saved' => 'Terjemahan disimpan.',
+    'reverted' => 'Teks dikembalikan ke aslinya.',
+    'export' => 'Export',
+    'import' => 'Import',
+    'import_help' => 'File JSON hasil export (key → teks). Teks yang sama dengan file asli tidak disimpan.',
+    'imported' => ':count teks diimpor.',
+    'file' => 'File',
+    'count' => ':count teks',
+    'cli' => [
+        'none_missing' => 'Semua teks :reference sudah ada di :locale.',
+        'missing' => ':count teks belum diterjemahkan ke :locale (dibanding :reference).',
+        'exported' => ':count teks diexport.',
+        'imported' => ':count teks diimpor.',
+        'invalid' => 'Bahasa tidak dikenal atau file JSON tidak valid.',
+    ],
+];

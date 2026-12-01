@@ -113,16 +113,17 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Halaman audit (filter modul/aktivitas/user/tanggal, diff di drawer, export CSV; tidak bisa diedit/dihapus)
 - [x] Hapus otomatis sesuai masa simpan (default 365 hari, 0 = selamanya) — `dk:audit:prune` harian 02:15
 
-### 1.10 Multi-bahasa [spec 06] ⬅️ **berikutnya**
-- [ ] Middleware penentuan bahasa (admin: preferensi user; frontend: awalan URL; email: penerima)
-- [ ] Pemilih bahasa
-- [ ] Ubahan terjemahan di DB (`dk_translations`) + loader + cache
-- [ ] Halaman Terjemahan (filter belum diterjemahkan, edit inline, export/import)
-- [ ] `spatie/laravel-translatable` untuk konten
-- [ ] RTL (`dir`, cermin layout, drawer dari kiri, font Arab)
-- [ ] CI: key bahasa id ↔ en lengkap; `dk:lang:missing|export|import`
+### 1.10 Multi-bahasa ✅ [spec 06]
+- [x] Middleware penentuan bahasa (admin: preferensi user; frontend: awalan URL via `Route::dkLocalized()`; email: penerima via `PrefersLocale`; CLI: default)
+- [x] Pemilih bahasa (topbar admin + halaman login; `<x-dk::locale-links>` + `<x-dk::hreflang>` untuk theme)
+- [x] Ubahan terjemahan di DB (`dk_translations`) + loader + cache
+- [x] Halaman Terjemahan (filter belum diterjemahkan/sudah diubah, edit inline, kembalikan, export/import JSON)
+- [x] `spatie/laravel-translatable` untuk konten
+- [x] RTL (`dir`, cermin layout, drawer dari kiri, font Arab) + file bahasa `ar` core
+- [ ] Bar saran "Halaman ini tersedia dalam …" & peringatan theme tanpa RTL → bersama theme engine
+- [x] CI: key bahasa id ↔ en ↔ ar lengkap (test); `dk:lang:missing|export|import`
 
-### 1.11 Notifikasi & email [spec 09 §3]
+### 1.11 Notifikasi & email [spec 09 §3] ⬅️ **berikutnya**
 - [ ] Jenis notifikasi (registry), kanal in-app + email, preferensi user
 - [ ] Lonceng topbar + halaman semua notifikasi
 - [ ] Template email berbranding, tes kirim SMTP, log pengiriman 30 hari

@@ -1,6 +1,7 @@
 <?php
 
 use Digitalku\Core\Branding\BrandStyles;
+use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\UI\Banner;
 use Digitalku\Core\UI\BannerRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,9 +54,11 @@ it('renders the admin dashboard with menu, credit and direction', function () {
 });
 
 it('renders right-to-left for Arabic', function () {
-    app()->setLocale('ar');
+    settings()->set('language.default.active', ['id', 'en', 'ar']);
+    $user = makeUser();
+    app(Preferences::class)->set($user, 'language.default.locale', 'ar');
 
-    $this->actingAs(makeUser())->get('/admin')->assertOk()->assertSee('dir="rtl"', false);
+    $this->actingAs($user)->get('/admin')->assertOk()->assertSee('dir="rtl"', false);
 });
 
 it('shows system banners in priority order', function () {

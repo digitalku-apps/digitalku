@@ -45,6 +45,9 @@ return [
         'module_enabled' => 'Module enabled',
         'module_disabled' => 'Module disabled',
         'audit_exported' => 'Audit log exported',
+        'translations_updated' => 'Translation changed',
+        'translations_reverted' => 'Translation reverted',
+        'translations_imported' => 'Translations imported',
     ],
     'cli' => [
         'pruned' => ':count audit entries older than :days days deleted.',

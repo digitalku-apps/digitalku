@@ -5,7 +5,10 @@ use Digitalku\Core\Http\Controllers\Auth\LoginController;
 use Digitalku\Core\Http\Controllers\Auth\PasswordResetController;
 use Digitalku\Core\Http\Controllers\Auth\TwoFactorChallengeController;
 use Digitalku\Core\Http\Controllers\Auth\TwoFactorSetupController;
+use Digitalku\Core\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale.update');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');

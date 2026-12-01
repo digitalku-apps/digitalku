@@ -45,6 +45,9 @@ return [
         'module_enabled' => 'Modul diaktifkan',
         'module_disabled' => 'Modul dinonaktifkan',
         'audit_exported' => 'Audit log diexport',
+        'translations_updated' => 'Terjemahan diubah',
+        'translations_reverted' => 'Terjemahan dikembalikan',
+        'translations_imported' => 'Terjemahan diimpor',
     ],
     'cli' => [
         'pruned' => ':count entri audit lebih dari :days hari dihapus.',

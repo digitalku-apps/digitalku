@@ -14,6 +14,8 @@
     <div class="ms-auto flex items-center gap-1">
         {{ $slot ?? '' }}
 
+        <x-dk::locale-switcher />
+
         <button type="button" class="rounded-md p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" @click="$store.dkTheme.toggle()" aria-label="{{ __('dk::ui.toggle_dark') }}">
             <x-dk::icon name="moon" class="size-5 dark:hidden" />
             <x-dk::icon name="sun" class="hidden size-5 dark:block" />

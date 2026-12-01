@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Digitalku\Core\Users;
 
 use DateTimeZone;
+use Digitalku\Core\Localization\Locales;
 use Digitalku\Core\Settings\Field as SettingField;
-use Digitalku\Core\Settings\Fields\Options;
 use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\UI\Form\Field;
 use Digitalku\Core\UI\Form\Form;
@@ -79,7 +79,7 @@ class ProfileForm extends Form
     {
         $options = match ($setting->type) {
             'timezone' => array_combine(DateTimeZone::listIdentifiers(), DateTimeZone::listIdentifiers()),
-            'locale' => $setting->getOptions() ?: Options::locales(),
+            'locale' => array_intersect_key(Locales::options(), array_flip(Locales::active())),
             'select', 'radio' => $setting->getOptions(),
             default => null,
         };

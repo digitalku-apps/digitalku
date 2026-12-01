@@ -57,6 +57,9 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(MenuRegistry::class, fn () => tap(new MenuRegistry, CoreMenu::register(...)));
         $this->app->singleton(SettingsRegistry::class, fn () => tap(new SettingsRegistry, CoreSettings::register(...)));
         $this->app->singleton(SettingsStore::class);
+        $this->app->singleton(Localization\TranslationOverrides::class);
+        $this->app->singleton(Localization\TranslationCatalog::class);
+        $this->app->extend('translation.loader', fn ($loader, $app) => new Localization\DatabaseLoader($loader, $app->make(Localization\TranslationOverrides::class)));
         $this->app->singleton(Preferences::class);
         $this->app->singleton(SettingsTransfer::class);
         $this->app->singleton(BrandStyles::class);
@@ -102,10 +105,16 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-profile-form', Users\ProfileForm::class);
         Livewire::component('dk-audit-table', Audit\AuditTable::class);
         Livewire::component('dk-audit-detail', Audit\AuditDetail::class);
+        Livewire::component('dk-translations-editor', Localization\TranslationsEditor::class);
 
         if ($this->app->environment('local', 'testing')) {
             Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);
             Livewire::component('dk-demo-table', UI\Demo\DemoTable::class);
+        }
+
+        // CLI uses the default language (spec 06 §2); tests keep their own locale.
+        if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
+            $this->app->booted(fn () => Localization\Locales::apply(Localization\Locales::default()));
         }
 
         if ($this->app->runningInConsole()) {
@@ -116,6 +125,9 @@ class CoreServiceProvider extends ServiceProvider
             $this->commands([
                 Console\AboutCommand::class,
                 Console\Audit\PruneCommand::class,
+                Console\Lang\MissingCommand::class,
+                Console\Lang\ExportCommand::class,
+                Console\Lang\ImportCommand::class,
                 Console\SyncPermissionsCommand::class,
                 Console\Settings\GetCommand::class,
                 Console\Settings\SetCommand::class,
@@ -146,6 +158,17 @@ class CoreServiceProvider extends ServiceProvider
         $router = $this->app['router'];
         $router->aliasMiddleware('dk.2fa', EnsureTwoFactorIsSetUp::class);
         $router->aliasMiddleware('dk.password.confirm', RequirePassword::class);
+        $router->aliasMiddleware('dk.locale', Http\Middleware\SetAdminLocale::class);
+        $router->aliasMiddleware('dk.locale.url', Http\Middleware\SetLocaleFromUrl::class);
+        // Livewire requests keep the language of the page they came from.
+        Livewire::addPersistentMiddleware([Http\Middleware\SetAdminLocale::class]);
+
+        // Frontend routes: default language without prefix, others under /{locale}.
+        Route::macro('dkLocalized', function (\Closure $routes) {
+            Route::middleware('dk.locale.url')->group($routes);
+            Route::prefix('{locale}')->where(['locale' => '[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?'])
+                ->middleware('dk.locale.url')->name(Localization\Locales::ROUTE_PREFIX)->group($routes);
+        });
 
         Authenticate::redirectUsing(fn () => route('dk.login'));
         RedirectIfAuthenticated::redirectUsing(fn () => route('dk.admin.dashboard'));
@@ -161,17 +184,13 @@ class CoreServiceProvider extends ServiceProvider
         $middleware = (array) config('dk.admin.middleware', ['web']);
         $prefix = config('dk.admin.prefix', 'admin');
 
-        Route::middleware($middleware)->prefix($prefix)->name('dk.')
+        Route::middleware([...$middleware, 'dk.locale'])->prefix($prefix)->name('dk.')
             ->group(__DIR__.'/../routes/auth.php');
 
-        Route::middleware([...$middleware, 'auth', 'dk.2fa'])->prefix($prefix)->name('dk.admin.')
+        Route::middleware([...$middleware, 'auth', 'dk.locale', 'dk.2fa'])->prefix($prefix)->name('dk.admin.')
             ->group(__DIR__.'/../routes/admin.php');
     }
 
-    /**
-     * Use dk_-prefixed tables for spatie/laravel-permission unless the app
-     * published its own configuration with custom table names.
-     */
     /** spatie/laravel-activitylog → dk_audit_log with masking and request context. */
     private function configureAuditLog(): void
     {
@@ -188,6 +207,10 @@ class CoreServiceProvider extends ServiceProvider
         }
     }
 
+    /**
+     * Use dk_-prefixed tables for spatie/laravel-permission unless the app
+     * published its own configuration with custom table names.
+     */
     private function configurePermissionTables(): void
     {
         $config = $this->app['config'];

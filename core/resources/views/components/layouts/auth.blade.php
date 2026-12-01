@@ -5,6 +5,7 @@
     <x-dk::partials.head :title="$title" />
 </head>
 <body class="flex min-h-full flex-col font-sans">
+    <div class="absolute end-4 top-4"><x-dk::locale-switcher /></div>
     <main class="flex flex-1 items-center justify-center px-4 py-12">
         <div class="w-full max-w-md">
             <div class="mb-8 flex flex-col items-center gap-3 text-center">
