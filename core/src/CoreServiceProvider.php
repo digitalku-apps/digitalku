@@ -7,6 +7,7 @@ namespace Digitalku\Core;
 use Digitalku\Core\Access\CorePermissions;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\SyncPermissionsOnModuleEnabled;
+use Digitalku\Core\Branding\BrandStyles;
 use Digitalku\Core\Menu\CoreMenu;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\Events\ModuleEnabled;
@@ -17,9 +18,11 @@ use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\Settings\SettingsStore;
 use Digitalku\Core\Settings\SettingsTransfer;
+use Digitalku\Core\UI\BannerRegistry;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class CoreServiceProvider extends ServiceProvider
@@ -36,6 +39,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsStore::class);
         $this->app->singleton(Preferences::class);
         $this->app->singleton(SettingsTransfer::class);
+        $this->app->singleton(BrandStyles::class);
+        $this->app->singleton(BannerRegistry::class);
 
         $this->app->singleton(ModuleDiscovery::class, fn ($app) => new ModuleDiscovery(
             vendorPath: $app->basePath('vendor'),
@@ -58,6 +63,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'dk');
         $this->loadTranslationsFrom(__DIR__.'/../lang', 'dk');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->bootAdminRoutes();
 
         // Super Admin bypasses every permission check.
         Gate::before(fn ($user) => $user instanceof Authorizable && method_exists($user, 'hasRole')
@@ -91,6 +97,18 @@ class CoreServiceProvider extends ServiceProvider
                 key: 'dk-modules',
             );
         }
+    }
+
+    private function bootAdminRoutes(): void
+    {
+        if ($this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::middleware(config('dk.admin.middleware', ['web']))
+            ->prefix(config('dk.admin.prefix', 'admin'))
+            ->name('dk.admin.')
+            ->group(__DIR__.'/../routes/admin.php');
     }
 
     /**

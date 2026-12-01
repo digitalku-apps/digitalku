@@ -59,24 +59,24 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [ ] Halaman Settings (sidebar kategori, card, simpan per card, cari `/`, export/import) — setelah UI kit
 - [ ] Halaman Profil → Preferensi — setelah UI kit
 
-### 1.5 UI kit — fondasi ⬅️ **berikutnya** [spec 08, spec 05 §6]
-- [ ] Pipeline aset core: Vite + Tailwind v4, preset `core/resources/css/preset.css`, build ikut rilis
-- [ ] Token warna: brand color → shade 50–950 (OKLCH) → CSS variables di `<head>`, auto secondary/accent
-- [ ] Dark mode (terang/gelap/sistem, preferensi user)
-- [ ] Font Google (heading/body dari settings) + fallback sistem
-- [ ] Layout `auth`, `admin`, `installer`, `blank`
-- [ ] Layout admin: sidebar dari `MenuRegistry` (collapse, off-canvas di HP), topbar, breadcrumb, header halaman
-- [ ] Slot banner sistem (impersonate, maintenance, 2FA belum aktif, mode demo)
-- [ ] Credit footer di semua layout [spec 10]
-- [ ] Komponen dasar: button, badge, alert, card, stat-card, dropdown, tabs, avatar, tooltip, empty-state, skeleton
-- [ ] Komponen form: input, textarea, select, checkbox, radio, toggle, field-group (label/help/error)
-- [ ] Drawer (kanan/LTR, kiri/RTL, ukuran, tumpuk, Esc, peringatan perubahan) + confirm + confirm-password
-- [ ] Toast
-- [ ] Properti logis Tailwind saja + cek otomatis di CI (larang `ml-`, `left-`, `text-left`, …)
-- [ ] Halaman demo `/admin/dev/ui` (hanya `local`)
-- [ ] Route admin dasar + dashboard kosong
+### 1.5 UI kit — fondasi [spec 08, spec 05 §6]
+- [x] Pipeline aset core: Vite + Tailwind v4, preset `core/resources/css/dk.css` + `dk.js` (diimpor app), build ikut rilis
+- [x] Token warna: brand color → shade 50–950 (OKLCH) → CSS variables di `<head>`, auto secondary/accent
+- [x] Dark mode (terang/gelap/sistem; tersimpan di browser — simpan ke preferensi user menyusul di profil 1.8)
+- [x] Font Google (heading/body dari settings) + fallback sistem
+- [x] Layout `auth`, `admin`, `installer`, `blank`
+- [x] Layout admin: sidebar dari `MenuRegistry` (collapse, off-canvas di HP), topbar, breadcrumb, header halaman
+- [x] Slot banner sistem (impersonate, maintenance, 2FA belum aktif, mode demo)
+- [x] Credit footer di semua layout [spec 10]
+- [x] Komponen dasar: button, badge, alert, card, stat-card, dropdown, tabs, avatar, tooltip, empty-state, skeleton
+- [x] Komponen form: input, textarea, select, checkbox, radio, toggle, field-group (label/help/error)
+- [x] Drawer (kanan/LTR, kiri/RTL, ukuran, tumpuk, Esc, peringatan perubahan) + confirm (confirm-password → 1.6)
+- [x] Toast
+- [x] Properti logis Tailwind saja + cek otomatis di CI (larang `ml-`, `left-`, `text-left`, …)
+- [x] Halaman demo `/admin/dev/ui` (hanya `local`)
+- [x] Route admin dasar + dashboard kosong
 
-### 1.6 Auth & 2FA [spec 02]
+### 1.6 Auth & 2FA ⬅️ **berikutnya** [spec 02]
 - [ ] Kolom user: `username`, email nullable, `two_factor_*`, `is_active`, `locale`, `last_login_*`
 - [ ] Login dengan username (Fortify), rate limit, akun nonaktif ditolak
 - [ ] Lupa/reset password (hanya jika ada email + SMTP)

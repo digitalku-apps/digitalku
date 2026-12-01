@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'close' => 'Tutup',
+    'cancel' => 'Batal',
+    'confirm' => 'Konfirmasi',
+    'save' => 'Simpan',
+    'are_you_sure' => 'Apakah Anda yakin?',
+    'unsaved_title' => 'Buang perubahan?',
+    'unsaved_message' => 'Perubahan yang belum disimpan akan hilang.',
+    'discard' => 'Buang',
+    'toggle_sidebar' => 'Buka/tutup menu',
+    'collapse_sidebar' => 'Ciutkan menu',
+    'toggle_dark' => 'Mode gelap',
+    'search' => 'Cari…',
+    'notifications' => 'Notifikasi',
+    'profile' => 'Profil',
+    'logout' => 'Keluar',
+    'home' => 'Beranda',
+    'dismiss' => 'Tutup',
+    'loading' => 'Memuat…',
+    'no_data' => 'Belum ada data',
+    'dashboard_welcome' => 'Selamat datang',
+    'dashboard_empty' => 'Widget dasbor akan tampil di sini.',
+    'skip_to_content' => 'Lewati ke konten',
+];

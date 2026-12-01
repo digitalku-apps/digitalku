@@ -31,6 +31,13 @@ jobs:
               - 'modules/**'
               - '.github/workflows/ci.yml'
 
+  lint:
+    runs-on: ubuntu-latest
+    name: lint · kelas CSS logis (RTL)
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/build/check-logical-css.sh
+
   core:
     needs: changes
     if: needs.changes.outputs.core == 'true'
@@ -93,6 +100,12 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/app-siakad-kampus/package-lock.json
+      - run: npm ci && npm run build
       - name: Configure database
         run: |
           case "${{ matrix.db }}" in

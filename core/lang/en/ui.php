@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'close' => 'Close',
+    'cancel' => 'Cancel',
+    'confirm' => 'Confirm',
+    'save' => 'Save',
+    'are_you_sure' => 'Are you sure?',
+    'unsaved_title' => 'Discard changes?',
+    'unsaved_message' => 'Unsaved changes will be lost.',
+    'discard' => 'Discard',
+    'toggle_sidebar' => 'Toggle menu',
+    'collapse_sidebar' => 'Collapse menu',
+    'toggle_dark' => 'Dark mode',
+    'search' => 'Search…',
+    'notifications' => 'Notifications',
+    'profile' => 'Profile',
+    'logout' => 'Log out',
+    'home' => 'Home',
+    'dismiss' => 'Dismiss',
+    'loading' => 'Loading…',
+    'no_data' => 'No data yet',
+    'dashboard_welcome' => 'Welcome',
+    'dashboard_empty' => 'Dashboard widgets will appear here.',
+    'skip_to_content' => 'Skip to content',
+];

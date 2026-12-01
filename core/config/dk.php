@@ -35,6 +35,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Front-end assets
+    |--------------------------------------------------------------------------
+    |
+    | Vite entry points of the host app. They must import the core styles and
+    | script (resources/css/dk.css and resources/js/dk.js).
+    |
+    */
+
+    'assets' => [
+        'vite' => ['resources/css/app.css', 'resources/js/app.js'],
+    ],
+
+    /* Locales written right-to-left. */
+    'rtl_locales' => ['ar'],
+
+    /*
+    |--------------------------------------------------------------------------
     | Modules
     |--------------------------------------------------------------------------
     |

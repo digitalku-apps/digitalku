@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Tests;
 
+use BladeUI\Icons\BladeIconsServiceProvider;
 use Digitalku\Core\CoreServiceProvider;
+use Livewire\LivewireServiceProvider;
+use MallardDuck\LucideIcons\BladeLucideIconsServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Spatie\Permission\PermissionServiceProvider;
 
@@ -15,6 +18,8 @@ abstract class TestCase extends Orchestra
         $this->clearModuleCache();
 
         parent::setUp();
+
+        $this->withoutVite();
     }
 
     protected function tearDown(): void
@@ -28,6 +33,9 @@ abstract class TestCase extends Orchestra
     {
         return [
             PermissionServiceProvider::class,
+            LivewireServiceProvider::class,
+            BladeIconsServiceProvider::class,
+            BladeLucideIconsServiceProvider::class,
             CoreServiceProvider::class,
         ];
     }

@@ -10,6 +10,7 @@ run() {
   (cd "$dir" && "$@") || status=1
 }
 
+run "$ROOT" tools/build/check-logical-css.sh
 run "$ROOT/core" vendor/bin/pint --test
 run "$ROOT/core" vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 run "$ROOT/core" vendor/bin/pest

@@ -1,0 +1,158 @@
+/*
+ * Digitalku UI kit.
+ * Import from the app stylesheet AFTER tailwindcss:
+ *   @import 'tailwindcss';
+ *   @import '../../vendor/digitalku-apps/core/resources/css/dk.css';
+ *
+ * Colors and fonts come from CSS variables rendered by <x-dk::brand-styles /> (see BrandStyles).
+ * Only logical utilities (ms-/me-/ps-/pe-/start-/end-/text-start/text-end) are allowed: RTL must work.
+ */
+
+@source '../views';
+@source '../../src';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --color-primary-50: var(--dk-primary-50);
+    --color-primary-100: var(--dk-primary-100);
+    --color-primary-200: var(--dk-primary-200);
+    --color-primary-300: var(--dk-primary-300);
+    --color-primary-400: var(--dk-primary-400);
+    --color-primary-500: var(--dk-primary-500);
+    --color-primary-600: var(--dk-primary-600);
+    --color-primary-700: var(--dk-primary-700);
+    --color-primary-800: var(--dk-primary-800);
+    --color-primary-900: var(--dk-primary-900);
+    --color-primary-950: var(--dk-primary-950);
+    --color-primary-fg: var(--dk-primary-fg);
+    --color-secondary-50: var(--dk-secondary-50);
+    --color-secondary-100: var(--dk-secondary-100);
+    --color-secondary-200: var(--dk-secondary-200);
+    --color-secondary-300: var(--dk-secondary-300);
+    --color-secondary-400: var(--dk-secondary-400);
+    --color-secondary-500: var(--dk-secondary-500);
+    --color-secondary-600: var(--dk-secondary-600);
+    --color-secondary-700: var(--dk-secondary-700);
+    --color-secondary-800: var(--dk-secondary-800);
+    --color-secondary-900: var(--dk-secondary-900);
+    --color-secondary-950: var(--dk-secondary-950);
+    --color-secondary-fg: var(--dk-secondary-fg);
+    --color-accent-50: var(--dk-accent-50);
+    --color-accent-100: var(--dk-accent-100);
+    --color-accent-200: var(--dk-accent-200);
+    --color-accent-300: var(--dk-accent-300);
+    --color-accent-400: var(--dk-accent-400);
+    --color-accent-500: var(--dk-accent-500);
+    --color-accent-600: var(--dk-accent-600);
+    --color-accent-700: var(--dk-accent-700);
+    --color-accent-800: var(--dk-accent-800);
+    --color-accent-900: var(--dk-accent-900);
+    --color-accent-950: var(--dk-accent-950);
+    --color-accent-fg: var(--dk-accent-fg);
+    --color-success-50: var(--dk-success-50);
+    --color-success-100: var(--dk-success-100);
+    --color-success-200: var(--dk-success-200);
+    --color-success-300: var(--dk-success-300);
+    --color-success-400: var(--dk-success-400);
+    --color-success-500: var(--dk-success-500);
+    --color-success-600: var(--dk-success-600);
+    --color-success-700: var(--dk-success-700);
+    --color-success-800: var(--dk-success-800);
+    --color-success-900: var(--dk-success-900);
+    --color-success-950: var(--dk-success-950);
+    --color-success-fg: var(--dk-success-fg);
+    --color-warning-50: var(--dk-warning-50);
+    --color-warning-100: var(--dk-warning-100);
+    --color-warning-200: var(--dk-warning-200);
+    --color-warning-300: var(--dk-warning-300);
+    --color-warning-400: var(--dk-warning-400);
+    --color-warning-500: var(--dk-warning-500);
+    --color-warning-600: var(--dk-warning-600);
+    --color-warning-700: var(--dk-warning-700);
+    --color-warning-800: var(--dk-warning-800);
+    --color-warning-900: var(--dk-warning-900);
+    --color-warning-950: var(--dk-warning-950);
+    --color-warning-fg: var(--dk-warning-fg);
+    --color-danger-50: var(--dk-danger-50);
+    --color-danger-100: var(--dk-danger-100);
+    --color-danger-200: var(--dk-danger-200);
+    --color-danger-300: var(--dk-danger-300);
+    --color-danger-400: var(--dk-danger-400);
+    --color-danger-500: var(--dk-danger-500);
+    --color-danger-600: var(--dk-danger-600);
+    --color-danger-700: var(--dk-danger-700);
+    --color-danger-800: var(--dk-danger-800);
+    --color-danger-900: var(--dk-danger-900);
+    --color-danger-950: var(--dk-danger-950);
+    --color-danger-fg: var(--dk-danger-fg);
+    --color-info-50: var(--dk-info-50);
+    --color-info-100: var(--dk-info-100);
+    --color-info-200: var(--dk-info-200);
+    --color-info-300: var(--dk-info-300);
+    --color-info-400: var(--dk-info-400);
+    --color-info-500: var(--dk-info-500);
+    --color-info-600: var(--dk-info-600);
+    --color-info-700: var(--dk-info-700);
+    --color-info-800: var(--dk-info-800);
+    --color-info-900: var(--dk-info-900);
+    --color-info-950: var(--dk-info-950);
+    --color-info-fg: var(--dk-info-fg);
+    --color-gray-50: var(--dk-gray-50);
+    --color-gray-100: var(--dk-gray-100);
+    --color-gray-200: var(--dk-gray-200);
+    --color-gray-300: var(--dk-gray-300);
+    --color-gray-400: var(--dk-gray-400);
+    --color-gray-500: var(--dk-gray-500);
+    --color-gray-600: var(--dk-gray-600);
+    --color-gray-700: var(--dk-gray-700);
+    --color-gray-800: var(--dk-gray-800);
+    --color-gray-900: var(--dk-gray-900);
+    --color-gray-950: var(--dk-gray-950);
+    --font-sans: var(--dk-font-body);
+    --font-heading: var(--dk-font-heading);
+}
+
+@layer base {
+    html {
+        font-size: 14px;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+        @apply bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-heading);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-primary-500;
+    }
+}
+
+@layer components {
+    .dk-card {
+        @apply rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900;
+    }
+
+    .dk-input {
+        @apply block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400
+            transition focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 focus:outline-none
+            disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500
+            dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:disabled:bg-gray-800;
+    }
+
+    .dk-input-invalid {
+        @apply border-danger-500 focus:border-danger-500 focus:ring-danger-500/20;
+    }
+
+    .dk-label {
+        @apply mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300;
+    }
+}
