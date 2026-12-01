@@ -5,6 +5,8 @@ namespace Digitalku\Core\Tests\Fixtures\Modules\Alpha;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
+use Digitalku\Core\Settings\Card;
+use Digitalku\Core\Settings\SettingsRegistry;
 
 class AlphaServiceProvider extends ModuleServiceProvider
 {
@@ -27,5 +29,15 @@ class AlphaServiceProvider extends ModuleServiceProvider
         $menu->group('alpha', ['id' => 'Alfa', 'en' => 'Alpha'], 50);
         $menu->item('alpha.items')->label(['id' => 'Item', 'en' => 'Items'])
             ->route('dk.alpha.admin.ping')->can('alpha.items.view')->group('alpha');
+    }
+
+    public function settings(SettingsRegistry $settings): void
+    {
+        $settings->category('alpha', ['id' => 'Alfa', 'en' => 'Alpha'])->order(55)->permission('alpha.items.view')
+            ->card('api', ['id' => 'Kunci API', 'en' => 'API keys'], function (Card $c) {
+                $c->toggle('enabled')->label(['id' => 'Aktif', 'en' => 'Enabled'])->default(false);
+                $c->secret('token')->label(['id' => 'Token', 'en' => 'Token'])->rules('nullable|string|min:4');
+                $c->keywords(['gateway']);
+            });
     }
 }

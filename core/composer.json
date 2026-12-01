@@ -4,7 +4,10 @@
     "type": "library",
     "license": "AGPL-3.0-only",
     "homepage": "https://digitalku.com",
-    "keywords": ["laravel", "digitalku"],
+    "keywords": [
+        "laravel",
+        "digitalku"
+    ],
     "require": {
         "php": "^8.4",
         "composer/semver": "^3.4",
@@ -22,7 +25,10 @@
     "autoload": {
         "psr-4": {
             "Digitalku\\Core\\": "src/"
-        }
+        },
+        "files": [
+            "src/helpers.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

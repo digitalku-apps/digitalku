@@ -6,6 +6,7 @@ namespace Digitalku\Core\Modules;
 
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
+use Digitalku\Core\Settings\SettingsRegistry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
@@ -23,6 +24,7 @@ use ReflectionClass;
  * Override the registry hooks to contribute to core:
  *   permissions(PermissionRegistry)  roles, permissions, default grants
  *   menus(MenuRegistry)              admin sidebar items
+ *   settings(SettingsRegistry)       settings categories, cards and fields
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -56,7 +58,10 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
         $this->permissions($this->app->make(PermissionRegistry::class));
         $this->menus($this->app->make(MenuRegistry::class));
+        $this->settings($this->app->make(SettingsRegistry::class));
     }
+
+    public function settings(SettingsRegistry $settings): void {}
 
     public function permissions(PermissionRegistry $permissions): void {}
 

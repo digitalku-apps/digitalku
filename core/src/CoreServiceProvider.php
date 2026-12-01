@@ -12,6 +12,11 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\Events\ModuleEnabled;
 use Digitalku\Core\Modules\ModuleDiscovery;
 use Digitalku\Core\Modules\ModuleManager;
+use Digitalku\Core\Settings\CoreSettings;
+use Digitalku\Core\Settings\Preferences;
+use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Core\Settings\SettingsStore;
+use Digitalku\Core\Settings\SettingsTransfer;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +32,10 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->app->singleton(PermissionRegistry::class, fn () => tap(new PermissionRegistry, CorePermissions::register(...)));
         $this->app->singleton(MenuRegistry::class, fn () => tap(new MenuRegistry, CoreMenu::register(...)));
+        $this->app->singleton(SettingsRegistry::class, fn () => tap(new SettingsRegistry, CoreSettings::register(...)));
+        $this->app->singleton(SettingsStore::class);
+        $this->app->singleton(Preferences::class);
+        $this->app->singleton(SettingsTransfer::class);
 
         $this->app->singleton(ModuleDiscovery::class, fn ($app) => new ModuleDiscovery(
             vendorPath: $app->basePath('vendor'),
@@ -64,6 +73,11 @@ class CoreServiceProvider extends ServiceProvider
             $this->commands([
                 Console\AboutCommand::class,
                 Console\SyncPermissionsCommand::class,
+                Console\Settings\GetCommand::class,
+                Console\Settings\SetCommand::class,
+                Console\Settings\ExportCommand::class,
+                Console\Settings\ImportCommand::class,
+                Console\Settings\ClearCacheCommand::class,
                 Console\Modules\ListCommand::class,
                 Console\Modules\EnableCommand::class,
                 Console\Modules\DisableCommand::class,
