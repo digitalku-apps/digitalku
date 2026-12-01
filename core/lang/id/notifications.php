@@ -22,10 +22,13 @@ return [
         'mail' => 'Email',
     ],
     'groups' => [
+        'system' => 'Sistem',
         'security' => 'Keamanan akun',
         'general' => 'Umum',
     ],
     'types' => [
+        'health_failed' => 'Pemeriksaan kesehatan gagal',
+        'health_failed_help' => 'Ringkasan harian saat ada pemeriksaan sistem yang gagal.',
         'new_device' => 'Login dari perangkat baru',
         'new_device_help' => 'Saat akun Anda dipakai login dari perangkat atau jaringan yang belum dikenal.',
         'two_factor_reset' => '2FA direset admin',

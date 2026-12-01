@@ -117,10 +117,23 @@ return [
     'system' => [
         'label' => 'Sistem',
         'maintenance' => [
+            'description' => 'Pengunjung melihat halaman pemeliharaan; admin tetap bisa masuk dan bekerja.',
+            'eta' => 'Perkiraan selesai',
+            'eta_help' => 'Contoh: 2026-12-31 18:00',
+            'allowed_ips' => 'IP yang dikecualikan',
+            'allowed_ips_help' => 'Satu IP atau rentang CIDR per baris.',
             'label' => 'Mode pemeliharaan',
             'enabled' => 'Aktifkan mode pemeliharaan',
             'title' => 'Judul',
             'message' => 'Pesan',
+        ],
+        'scheduler' => [
+            'label' => 'Jadwal & antrean',
+            'description' => 'Tugas terjadwal (backup, pembersihan, cek kesehatan) dan antrean email.',
+            'mode' => 'Cara menjalankan',
+            'mode_auto' => 'Otomatis: cron jika ada, cadangan jika tidak',
+            'mode_cron' => 'Hanya cron',
+            'mode_fallback' => 'Selalu cadangan (tanpa cron)',
         ],
         'retention' => [
             'label' => 'Masa simpan data',

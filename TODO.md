@@ -137,11 +137,11 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Bar saran bahasa di frontend, peringatan theme tanpa RTL, theme contoh `theme-siakad-kampus/classic`
 
 ### 1.13 Sistem
-- [ ] Health check (registry pemeriksaan, halaman, widget, cek harian) [spec 09 §6]
-- [ ] Maintenance mode dari settings (admin tetap masuk, IP pengecualian) [spec 09 §7]
+- [x] Health check (registry pemeriksaan, halaman, widget, cek harian + notifikasi Super Admin, login pertama → Health) [spec 09 §6]
+- [x] Maintenance mode dari settings (admin tetap masuk, IP pengecualian, teks multi-bahasa, perkiraan selesai, API 503, banner) [spec 09 §7]
 - [ ] Log viewer [spec 09 §8]
 - [ ] Penyimpanan: disk lokal / S3 / R2 / S3-compatible + tes koneksi [spec 09 §1]
-- [ ] Scheduler cadangan tanpa cron [spec 07 §9]
+- [x] Scheduler cadangan tanpa cron (otomatis/cron/cadangan, status di Settings → Sistem) [spec 07 §9]
 - [ ] Halaman Tentang (versi, lisensi, atribusi)
 
 ### 1.14 Atribusi [spec 10]

@@ -22,7 +22,7 @@
         }
     }
     $customJsBody = \Digitalku\Core\Theme\CustomCode::get('js_body');
-    $bar = 'position:fixed;inset-inline:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.75rem;padding:.6rem 1rem;font:500 14px/1.4 system-ui,sans-serif;';
+    $bar = 'box-sizing:border-box;inline-size:100%;position:fixed;inset-inline:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.75rem;padding:.6rem 1rem;font:500 14px/1.4 system-ui,sans-serif;';
     $btn = 'border:0;border-radius:6px;padding:.35rem .8rem;font:inherit;cursor:pointer;';
 @endphp
 

@@ -41,6 +41,8 @@ final class Field
 
     private ?string $language = null;
 
+    private bool $translatable = false;
+
     public string $key = '';
 
     public function __construct(
@@ -112,6 +114,19 @@ final class Field
         $this->userOverridable = $overridable;
 
         return $this;
+    }
+
+    /** One value per active language (text/textarea); stored as {locale: value}. */
+    public function translatable(bool $translatable = true): self
+    {
+        $this->translatable = $translatable;
+
+        return $this;
+    }
+
+    public function isTranslatable(): bool
+    {
+        return $this->translatable;
     }
 
     /** Syntax of "code" fields: json (default), css, html, javascript. */

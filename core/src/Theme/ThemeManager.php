@@ -180,6 +180,15 @@ class ThemeManager
         $view->getFinder()->flush(); // forget views resolved for the previous theme
     }
 
+    /** Whether the current theme (or the app fallback) has this view. */
+    public function hasView(string $name): bool
+    {
+        /** @var ViewFactory $view */
+        $view = $this->app['view'];
+
+        return $view->exists(self::NAMESPACE.'::'.$name);
+    }
+
     public function refresh(): void
     {
         $this->resolved = false;

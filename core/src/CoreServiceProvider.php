@@ -27,9 +27,11 @@ use Digitalku\Core\Settings\SettingsTransfer;
 use Digitalku\Core\UI\BannerRegistry;
 use Digitalku\Core\UI\Commands\CommandRegistry;
 use Digitalku\Core\UI\Commands\CoreCommands;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Mail\Events\MessageSent;
@@ -76,7 +78,12 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(BrandStyles::class);
         $this->app->singleton(CommandRegistry::class, fn () => tap(new CommandRegistry, CoreCommands::register(...)));
         $this->app->singleton(WidgetRegistry::class, fn () => tap(new WidgetRegistry, CoreWidgets::register(...)));
-        $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, TwoFactorBanner::register(...)));
+        $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, function (BannerRegistry $banners) {
+            TwoFactorBanner::register($banners);
+            System\MaintenanceBanner::register($banners);
+        }));
+        $this->app->singleton(Health\HealthRegistry::class, fn ($app) => tap(new Health\HealthRegistry($app['cache.store']), Health\CoreChecks::register(...)));
+        $this->app->singleton(System\Scheduler::class, fn ($app) => new System\Scheduler($app['cache.store']));
 
         $this->app->singleton(Theme\ThemeDiscovery::class, fn ($app) => new Theme\ThemeDiscovery(
             vendorPath: $app->basePath('vendor'),
@@ -128,6 +135,17 @@ class CoreServiceProvider extends ServiceProvider
         Event::listen(NotificationFailed::class, [Notifications\MailLog::class, 'onFailed']);
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:audit:prune')->dailyAt('02:15'));
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:notifications:prune')->dailyAt('02:30'));
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:health:check --notify')->dailyAt('06:00'));
+        // Scheduler heartbeat (Health + Settings → System show when it last ran and how).
+        Event::listen(CommandStarting::class, function ($event) {
+            if ($event->command === 'schedule:run') {
+                $this->app->make(System\Scheduler::class)->heartbeat();
+            }
+        });
+        // Admins keep using the site during maintenance (Super Admin passes through Gate::before).
+        Gate::define('dk.maintenance.bypass', fn ($user) => method_exists($user, 'hasRole') && $user->hasRole(PermissionRegistry::ADMIN));
+        // First sign-in of a Super Admin lands on Health (spec 07 §9).
+        Event::listen(Login::class, System\FirstLogin::class);
 
         Livewire::component('dk-users-table', Users\UsersTable::class);
         Livewire::component('dk-user-form', Users\UserForm::class);
@@ -143,6 +161,7 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-settings-page', Settings\Page\SettingsPage::class);
         Livewire::component('dk-settings-card', Settings\Page\SettingsCard::class);
         Livewire::component('dk-theme-picker', Theme\ThemePicker::class);
+        Livewire::component('dk-health-page', Health\HealthPage::class);
         Livewire::component('dk-custom-code-history', Theme\CustomCodeHistory::class);
 
         if ($this->app->environment('local', 'testing')) {
@@ -189,6 +208,7 @@ class CoreServiceProvider extends ServiceProvider
                 Console\Settings\ExportCommand::class,
                 Console\Settings\ImportCommand::class,
                 Console\Settings\ClearCacheCommand::class,
+                Console\Health\CheckCommand::class,
                 Console\Theme\ListCommand::class,
                 Console\Theme\ActivateCommand::class,
                 Console\Theme\PublishCommand::class,
@@ -220,6 +240,9 @@ class CoreServiceProvider extends ServiceProvider
         $router->aliasMiddleware('dk.locale', Http\Middleware\SetAdminLocale::class);
         $router->aliasMiddleware('dk.locale.url', Http\Middleware\SetLocaleFromUrl::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\ApplyTheme::class);
+        $router->pushMiddlewareToGroup('web', Http\Middleware\CheckMaintenance::class);
+        $router->pushMiddlewareToGroup('api', Http\Middleware\CheckMaintenance::class);
+        $router->pushMiddlewareToGroup('web', Http\Middleware\RunScheduleFallback::class);
         // Livewire requests keep the language of the page they came from.
         Livewire::addPersistentMiddleware([Http\Middleware\SetAdminLocale::class]);
 

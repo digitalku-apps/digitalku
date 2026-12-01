@@ -121,9 +121,22 @@ final class CoreSettings
 
         $s->category('system', $t('system.label'))->icon('server')->order(90)->permission('core.settings.system')->confirmPassword()
             ->card('maintenance', $t('system.maintenance.label'), function (Card $c) use ($t) {
+                $c->description($t('system.maintenance.description'));
                 $c->toggle('enabled')->label($t('system.maintenance.enabled'))->default(false);
-                $c->text('title')->label($t('system.maintenance.title'))->visibleWhen('enabled', true)->rules('nullable|string|max:150');
-                $c->textarea('message')->label($t('system.maintenance.message'))->visibleWhen('enabled', true)->rules('nullable|string|max:2000');
+                $c->text('title')->label($t('system.maintenance.title'))->translatable()->visibleWhen('enabled', true)->rules('nullable|array');
+                $c->textarea('message')->label($t('system.maintenance.message'))->translatable()->visibleWhen('enabled', true)->rules('nullable|array');
+                $c->text('eta')->label($t('system.maintenance.eta'))->help($t('system.maintenance.eta_help'))->visibleWhen('enabled', true)->rules('nullable|date');
+                $c->textarea('allowed_ips')->label($t('system.maintenance.allowed_ips'))->help($t('system.maintenance.allowed_ips_help'))
+                    ->visibleWhen('enabled', true)->rules('nullable|string|max:5000');
+                $c->keywords(['maintenance', 'pemeliharaan', '503', 'down']);
+            })
+            ->card('scheduler', $t('system.scheduler.label'), function (Card $c) use ($t) {
+                $c->description($t('system.scheduler.description'));
+                $c->radio('mode')->label($t('system.scheduler.mode'))->default('auto')
+                    ->options(['auto' => $t('system.scheduler.mode_auto'), 'cron' => $t('system.scheduler.mode_cron'), 'fallback' => $t('system.scheduler.mode_fallback')])
+                    ->rules('required|in:auto,cron,fallback');
+                $c->view('dk::admin.settings.scheduler-status');
+                $c->keywords(['cron', 'scheduler', 'jadwal', 'queue', 'antrean']);
             })
             ->card('retention', $t('system.retention.label'), function (Card $c) use ($t) {
                 $c->number('audit_days')->label($t('system.retention.audit_days'))->help($t('system.retention.zero_forever'))

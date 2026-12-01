@@ -117,10 +117,23 @@ return [
     'system' => [
         'label' => 'System',
         'maintenance' => [
+            'description' => 'Visitors see the maintenance page; admins can still sign in and work.',
+            'eta' => 'Expected back',
+            'eta_help' => 'Example: 2026-12-31 18:00',
+            'allowed_ips' => 'Excluded IPs',
+            'allowed_ips_help' => 'One IP or CIDR range per line.',
             'label' => 'Maintenance mode',
             'enabled' => 'Enable maintenance mode',
             'title' => 'Title',
             'message' => 'Message',
+        ],
+        'scheduler' => [
+            'label' => 'Schedule & queue',
+            'description' => 'Scheduled tasks (backup, cleanup, health check) and the email queue.',
+            'mode' => 'How to run',
+            'mode_auto' => 'Automatic: cron if present, fallback otherwise',
+            'mode_cron' => 'Cron only',
+            'mode_fallback' => 'Always fallback (no cron)',
         ],
         'retention' => [
             'label' => 'Data retention',

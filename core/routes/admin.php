@@ -14,6 +14,7 @@ Route::view('translations', 'dk::admin.translations.index')->middleware('can:cor
 Route::view('settings', 'dk::admin.settings.index')->name('settings');
 Route::post('theme/preview/{theme}', [ThemePreviewController::class, 'start'])->name('theme.preview');
 Route::post('theme/preview-stop', [ThemePreviewController::class, 'stop'])->name('theme.preview.stop');
+Route::view('health', 'dk::admin.health.index')->middleware('can:core.health.view')->name('health');
 Route::view('notifications', 'dk::admin.notifications.index')->name('notifications.index');
 Route::view('mail-log', 'dk::admin.mail-log.index')->middleware('can:core.settings.email')->name('mail-log.index');
 Route::get('command-palette', CommandPaletteController::class)->middleware('throttle:120,1')->name('command-palette');

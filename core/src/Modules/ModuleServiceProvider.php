@@ -7,6 +7,7 @@ namespace Digitalku\Core\Modules;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\ScopeRegistry;
 use Digitalku\Core\Dashboard\WidgetRegistry;
+use Digitalku\Core\Health\HealthRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\SettingsRegistry;
@@ -33,6 +34,7 @@ use ReflectionClass;
  *   scopes(ScopeRegistry)            data scope types
  *   commandPalette(CommandRegistry)  command palette sources
  *   notifications(NotificationRegistry) notification types and default channels
+ *   health(HealthRegistry)           health checks (Tools → Health)
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -71,6 +73,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->scopes($this->app->make(ScopeRegistry::class));
         $this->commandPalette($this->app->make(CommandRegistry::class));
         $this->notifications($this->app->make(NotificationRegistry::class));
+        $this->health($this->app->make(HealthRegistry::class));
     }
 
     public function settings(SettingsRegistry $settings): void {}
@@ -86,6 +89,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
     public function commandPalette(CommandRegistry $commands): void {}
 
     public function notifications(NotificationRegistry $notifications): void {}
+
+    public function health(HealthRegistry $health): void {}
 
     protected function bootRoutes(): void
     {

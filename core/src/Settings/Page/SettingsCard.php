@@ -89,6 +89,9 @@ class SettingsCard extends Form
         if ($setting->isReadonly()) {
             $field->disabled();
         }
+        if ($setting->isTranslatable()) {
+            $field->translatable();
+        }
         if (($when = $setting->getVisibleWhen()) !== null) {
             $field->visibleWhen($when['field'], $when['value']);
         }
@@ -100,6 +103,8 @@ class SettingsCard extends Form
         $rules = array_values(array_filter($rules, fn ($r) => ! in_array($r, ['required', 'nullable'], true)));
         if (in_array($setting->type, ['json', 'key-value', 'repeater'], true)) {
             $rules = ['json'];
+        } elseif ($setting->isTranslatable()) {
+            $rules = ['string', 'max:5000']; // per language; the stored map is checked by the field rules on import
         }
         if ($rules !== [] && ! in_array($setting->type, ['image', 'file'], true)) {
             $field->rules($rules);
@@ -132,6 +137,7 @@ class SettingsCard extends Form
                 $setting->type === 'secret' => null,
                 in_array($setting->type, ['json', 'key-value', 'repeater'], true) => $value === null ? '' : json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 in_array($setting->type, ['image', 'file'], true) => null,
+                $setting->isTranslatable() => is_array($value) ? $value : (filled($value) ? [config('app.locale') => $value] : []),
                 is_array($value) && $setting->type !== 'multiselect' => json_encode($value),
                 default => $value,
             };
@@ -180,7 +186,7 @@ class SettingsCard extends Form
                 $value = $value === null || $value === '' ? null : json_decode((string) $value, true);
             } elseif ($setting->type === 'number' && $value !== null && $value !== '') {
                 $value = str_contains((string) $value, '.') ? (float) $value : (int) $value;
-            } elseif ($value === '') {
+            } elseif ($value === '' || ($setting->isTranslatable() && $value === [])) {
                 $value = null;
             }
 

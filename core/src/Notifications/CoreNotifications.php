@@ -14,5 +14,7 @@ final class CoreNotifications
             ->description('dk::notifications.types.two_factor_reset_help')->group('security')->mandatory();
         $registry->type('core.security.password_set', 'dk::notifications.types.password_set')
             ->description('dk::notifications.types.password_set_help')->group('security')->mandatory();
+        $registry->type('core.system.health_failed', 'dk::notifications.types.health_failed')
+            ->description('dk::notifications.types.health_failed_help')->group('system');
     }
 }

@@ -22,10 +22,13 @@ return [
         'mail' => 'Email',
     ],
     'groups' => [
+        'system' => 'System',
         'security' => 'Account security',
         'general' => 'General',
     ],
     'types' => [
+        'health_failed' => 'Health check failed',
+        'health_failed_help' => 'Daily summary when a system check fails.',
         'new_device' => 'Sign-in from a new device',
         'new_device_help' => 'When your account signs in from a device or network not seen before.',
         'two_factor_reset' => '2FA reset by an admin',
