@@ -16,5 +16,7 @@ final class CoreNotifications
             ->description('dk::notifications.types.password_set_help')->group('security')->mandatory();
         $registry->type('core.system.health_failed', 'dk::notifications.types.health_failed')
             ->description('dk::notifications.types.health_failed_help')->group('system');
+        $registry->type('core.system.attribution', 'dk::notifications.types.attribution')
+            ->description('dk::notifications.types.attribution_help')->group('system')->mandatory();
     }
 }

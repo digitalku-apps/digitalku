@@ -145,14 +145,14 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Halaman Tentang (versi, lisensi, atribusi, modul & theme, pustaka pihak ketiga)
 
 ### 1.14 Atribusi [spec 10]
-- [ ] Credit dirender core di semua layout web
-- [ ] Penegakan bertahap (banner → 503 setelah 3 hari, pulih otomatis), status di Health, audit
-- [ ] Pemberitahuan di installer (centang setuju), README, halaman Tentang
+- [x] Credit dirender core di semua layout web (termasuk halaman error)
+- [x] Penegakan bertahap (banner → 503 setelah 3 hari, pulih otomatis), status di Health, audit
+- [x] Pemberitahuan di installer (komponen `<x-dk::license-notice>`; dipasang di langkah installer Fase 2), README, halaman Tentang, `docs/lisensi-atribusi.md`
 
 ---
 
 ## Fase 2 — Modul bersama
-- [ ] `module-installer`: web + CLI + `--answers`, langkah bertahap & bisa dilanjutkan, data demo, `DK_INSTALL_TOKEN` [spec 07]
+- [ ] `module-installer`: web + CLI + `--answers`, langkah bertahap & bisa dilanjutkan, data demo, `DK_INSTALL_TOKEN`, langkah setuju lisensi pakai `<x-dk::license-notice>` [spec 07, 10]
 - [ ] `module-updater`: cek GitHub Release, backup → unduh → verifikasi checksum + tanda tangan → ganti file → migrasi → rollback [spec 09 §5]
 - [ ] `module-backup`: dump DB (+ dumper PHP murni), file, tujuan lokal/S3/R2, jadwal, retensi, riwayat, unduh, restore [spec 09 §4]
 - [ ] `module-media`: media manager, thumbnail/WebP, publik/privat, pindah disk [spec 09 §9]

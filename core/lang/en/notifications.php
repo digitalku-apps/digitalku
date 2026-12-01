@@ -27,6 +27,8 @@ return [
         'general' => 'General',
     ],
     'types' => [
+        'attribution' => 'Attribution credit missing',
+        'attribution_help' => 'Warning when the "Powered by Digitalku" credit is not found.',
         'health_failed' => 'Health check failed',
         'health_failed_help' => 'Daily summary when a system check fails.',
         'new_device' => 'Sign-in from a new device',

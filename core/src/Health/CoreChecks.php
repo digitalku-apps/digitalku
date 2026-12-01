@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Health;
 
+use Digitalku\Core\Attribution\Attribution;
 use Digitalku\Core\Auth\Mail;
 use Digitalku\Core\Notifications\MailLog;
 use Digitalku\Core\System\RemoteStorage;
@@ -29,7 +30,8 @@ final class CoreChecks
             ->group('security', $t('groups.security'), 30)
             ->group('schedule', $t('groups.schedule'), 40)
             ->group('email', $t('groups.email'), 50)
-            ->group('storage', $t('groups.storage'), 60);
+            ->group('storage', $t('groups.storage'), 60)
+            ->group('license', $t('groups.license'), 90);
 
         $health->check('php', 'server', $t('checks.php'), self::php(...), 10)
             ->check('extensions', 'server', $t('checks.extensions'), self::extensions(...), 20)
@@ -44,7 +46,8 @@ final class CoreChecks
             ->check('queue', 'schedule', $t('checks.queue'), self::queue(...), 20)
             ->check('smtp', 'email', $t('checks.smtp'), self::smtp(...), 10)
             ->check('mail_sent', 'email', $t('checks.mail_sent'), self::mailSent(...), 20)
-            ->check('remote_storage', 'storage', $t('checks.remote_storage'), self::remoteStorage(...), 10);
+            ->check('remote_storage', 'storage', $t('checks.remote_storage'), self::remoteStorage(...), 10)
+            ->check('attribution', 'license', $t('checks.attribution'), self::attribution(...), 10);
     }
 
     public static function php(): Result
@@ -226,6 +229,22 @@ final class CoreChecks
         return $error === null
             ? Result::ok(__('dk::health.messages.storage_ok', ['bucket' => (string) setting('storage.remote.bucket')]))
             : Result::failed(__('dk::health.messages.storage_failed', ['error' => $error]), null, route('dk.admin.settings', ['category' => 'storage']));
+    }
+
+    public static function attribution(): Result
+    {
+        $violations = Attribution::violations();
+        if ($violations === []) {
+            return Result::ok(__('dk::attribution.health.ok'));
+        }
+
+        $area = array_key_first($violations);
+        $v = $violations[$area];
+        $hint = __('dk::attribution.health.hint');
+
+        return $v['deadline']->isPast()
+            ? Result::failed(__('dk::attribution.health.blocked', ['page' => $v['url']]), $hint, route('dk.admin.about'))
+            : Result::warning(__('dk::attribution.health.missing', ['page' => $v['url'], 'time' => $v['deadline']->translatedFormat('j F Y, H:i')]), $hint, route('dk.admin.about'));
     }
 
     /** "256M" → bytes (-1 = unlimited). */

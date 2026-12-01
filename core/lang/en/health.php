@@ -28,6 +28,7 @@ return [
         'fallback' => 'fallback (no cron)',
     ],
     'groups' => [
+        'license' => 'License',
         'storage' => 'Storage',
         'server' => 'Server',
         'folders' => 'Folders',
@@ -36,6 +37,7 @@ return [
         'email' => 'Email',
     ],
     'checks' => [
+        'attribution' => 'Attribution credit',
         'remote_storage' => 'Remote disk',
         'php' => 'PHP version',
         'extensions' => 'PHP extensions',

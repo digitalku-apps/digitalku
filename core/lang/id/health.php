@@ -28,6 +28,7 @@ return [
         'fallback' => 'cadangan (tanpa cron)',
     ],
     'groups' => [
+        'license' => 'Lisensi',
         'storage' => 'Penyimpanan',
         'server' => 'Server',
         'folders' => 'Folder',
@@ -36,6 +37,7 @@ return [
         'email' => 'Email',
     ],
     'checks' => [
+        'attribution' => 'Credit atribusi',
         'remote_storage' => 'Disk remote',
         'php' => 'Versi PHP',
         'extensions' => 'Ekstensi PHP',

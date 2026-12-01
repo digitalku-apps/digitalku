@@ -27,6 +27,8 @@ return [
         'general' => 'عام',
     ],
     'types' => [
+        'attribution' => 'عبارة الإسناد مفقودة',
+        'attribution_help' => 'تحذير عند عدم العثور على عبارة "Powered by Digitalku".',
         'health_failed' => 'فشل فحص الصحة',
         'health_failed_help' => 'ملخص يومي عند فشل أحد فحوصات النظام.',
         'new_device' => 'تسجيل دخول من جهاز جديد',

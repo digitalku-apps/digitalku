@@ -27,6 +27,8 @@ return [
         'general' => 'Umum',
     ],
     'types' => [
+        'attribution' => 'Credit atribusi hilang',
+        'attribution_help' => 'Peringatan saat credit "Powered by Digitalku" tidak ditemukan.',
         'health_failed' => 'Pemeriksaan kesehatan gagal',
         'health_failed_help' => 'Ringkasan harian saat ada pemeriksaan sistem yang gagal.',
         'new_device' => 'Login dari perangkat baru',

@@ -53,6 +53,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->booting(function () {
             $this->configurePermissionTables();
             $this->configureAuditLog();
+            // Error pages (404, 500, …) with the license credit, after the app's own errors/ views.
+            $this->app['config']->push('view.paths', __DIR__.'/../resources/error-views');
             // Branded email layout/button from core, the rest from Laravel.
             $this->app['config']->set('mail.markdown.paths', array_values(array_unique([
                 __DIR__.'/../resources/views/mail', ...(array) $this->app['config']->get('mail.markdown.paths', []),
@@ -81,6 +83,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, function (BannerRegistry $banners) {
             TwoFactorBanner::register($banners);
             System\MaintenanceBanner::register($banners);
+            Attribution\AttributionBanner::register($banners);
         }));
         $this->app->singleton(Health\HealthRegistry::class, fn ($app) => tap(new Health\HealthRegistry($app['cache.store']), Health\CoreChecks::register(...)));
         $this->app->singleton(System\Scheduler::class, fn ($app) => new System\Scheduler($app['cache.store']));
@@ -243,6 +246,7 @@ class CoreServiceProvider extends ServiceProvider
         $router->aliasMiddleware('dk.password.confirm', RequirePassword::class);
         $router->aliasMiddleware('dk.locale', Http\Middleware\SetAdminLocale::class);
         $router->aliasMiddleware('dk.locale.url', Http\Middleware\SetLocaleFromUrl::class);
+        $router->pushMiddlewareToGroup('web', Http\Middleware\CheckAttribution::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\ApplyTheme::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\CheckMaintenance::class);
         $router->pushMiddlewareToGroup('api', Http\Middleware\CheckMaintenance::class);

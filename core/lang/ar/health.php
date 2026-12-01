@@ -28,6 +28,7 @@ return [
         'fallback' => 'احتياطي (بدون cron)',
     ],
     'groups' => [
+        'license' => 'الترخيص',
         'storage' => 'التخزين',
         'server' => 'الخادم',
         'folders' => 'المجلدات',
@@ -36,6 +37,7 @@ return [
         'email' => 'البريد',
     ],
     'checks' => [
+        'attribution' => 'عبارة الإسناد',
         'remote_storage' => 'القرص البعيد',
         'php' => 'إصدار PHP',
         'extensions' => 'امتدادات PHP',
