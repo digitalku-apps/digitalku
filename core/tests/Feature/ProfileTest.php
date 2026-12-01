@@ -1,5 +1,6 @@
 <?php
 
+use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\Users\ProfileForm;
 use Digitalku\Core\Users\UserForm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,4 +74,13 @@ it('does not let the browser change the record being edited', function () {
     $this->actingAs(makeSuperAdmin());
 
     expect(fn () => Livewire::test(UserForm::class)->set('recordId', 1))->toThrow(Exception::class);
+});
+
+it('saves the top bar light/dark toggle as a preference', function () {
+    $user = makeUser();
+    $this->actingAs($user)->postJson(route('dk.admin.preferences.theme'), ['mode' => 'neon'])->assertUnprocessable();
+    $this->postJson(route('dk.admin.preferences.theme'), ['mode' => 'dark'])->assertOk();
+
+    expect(app(Preferences::class)->forUser($user)['branding.colors.mode'] ?? null)->toBe('dark');
+    $this->get(route('dk.admin.profile'))->assertSee('dataset.theme', false)->assertSee("let mode = 'dark'", false)->assertSee('themeUrl', false);
 });

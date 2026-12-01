@@ -30,24 +30,24 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Cek dependensi (versi core & modul), cegah nonaktif jika masih dibutuhkan
 - [x] `ModuleServiceProvider` (config, migrasi, view, lang, route web/admin/api)
 - [x] Perintah `dk:module:list|enable|disable|sync|cache`
-- [ ] Uninstall modul (rollback migrasi + hapus status, dengan konfirmasi)
-- [ ] Halaman admin Modul (daftar, aktifkan/nonaktifkan) — setelah UI kit
+- [x] Uninstall modul (rollback migrasi, hapus permission, status "belum terpasang" agar tidak aktif lagi saat sync; `dk:module:uninstall`, konfirmasi + password di UI)
+- [x] Halaman admin Modul (daftar, status, dependensi, aktifkan/nonaktifkan/copot)
 
-### 1.2 Role & permission [spec 03]
+### 1.2 Role & permission ✅ [spec 03]
 - [x] `PermissionRegistry`: role, permission `{grup}.{resource}.{aksi}`, default grant + pengecualian
 - [x] Sinkronisasi tanpa menimpa perubahan admin, opsi prune, `dk:permissions:sync`
 - [x] Role core `super-admin` / `admin` / `user`, Super Admin bypass semua gate
 - [x] Tabel spatie berprefix `dk_`, trait `HasAccess`
 - [x] Data scope: `dk_role_scopes`, registry jenis scope (hierarki, `self`), trait `HasDataScope`, cek di policy (`isWithinDataScope`)
-- [ ] Impersonate: mulai/berhenti, batas 30 menit, aksi terblokir, banner, audit
-- [ ] Halaman Role (matriks permission di drawer) — setelah UI kit
+- [x] Impersonate: mulai/berhenti, batas 30 menit, aksi terblokir, banner, audit
+- [x] Halaman Role (matriks permission di drawer, tanpa eskalasi hak, role sistem terlindungi)
 - [x] `dk:role:assign {username} {role}`
 
 ### 1.3 Menu registry ✅ [spec 08 §2]
 - [x] Grup, item, anak, filter permission, badge, status aktif
 - [x] Menu core (dashboard, pengguna, peran, pengaturan, modul, alat)
 
-### 1.4 Settings [spec 04]
+### 1.4 Settings ✅ [spec 04]
 - [x] Registry Kategori → Card → Field (21 tipe), validasi, `visibleWhen`, aksi card, keyword
 - [x] Store (hanya nilai berubah, secret terenkripsi, cache), reset per field/card
 - [x] Preferensi per user (`userOverridable`)
@@ -57,12 +57,12 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Terapkan settings ke config Laravel (SMTP & pengirim → `mail` saat mailer dibuat; bahasa default → middleware 1.10; zona waktu dipakai per tampilan, `app.timezone` tetap)
 - [x] Riwayat perubahan ke audit log (secret disamarkan)
 - [x] Halaman Settings (sidebar kategori, card, simpan per card, cari `/`, export/import, reset per card, aksi card "Kirim email tes")
-- [ ] Halaman Profil → Preferensi — setelah UI kit
+- [x] Halaman Profil → Preferensi (+ tombol terang/gelap di topbar tersimpan ke preferensi user)
 
-### 1.5 UI kit — fondasi [spec 08, spec 05 §6]
+### 1.5 UI kit — fondasi ✅ [spec 08, spec 05 §6]
 - [x] Pipeline aset core: Vite + Tailwind v4, preset `core/resources/css/dk.css` + `dk.js` (diimpor app), build ikut rilis
 - [x] Token warna: brand color → shade 50–950 (OKLCH) → CSS variables di `<head>`, auto secondary/accent
-- [x] Dark mode (terang/gelap/sistem; tersimpan di browser — simpan ke preferensi user menyusul di profil 1.8)
+- [x] Dark mode (terang/gelap/sistem; tamu: browser, login: preferensi user)
 - [x] Font Google (heading/body dari settings) + fallback sistem
 - [x] Layout `auth`, `admin`, `installer`, `blank`
 - [x] Layout admin: sidebar dari `MenuRegistry` (collapse, off-canvas di HP), topbar, breadcrumb, header halaman
@@ -76,7 +76,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Halaman demo `/admin/dev/ui` (hanya `local`)
 - [x] Route admin dasar + dashboard kosong
 
-### 1.6 Auth & 2FA [spec 02]
+### 1.6 Auth & 2FA ✅ [spec 02]
 - [x] Kolom user: `username`, email nullable, `two_factor_*`, `is_active`, `locale`, `last_login_*`
 - [x] Login dengan username (tanpa Fortify), rate limit, akun nonaktif ditolak
 - [x] Lupa/reset password (hanya jika ada email + SMTP)
@@ -92,7 +92,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Halaman: lupa/reset password, Profil → Keamanan (ganti password di drawer)
 - [x] `dk:user:password`, `dk:user:unlock`
 
-### 1.7 UI kit — data
+### 1.7 UI kit — data ✅
 - [x] Table builder (cari, filter + drawer filter, sort, pagination, kolom pilihan, bulk action, state di URL, kartu di HP; hook `scope()` — data scope otomatis bersama item "Data scope" di 1.2)
 - [x] Form builder (drawer/halaman, grid, validasi realtime, tab/section, Ctrl/Cmd+S)
 - [x] Field `translatable` (tab bahasa), `date`, `file/image` (upload langsung; via media manager menyusul module-media), `color`, `code`, `multiselect` dengan pencarian
@@ -120,7 +120,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Halaman Terjemahan (filter belum diterjemahkan/sudah diubah, edit inline, kembalikan, export/import JSON)
 - [x] `spatie/laravel-translatable` untuk konten
 - [x] RTL (`dir`, cermin layout, drawer dari kiri, font Arab) + file bahasa `ar` core
-- [ ] Bar saran "Halaman ini tersedia dalam …" & peringatan theme tanpa RTL → bersama theme engine
+- [x] Bar saran "Halaman ini tersedia dalam …" & peringatan theme tanpa RTL → bersama theme engine
 - [x] CI: key bahasa id ↔ en ↔ ar lengkap (test); `dk:lang:missing|export|import`
 
 ### 1.11 Notifikasi & email ✅ [spec 09 §3]
@@ -144,7 +144,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Scheduler cadangan tanpa cron (otomatis/cron/cadangan, status di Settings → Sistem) [spec 07 §9]
 - [x] Halaman Tentang (versi, lisensi, atribusi, modul & theme, pustaka pihak ketiga)
 
-### 1.14 Atribusi [spec 10]
+### 1.14 Atribusi ✅ [spec 10]
 - [x] Credit dirender core di semua layout web (termasuk halaman error)
 - [x] Penegakan bertahap (banner → 503 setelah 3 hari, pulih otomatis), status di Health, audit
 - [x] Pemberitahuan di installer (komponen `<x-dk::license-notice>`; dipasang di langkah installer Fase 2), README, halaman Tentang, `docs/lisensi-atribusi.md`

@@ -16,5 +16,7 @@ final readonly class Banner
         public ?string $actionUrl = null,
         /** POST endpoint that hides the banner for the current session. */
         public ?string $dismissUrl = null,
+        /** 'get' renders a link, 'post' a form button. */
+        public string $actionMethod = 'get',
     ) {}
 }

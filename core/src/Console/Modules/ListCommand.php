@@ -22,7 +22,11 @@ class ListCommand extends Command
                 $module->name,
                 $module->title(),
                 $module->version,
-                $modules->isEnabled($module->name) ? '<fg=green>enabled</>' : '<fg=yellow>disabled</>',
+                match (true) {
+                    ! $modules->isInstalled($module->name) => '<fg=gray>not installed</>',
+                    $modules->isEnabled($module->name) => '<fg=green>enabled</>',
+                    default => '<fg=yellow>disabled</>',
+                },
                 implode(', ', $modules->unmetRequirements($module)) ?: '-',
             ];
         }

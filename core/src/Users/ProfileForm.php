@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\Users;
 
 use DateTimeZone;
+use Digitalku\Core\Auth\Impersonation;
 use Digitalku\Core\Localization\Locales;
 use Digitalku\Core\Settings\Field as SettingField;
 use Digitalku\Core\Settings\Preferences;
@@ -41,7 +42,8 @@ class ProfileForm extends Form
                 Grid::make(2, [
                     Field::text('name')->label(__('dk::users.columns.name'))->required()->rules(['max:100']),
                     Field::text('username')->label(__('dk::users.columns.username'))->disabled()->help($t('username_help')),
-                    Field::email('email')->label(__('dk::users.columns.email'))->unique($user->getTable())->columnSpan(2),
+                    tap(Field::email('email')->label(__('dk::users.columns.email'))->unique($user->getTable())->columnSpan(2),
+                        fn (Field $f) => Impersonation::active() && $f->disabled()->help(__('dk::impersonate.blocked'))),
                 ]),
             ]),
             Section::make($t('photo'), [
@@ -123,6 +125,9 @@ class ProfileForm extends Form
             'name' => $data['name'],
             'email' => ($data['email'] ?? '') !== '' ? $data['email'] : null,
         ];
+        if (Impersonation::active()) {
+            unset($attributes['email']); // spec 03 §4: no email change while impersonating
+        }
 
         if (isset($data['avatar']) && is_string($data['avatar'])) {
             $attributes['avatar_path'] = $data['avatar'];

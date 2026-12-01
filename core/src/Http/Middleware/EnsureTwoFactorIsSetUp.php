@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\Http\Middleware;
 
 use Closure;
+use Digitalku\Core\Auth\Impersonation;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -15,7 +16,7 @@ class EnsureTwoFactorIsSetUp
     {
         $user = $request->user();
 
-        if ($user !== null
+        if ($user !== null && ! Impersonation::active()
             && method_exists($user, 'requiresTwoFactor') && $user->requiresTwoFactor()
             && method_exists($user, 'hasTwoFactorEnabled') && ! $user->hasTwoFactorEnabled()) {
             return $request->expectsJson()

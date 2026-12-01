@@ -4,6 +4,7 @@ use Digitalku\Core\Modules\ModuleException;
 use Digitalku\Core\Modules\ModuleManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Permission;
 
 uses(RefreshDatabase::class);
 
@@ -100,3 +101,32 @@ it('enables and disables modules on the command line', function () {
     $this->artisan('dk:module:enable', ['name' => 'gamma'])->assertFailed();
     $this->artisan('dk:module:disable', ['name' => 'unknown'])->assertFailed();
 });
+
+it('uninstalls a module: rolls back migrations, drops permissions, stays uninstalled after sync', function () {
+    modules()->enable('alpha');
+    Permission::findOrCreate('alpha.items.view');
+    expect(Schema::hasTable('dk_alpha_items'))->toBeTrue();
+
+    $this->artisan('dk:module:uninstall', ['name' => 'alpha'])->expectsConfirmation('Uninstall [alpha]? All data stored by this module will be deleted.', 'no')->assertFailed();
+    expect(Schema::hasTable('dk_alpha_items'))->toBeTrue();
+
+    $this->artisan('dk:module:uninstall', ['name' => 'beta', '--force' => true])->assertSuccessful();
+    $this->artisan('dk:module:uninstall', ['name' => 'alpha', '--force' => true])->assertSuccessful();
+
+    expect(Schema::hasTable('dk_alpha_items'))->toBeFalse()
+        ->and(modules()->isInstalled('alpha'))->toBeFalse()
+        ->and(modules()->isEnabled('alpha'))->toBeFalse()
+        ->and(Permission::query()->where('name', 'alpha.items.view')->exists())->toBeFalse();
+    $this->assertDatabaseHas('dk_audit_log', ['event' => 'module.uninstalled']);
+
+    modules()->sync();
+    expect(modules()->isEnabled('alpha'))->toBeFalse();
+
+    modules()->enable('alpha');
+    expect(modules()->isInstalled('alpha'))->toBeTrue()->and(Schema::hasTable('dk_alpha_items'))->toBeTrue();
+});
+
+it('refuses to uninstall a module another installed module needs', function () {
+    modules()->sync();
+    modules()->uninstall('alpha');
+})->throws(ModuleException::class, 'required by: beta');

@@ -6,6 +6,7 @@ namespace Digitalku\Core\Audit;
 
 use Digitalku\Core\Modules\Events\ModuleDisabled;
 use Digitalku\Core\Modules\Events\ModuleEnabled;
+use Digitalku\Core\Modules\Events\ModuleUninstalled;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
@@ -46,6 +47,11 @@ class AuditSubscriber
         Audit::record('module.disabled', properties: ['module' => $event->module->name]);
     }
 
+    public function onModuleUninstalled(ModuleUninstalled $event): void
+    {
+        Audit::record('module.uninstalled', properties: ['module' => $event->module->name]);
+    }
+
     /** @return array<class-string, string> */
     public function subscribe(Dispatcher $events): array
     {
@@ -55,6 +61,7 @@ class AuditSubscriber
             PasswordReset::class => 'onPasswordReset',
             ModuleEnabled::class => 'onModuleEnabled',
             ModuleDisabled::class => 'onModuleDisabled',
+            ModuleUninstalled::class => 'onModuleUninstalled',
         ];
     }
 }

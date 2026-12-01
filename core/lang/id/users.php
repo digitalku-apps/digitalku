@@ -20,6 +20,8 @@ return [
         'deactivate' => 'Nonaktifkan',
         'deactivate_confirm' => 'Nonaktifkan pengguna terpilih? Mereka tidak bisa login sampai diaktifkan lagi.',
         'delete' => 'Hapus',
+        'impersonate' => 'Masuk sebagai',
+        'impersonate_confirm' => 'Masuk sebagai pengguna ini? Semua tindakan tercatat atas nama Anda. Berhenti otomatis setelah 30 menit.',
         'delete_confirm' => 'Hapus pengguna ini secara permanen?',
     ],
     'form' => [

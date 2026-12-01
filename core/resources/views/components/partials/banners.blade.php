@@ -9,7 +9,12 @@
     @endphp
     <div role="status" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-sm {{ $styles[$banner->type] ?? $styles['info'] }}">
         <span>{{ $banner->message }}</span>
-        @if ($banner->actionLabel && $banner->actionUrl)
+        @if ($banner->actionLabel && $banner->actionUrl && $banner->actionMethod === 'post')
+            <form method="POST" action="{{ $banner->actionUrl }}" class="inline">
+                @csrf
+                <button type="submit" class="font-semibold underline underline-offset-2">{{ $banner->actionLabel }}</button>
+            </form>
+        @elseif ($banner->actionLabel && $banner->actionUrl)
             <a href="{{ $banner->actionUrl }}" class="font-semibold underline underline-offset-2">{{ $banner->actionLabel }}</a>
         @endif
         @if ($banner->dismissUrl)

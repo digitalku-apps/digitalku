@@ -17,7 +17,7 @@ final class TwoFactorBanner
 
             if ($user === null
                 || ! method_exists($user, 'hasTwoFactorEnabled') || $user->hasTwoFactorEnabled()
-                || session('dk.2fa.banner_hidden')) {
+                || session('dk.2fa.banner_hidden') || Impersonation::active()) {
                 return null;
             }
 

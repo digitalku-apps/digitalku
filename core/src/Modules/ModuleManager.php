@@ -8,6 +8,7 @@ use Composer\Semver\Semver;
 use Digitalku\Core\Digitalku;
 use Digitalku\Core\Modules\Events\ModuleDisabled;
 use Digitalku\Core\Modules\Events\ModuleEnabled;
+use Digitalku\Core\Modules\Events\ModuleUninstalled;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Builder;
@@ -21,6 +22,9 @@ use Illuminate\Support\Facades\Schema;
  * State lives in the dk_modules table and is mirrored into a PHP cache file
  * (bootstrap/cache/dk-modules.php) so booting the app never queries the database.
  * A module that has no row yet (freshly installed) counts as enabled.
+ * An uninstalled module keeps its row with installed_at = null (and enabled = false)
+ * so it is not re-enabled on the next sync while its package is still present;
+ * enabling it again installs it from scratch.
  */
 class ModuleManager
 {
@@ -162,6 +166,79 @@ class ModuleManager
         $this->writeState($module, false);
 
         $this->app['events']->dispatch(new ModuleDisabled($module));
+    }
+
+    /**
+     * Installed modules (any state) that require the given module.
+     *
+     * @return list<string>
+     */
+    public function requiredBy(string $name): array
+    {
+        $installed = $this->installedNames();
+
+        return array_values(array_map(fn (Module $m) => $m->name, array_filter(
+            $this->all(),
+            fn (Module $m) => array_key_exists($name, $m->requiredModules) && in_array($m->name, $installed, true),
+        )));
+    }
+
+    public function isInstalled(string $name): bool
+    {
+        return $this->has($name) && in_array($name, $this->installedNames(), true);
+    }
+
+    /**
+     * Roll back the module's migrations, remove its permissions and mark it as not installed.
+     * Rows written by the module are lost; the package itself stays until removed with Composer.
+     *
+     * @throws ModuleException
+     */
+    public function uninstall(string $name): void
+    {
+        $module = $this->find($name);
+
+        if (! $this->isInstalled($name)) {
+            throw ModuleException::notInstalled($name);
+        }
+
+        $dependents = $this->requiredBy($name);
+        if ($dependents !== []) {
+            throw ModuleException::uninstallHasDependents($name, $dependents);
+        }
+
+        if ($this->files->isDirectory($module->migrationsPath())) {
+            Artisan::call('migrate:reset', ['--path' => $module->migrationsPath(), '--realpath' => true, '--force' => true]);
+        }
+
+        $this->writeState($module, false);
+        $this->query()->where('name', $module->name)->update(['installed_at' => null]);
+        $this->rebuildCache();
+
+        $this->app['events']->dispatch(new ModuleUninstalled($module));
+    }
+
+    /**
+     * Installed time of each module that has a row (null = uninstalled).
+     *
+     * @return array<string, string|null>
+     */
+    public function installedAt(): array
+    {
+        if (! $this->tableExists()) {
+            return [];
+        }
+
+        /** @var array<string, string|null> */
+        return $this->query()->pluck('installed_at', 'name')->map(fn ($v) => $v === null ? null : (string) $v)->all();
+    }
+
+    /** @return list<string> */
+    private function installedNames(): array
+    {
+        $rows = $this->installedAt();
+
+        return array_values(array_filter(array_keys($this->all()), fn (string $n) => ! array_key_exists($n, $rows) || $rows[$n] !== null));
     }
 
     /**

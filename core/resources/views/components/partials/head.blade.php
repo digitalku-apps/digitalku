@@ -12,12 +12,13 @@
 <script>
     (() => {
         let mode = @js($themeMode);
-        try { mode = localStorage.getItem('dk-theme') ?? mode; } catch (e) {}
+        @guest try { mode = localStorage.getItem('dk-theme') ?? mode; } catch (e) {} @endguest
         const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.dataset.theme = mode;
     })();
     window.dk = Object.assign(window.dk || {}, {
+        @auth themeUrl: @js(route('dk.admin.preferences.theme')), @endauth
         i18n: { confirm: { title: @js(__('dk::ui.are_you_sure')), confirm: @js(__('dk::ui.confirm')), cancel: @js(__('dk::ui.cancel')) } },
     });
 </script>

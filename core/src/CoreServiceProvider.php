@@ -84,6 +84,7 @@ class CoreServiceProvider extends ServiceProvider
             TwoFactorBanner::register($banners);
             System\MaintenanceBanner::register($banners);
             Attribution\AttributionBanner::register($banners);
+            Auth\ImpersonationBanner::register($banners);
         }));
         $this->app->singleton(Health\HealthRegistry::class, fn ($app) => tap(new Health\HealthRegistry($app['cache.store']), Health\CoreChecks::register(...)));
         $this->app->singleton(System\Scheduler::class, fn ($app) => new System\Scheduler($app['cache.store']));
@@ -133,6 +134,7 @@ class CoreServiceProvider extends ServiceProvider
             && $user->hasRole(PermissionRegistry::SUPER_ADMIN) ? true : null);
 
         Event::listen(ModuleEnabled::class, SyncPermissionsOnModuleEnabled::class);
+        Event::listen(Modules\Events\ModuleUninstalled::class, Access\RemovePermissionsOnModuleUninstalled::class);
         Event::subscribe(Audit\AuditSubscriber::class);
         Event::listen(MessageSent::class, [Notifications\MailLog::class, 'onSent']);
         Event::listen(NotificationFailed::class, [Notifications\MailLog::class, 'onFailed']);
@@ -166,6 +168,9 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-settings-card', Settings\Page\SettingsCard::class);
         Livewire::component('dk-theme-picker', Theme\ThemePicker::class);
         Livewire::component('dk-health-page', Health\HealthPage::class);
+        Livewire::component('dk-modules-page', Modules\ModulesPage::class);
+        Livewire::component('dk-roles-table', Access\Roles\RolesTable::class);
+        Livewire::component('dk-role-form', Access\Roles\RoleForm::class);
         Livewire::component('dk-log-viewer', Logs\LogViewer::class);
         Livewire::component('dk-custom-code-history', Theme\CustomCodeHistory::class);
 
@@ -222,6 +227,7 @@ class CoreServiceProvider extends ServiceProvider
                 Console\Theme\DisableCustomCodeCommand::class,
                 Console\Modules\ListCommand::class,
                 Console\Modules\EnableCommand::class,
+                Console\Modules\UninstallCommand::class,
                 Console\Modules\DisableCommand::class,
                 Console\Modules\SyncCommand::class,
                 Console\Modules\CacheCommand::class,
@@ -246,6 +252,7 @@ class CoreServiceProvider extends ServiceProvider
         $router->aliasMiddleware('dk.password.confirm', RequirePassword::class);
         $router->aliasMiddleware('dk.locale', Http\Middleware\SetAdminLocale::class);
         $router->aliasMiddleware('dk.locale.url', Http\Middleware\SetLocaleFromUrl::class);
+        $router->pushMiddlewareToGroup('web', Http\Middleware\HandleImpersonation::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\CheckAttribution::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\ApplyTheme::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\CheckMaintenance::class);

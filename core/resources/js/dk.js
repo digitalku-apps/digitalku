@@ -35,7 +35,8 @@ document.addEventListener('alpine:init', () => {
     const Alpine = window.Alpine;
 
     Alpine.store('dkTheme', {
-        mode: storage.get('dk-theme', document.documentElement.dataset.theme || 'system'),
+        // Signed in: the server preference wins (saved per user); guests: this browser.
+        mode: window.dk?.themeUrl ? document.documentElement.dataset.theme || 'system' : storage.get('dk-theme', document.documentElement.dataset.theme || 'system'),
         init() {
             applyTheme(this.mode);
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(this.mode));
@@ -44,6 +45,14 @@ document.addEventListener('alpine:init', () => {
             this.mode = mode;
             storage.set('dk-theme', mode);
             applyTheme(mode);
+            if (window.dk?.themeUrl) {
+                const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+                fetch(window.dk.themeUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token },
+                    body: JSON.stringify({ mode }),
+                }).catch(() => {});
+            }
         },
         toggle() {
             this.set(document.documentElement.classList.contains('dark') ? 'light' : 'dark');

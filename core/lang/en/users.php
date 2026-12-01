@@ -20,6 +20,8 @@ return [
         'deactivate' => 'Deactivate',
         'deactivate_confirm' => 'Deactivate the selected users? They cannot sign in until reactivated.',
         'delete' => 'Delete',
+        'impersonate' => 'Log in as',
+        'impersonate_confirm' => 'Log in as this user? Every action is recorded under your name too. Ends automatically after 30 minutes.',
         'delete_confirm' => 'Permanently delete this user?',
     ],
     'form' => [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\Users;
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Auth\Impersonation;
 use Digitalku\Core\Auth\Notifications\AccountChangedByAdmin;
 use Digitalku\Core\Auth\PasswordConfirmation;
 use Digitalku\Core\Auth\Users;
@@ -13,6 +14,7 @@ use Digitalku\Core\UI\Table\BulkAction;
 use Digitalku\Core\UI\Table\Column;
 use Digitalku\Core\UI\Table\DataTable;
 use Digitalku\Core\UI\Table\Filter;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -84,6 +86,10 @@ class UsersTable extends DataTable
             Action::make('activate')->label($t('activate'))->icon('user-check')->can('core.users.update')
                 ->visible(fn (Model $u) => ! $u->getAttribute('is_active') && UserGuard::canManage($actor, $u))
                 ->handle(fn (Model $u) => $this->setActive(collect([$u]), true)),
+            Action::make('impersonate')->label($t('impersonate'))->icon('log-in')->confirm($t('impersonate_confirm'))
+                ->can('core.users.impersonate')
+                ->visible(fn (Model $u) => Impersonation::canImpersonate($actor, $u))
+                ->handle(fn (Model $u) => $this->impersonate($u)),
             Action::make('delete')->label($t('delete'))->icon('trash-2')->danger()->confirm($t('delete_confirm'))
                 ->can('core.users.delete')
                 ->visible(fn (Model $u) => UserGuard::canDeactivate($actor, $u))
@@ -140,6 +146,21 @@ class UsersTable extends DataTable
         $this->dispatch('dk-toast', message: __('dk::users.messages.two_factor_reset'));
 
         return null;
+    }
+
+    private function impersonate(Model $user): mixed
+    {
+        $actor = $this->actor();
+        abort_unless($actor !== null && $user instanceof Authenticatable && Impersonation::canImpersonate($actor, $user), 403);
+
+        if (! PasswordConfirmation::isRecent()) {
+            return $this->redirect(PasswordConfirmation::redirectUrl(route('dk.admin.users.index')));
+        }
+
+        Impersonation::start($actor, $user);
+        session()->flash('dk.toast', ['message' => __('dk::impersonate.started', ['name' => (string) $user->getAttribute('name')]), 'type' => 'success']);
+
+        return $this->redirect(route('dk.admin.dashboard'));
     }
 
     private function delete(Model $user): void

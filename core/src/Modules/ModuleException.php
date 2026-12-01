@@ -43,4 +43,17 @@ class ModuleException extends RuntimeException
     {
         return new self("Module [{$name}] cannot be disabled because it is required by: ".implode(', ', $dependents).'.');
     }
+
+    /**
+     * @param  list<string>  $dependents
+     */
+    public static function uninstallHasDependents(string $name, array $dependents): self
+    {
+        return new self("Module [{$name}] cannot be uninstalled because it is required by: ".implode(', ', $dependents).'.');
+    }
+
+    public static function notInstalled(string $name): self
+    {
+        return new self("Module [{$name}] is not installed.");
+    }
 }
