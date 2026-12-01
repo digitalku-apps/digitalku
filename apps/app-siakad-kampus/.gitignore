@@ -28,3 +28,4 @@ Thumbs.db
 /public/themes
 /storage/installed.lock
 /storage/dk-install
+/storage/dk-update
