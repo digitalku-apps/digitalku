@@ -12,6 +12,14 @@
             <x-dk::stat-card label="KRS menunggu" value="57" icon="clipboard-list" variant="danger" />
         </div>
 
+        <section class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-semibold">Table builder &amp; form builder</h2>
+                <x-dk::button size="sm" icon="plus" @click="dk.drawer.open('demo-form')">Form di drawer</x-dk::button>
+            </div>
+            <livewire:dk-demo-table />
+        </section>
+
         <x-dk::card title="Tombol" description="Varian dan ukuran">
             <div class="flex flex-wrap items-center gap-2">
                 <x-dk::button>Primary</x-dk::button>
@@ -99,6 +107,7 @@
     </div>
 
     <x-slot:drawers>
+        <livewire:dk-demo-form />
         <x-dk::drawer name="demo" title="Edit mahasiswa" description="Ubah data lalu coba tutup tanpa simpan.">
             <div class="space-y-4">
                 <x-dk::input name="d_name" label="Nama" value="Siti Aminah" />

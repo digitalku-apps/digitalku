@@ -9,9 +9,9 @@
 <div x-cloak x-show="$store.dkSidebar.mobileOpen" x-transition.opacity class="fixed inset-0 z-40 bg-gray-950/40 lg:hidden" @click="$store.dkSidebar.mobileOpen = false"></div>
 
 <aside class="fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-gray-200 bg-white transition-all duration-200 dark:border-gray-800 dark:bg-gray-900
-              ltr:-translate-x-full rtl:translate-x-full lg:translate-x-0 lg:rtl:translate-x-0"
+              max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
        :class="{
-            'translate-x-0 rtl:translate-x-0': $store.dkSidebar.mobileOpen,
+            'translate-x-0!': $store.dkSidebar.mobileOpen,
             'lg:w-[72px]': $store.dkSidebar.collapsed,
        }"
        aria-label="Sidebar">

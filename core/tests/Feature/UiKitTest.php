@@ -39,7 +39,8 @@ it('falls back to a default icon for unknown names', function () {
 it('renders a drawer bound to its name', function () {
     $html = Blade::render('<x-dk::drawer name="user-edit" title="Edit">Body<x-slot:footer>F</x-slot:footer></x-dk::drawer>');
 
-    expect($html)->toContain('dkDrawer(', 'user-edit', 'end-0', 'Edit', 'Body');
+    // object syntax: a string :style would wipe x-show's display:none
+    expect($html)->toContain('dkDrawer(', 'user-edit', 'end-0', 'Edit', 'Body', '{ zIndex: 60 + level * 10 }');
 });
 
 it('renders the admin dashboard with menu, credit and direction', function () {

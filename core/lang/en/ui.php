@@ -44,4 +44,14 @@ return [
         'per_page' => 'Rows per page',
         'pagination' => 'Pagination',
     ],
+    'form' => [
+        'saved' => 'Saved.',
+        'create' => 'Add record',
+        'edit' => 'Edit record',
+        'choose' => 'Choose…',
+        'drop_file' => 'Click or drop a file here',
+        'show' => 'Show',
+        'hide' => 'Hide',
+        'has_errors' => 'Has errors',
+    ],
 ];

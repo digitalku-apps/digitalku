@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class CoreServiceProvider extends ServiceProvider
 {
@@ -78,6 +79,11 @@ class CoreServiceProvider extends ServiceProvider
             && $user->hasRole(PermissionRegistry::SUPER_ADMIN) ? true : null);
 
         Event::listen(ModuleEnabled::class, SyncPermissionsOnModuleEnabled::class);
+
+        if ($this->app->environment('local', 'testing')) {
+            Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);
+            Livewire::component('dk-demo-table', UI\Demo\DemoTable::class);
+        }
 
         if ($this->app->runningInConsole()) {
             $this->publishes([

@@ -120,6 +120,38 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // Select with search (single or multiple). `model` is a $wire.entangle(...) binding.
+    Alpine.data('dkSelect', (config) => ({
+        value: config.model,
+        options: config.options ?? [],
+        multiple: !!config.multiple,
+        open: false,
+        query: '',
+        get filtered() {
+            const q = this.query.trim().toLowerCase();
+            return q === '' ? this.options : this.options.filter((o) => o.label.toLowerCase().includes(q));
+        },
+        selectedList() {
+            return (Array.isArray(this.value) ? this.value : []).map(String);
+        },
+        isSelected(v) {
+            return this.multiple ? this.selectedList().includes(String(v)) : String(this.value ?? '') === String(v);
+        },
+        toggle(v) {
+            if (!this.multiple) {
+                this.value = v;
+                this.open = false;
+                this.query = '';
+                return;
+            }
+            const list = this.selectedList();
+            this.value = list.includes(String(v)) ? list.filter((x) => x !== String(v)) : [...list, String(v)];
+        },
+        labelFor(v) {
+            return this.options.find((o) => String(o.value) === String(v))?.label ?? '';
+        },
+    }));
+
     Alpine.store('dkConfirm', {
         visible: false,
         title: '',
@@ -225,3 +257,17 @@ document.addEventListener(
     },
     true,
 );
+
+// Ctrl/Cmd + S saves the form in the top drawer, or the first form on the page.
+document.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's' || !window.Alpine) {
+        return;
+    }
+    const top = window.Alpine.store('dkDrawers').top();
+    const scope = top ? document.querySelector(`[data-dk-drawer="${CSS.escape(top)}"]`) : document;
+    const form = scope?.querySelector('form[data-dk-form]');
+    if (form) {
+        event.preventDefault();
+        form.requestSubmit();
+    }
+});

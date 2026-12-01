@@ -44,4 +44,14 @@ return [
         'per_page' => 'Baris per halaman',
         'pagination' => 'Navigasi halaman',
     ],
+    'form' => [
+        'saved' => 'Tersimpan.',
+        'create' => 'Tambah data',
+        'edit' => 'Ubah data',
+        'choose' => 'Pilih…',
+        'drop_file' => 'Klik atau seret file ke sini',
+        'show' => 'Tampilkan',
+        'hide' => 'Sembunyikan',
+        'has_errors' => 'Ada kesalahan',
+    ],
 ];

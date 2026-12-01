@@ -14,10 +14,10 @@
         'dirtyConfirm' => __('dk::ui.discard'),
     ];
 @endphp
-<div x-data="dkDrawer(@js($name), @js($options))"
+<div x-data="dkDrawer(@js($name), @js($options))" data-dk-drawer="{{ $name }}"
      x-cloak x-show="open"
      @dk-drawer-request-close.window="if ($event.detail.name === name) close()"
-     :style="`z-index: ${60 + level * 10}`"
+     :style="{ zIndex: 60 + level * 10 }"
      class="fixed inset-0" role="dialog" aria-modal="true" @if ($title) aria-label="{{ $title }}" @endif>
     <div x-show="open" x-transition.opacity class="absolute inset-0 bg-gray-950/40" @click="close()"></div>
 
@@ -28,7 +28,7 @@
          x-transition:leave="transition duration-150 ease-in"
          x-transition:leave-start="translate-x-0"
          x-transition:leave-end="ltr:translate-x-full rtl:-translate-x-full"
-         :style="level > 0 ? `margin-inline-end: ${level * 24}px` : ''"
+         :style="{ marginInlineEnd: level > 0 ? (level * 24) + 'px' : '' }"
          @input="markDirty()" @change="markDirty()"
          {{ $attributes->class('absolute inset-y-0 end-0 flex w-full flex-col bg-white shadow-2xl md:w-4/5 dark:bg-gray-900 '.$widths[$size]) }}>
         <header class="flex shrink-0 items-start justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-800">
