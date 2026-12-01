@@ -76,7 +76,8 @@ class SettingsCard extends Form
                 ->options(array_combine(DateTimeZone::listIdentifiers(), DateTimeZone::listIdentifiers())),
             'locale' => Field::select($setting->name)->options($setting->getOptions() !== [] ? $options() : Locales::options()),
             'currency' => Field::select($setting->name)->searchable()->options($this->currencies()),
-            'json', 'key-value', 'repeater', 'code' => Field::code($setting->name)->language('json'),
+            'json', 'key-value', 'repeater' => Field::code($setting->name)->language('json'),
+            'code' => Field::code($setting->name)->language($setting->getLanguage()),
             'custom' => Field::text($setting->name)->component((string) $setting->getComponent()),
             default => Field::text($setting->name),
         };
@@ -143,7 +144,7 @@ class SettingsCard extends Form
     {
         $this->authorizeCard();
 
-        if ($this->categoryDefinition()->requiresPasswordConfirmation() && ! PasswordConfirmation::isRecent()) {
+        if ($this->needsPassword()) {
             return $this->redirect(PasswordConfirmation::redirectUrl(route('dk.admin.settings', ['category' => $this->category])));
         }
 
@@ -196,6 +197,11 @@ class SettingsCard extends Form
     protected function afterSave(): void
     {
         parent::afterSave();
+        $values = [];
+        foreach ($this->definition()->fields() as $setting) {
+            $values[$setting->name] = $this->store()->get($setting->key);
+        }
+        $this->definition()->fireSaved($values);
         $this->fillForm($this->category.'.'.$this->card);
         $this->dispatch('dk-settings-saved', category: $this->category, card: $this->card);
     }
@@ -210,7 +216,7 @@ class SettingsCard extends Form
     public function resetToDefault(): mixed
     {
         $this->authorizeCard();
-        if ($this->categoryDefinition()->requiresPasswordConfirmation() && ! PasswordConfirmation::isRecent()) {
+        if ($this->needsPassword()) {
             return $this->redirect(PasswordConfirmation::redirectUrl(route('dk.admin.settings', ['category' => $this->category])));
         }
 
@@ -252,6 +258,7 @@ class SettingsCard extends Form
         return view('dk::admin.settings.card', [
             ...$this->viewData(),
             'cardDef' => $this->definition(),
+            'categoryDef' => $this->categoryDefinition(),
         ]);
     }
 
@@ -265,8 +272,13 @@ class SettingsCard extends Form
 
     private function authorizeCard(): void
     {
-        $category = $this->categoryDefinition();
-        abort_unless(app(SettingsRegistry::class)->canAccess($category, auth()->user()), 403);
+        abort_unless(app(SettingsRegistry::class)->canAccessCard($this->categoryDefinition(), $this->definition(), auth()->user()), 403);
+    }
+
+    private function needsPassword(): bool
+    {
+        return ($this->categoryDefinition()->requiresPasswordConfirmation() || $this->definition()->requiresPasswordConfirmation())
+            && ! PasswordConfirmation::isRecent();
     }
 
     private function categoryDefinition(): Category

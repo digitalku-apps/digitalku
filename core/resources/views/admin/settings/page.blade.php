@@ -52,7 +52,7 @@
             <x-dk::alert variant="warning" icon="lock">{{ __('dk::settings.page.confirm_notice') }}</x-dk::alert>
         @endif
 
-        @foreach ($current->cards() as $card)
+        @foreach ($cards as $card)
             <livewire:dk-settings-card :category="$current->key" :card="$card->key" :wire:key="'card-'.$current->key.'-'.$card->key" />
         @endforeach
     </div>

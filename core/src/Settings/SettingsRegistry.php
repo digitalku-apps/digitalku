@@ -54,6 +54,23 @@ class SettingsRegistry
         return $permission === null || ($user !== null && $user->can($permission));
     }
 
+    public function canAccessCard(Category $category, Card $card, ?Authorizable $user): bool
+    {
+        $permission = $card->getPermission();
+
+        return $this->canAccess($category, $user) && ($permission === null || ($user !== null && $user->can($permission)));
+    }
+
+    /**
+     * Cards of a category the user may open.
+     *
+     * @return array<string, Card>
+     */
+    public function cardsFor(Category $category, ?Authorizable $user): array
+    {
+        return array_filter($category->cards(), fn (Card $card) => $this->canAccessCard($category, $card, $user));
+    }
+
     public function field(string $key): ?Field
     {
         [$category, $card, $name] = array_pad(explode('.', $key, 3), 3, null);
@@ -104,7 +121,7 @@ class SettingsRegistry
         $results = [];
 
         foreach ($this->categories($user, filter: true) as $category) {
-            foreach ($category->cards() as $card) {
+            foreach ($this->cardsFor($category, $user) as $card) {
                 $cardTexts = [...$this->texts($category->label, $locales), ...$this->texts($card->label, $locales),
                     ...$this->texts($card->descriptionObject(), $locales), ...$card->getKeywords()];
 

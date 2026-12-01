@@ -48,6 +48,10 @@ return [
     ],
     'appearance' => [
         'label' => 'Tampilan',
+        'theme' => [
+            'label' => 'Theme',
+            'description' => 'Tampilan situs publik. Pratinjau dulu sebelum mengaktifkan.',
+        ],
         'admin' => [
             'label' => 'Admin',
             'density' => 'Kepadatan tabel',

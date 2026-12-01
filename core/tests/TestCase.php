@@ -49,6 +49,9 @@ abstract class TestCase extends Orchestra
         parent::resolveApplicationConfiguration($app);
 
         $app['config']->set('dk.modules.paths', [__DIR__.'/Fixtures/Modules/*']);
+        $app['config']->set('dk.themes.paths', [__DIR__.'/Fixtures/Themes']);
+        $app['config']->set('dk.themes.fallback', __DIR__.'/Fixtures/Themes/_fallback');
+        $app['config']->set('dk.app', 'app-test');
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
         $app['config']->set('auth.providers.users.model', Fixtures\User::class);
     }

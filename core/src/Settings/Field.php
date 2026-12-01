@@ -39,6 +39,8 @@ final class Field
 
     private ?string $component = null;
 
+    private ?string $language = null;
+
     public string $key = '';
 
     public function __construct(
@@ -110,6 +112,19 @@ final class Field
         $this->userOverridable = $overridable;
 
         return $this;
+    }
+
+    /** Syntax of "code" fields: json (default), css, html, javascript. */
+    public function language(string $language): self
+    {
+        $this->language = $language;
+
+        return $this;
+    }
+
+    public function getLanguage(): string
+    {
+        return $this->language ?? 'json';
     }
 
     /** Livewire component for "custom" fields. */

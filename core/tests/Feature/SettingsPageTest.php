@@ -5,6 +5,7 @@ use Digitalku\Core\Audit\AuditEntry;
 use Digitalku\Core\Settings\Page\SettingsCard;
 use Digitalku\Core\Settings\Page\SettingsPage;
 use Digitalku\Core\Settings\SettingsTransfer;
+use Digitalku\Core\Tests\Fixtures\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -12,7 +13,7 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
-function admin(): \Digitalku\Core\Tests\Fixtures\User
+function admin(): User
 {
     $user = makeUser([], [PermissionRegistry::ADMIN]);
     $user->enableTwoFactor('totp', ['aaaaa-bbbbb'], 'JBSWY3DPEHPK3PXP');

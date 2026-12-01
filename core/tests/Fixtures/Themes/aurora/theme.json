@@ -1,0 +1,13 @@
+{
+    "name": "aurora",
+    "title": { "id": "Aurora", "en": "Aurora EN" },
+    "version": "1.2.0",
+    "app": "app-test",
+    "requires": { "core": "*" },
+    "pages": ["home"],
+    "layouts": ["default", "landing"],
+    "options": {
+        "hero_style": { "type": "select", "label": { "id": "Gaya hero", "en": "Hero style" }, "options": ["image", "slider"], "default": "image" },
+        "show_bar": { "type": "toggle", "default": true }
+    }
+}

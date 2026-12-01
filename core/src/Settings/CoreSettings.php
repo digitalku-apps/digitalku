@@ -62,6 +62,11 @@ final class CoreSettings
                 $c->radio('density')->label($t('appearance.admin.density'))->default('normal')
                     ->options(['compact' => $t('appearance.admin.density_compact'), 'normal' => $t('appearance.admin.density_normal')])
                     ->rules('required|in:compact,normal')->userOverridable();
+            })
+            ->card('theme', $t('appearance.theme.label'), function (Card $c) use ($t) {
+                $c->description($t('appearance.theme.description'));
+                $c->view('dk::admin.settings.theme-picker');
+                $c->keywords(['theme', 'tema', 'template', 'frontend']);
             });
 
         $s->category('security', $t('security.label'))->icon('shield-check')->order(40)->permission('core.settings.security')->confirmPassword()
@@ -111,6 +116,7 @@ final class CoreSettings
                     ->options(Options::locales())->rules('required|string')->userOverridable();
                 $c->multiselect('active')->label($t('language.default.active'))->default(['id', 'en'])
                     ->options(Options::locales())->rules('required|array|min:1');
+                $c->view('dk::admin.settings.rtl-warning');
             });
 
         $s->category('system', $t('system.label'))->icon('server')->order(90)->permission('core.settings.system')->confirmPassword()

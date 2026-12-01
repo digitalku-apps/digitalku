@@ -128,12 +128,13 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Lonceng topbar + halaman semua notifikasi; hapus otomatis sesuai masa simpan (default 90 hari)
 - [x] Template email berbranding (logo/nama, warna brand, RTL, tanpa credit — spec 10), tes kirim SMTP (`dk:mail:test` + halaman Log Email), log pengiriman 30 hari
 
-### 1.12 Theme engine [spec 05]
-- [ ] `ThemeRegistry` (scan `themes/`), validasi `theme.json` (tanpa PHP, versi core, app)
-- [ ] Theme aktif, preview per sesi, opsi theme → settings card, fallback view app
-- [ ] Layout per halaman
-- [ ] Custom CSS/JS (frontend saja, Super Admin, riwayat 10 versi, toggle, `dk:custom-code:disable`)
-- [ ] Helper theme: `theme_option()`, `asset_theme()`, `menu()`
+### 1.12 Theme engine ✅ [spec 05]
+- [x] `ThemeRegistry` (scan `themes/`), validasi `theme.json` (tanpa PHP, versi core, app)
+- [x] Theme aktif, preview per sesi, opsi theme → settings card, fallback view app
+- [x] Layout per halaman
+- [x] Custom CSS/JS (frontend saja, Super Admin, riwayat 10 versi, toggle, `dk:custom-code:disable`)
+- [x] Helper theme: `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`
+- [x] Bar saran bahasa di frontend, peringatan theme tanpa RTL, theme contoh `theme-siakad-kampus/classic`
 
 ### 1.13 Sistem
 - [ ] Health check (registry pemeriksaan, halaman, widget, cek harian) [spec 09 §6]

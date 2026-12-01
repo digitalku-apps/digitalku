@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Settings;
 
+use Closure;
 use Digitalku\Core\Support\Label;
 
 /**
@@ -41,6 +42,15 @@ final class Card
 
     /** @var list<string> */
     private array $keywords = [];
+
+    private ?string $view = null;
+
+    private ?string $permission = null;
+
+    private bool $confirmPassword = false;
+
+    /** @var list<Closure(array<string, mixed>): void> */
+    private array $saved = [];
 
     public function __construct(
         public readonly string $category,
@@ -118,5 +128,68 @@ final class Card
     public function getKeywords(): array
     {
         return $this->keywords;
+    }
+
+    /**
+     * Blade view rendered inside the card below the fields (custom UI,
+     * e.g. the theme picker). Receives $card, $category and $state (current form values).
+     */
+    public function view(string $view): self
+    {
+        $this->view = $view;
+
+        return $this;
+    }
+
+    /** Extra permission needed for this card on top of the category's. */
+    public function permission(string $permission): self
+    {
+        $this->permission = $permission;
+
+        return $this;
+    }
+
+    /** Ask for the password before saving this card. */
+    public function confirmPassword(bool $confirm = true): self
+    {
+        $this->confirmPassword = $confirm;
+
+        return $this;
+    }
+
+    /**
+     * Called after the card was saved from the settings page, with the new
+     * values (short field names).
+     *
+     * @param  Closure(array<string, mixed>): void  $callback
+     */
+    public function saved(Closure $callback): self
+    {
+        $this->saved[] = $callback;
+
+        return $this;
+    }
+
+    public function getView(): ?string
+    {
+        return $this->view;
+    }
+
+    public function getPermission(): ?string
+    {
+        return $this->permission;
+    }
+
+    public function requiresPasswordConfirmation(): bool
+    {
+        return $this->confirmPassword;
+    }
+
+    /** @param array<string, mixed> $values */
+    public function fireSaved(array $values): void
+    {
+        foreach ($this->saved as $callback) {
+            $callback($values);
+        }
     }
 }

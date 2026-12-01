@@ -78,6 +78,22 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(WidgetRegistry::class, fn () => tap(new WidgetRegistry, CoreWidgets::register(...)));
         $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, TwoFactorBanner::register(...)));
 
+        $this->app->singleton(Theme\ThemeDiscovery::class, fn ($app) => new Theme\ThemeDiscovery(
+            vendorPath: $app->basePath('vendor'),
+            extraPaths: array_values((array) $app['config']->get('dk.themes.paths', [])),
+        ));
+        $this->app->singleton(Theme\ThemeManager::class);
+        $this->app->singleton(Theme\FrontMenu::class);
+        // Theme options and custom code cards (need the stored active theme).
+        $this->app->afterResolving(SettingsRegistry::class, function (SettingsRegistry $settings) {
+            try {
+                $this->app->make(Theme\ThemeManager::class)->registerSettings($settings);
+            } catch (\Throwable) {
+                // not installed yet
+            }
+            Theme\CustomCode::registerSettings($settings);
+        });
+
         $this->app->singleton(ModuleDiscovery::class, fn ($app) => new ModuleDiscovery(
             vendorPath: $app->basePath('vendor'),
             extraPaths: array_values((array) $app['config']->get('dk.modules.paths', [])),
@@ -126,11 +142,22 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-mail-log-table', Notifications\MailLogTable::class);
         Livewire::component('dk-settings-page', Settings\Page\SettingsPage::class);
         Livewire::component('dk-settings-card', Settings\Page\SettingsCard::class);
+        Livewire::component('dk-theme-picker', Theme\ThemePicker::class);
+        Livewire::component('dk-custom-code-history', Theme\CustomCodeHistory::class);
 
         if ($this->app->environment('local', 'testing')) {
             Livewire::component('dk-demo-form', UI\Demo\DemoForm::class);
             Livewire::component('dk-demo-table', UI\Demo\DemoTable::class);
         }
+
+        // "theme::" views outside HTTP (queue, mail, CLI); requests re-apply it with the session.
+        $this->app->booted(function () {
+            try {
+                $this->app->make(Theme\ThemeManager::class)->apply();
+            } catch (\Throwable) {
+                // not installed yet
+            }
+        });
 
         // CLI uses the default language (spec 06 §2); tests keep their own locale.
         if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
@@ -162,6 +189,10 @@ class CoreServiceProvider extends ServiceProvider
                 Console\Settings\ExportCommand::class,
                 Console\Settings\ImportCommand::class,
                 Console\Settings\ClearCacheCommand::class,
+                Console\Theme\ListCommand::class,
+                Console\Theme\ActivateCommand::class,
+                Console\Theme\PublishCommand::class,
+                Console\Theme\DisableCustomCodeCommand::class,
                 Console\Modules\ListCommand::class,
                 Console\Modules\EnableCommand::class,
                 Console\Modules\DisableCommand::class,
@@ -188,6 +219,7 @@ class CoreServiceProvider extends ServiceProvider
         $router->aliasMiddleware('dk.password.confirm', RequirePassword::class);
         $router->aliasMiddleware('dk.locale', Http\Middleware\SetAdminLocale::class);
         $router->aliasMiddleware('dk.locale.url', Http\Middleware\SetLocaleFromUrl::class);
+        $router->pushMiddlewareToGroup('web', Http\Middleware\ApplyTheme::class);
         // Livewire requests keep the language of the page they came from.
         Livewire::addPersistentMiddleware([Http\Middleware\SetAdminLocale::class]);
 
@@ -208,6 +240,9 @@ class CoreServiceProvider extends ServiceProvider
         if ($this->app->routesAreCached()) {
             return;
         }
+
+        Route::get('_theme/{theme}/{path}', Http\Controllers\Theme\ThemeAssetController::class)
+            ->where(['theme' => '[a-z0-9-]+', 'path' => '.+'])->name('dk.theme.asset');
 
         $middleware = (array) config('dk.admin.middleware', ['web']);
         $prefix = config('dk.admin.prefix', 'admin');

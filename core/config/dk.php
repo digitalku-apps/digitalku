@@ -67,6 +67,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Frontend themes
+    |--------------------------------------------------------------------------
+    |
+    | Themes are discovered from Composer packages of type "digitalku-theme"
+    | (the package folder or each sub-folder with a theme.json) and from the
+    | extra directories below (globs). Views missing in the theme fall back
+    | to the "fallback" folder of the app.
+    |
+    */
+
+    'themes' => [
+        'paths' => [],
+        'fallback' => resource_path('views/frontend'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Audit log
     |--------------------------------------------------------------------------
     |

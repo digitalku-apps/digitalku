@@ -1,0 +1,9 @@
+{
+    "name": "digitalku-apps/theme-siakad-kampus",
+    "type": "digitalku-theme",
+    "description": "Frontend themes for Digitalku Siakad Kampus.",
+    "license": "AGPL-3.0-only",
+    "require": {
+        "digitalku-apps/core": "*"
+    }
+}

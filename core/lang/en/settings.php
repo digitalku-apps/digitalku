@@ -48,6 +48,10 @@ return [
     ],
     'appearance' => [
         'label' => 'Appearance',
+        'theme' => [
+            'label' => 'Theme',
+            'description' => 'Look of the public site. Preview before activating.',
+        ],
         'admin' => [
             'label' => 'Admin',
             'density' => 'Table density',

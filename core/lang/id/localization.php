@@ -29,4 +29,9 @@ return [
         'imported' => ':count teks diimpor.',
         'invalid' => 'Bahasa tidak dikenal atau file JSON tidak valid.',
     ],
+    'suggest' => [
+        'text' => 'Halaman ini tersedia dalam :language.',
+        'switch' => 'Ganti bahasa',
+        'dismiss' => 'Tutup',
+    ],
 ];

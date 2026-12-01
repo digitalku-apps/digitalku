@@ -43,7 +43,7 @@ themes/theme-siakad-kampus/
     ├── theme.json
     ├── screenshot.png          ← 1200×900
     ├── views/
-    │   ├── layouts/app.blade.php
+    │   ├── layouts/default.blade.php   ← wajib (+ layout lain sesuai "layouts")
     │   ├── partials/{header,footer,nav}.blade.php
     │   └── pages/{home,news,news-detail,page,contact,pmb}.blade.php
     └── assets/                 ← CSS/JS/gambar sudah di-build
@@ -82,6 +82,15 @@ themes/theme-siakad-kampus/
 - **Fallback:** halaman yang tidak disediakan theme memakai view default app.
 - Credit footer disisipkan oleh core di semua layout, bukan oleh theme.
 - Saat theme dipasang/diaktifkan dilakukan pengecekan: versi core cocok, `app` cocok, tidak ada file `.php` selain `.blade.php`, dan Blade tidak mengandung `@php` / `<?php`.
+
+### Implementasi (1.12)
+- Paket theme = Composer `type: digitalku-theme` (satu repo per app, satu folder per theme), atau folder di `config('dk.themes.paths')`.
+- View theme dipanggil lewat namespace `theme::` (mis. `view('theme::pages.home')`); kalau theme tidak punya file itu, dipakai `resources/views/frontend/` milik app.
+- Layout wajib memanggil `<x-dk::theme.head />` di `<head>` dan `<x-dk::theme.body />` sebelum `</body>` (meta, warna brand, hreflang, kode kustom, bar pratinjau, bar saran bahasa). Slot credit: `<x-dk::credit />` di footer; kalau tidak ada, `theme.body` menyisipkannya.
+- Halaman memakai `@extends(theme_layout($layout ?? null, '<jenis>'))`; default per jenis diatur app: `ThemeManager::pageLayout('pmb', 'landing')`.
+- Aset: disalin ke `public/themes/{nama}` saat aktivasi (`dk:theme:publish`); kalau `public/` tidak bisa ditulis, dilayani lewat route `/_theme/{nama}/{path}`.
+- Menu frontend: `FrontMenu` (lokasi + sumber item dari app/modul), dibaca theme lewat `menu('header')`.
+- CLI: `dk:theme:list`, `dk:theme:activate`, `dk:theme:publish`, `dk:custom-code:disable`.
 
 ### Ganti theme
 - **Tampilan → Theme**: kartu-kartu theme dengan screenshot.

@@ -123,7 +123,8 @@ final class Locales
 
         $name = (string) $route->getName();
         $base = str_starts_with($name, self::ROUTE_PREFIX) ? substr($name, strlen(self::ROUTE_PREFIX)) : $name;
-        $params = array_diff_key($route->parameters(), ['locale' => true]);
+        // only URI parameters (Route::view() adds "view"/"status" defaults)
+        $params = array_diff_key(array_intersect_key($route->parameters(), array_flip($route->parameterNames())), ['locale' => true]);
 
         if (! app('router')->has(self::ROUTE_PREFIX.$base)) {
             return $request->fullUrl();

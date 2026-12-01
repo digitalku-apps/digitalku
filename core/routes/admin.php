@@ -3,6 +3,7 @@
 use Digitalku\Core\Http\Controllers\CommandPaletteController;
 use Digitalku\Core\Http\Controllers\DashboardController;
 use Digitalku\Core\Http\Controllers\Profile\SecurityController;
+use Digitalku\Core\Http\Controllers\Theme\ThemePreviewController;
 use Digitalku\Core\Http\Controllers\UiDemoController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,8 @@ Route::view('users', 'dk::admin.users.index')->middleware('can:core.users.view')
 Route::view('audit', 'dk::admin.audit.index')->middleware('can:core.audit.view')->name('audit.index');
 Route::view('translations', 'dk::admin.translations.index')->middleware('can:core.translations.view')->name('translations.index');
 Route::view('settings', 'dk::admin.settings.index')->name('settings');
+Route::post('theme/preview/{theme}', [ThemePreviewController::class, 'start'])->name('theme.preview');
+Route::post('theme/preview-stop', [ThemePreviewController::class, 'stop'])->name('theme.preview.stop');
 Route::view('notifications', 'dk::admin.notifications.index')->name('notifications.index');
 Route::view('mail-log', 'dk::admin.mail-log.index')->middleware('can:core.settings.email')->name('mail-log.index');
 Route::get('command-palette', CommandPaletteController::class)->middleware('throttle:120,1')->name('command-palette');

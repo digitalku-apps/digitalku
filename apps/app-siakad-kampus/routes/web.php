@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::dkLocalized(function () {
+    Route::view('/', 'theme::pages.home')->name('home');
 });

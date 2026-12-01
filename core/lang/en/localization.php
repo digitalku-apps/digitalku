@@ -29,4 +29,9 @@ return [
         'imported' => ':count texts imported.',
         'invalid' => 'Unknown language or invalid JSON file.',
     ],
+    'suggest' => [
+        'text' => 'This page is available in :language.',
+        'switch' => 'Switch language',
+        'dismiss' => 'Dismiss',
+    ],
 ];

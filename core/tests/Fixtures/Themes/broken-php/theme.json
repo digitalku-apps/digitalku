@@ -1,0 +1,1 @@
+{ "name": "broken-php", "version": "1.0.0", "app": "app-test", "requires": { "core": "^99.0" } }

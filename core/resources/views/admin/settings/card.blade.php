@@ -1,5 +1,7 @@
+@php $hasFields = $cardDef->fields() !== []; @endphp
 <div id="card-{{ $cardDef->key }}" class="scroll-mt-20">
     <x-dk::card :title="$cardDef->label->resolve()" :description="$cardDef->getDescription()">
+        @if ($hasFields)
         <x-slot:actions>
             <span wire:dirty wire:target="data,uploads" class="text-xs font-medium text-warning-600">{{ __('dk::settings.page.unsaved') }}</span>
             <x-dk::dropdown>
@@ -12,14 +14,24 @@
                 </x-dk::dropdown.item>
             </x-dk::dropdown>
         </x-slot:actions>
+        @endif
 
-        @include('dk::livewire.form.body')
+        @if ($hasFields)
+            @include('dk::livewire.form.body')
+        @endif
+        @if ($cardDef->getView())
+            <div @class(['mt-6' => $hasFields])>@include($cardDef->getView(), ['card' => $cardDef, 'category' => $categoryDef, 'state' => $dataState])</div>
+        @endif
 
+        @if ($hasFields || $cardDef->actions() !== [])
         <x-slot:footer>
             @foreach ($cardDef->actions() as $name => $action)
                 <x-dk::button variant="outline" wire:click="runAction(@js($name))" wire:loading.attr="disabled" wire:target="runAction">{{ $action['label']->resolve() }}</x-dk::button>
             @endforeach
-            <x-dk::button type="submit" :form="$formId" wire:loading.attr="disabled" wire:target="submit">{{ __('dk::ui.save') }}</x-dk::button>
+            @if ($hasFields)
+                <x-dk::button type="submit" :form="$formId" wire:loading.attr="disabled" wire:target="submit">{{ __('dk::ui.save') }}</x-dk::button>
+            @endif
         </x-slot:footer>
+        @endif
     </x-dk::card>
 </div>

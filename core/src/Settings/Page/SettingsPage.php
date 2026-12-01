@@ -84,6 +84,7 @@ class SettingsPage extends Component
         }
 
         $payload = app(SettingsTransfer::class)->export($categories, $this->exportSecrets);
+        $payload['settings'] = array_filter($payload['settings'], fn (string $key) => $this->canAccessKey($key), ARRAY_FILTER_USE_KEY);
         Audit::record('settings.exported', properties: ['categories' => $categories, 'secrets' => $this->exportSecrets]);
         $this->dispatch('dk-drawer-close', name: 'settings-export');
 
@@ -109,10 +110,9 @@ class SettingsPage extends Component
             return;
         }
 
-        $allowed = array_keys($this->categories());
         $this->importPayload = $payload;
-        $this->importRows = array_map(function (array $row) use ($allowed) {
-            if ($row['status'] !== 'unknown' && ! in_array(explode('.', $row['key'], 2)[0], $allowed, true)) {
+        $this->importRows = array_map(function (array $row) {
+            if ($row['status'] !== 'unknown' && ! $this->canAccessKey($row['key'])) {
                 $row['status'] = 'forbidden';
             }
 
@@ -127,10 +127,15 @@ class SettingsPage extends Component
             return;
         }
 
-        $allowed = $this->categories();
-        $keys = array_values(array_filter($this->importSelected, fn (string $key) => array_key_exists(explode('.', $key, 2)[0], $allowed)));
+        $registry = app(SettingsRegistry::class);
+        $keys = array_values(array_filter($this->importSelected, fn (string $key) => $this->canAccessKey($key)));
 
-        $needsConfirm = collect($keys)->contains(fn (string $key) => $allowed[explode('.', $key, 2)[0]]->requiresPasswordConfirmation());
+        $needsConfirm = collect($keys)->contains(function (string $key) use ($registry) {
+            [$category, $card] = explode('.', $key, 3);
+            $categoryDef = $registry->getCategory($category);
+
+            return $categoryDef?->requiresPasswordConfirmation() || $categoryDef?->getCard($card)?->requiresPasswordConfirmation();
+        });
         if ($needsConfirm && ! PasswordConfirmation::isRecent()) {
             $this->redirect(PasswordConfirmation::redirectUrl(route('dk.admin.settings', ['category' => $this->category])));
 
@@ -166,10 +171,21 @@ class SettingsPage extends Component
         return view('dk::admin.settings.page', [
             'categories' => $categories,
             'current' => $current,
+            'cards' => app(SettingsRegistry::class)->cardsFor($current, auth()->user()),
             'results' => mb_strlen(trim($this->search)) >= 2
                 ? array_slice(app(SettingsRegistry::class)->search($this->search, Locales::active(), auth()->user()), 0, 12)
                 : [],
         ]);
+    }
+
+    private function canAccessKey(string $key): bool
+    {
+        $registry = app(SettingsRegistry::class);
+        [$category, $card] = array_pad(explode('.', $key, 3), 2, '');
+        $categoryDef = $registry->getCategory($category);
+        $cardDef = $categoryDef?->getCard($card);
+
+        return $categoryDef !== null && $cardDef !== null && $registry->canAccessCard($categoryDef, $cardDef, auth()->user());
     }
 
     /** @return array<string, Category> */

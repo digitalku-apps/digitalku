@@ -1,0 +1,1 @@
+<livewire:dk-theme-picker />

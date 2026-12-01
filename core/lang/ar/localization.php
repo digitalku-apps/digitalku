@@ -29,4 +29,9 @@ return [
         'imported' => 'تم استيراد :count نص.',
         'invalid' => 'لغة غير معروفة أو ملف JSON غير صالح.',
     ],
+    'suggest' => [
+        'text' => 'هذه الصفحة متاحة باللغة :language.',
+        'switch' => 'تغيير اللغة',
+        'dismiss' => 'إغلاق',
+    ],
 ];

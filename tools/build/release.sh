@@ -2,7 +2,7 @@
 # Buat zip rilis siap pasang untuk satu app.
 #   tools/build/release.sh app-siakad-kampus 0.1.0
 # Hasil: dist/<app>-v<versi>.zip + .sha256
-# Isi zip: app + core + modul (disalin, bukan symlink) + vendor/ produksi + aset hasil build.
+# Isi zip: app + core + modul + theme (disalin, bukan symlink) + vendor/ produksi + aset hasil build.
 set -euo pipefail
 
 APP="${1:?nama app, mis. app-siakad-kampus}"
@@ -23,6 +23,7 @@ rm -rf "$WORK" && mkdir -p "$WORK/apps" "$DIST"
 # Struktur relatif dipertahankan agar path repository ../../core tetap valid.
 rsync -a --exclude vendor --exclude composer.lock "$ROOT/core/" "$WORK/core/"
 rsync -a --exclude vendor --exclude composer.lock "$ROOT/modules/" "$WORK/modules/"
+rsync -a --exclude vendor --exclude composer.lock "$ROOT/themes/" "$WORK/themes/"
 rsync -a \
   --exclude vendor --exclude node_modules --exclude .env --exclude 'database/*.sqlite' \
   --exclude 'storage/logs/*' --exclude 'storage/framework/cache/data/*' \
