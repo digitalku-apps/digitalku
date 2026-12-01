@@ -1,0 +1,63 @@
+name: Split
+
+# Menyalin setiap folder (lihat split.json) ke repo read-only di org digitalku-apps.
+#  - push ke main          → semua paket di-split ke branch main
+#  - tag "<repo>-v<versi>" → hanya paket itu, dengan tag "v<versi>"
+#    contoh: core-v1.0.0, app-siakad-kampus-v1.2.0
+#
+# Butuh secret SPLIT_TOKEN: personal access token (fine-grained) dengan akses
+# "Contents: read & write" ke semua repo tujuan di org digitalku-apps.
+
+on:
+  push:
+    branches: [main]
+    tags: ['*-v*']
+
+concurrency:
+  group: split-${{ github.ref }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            REPO="${GITHUB_REF_NAME%-v*}"
+            TAG="v${GITHUB_REF_NAME##*-v}"
+            MATRIX=$(jq -c --arg r "$REPO" '[.packages[] | select(.repo == $r)]' split.json)
+            if [[ "$MATRIX" == "[]" ]]; then echo "Unknown package for tag $GITHUB_REF_NAME"; exit 1; fi
+          else
+            TAG=""
+            MATRIX=$(jq -c '.packages' split.json)
+          fi
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  split:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: split · ${{ matrix.package.repo }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: danharrin/monorepo-split-github-action@v2.4.5
+        env:
+          GITHUB_TOKEN: ${{ secrets.SPLIT_TOKEN }}
+        with:
+          package_directory: ${{ matrix.package.path }}
+          repository_organization: digitalku-apps
+          repository_name: ${{ matrix.package.repo }}
+          branch: main
+          tag: ${{ needs.plan.outputs.tag }}
+          user_name: digitalku-bot
+          user_email: bot@digitalku.com

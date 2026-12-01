@@ -1,0 +1,23 @@
+name: Laporan bug
+description: Laporkan masalah
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bagian
+      options: [core, app-siakad-kampus, module, theme, installer, lainnya]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Versi, placeholder: "app-siakad-kampus v1.0.0" }
+  - type: textarea
+    id: steps
+    attributes: { label: Langkah untuk mereproduksi }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Yang diharapkan vs yang terjadi }
+  - type: input
+    id: env
+    attributes: { label: "Lingkungan (PHP, DB, hosting)" }

@@ -1,0 +1,21 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Dependencies
+/vendor
+node_modules/
+
+# Build output
+/build/
+/dist/
+
+# Package-level ignores (apps have their own .gitignore)
+core/vendor
+core/composer.lock
+modules/*/vendor
+modules/*/composer.lock
+.phpunit.cache
+.phpunit.result.cache

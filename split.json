@@ -1,0 +1,7 @@
+{
+    "org": "digitalku-apps",
+    "packages": [
+        { "path": "core", "repo": "core" },
+        { "path": "apps/app-siakad-kampus", "repo": "app-siakad-kampus" }
+    ]
+}

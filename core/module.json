@@ -1,0 +1,8 @@
+{
+    "name": "core",
+    "title": { "id": "Inti", "en": "Core" },
+    "description": { "id": "Fondasi bersama aplikasi Digitalku", "en": "Shared foundation for Digitalku applications" },
+    "version": "0.1.0",
+    "requires": {},
+    "provider": "Digitalku\\Core\\CoreServiceProvider"
+}
