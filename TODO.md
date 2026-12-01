@@ -151,7 +151,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 
 ---
 
-## Fase 2 — Modul bersama
+## Fase 2 — Modul bersama ✅
 - [x] `module-installer`: web + CLI + `--answers`, langkah bertahap & bisa dilanjutkan, data demo, `DK_INSTALL_TOKEN`, langkah setuju lisensi pakai `<x-dk::license-notice>` [spec 07, 10]
 - [x] `module-updater`: cek GitHub Release, backup → unduh → verifikasi checksum + tanda tangan → ganti file → migrasi → rollback [spec 09 §5]
 - [x] `module-backup`: dump DB (+ dumper PHP murni), file, tujuan lokal/S3/R2, jadwal, retensi, riwayat, unduh, restore [spec 09 §4]
@@ -161,6 +161,9 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Terjemahan pesan validasi Laravel `id`/`ar` (saat ini pesan validasi tampil dalam bahasa Inggris)
 - [x] `module-seo`: meta, OG, sitemap per bahasa, hreflang (core: `page_meta()` + `HeadRegistry`)
 - [x] `module-api`: Sanctum, token berizin terbatas (kelola di Profil lewat `ProfileRegistry`), rate limit, OpenAPI [spec 09 §11]
+- [x] CI per modul: matrix PHP 8.4/8.5 (pint, phpstan, pest) + `module-backup` di MySQL/MariaDB/PostgreSQL
+- [ ] (pemilik repo) Buat repo `module-installer`, `module-updater`, `module-backup`, `module-media`, `module-import-export`, `module-seo`, `module-api` di org `digitalku-apps` (tujuan split)
+- [ ] (pemilik repo) `php tools/build/sign.php keygen`, simpan kunci rahasia, isi kunci publik di `apps/app-siakad-kampus/config/dk-updater.php`
 
 ---
 
