@@ -31,5 +31,6 @@ final class CoreMenu
         $menu->item('mail-log')->label('dk::menu.mail_log')->route('dk.admin.mail-log.index')->can('core.settings.email')->parent('tools')->order(25);
         $menu->item('health')->label('dk::menu.health')->route('dk.admin.health')->can('core.health.view')->parent('tools')->order(30);
         $menu->item('logs')->label('dk::menu.logs')->route('dk.admin.logs.index')->can('core.logs.view')->parent('tools')->order(40);
+        $menu->item('about')->label('dk::menu.about')->route('dk.admin.about')->can('core.health.view')->parent('tools')->order(90);
     }
 }

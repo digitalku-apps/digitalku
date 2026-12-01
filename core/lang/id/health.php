@@ -28,6 +28,7 @@ return [
         'fallback' => 'cadangan (tanpa cron)',
     ],
     'groups' => [
+        'storage' => 'Penyimpanan',
         'server' => 'Server',
         'folders' => 'Folder',
         'security' => 'Keamanan',
@@ -35,6 +36,7 @@ return [
         'email' => 'Email',
     ],
     'checks' => [
+        'remote_storage' => 'Disk remote',
         'php' => 'Versi PHP',
         'extensions' => 'Ekstensi PHP',
         'limits' => 'Batas PHP',
@@ -50,6 +52,9 @@ return [
         'mail_sent' => 'Pengiriman email terakhir',
     ],
     'messages' => [
+        'storage_local' => 'Hanya penyimpanan lokal.',
+        'storage_ok' => 'Terhubung (bucket :bucket).',
+        'storage_failed' => 'Tidak terhubung: :error',
         'extensions_ok' => 'Semua :count ekstensi tersedia.',
         'extensions_missing' => 'Ekstensi belum ada: :list',
         'limits' => 'memory_limit :memory · upload :upload · max_execution_time :time',

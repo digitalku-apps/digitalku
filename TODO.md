@@ -136,13 +136,13 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Helper theme: `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`
 - [x] Bar saran bahasa di frontend, peringatan theme tanpa RTL, theme contoh `theme-siakad-kampus/classic`
 
-### 1.13 Sistem
+### 1.13 Sistem ✅
 - [x] Health check (registry pemeriksaan, halaman, widget, cek harian + notifikasi Super Admin, login pertama → Health) [spec 09 §6]
 - [x] Maintenance mode dari settings (admin tetap masuk, IP pengecualian, teks multi-bahasa, perkiraan selesai, API 503, banner) [spec 09 §7]
-- [ ] Log viewer [spec 09 §8]
-- [ ] Penyimpanan: disk lokal / S3 / R2 / S3-compatible + tes koneksi [spec 09 §1]
+- [x] Log viewer (filter level/tanggal/teks, data sensitif disamarkan, unduh/hapus, hapus otomatis sesuai masa simpan) [spec 09 §8]
+- [x] Penyimpanan: disk lokal + satu disk remote (S3 / R2 / S3-compatible) + tes koneksi + cek di Health [spec 09 §1]
 - [x] Scheduler cadangan tanpa cron (otomatis/cron/cadangan, status di Settings → Sistem) [spec 07 §9]
-- [ ] Halaman Tentang (versi, lisensi, atribusi)
+- [x] Halaman Tentang (versi, lisensi, atribusi, modul & theme, pustaka pihak ketiga)
 
 ### 1.14 Atribusi [spec 10]
 - [ ] Credit dirender core di semua layout web

@@ -136,6 +136,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:audit:prune')->dailyAt('02:15'));
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:notifications:prune')->dailyAt('02:30'));
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:health:check --notify')->dailyAt('06:00'));
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('dk:logs:prune')->dailyAt('02:45'));
         // Scheduler heartbeat (Health + Settings → System show when it last ran and how).
         Event::listen(CommandStarting::class, function ($event) {
             if ($event->command === 'schedule:run') {
@@ -162,6 +163,7 @@ class CoreServiceProvider extends ServiceProvider
         Livewire::component('dk-settings-card', Settings\Page\SettingsCard::class);
         Livewire::component('dk-theme-picker', Theme\ThemePicker::class);
         Livewire::component('dk-health-page', Health\HealthPage::class);
+        Livewire::component('dk-log-viewer', Logs\LogViewer::class);
         Livewire::component('dk-custom-code-history', Theme\CustomCodeHistory::class);
 
         if ($this->app->environment('local', 'testing')) {
@@ -173,6 +175,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->booted(function () {
             try {
                 $this->app->make(Theme\ThemeManager::class)->apply();
+                System\RemoteStorage::register();
             } catch (\Throwable) {
                 // not installed yet
             }
@@ -209,6 +212,7 @@ class CoreServiceProvider extends ServiceProvider
                 Console\Settings\ImportCommand::class,
                 Console\Settings\ClearCacheCommand::class,
                 Console\Health\CheckCommand::class,
+                Console\Logs\PruneCommand::class,
                 Console\Theme\ListCommand::class,
                 Console\Theme\ActivateCommand::class,
                 Console\Theme\PublishCommand::class,

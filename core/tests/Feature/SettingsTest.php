@@ -112,7 +112,7 @@ describe('registry', function () {
     it('includes module settings and sorts categories', function () {
         $keys = array_keys(app(SettingsRegistry::class)->categories());
 
-        expect($keys)->toBe(['general', 'branding', 'appearance', 'security', 'email', 'alpha', 'language', 'system']);
+        expect($keys)->toBe(['general', 'branding', 'appearance', 'security', 'email', 'alpha', 'language', 'storage', 'system']);
     });
 
     it('filters categories by permission', function () {

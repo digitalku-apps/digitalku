@@ -28,6 +28,7 @@ return [
         'fallback' => 'fallback (no cron)',
     ],
     'groups' => [
+        'storage' => 'Storage',
         'server' => 'Server',
         'folders' => 'Folders',
         'security' => 'Security',
@@ -35,6 +36,7 @@ return [
         'email' => 'Email',
     ],
     'checks' => [
+        'remote_storage' => 'Remote disk',
         'php' => 'PHP version',
         'extensions' => 'PHP extensions',
         'limits' => 'PHP limits',
@@ -50,6 +52,9 @@ return [
         'mail_sent' => 'Last email sent',
     ],
     'messages' => [
+        'storage_local' => 'Local storage only.',
+        'storage_ok' => 'Connected (bucket :bucket).',
+        'storage_failed' => 'Not connected: :error',
         'extensions_ok' => 'All :count extensions available.',
         'extensions_missing' => 'Missing extensions: :list',
         'limits' => 'memory_limit :memory · upload :upload · max_execution_time :time',

@@ -16,4 +16,5 @@ return [
     'health' => 'Kesehatan Sistem',
     'mail_log' => 'Log Email',
     'logs' => 'Log Sistem',
+    'about' => 'Tentang',
 ];

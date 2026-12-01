@@ -2,6 +2,7 @@
 
 use Digitalku\Core\Http\Controllers\CommandPaletteController;
 use Digitalku\Core\Http\Controllers\DashboardController;
+use Digitalku\Core\Http\Controllers\LogDownloadController;
 use Digitalku\Core\Http\Controllers\Profile\SecurityController;
 use Digitalku\Core\Http\Controllers\Theme\ThemePreviewController;
 use Digitalku\Core\Http\Controllers\UiDemoController;
@@ -15,6 +16,11 @@ Route::view('settings', 'dk::admin.settings.index')->name('settings');
 Route::post('theme/preview/{theme}', [ThemePreviewController::class, 'start'])->name('theme.preview');
 Route::post('theme/preview-stop', [ThemePreviewController::class, 'stop'])->name('theme.preview.stop');
 Route::view('health', 'dk::admin.health.index')->middleware('can:core.health.view')->name('health');
+Route::view('about', 'dk::admin.about.index')->name('about');
+Route::middleware('can:core.logs.view')->group(function () {
+    Route::view('logs', 'dk::admin.logs.index')->name('logs.index');
+    Route::get('logs/{file}/download', LogDownloadController::class)->where('file', '[A-Za-z0-9._-]+')->name('logs.download');
+});
 Route::view('notifications', 'dk::admin.notifications.index')->name('notifications.index');
 Route::view('mail-log', 'dk::admin.mail-log.index')->middleware('can:core.settings.email')->name('mail-log.index');
 Route::get('command-palette', CommandPaletteController::class)->middleware('throttle:120,1')->name('command-palette');

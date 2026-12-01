@@ -16,4 +16,5 @@ return [
     'health' => 'System Health',
     'mail_log' => 'Email Log',
     'logs' => 'System Logs',
+    'about' => 'About',
 ];

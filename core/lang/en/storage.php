@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'label' => 'Storage',
+    'disk_local' => 'Local (this server)',
+    'disk_remote' => 'Remote (:driver)',
+    'not_configured' => 'The remote disk is not set up.',
+    'read_mismatch' => 'The test file read back differently.',
+    'test_ok' => 'Connection works: the test file was written, read and deleted.',
+    'test_failed' => 'Connection failed: :error',
+    'drivers' => [
+        'none' => 'Not used (local only)',
+        's3' => 'Amazon S3',
+        'r2' => 'Cloudflare R2',
+        's3_compatible' => 'Other S3-compatible (MinIO, Wasabi, …)',
+    ],
+    'remote' => [
+        'label' => 'Remote disk',
+        'description' => 'Where backups and media are stored outside this server. Local is always available.',
+        'driver' => 'Service',
+        'endpoint' => 'Endpoint',
+        'endpoint_help' => 'Leave empty for Amazon S3. R2: https://<account-id>.r2.cloudflarestorage.com',
+        'region' => 'Region',
+        'region_help' => 'Example: ap-southeast-1. R2 uses "auto".',
+        'bucket' => 'Bucket',
+        'key' => 'Access key',
+        'secret' => 'Secret key',
+        'prefix' => 'Path prefix',
+        'prefix_help' => 'Optional, e.g. my-campus/',
+        'url' => 'Public URL',
+        'url_help' => 'Optional, for public files (CDN/bucket domain).',
+        'path_style' => 'Path-style endpoint',
+        'path_style_help' => 'Turn on for MinIO and similar services.',
+        'test' => 'Test connection',
+    ],
+];

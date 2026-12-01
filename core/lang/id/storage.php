@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'label' => 'Penyimpanan',
+    'disk_local' => 'Lokal (server ini)',
+    'disk_remote' => 'Remote (:driver)',
+    'not_configured' => 'Disk remote belum diatur.',
+    'read_mismatch' => 'Isi file uji tidak sama saat dibaca.',
+    'test_ok' => 'Koneksi berhasil: file uji ditulis, dibaca, dan dihapus.',
+    'test_failed' => 'Koneksi gagal: :error',
+    'drivers' => [
+        'none' => 'Tidak dipakai (hanya lokal)',
+        's3' => 'Amazon S3',
+        'r2' => 'Cloudflare R2',
+        's3_compatible' => 'S3-compatible lain (MinIO, Wasabi, …)',
+    ],
+    'remote' => [
+        'label' => 'Disk remote',
+        'description' => 'Tempat menyimpan backup dan media di luar server. Lokal selalu tersedia.',
+        'driver' => 'Layanan',
+        'endpoint' => 'Endpoint',
+        'endpoint_help' => 'Kosongkan untuk Amazon S3. R2: https://<account-id>.r2.cloudflarestorage.com',
+        'region' => 'Region',
+        'region_help' => 'Contoh: ap-southeast-1. R2 memakai "auto".',
+        'bucket' => 'Bucket',
+        'key' => 'Access key',
+        'secret' => 'Secret key',
+        'prefix' => 'Folder awalan',
+        'prefix_help' => 'Opsional, mis. kampus-saya/',
+        'url' => 'URL publik',
+        'url_help' => 'Opsional, untuk file publik (CDN/domain bucket).',
+        'path_style' => 'Path-style endpoint',
+        'path_style_help' => 'Nyalakan untuk MinIO dan layanan sejenis.',
+        'test' => 'Tes koneksi',
+    ],
+];

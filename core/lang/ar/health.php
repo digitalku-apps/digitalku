@@ -28,6 +28,7 @@ return [
         'fallback' => 'احتياطي (بدون cron)',
     ],
     'groups' => [
+        'storage' => 'التخزين',
         'server' => 'الخادم',
         'folders' => 'المجلدات',
         'security' => 'الأمان',
@@ -35,6 +36,7 @@ return [
         'email' => 'البريد',
     ],
     'checks' => [
+        'remote_storage' => 'القرص البعيد',
         'php' => 'إصدار PHP',
         'extensions' => 'امتدادات PHP',
         'limits' => 'حدود PHP',
@@ -50,6 +52,9 @@ return [
         'mail_sent' => 'آخر بريد مُرسل',
     ],
     'messages' => [
+        'storage_local' => 'تخزين محلي فقط.',
+        'storage_ok' => 'متصل (الحاوية :bucket).',
+        'storage_failed' => 'غير متصل: :error',
         'extensions_ok' => 'جميع الامتدادات (:count) متاحة.',
         'extensions_missing' => 'امتدادات مفقودة: :list',
         'limits' => 'memory_limit :memory · upload :upload · max_execution_time :time',

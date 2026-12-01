@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Digitalku\Core\Settings;
 
 use Digitalku\Core\Settings\Actions\SendTestEmail;
+use Digitalku\Core\Settings\Actions\TestRemoteStorage;
 use Digitalku\Core\Settings\Fields\Options;
+use Digitalku\Core\System\RemoteStorage;
 
 /**
  * Settings owned by core. Labels live in lang/{locale}/settings.php.
@@ -117,6 +119,26 @@ final class CoreSettings
                 $c->multiselect('active')->label($t('language.default.active'))->default(['id', 'en'])
                     ->options(Options::locales())->rules('required|array|min:1');
                 $c->view('dk::admin.settings.rtl-warning');
+            });
+
+        $s->category('storage', 'dk::storage.label')->icon('hard-drive')->order(80)->permission('core.settings.storage')->confirmPassword()
+            ->card('remote', 'dk::storage.remote.label', function (Card $c) {
+                $l = fn (string $key) => "dk::storage.remote.{$key}";
+                $c->description($l('description'));
+                $c->select('driver')->label($l('driver'))->default('none')
+                    ->options(fn () => array_combine(RemoteStorage::DRIVERS, array_map(fn ($d) => __('dk::storage.drivers.'.$d), RemoteStorage::DRIVERS)))
+                    ->rules('required|in:'.implode(',', RemoteStorage::DRIVERS));
+                $c->text('endpoint')->label($l('endpoint'))->help($l('endpoint_help'))->rules('nullable|url|max:255');
+                $c->text('region')->label($l('region'))->help($l('region_help'))->rules('nullable|string|max:50');
+                $c->text('bucket')->label($l('bucket'))->rules('nullable|string|max:100');
+                $c->text('key')->label($l('key'))->rules('nullable|string|max:255');
+                $c->secret('secret')->label($l('secret'))->rules('nullable|string|max:255');
+                $c->text('prefix')->label($l('prefix'))->help($l('prefix_help'))->rules('nullable|string|max:150');
+                $c->url('url')->label($l('url'))->help($l('url_help'))->rules('nullable|url|max:255');
+                $c->toggle('path_style')->label($l('path_style'))->help($l('path_style_help'))->default(false);
+                $c->action('test', $l('test'), TestRemoteStorage::class);
+                $c->saved(fn () => RemoteStorage::register());
+                $c->keywords(['s3', 'r2', 'cloudflare', 'minio', 'wasabi', 'disk', 'penyimpanan', 'storage']);
             });
 
         $s->category('system', $t('system.label'))->icon('server')->order(90)->permission('core.settings.system')->confirmPassword()

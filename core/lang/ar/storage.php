@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'label' => 'التخزين',
+    'disk_local' => 'محلي (هذا الخادم)',
+    'disk_remote' => 'بعيد (:driver)',
+    'not_configured' => 'لم يُضبط القرص البعيد.',
+    'read_mismatch' => 'اختلف محتوى ملف الاختبار عند قراءته.',
+    'test_ok' => 'الاتصال يعمل: كُتب ملف الاختبار وقُرئ وحُذف.',
+    'test_failed' => 'فشل الاتصال: :error',
+    'drivers' => [
+        'none' => 'غير مستخدم (محلي فقط)',
+        's3' => 'Amazon S3',
+        'r2' => 'Cloudflare R2',
+        's3_compatible' => 'خدمة أخرى متوافقة مع S3 (MinIO، Wasabi، …)',
+    ],
+    'remote' => [
+        'label' => 'القرص البعيد',
+        'description' => 'مكان حفظ النسخ الاحتياطية والوسائط خارج هذا الخادم. التخزين المحلي متاح دائمًا.',
+        'driver' => 'الخدمة',
+        'endpoint' => 'نقطة الاتصال',
+        'endpoint_help' => 'اتركه فارغًا لـ Amazon S3. R2: https://<account-id>.r2.cloudflarestorage.com',
+        'region' => 'المنطقة',
+        'region_help' => 'مثال: ap-southeast-1. يستخدم R2 القيمة "auto".',
+        'bucket' => 'الحاوية',
+        'key' => 'مفتاح الوصول',
+        'secret' => 'المفتاح السري',
+        'prefix' => 'بادئة المسار',
+        'prefix_help' => 'اختياري، مثل my-campus/',
+        'url' => 'الرابط العام',
+        'url_help' => 'اختياري، للملفات العامة (CDN/نطاق الحاوية).',
+        'path_style' => 'نقطة اتصال بنمط المسار',
+        'path_style_help' => 'فعّله لـ MinIO والخدمات المشابهة.',
+        'test' => 'اختبار الاتصال',
+    ],
+];

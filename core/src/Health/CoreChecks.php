@@ -6,6 +6,7 @@ namespace Digitalku\Core\Health;
 
 use Digitalku\Core\Auth\Mail;
 use Digitalku\Core\Notifications\MailLog;
+use Digitalku\Core\System\RemoteStorage;
 use Digitalku\Core\System\Scheduler;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,8 @@ final class CoreChecks
             ->group('folders', $t('groups.folders'), 20)
             ->group('security', $t('groups.security'), 30)
             ->group('schedule', $t('groups.schedule'), 40)
-            ->group('email', $t('groups.email'), 50);
+            ->group('email', $t('groups.email'), 50)
+            ->group('storage', $t('groups.storage'), 60);
 
         $health->check('php', 'server', $t('checks.php'), self::php(...), 10)
             ->check('extensions', 'server', $t('checks.extensions'), self::extensions(...), 20)
@@ -41,7 +43,8 @@ final class CoreChecks
             ->check('scheduler', 'schedule', $t('checks.scheduler'), self::scheduler(...), 10)
             ->check('queue', 'schedule', $t('checks.queue'), self::queue(...), 20)
             ->check('smtp', 'email', $t('checks.smtp'), self::smtp(...), 10)
-            ->check('mail_sent', 'email', $t('checks.mail_sent'), self::mailSent(...), 20);
+            ->check('mail_sent', 'email', $t('checks.mail_sent'), self::mailSent(...), 20)
+            ->check('remote_storage', 'storage', $t('checks.remote_storage'), self::remoteStorage(...), 10);
     }
 
     public static function php(): Result
@@ -210,6 +213,19 @@ final class CoreChecks
         return $last->status === 'sent'
             ? Result::ok(__('dk::health.messages.mail_ok', ['time' => $time]))
             : Result::warning(__('dk::health.messages.mail_failed', ['time' => $time, 'error' => (string) $last->error]), null, route('dk.admin.mail-log.index'));
+    }
+
+    public static function remoteStorage(): Result
+    {
+        if (! RemoteStorage::configured()) {
+            return Result::skipped(__('dk::health.messages.storage_local'));
+        }
+
+        $error = RemoteStorage::test();
+
+        return $error === null
+            ? Result::ok(__('dk::health.messages.storage_ok', ['bucket' => (string) setting('storage.remote.bucket')]))
+            : Result::failed(__('dk::health.messages.storage_failed', ['error' => $error]), null, route('dk.admin.settings', ['category' => 'storage']));
     }
 
     /** "256M" → bytes (-1 = unlimited). */
