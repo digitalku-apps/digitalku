@@ -36,7 +36,9 @@
                     @foreach ($locales as $locale)
                         <div x-show="locale === '{{ $locale }}'" @if (! $loop->first) x-cloak @endif
                              dir="{{ in_array($locale, (array) config('dk.rtl_locales', []), true) ? 'rtl' : 'ltr' }}">
-                            @if (in_array($field->type, ['textarea', 'editor'], true))
+                            @if ($field->type === 'editor')
+                                <x-dk::editor :model="$path.'.'.$locale" :id="$loop->first ? $id : $id.'-'.$locale" :invalid="$errors->has($path.'.'.$locale)" />
+                            @elseif ($field->type === 'textarea')
                                 <textarea id="{{ $loop->first ? $id : $id.'-'.$locale }}" wire:model.blur="{{ $path }}.{{ $locale }}" rows="{{ $field->getRows() }}" class="{{ $inputClass }}" @disabled($field->isDisabled())></textarea>
                             @else
                                 <input type="text" id="{{ $loop->first ? $id : $id.'-'.$locale }}" wire:model.blur="{{ $path }}.{{ $locale }}" class="{{ $inputClass }}"
@@ -47,8 +49,10 @@
                 </div>
             @else
                 @switch($field->type)
-                    @case('textarea')
                     @case('editor')
+                        <x-dk::editor :model="$path" :id="$id" :invalid="(bool) $error" :placeholder="$field->getPlaceholder()" />
+                        @break
+                    @case('textarea')
                         <textarea id="{{ $id }}" {{ $live }}="{{ $path }}" rows="{{ $field->getRows() }}" class="{{ $inputClass }}"
                                   @if ($field->getPlaceholder()) placeholder="{{ $field->getPlaceholder() }}" @endif @disabled($field->isDisabled())></textarea>
                         @break

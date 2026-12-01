@@ -9,6 +9,8 @@ use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\SyncPermissionsOnModuleEnabled;
 use Digitalku\Core\Auth\TwoFactorBanner;
 use Digitalku\Core\Branding\BrandStyles;
+use Digitalku\Core\Dashboard\CoreWidgets;
+use Digitalku\Core\Dashboard\WidgetRegistry;
 use Digitalku\Core\Http\Controllers\Auth\PasswordResetController;
 use Digitalku\Core\Http\Middleware\EnsureTwoFactorIsSetUp;
 use Digitalku\Core\Http\Middleware\RequirePassword;
@@ -23,6 +25,8 @@ use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\Settings\SettingsStore;
 use Digitalku\Core\Settings\SettingsTransfer;
 use Digitalku\Core\UI\BannerRegistry;
+use Digitalku\Core\UI\Commands\CommandRegistry;
+use Digitalku\Core\UI\Commands\CoreCommands;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -48,6 +52,8 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(Preferences::class);
         $this->app->singleton(SettingsTransfer::class);
         $this->app->singleton(BrandStyles::class);
+        $this->app->singleton(CommandRegistry::class, fn () => tap(new CommandRegistry, CoreCommands::register(...)));
+        $this->app->singleton(WidgetRegistry::class, fn () => tap(new WidgetRegistry, CoreWidgets::register(...)));
         $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, TwoFactorBanner::register(...)));
 
         $this->app->singleton(ModuleDiscovery::class, fn ($app) => new ModuleDiscovery(

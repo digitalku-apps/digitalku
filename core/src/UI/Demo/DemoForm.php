@@ -37,7 +37,7 @@ class DemoForm extends DrawerForm
                         Field::text('nidn')->label('NIDN')->visibleWhen('type', 'lecturer')->required(),
                         Field::multiselect('roles')->label('Peran')->options(['admin' => 'Admin', 'baak' => 'BAAK', 'kaprodi' => 'Kaprodi', 'keuangan' => 'Keuangan']),
                     ]),
-                    Field::textarea('bio')->label('Bio')->translatable(),
+                    Field::editor('bio')->label('Bio')->translatable(),
                 ]),
                 Tab::make('Lainnya', [
                     Section::make('Tampilan', [

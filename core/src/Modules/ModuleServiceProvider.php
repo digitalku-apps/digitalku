@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Digitalku\Core\Modules;
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Dashboard\WidgetRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Core\UI\Commands\CommandRegistry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
@@ -25,6 +27,8 @@ use ReflectionClass;
  *   permissions(PermissionRegistry)  roles, permissions, default grants
  *   menus(MenuRegistry)              admin sidebar items
  *   settings(SettingsRegistry)       settings categories, cards and fields
+ *   widgets(WidgetRegistry)          dashboard widgets
+ *   commandPalette(CommandRegistry)  command palette sources
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -59,6 +63,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->permissions($this->app->make(PermissionRegistry::class));
         $this->menus($this->app->make(MenuRegistry::class));
         $this->settings($this->app->make(SettingsRegistry::class));
+        $this->widgets($this->app->make(WidgetRegistry::class));
+        $this->commandPalette($this->app->make(CommandRegistry::class));
     }
 
     public function settings(SettingsRegistry $settings): void {}
@@ -66,6 +72,10 @@ abstract class ModuleServiceProvider extends ServiceProvider
     public function permissions(PermissionRegistry $permissions): void {}
 
     public function menus(MenuRegistry $menu): void {}
+
+    public function widgets(WidgetRegistry $widgets): void {}
+
+    public function commandPalette(CommandRegistry $commands): void {}
 
     protected function bootRoutes(): void
     {

@@ -92,16 +92,16 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Halaman: lupa/reset password, Profil → Keamanan (ganti password di drawer)
 - [x] `dk:user:password`, `dk:user:unlock`
 
-### 1.7 UI kit — data ⬅️ **berikutnya**
+### 1.7 UI kit — data
 - [x] Table builder (cari, filter + drawer filter, sort, pagination, kolom pilihan, bulk action, state di URL, kartu di HP; hook `scope()` — data scope otomatis bersama item "Data scope" di 1.2)
 - [x] Form builder (drawer/halaman, grid, validasi realtime, tab/section, Ctrl/Cmd+S)
 - [x] Field `translatable` (tab bahasa), `date`, `file/image` (upload langsung; via media manager menyusul module-media), `color`, `code`, `multiselect` dengan pencarian
-- [ ] Editor Tiptap (ekstensi MIT, sanitasi HTML di server)
-- [ ] Chart (ApexCharts)
-- [ ] Command palette Ctrl/Cmd+K + `CommandRegistry`, daftar shortcut
-- [ ] Dashboard widget registry
+- [x] Editor Tiptap (ekstensi MIT, sanitasi HTML di server; gambar via URL — media manager menyusul)
+- [x] Chart (Chart.js — ApexCharts v4+ bukan MIT lagi)
+- [x] Command palette Ctrl/Cmd+K + `CommandRegistry`, daftar shortcut (`/`, `?`, Ctrl/Cmd+S)
+- [x] Dashboard widget registry
 
-### 1.8 Manajemen user
+### 1.8 Manajemen user ⬅️ **berikutnya**
 - [ ] Daftar user (table builder), buat/edit di drawer, aktif/nonaktif, reset password, reset 2FA
 - [ ] Beri role + scope
 - [ ] Profil: data diri, foto, keamanan, preferensi, token API (setelah module-api)

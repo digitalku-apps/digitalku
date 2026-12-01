@@ -67,7 +67,8 @@ Stack: Blade + Livewire 4 + Alpine + Tailwind v4
 | `confirm-password` | modal tengah untuk aksi sensitif |
 
 ### Data
-- `chart`: ApexCharts (line, bar, area, donut, radial), mengikuti warna brand dan dark mode.
+- `chart`: **Chart.js** (MIT) — line, bar, area, doughnut, pie, radar; mengikuti warna brand dan dark mode.
+  > Revisi 2026-12-01: ApexCharts v4+ tidak lagi MIT (dilarang dibundel dalam produk yang didistribusikan tanpa lisensi OEM; instansi ≥ $2 juta wajib bayar), jadi diganti Chart.js.
 - `description-list`: tampilan detail record (label–nilai).
 
 ## 5. Table builder (Livewire)
@@ -190,4 +191,5 @@ class UserForm extends DrawerForm
 ## 12. Aset
 - CSS/JS core di-build lewat Vite dan ikut di zip rilis.
 - Tailwind preset core (`core/resources/css/preset.css`) dipakai app & modul supaya tokennya sama.
-- Library JS: Alpine (dari Livewire), Tiptap, ApexCharts, ikon Lucide (SVG Blade).
+- Library JS: Alpine (dari Livewire), Tiptap, Chart.js, ikon Lucide (SVG Blade). Tiptap & Chart.js dimuat sesuai kebutuhan (chunk terpisah), dipasang di `package.json` app.
+- Sanitasi HTML editor: `symfony/html-sanitizer` (allowlist) lewat `Digitalku\Core\Support\HtmlSanitizer`.

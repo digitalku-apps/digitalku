@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\UI\Form;
 
 use Closure;
+use Digitalku\Core\Support\HtmlSanitizer;
 use Digitalku\Core\Support\Label;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -552,6 +553,12 @@ class Field implements Node
 
         if ($this->type === 'checkbox' || $this->type === 'toggle') {
             return (bool) $value;
+        }
+
+        if ($this->type === 'editor') {
+            $html = HtmlSanitizer::clean(is_string($value) ? $value : null);
+
+            return $html === '' ? null : $html;
         }
 
         return $value === '' ? null : $value;

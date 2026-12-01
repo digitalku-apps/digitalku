@@ -10,6 +10,11 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    // Resolve core's JS dependencies (Tiptap, Chart.js) from this app's node_modules,
+    // also when vendor/digitalku-apps/core is a symlink to the monorepo.
+    resolve: {
+        preserveSymlinks: true,
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

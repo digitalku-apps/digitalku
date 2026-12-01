@@ -152,6 +152,161 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // Rich text editor; `model` is a $wire.entangle(...) binding (HTML string).
+    Alpine.data('dkEditor', (config) => {
+        let editor = null; // kept outside Alpine's reactive proxy
+        return {
+            value: config.model,
+            ready: false,
+            state: {},
+            async init() {
+                const { createEditor } = await import('./editor.js');
+                editor = createEditor({
+                    element: this.$refs.content,
+                    content: this.value,
+                    placeholder: config.placeholder,
+                    onUpdate: (html) => {
+                        this.value = html;
+                    },
+                    onState: (e) => {
+                        this.state = {
+                            bold: e.isActive('bold'), italic: e.isActive('italic'), underline: e.isActive('underline'), strike: e.isActive('strike'),
+                            h2: e.isActive('heading', { level: 2 }), h3: e.isActive('heading', { level: 3 }),
+                            bullet: e.isActive('bulletList'), ordered: e.isActive('orderedList'), quote: e.isActive('blockquote'),
+                            code: e.isActive('codeBlock'), link: e.isActive('link'), table: e.isActive('table'),
+                            left: e.isActive({ textAlign: 'left' }), center: e.isActive({ textAlign: 'center' }), right: e.isActive({ textAlign: 'right' }),
+                        };
+                    },
+                });
+                this.ready = true;
+                this.$watch('value', (html) => {
+                    if (editor && html !== (editor.isEmpty ? '' : editor.getHTML())) {
+                        editor.commands.setContent(html || '', { emitUpdate: false });
+                    }
+                });
+            },
+            destroy() {
+                editor?.destroy();
+            },
+            run(command, ...args) {
+                editor?.chain().focus()[command](...args).run();
+            },
+            link() {
+                const url = window.prompt(config.labels?.link ?? 'URL', editor?.getAttributes('link').href ?? 'https://');
+                if (url === null) return;
+                url === '' ? this.run('unsetLink') : this.run('setLink', { href: url });
+            },
+            image() {
+                const src = window.prompt(config.labels?.image ?? 'Image URL', 'https://');
+                if (src) this.run('setImage', { src });
+            },
+            youtube() {
+                const src = window.prompt(config.labels?.youtube ?? 'YouTube URL', 'https://www.youtube.com/watch?v=');
+                if (src) this.run('setYoutubeVideo', { src });
+            },
+            table() {
+                this.state.table ? this.run('deleteTable') : this.run('insertTable', { rows: 3, cols: 3, withHeaderRow: true });
+            },
+        };
+    });
+
+    // Chart; config = { type, labels, series: [{ name, data, color?, fill? }], options? }
+    Alpine.data('dkChart', (config) => {
+        let chart = null;
+        let observer = null;
+        return {
+            async init() {
+                const { createChart } = await import('./chart.js');
+                const draw = () => {
+                    chart?.destroy();
+                    chart = createChart(this.$refs.canvas, config);
+                };
+                draw();
+                // Redraw when dark mode or brand colors change.
+                observer = new MutationObserver(draw);
+                observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            },
+            destroy() {
+                observer?.disconnect();
+                chart?.destroy();
+            },
+        };
+    });
+
+    // Command palette (Ctrl/Cmd + K). Results come from CommandRegistry on the server.
+    Alpine.data('dkPalette', (config) => ({
+        open: false,
+        query: '',
+        results: [],
+        active: 0,
+        loading: false,
+        icons: {},
+        controller: null,
+        init() {
+            this.$refs.icons.content.querySelectorAll('[data-icon]').forEach((el) => {
+                this.icons[el.dataset.icon] = el.innerHTML;
+            });
+            this.icons.default = this.icons['arrow-right'];
+            window.addEventListener('dk-command-palette', () => this.show());
+        },
+        show() {
+            this.open = true;
+            this.query = '';
+            this.active = 0;
+            this.results = this.recent();
+            this.$nextTick(() => this.$refs.input.focus());
+            this.search();
+        },
+        close() {
+            this.open = false;
+        },
+        async search() {
+            this.controller?.abort();
+            this.controller = new AbortController();
+            this.loading = true;
+            try {
+                const response = await fetch(`${config.url}?q=${encodeURIComponent(this.query)}`, {
+                    headers: { Accept: 'application/json' },
+                    signal: this.controller.signal,
+                });
+                const data = await response.json();
+                const recent = this.query === '' ? this.recent() : [];
+                this.results = [...recent, ...data.results];
+                this.active = 0;
+            } catch (e) {
+                if (e.name !== 'AbortError') this.results = [];
+            } finally {
+                this.loading = false;
+            }
+        },
+        move(step) {
+            if (this.results.length) this.active = (this.active + step + this.results.length) % this.results.length;
+        },
+        choose(index) {
+            const item = this.results[index];
+            if (!item) return;
+            this.close();
+            if (item.url) {
+                this.remember(item);
+                window.location.href = item.url;
+            } else if (item.event) {
+                window.dispatchEvent(new CustomEvent(item.event));
+            }
+        },
+        recent() {
+            try {
+                return JSON.parse(localStorage.getItem('dk-palette-recent') || '[]');
+            } catch {
+                return [];
+            }
+        },
+        remember(item) {
+            const label = config.recentLabel ?? '⏱';
+            const list = [{ ...item, group: label, icon: 'clock' }, ...this.recent().filter((r) => r.url !== item.url)].slice(0, 5);
+            localStorage.setItem('dk-palette-recent', JSON.stringify(list));
+        },
+    }));
+
     Alpine.store('dkConfirm', {
         visible: false,
         title: '',
@@ -271,3 +426,29 @@ document.addEventListener('keydown', (event) => {
         form.requestSubmit();
     }
 });
+
+// Global shortcuts: Ctrl/Cmd+K palette, "/" focus page search, "?" shortcut list.
+const typing = (el) => el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('dk-command-palette'));
+        return;
+    }
+    if (typing(event.target) || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+    }
+    if (event.key === '/') {
+        const search = document.querySelector('[data-dk-search]');
+        if (search) {
+            event.preventDefault();
+            search.focus();
+        }
+    } else if (event.key === '?') {
+        event.preventDefault();
+        window.dk?.drawer.open('dk-shortcuts');
+    }
+});
+window.addEventListener('dk-toggle-dark', () => window.Alpine?.store('dkTheme').toggle());
+window.addEventListener('dk-shortcuts', () => window.dk?.drawer.open('dk-shortcuts'));
+window.addEventListener('dk-logout', () => document.getElementById('dk-logout-form')?.submit());

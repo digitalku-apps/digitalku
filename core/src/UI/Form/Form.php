@@ -196,7 +196,7 @@ abstract class Form extends Component
             }
 
             $out[$field->name] = $field->isTranslatable()
-                ? array_filter((array) $value, fn ($v) => $v !== null && $v !== '')
+                ? array_filter(array_map(fn ($v) => $field->dehydrate($v), (array) $value), fn ($v) => $v !== null && $v !== '')
                 : $field->dehydrate($value);
         }
 

@@ -12,6 +12,16 @@
             <x-dk::stat-card label="KRS menunggu" value="57" icon="clipboard-list" variant="danger" />
         </div>
 
+        <div class="grid gap-4 lg:grid-cols-3">
+            <x-dk::card title="Pendaftar per bulan" class="lg:col-span-2">
+                <x-dk::chart type="line" :labels="['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun']"
+                             :series="[['name' => '2026', 'data' => [120, 180, 150, 260, 310, 280], 'fill' => true], ['name' => '2025', 'data' => [90, 140, 160, 190, 240, 230]]]" />
+            </x-dk::card>
+            <x-dk::card title="Mahasiswa per fakultas">
+                <x-dk::chart type="doughnut" :labels="['Teknik', 'Ekonomi', 'Hukum', 'FKIP']" :series="[['name' => 'Mahasiswa', 'data' => [1240, 980, 620, 1378]]]" />
+            </x-dk::card>
+        </div>
+
         <section class="space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-semibold">Table builder &amp; form builder</h2>
