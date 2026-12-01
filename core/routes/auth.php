@@ -2,6 +2,7 @@
 
 use Digitalku\Core\Http\Controllers\Auth\ConfirmPasswordController;
 use Digitalku\Core\Http\Controllers\Auth\LoginController;
+use Digitalku\Core\Http\Controllers\Auth\PasswordResetController;
 use Digitalku\Core\Http\Controllers\Auth\TwoFactorChallengeController;
 use Digitalku\Core\Http\Controllers\Auth\TwoFactorSetupController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,10 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [LoginController::class, 'store'])->middleware('throttle:30,1')->name('login.store');
     Route::get('two-factor-challenge', [TwoFactorChallengeController::class, 'create'])->name('2fa.challenge');
     Route::post('two-factor-challenge', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:30,1')->name('2fa.challenge.store');
+    Route::get('forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
     Route::post('two-factor-challenge/resend', [TwoFactorChallengeController::class, 'resend'])->middleware('throttle:10,1')->name('2fa.challenge.resend');
 });
 

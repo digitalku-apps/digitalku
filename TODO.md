@@ -76,23 +76,23 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Halaman demo `/admin/dev/ui` (hanya `local`)
 - [x] Route admin dasar + dashboard kosong
 
-### 1.6 Auth & 2FA ⬅️ **berikutnya** [spec 02]
+### 1.6 Auth & 2FA [spec 02]
 - [x] Kolom user: `username`, email nullable, `two_factor_*`, `is_active`, `locale`, `last_login_*`
 - [x] Login dengan username (tanpa Fortify), rate limit, akun nonaktif ditolak
-- [ ] Lupa/reset password (hanya jika ada email + SMTP)
+- [x] Lupa/reset password (hanya jika ada email + SMTP)
 - [x] 2FA TOTP (QR + konfirmasi) + 8 recovery code
 - [x] 2FA email OTP (6 digit, 10 menit, maks 5 salah, jeda kirim ulang)
 - [x] Wajib 2FA per role (paksa ke halaman setup), banner peringatan
 - [x] `dk:2fa:reset`
 - [ ] Reset 2FA oleh admin dari UI (konfirmasi password, aturan Super Admin) → bersama 1.8
-- [ ] Sesi `database`, daftar perangkat (`dk_user_devices`), logout perangkat lain, notifikasi perangkat baru
+- [x] Sesi `database`, daftar perangkat (`dk_user_devices`), logout perangkat lain, notifikasi perangkat baru (email; in-app menyusul 1.11)
 - [x] Konfirmasi password untuk aksi sensitif (15 menit)
 - [x] Aturan password dari settings
 - [x] Halaman: login, tantangan 2FA, setup 2FA, kode pemulihan, konfirmasi password
-- [ ] Halaman: lupa/reset password, Profil → Keamanan
+- [x] Halaman: lupa/reset password, Profil → Keamanan (ganti password di drawer)
 - [x] `dk:user:password`, `dk:user:unlock`
 
-### 1.7 UI kit — data
+### 1.7 UI kit — data ⬅️ **berikutnya**
 - [ ] Table builder (cari, filter + drawer filter, sort, pagination, kolom pilihan, bulk action, state di URL, kartu di HP, scope)
 - [ ] Form builder (drawer/halaman, grid, validasi realtime, tab/section)
 - [ ] Field `translatable` (tab bahasa), `date`, `file/image`, `color`, `code`, `multiselect` dengan pencarian

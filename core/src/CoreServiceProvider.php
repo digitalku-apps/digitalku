@@ -9,6 +9,7 @@ use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\SyncPermissionsOnModuleEnabled;
 use Digitalku\Core\Auth\TwoFactorBanner;
 use Digitalku\Core\Branding\BrandStyles;
+use Digitalku\Core\Http\Controllers\Auth\PasswordResetController;
 use Digitalku\Core\Http\Middleware\EnsureTwoFactorIsSetUp;
 use Digitalku\Core\Http\Middleware\RequirePassword;
 use Digitalku\Core\Menu\CoreMenu;
@@ -24,6 +25,7 @@ use Digitalku\Core\Settings\SettingsTransfer;
 use Digitalku\Core\UI\BannerRegistry;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -116,6 +118,7 @@ class CoreServiceProvider extends ServiceProvider
 
         Authenticate::redirectUsing(fn () => route('dk.login'));
         RedirectIfAuthenticated::redirectUsing(fn () => route('dk.admin.dashboard'));
+        ResetPassword::createUrlUsing(PasswordResetController::url(...));
     }
 
     private function bootAdminRoutes(): void

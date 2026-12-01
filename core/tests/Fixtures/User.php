@@ -5,10 +5,11 @@ namespace Digitalku\Core\Tests\Fixtures;
 use Digitalku\Core\Access\HasAccess;
 use Digitalku\Core\Auth\HasTwoFactor;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasAccess, HasTwoFactor;
+    use HasAccess, HasTwoFactor, Notifiable;
 
     protected $table = 'users';
 

@@ -25,6 +25,7 @@ class Authenticator
         private readonly AuthFactory $auth,
         private readonly Hasher $hasher,
         private readonly Dispatcher $events,
+        private readonly Devices $devices,
     ) {}
 
     /** Validate username + password; null when they do not match. */
@@ -81,5 +82,7 @@ class Authenticator
             'last_login_at' => now(),
             'last_login_ip' => $request->ip(),
         ])->saveQuietly();
+
+        $this->devices->record($user, $request);
     }
 }
