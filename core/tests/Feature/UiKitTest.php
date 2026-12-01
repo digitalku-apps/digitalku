@@ -77,3 +77,15 @@ it('compiles the component showcase', function () {
 it('does not expose the component showcase outside local', function () {
     $this->actingAs(makeUser())->get('/admin/dev/ui')->assertNotFound();
 });
+
+it('does not use @js inside component tag attributes (Blade leaves it uncompiled there)', function () {
+    $offenders = [];
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2).'/resources/views'));
+    foreach ($files as $file) {
+        if (str_ends_with($file->getFilename(), '.blade.php') && preg_match('/<x-[\w:.\-]+\s(?:[^>"]|"[^"]*")*?"[^"]*@js\(/s', (string) file_get_contents($file->getPathname()))) {
+            $offenders[] = $file->getFilename();
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});

@@ -26,7 +26,7 @@
         @if ($hasFields || $cardDef->actions() !== [])
         <x-slot:footer>
             @foreach ($cardDef->actions() as $name => $action)
-                <x-dk::button variant="outline" wire:click="runAction(@js($name))" wire:loading.attr="disabled" wire:target="runAction">{{ $action['label']->resolve() }}</x-dk::button>
+                <x-dk::button variant="outline" wire:click="runAction({{ \Illuminate\Support\Js::from($name) }})" wire:loading.attr="disabled" wire:target="runAction">{{ $action['label']->resolve() }}</x-dk::button>
             @endforeach
             @if ($hasFields)
                 <x-dk::button type="submit" :form="$formId" wire:loading.attr="disabled" wire:target="submit">{{ __('dk::ui.save') }}</x-dk::button>
