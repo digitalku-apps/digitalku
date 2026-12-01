@@ -31,7 +31,10 @@ it('registers the provider of an enabled module and loads its resources', functi
         ->and(__('alpha::messages.greeting'))->toBe('Hi alpha')
         ->and(route('dk.alpha.admin.ping', absolute: false))->toBe('/admin/alpha/ping');
 
-    $this->get('/admin/alpha/ping')->assertOk()->assertSee('alpha-admin');
+    // Module admin pages use the same stack as core admin pages (auth, 2FA, locale).
+    $this->get('/admin/alpha/ping')->assertRedirect(route('dk.login'));
+    $this->actingAs(makeUser())->get('/admin/alpha/ping')->assertOk()->assertSee('alpha-admin');
+    expect(app('router')->getRoutes()->getByName('dk.alpha.admin.ping')->gatherMiddleware())->toContain('auth', 'dk.2fa', 'dk.locale');
 });
 
 it('reports unmet requirements', function () {

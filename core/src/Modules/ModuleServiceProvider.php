@@ -110,7 +110,8 @@ abstract class ModuleServiceProvider extends ServiceProvider
         }
 
         if (is_file($admin = $this->modulePath('routes/admin.php'))) {
-            Route::middleware(config('dk.admin.middleware', ['web']))
+            // Same stack as core admin pages: signed in, 2FA passed, user locale.
+            Route::middleware([...(array) config('dk.admin.middleware', ['web']), 'auth', 'dk.locale', 'dk.2fa'])
                 ->prefix(config('dk.admin.prefix', 'admin').'/'.$name)
                 ->name("dk.{$name}.admin.")
                 ->group($admin);
