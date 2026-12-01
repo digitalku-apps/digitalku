@@ -15,6 +15,9 @@ docs/spec/   → spesifikasi
 Setiap folder di-auto-split ke repo read-only di org GitHub `digitalku-apps` (lihat `split.json` dan
 `.github/workflows/split.yml`). **Semua pengembangan, issue, dan pull request dilakukan di monorepo ini.**
 
+## Rencana kerja
+Lihat [`TODO.md`](TODO.md) untuk daftar pekerjaan per fase dan [`docs/spec/`](docs/spec/) untuk spesifikasi.
+
 ## Syarat development
 - PHP 8.4+, Composer 2
 - Node 22+, npm

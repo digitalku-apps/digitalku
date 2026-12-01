@@ -1,0 +1,186 @@
+# TODO — Digitalku Apps
+
+Daftar kerja berurutan. Centang `[x]` saat selesai (di commit yang sama dengan pekerjaannya).
+Spesifikasi lengkap ada di [`docs/spec/`](docs/spec/).
+
+Legenda: **[spec NN]** = file spesifikasi terkait.
+
+---
+
+## Fase 0 — Fondasi repo ✅
+- [x] Spesifikasi platform & core (`docs/spec/00`–`10`)
+- [x] Monorepo: `core/`, `apps/`, `modules/`, `themes/`, `tools/`, `docs/`
+- [x] Kerangka paket `core` (PHP 8.4, Laravel 13, Pest, Larastan, Pint)
+- [x] `apps/app-siakad-kampus` (Laravel 13) terhubung ke core via path repository
+- [x] LICENSE AGPL-3.0 + syarat atribusi Pasal 7(b)
+- [x] CI: core (PHP 8.4/8.5) + app (× SQLite/MySQL/MariaDB/PostgreSQL)
+- [x] Workflow auto-split + `split.json`
+- [x] `tools/build/check.sh` dan `tools/build/release.sh` (zip rilis)
+- [x] Repo GitHub `digitalku-apps/digitalku`, `core`, `app-siakad-kampus`
+- [ ] Buat secret `SPLIT_TOKEN` (fine-grained PAT, akses tulis ke repo tujuan) lalu aktifkan lagi trigger push/tag di `.github/workflows/split.yml`
+- [ ] Daftarkan `digitalku-apps/core` di Packagist (setelah split pertama)
+
+---
+
+## Fase 1 — Core
+
+### 1.1 Module manager ✅ [spec 01 §5]
+- [x] Discovery (Composer type `digitalku-module` + `dk.modules.paths`)
+- [x] Status di `dk_modules` + cache `bootstrap/cache/dk-modules.php`
+- [x] Cek dependensi (versi core & modul), cegah nonaktif jika masih dibutuhkan
+- [x] `ModuleServiceProvider` (config, migrasi, view, lang, route web/admin/api)
+- [x] Perintah `dk:module:list|enable|disable|sync|cache`
+- [ ] Uninstall modul (rollback migrasi + hapus status, dengan konfirmasi)
+- [ ] Halaman admin Modul (daftar, aktifkan/nonaktifkan) — setelah UI kit
+
+### 1.2 Role & permission [spec 03]
+- [x] `PermissionRegistry`: role, permission `{grup}.{resource}.{aksi}`, default grant + pengecualian
+- [x] Sinkronisasi tanpa menimpa perubahan admin, opsi prune, `dk:permissions:sync`
+- [x] Role core `super-admin` / `admin` / `user`, Super Admin bypass semua gate
+- [x] Tabel spatie berprefix `dk_`, trait `HasAccess`
+- [ ] Data scope: `dk_role_scopes`, registry jenis scope (hierarki, `self`), trait `HasDataScope`, cek di policy
+- [ ] Impersonate: mulai/berhenti, batas 30 menit, aksi terblokir, banner, audit
+- [ ] Halaman Role (matriks permission di drawer) — setelah UI kit
+- [ ] `dk:role:assign {username} {role}`
+
+### 1.3 Menu registry ✅ [spec 08 §2]
+- [x] Grup, item, anak, filter permission, badge, status aktif
+- [x] Menu core (dashboard, pengguna, peran, pengaturan, modul, alat)
+
+### 1.4 Settings [spec 04]
+- [x] Registry Kategori → Card → Field (21 tipe), validasi, `visibleWhen`, aksi card, keyword
+- [x] Store (hanya nilai berubah, secret terenkripsi, cache), reset per field/card
+- [x] Preferensi per user (`userOverridable`)
+- [x] Export/import JSON dengan preview
+- [x] Pencarian multi-bahasa
+- [x] Kategori core + label id/en, helper `setting()` / `preference()`, perintah `dk:settings:*`
+- [ ] Terapkan settings ke config Laravel saat boot (SMTP → `mail`, zona waktu, bahasa default)
+- [ ] Riwayat perubahan ke audit log (secret disamarkan) — setelah 1.9
+- [ ] Halaman Settings (sidebar kategori, card, simpan per card, cari `/`, export/import) — setelah UI kit
+- [ ] Halaman Profil → Preferensi — setelah UI kit
+
+### 1.5 UI kit — fondasi ⬅️ **berikutnya** [spec 08, spec 05 §6]
+- [ ] Pipeline aset core: Vite + Tailwind v4, preset `core/resources/css/preset.css`, build ikut rilis
+- [ ] Token warna: brand color → shade 50–950 (OKLCH) → CSS variables di `<head>`, auto secondary/accent
+- [ ] Dark mode (terang/gelap/sistem, preferensi user)
+- [ ] Font Google (heading/body dari settings) + fallback sistem
+- [ ] Layout `auth`, `admin`, `installer`, `blank`
+- [ ] Layout admin: sidebar dari `MenuRegistry` (collapse, off-canvas di HP), topbar, breadcrumb, header halaman
+- [ ] Slot banner sistem (impersonate, maintenance, 2FA belum aktif, mode demo)
+- [ ] Credit footer di semua layout [spec 10]
+- [ ] Komponen dasar: button, badge, alert, card, stat-card, dropdown, tabs, avatar, tooltip, empty-state, skeleton
+- [ ] Komponen form: input, textarea, select, checkbox, radio, toggle, field-group (label/help/error)
+- [ ] Drawer (kanan/LTR, kiri/RTL, ukuran, tumpuk, Esc, peringatan perubahan) + confirm + confirm-password
+- [ ] Toast
+- [ ] Properti logis Tailwind saja + cek otomatis di CI (larang `ml-`, `left-`, `text-left`, …)
+- [ ] Halaman demo `/admin/dev/ui` (hanya `local`)
+- [ ] Route admin dasar + dashboard kosong
+
+### 1.6 Auth & 2FA [spec 02]
+- [ ] Kolom user: `username`, email nullable, `two_factor_*`, `is_active`, `locale`, `last_login_*`
+- [ ] Login dengan username (Fortify), rate limit, akun nonaktif ditolak
+- [ ] Lupa/reset password (hanya jika ada email + SMTP)
+- [ ] 2FA TOTP (QR + konfirmasi) + 8 recovery code
+- [ ] 2FA email OTP (6 digit, 10 menit, maks 5 salah, jeda kirim ulang)
+- [ ] Wajib 2FA per role (paksa ke halaman setup), banner peringatan
+- [ ] Reset 2FA oleh admin + `dk:2fa:reset`
+- [ ] Sesi `database`, daftar perangkat (`dk_user_devices`), logout perangkat lain, notifikasi perangkat baru
+- [ ] Konfirmasi password untuk aksi sensitif (15 menit)
+- [ ] Aturan password dari settings
+- [ ] Halaman: login, tantangan 2FA, lupa/reset password, setup 2FA, Profil → Keamanan
+- [ ] `dk:user:password`, `dk:user:unlock`
+
+### 1.7 UI kit — data
+- [ ] Table builder (cari, filter + drawer filter, sort, pagination, kolom pilihan, bulk action, state di URL, kartu di HP, scope)
+- [ ] Form builder (drawer/halaman, grid, validasi realtime, tab/section)
+- [ ] Field `translatable` (tab bahasa), `date`, `file/image`, `color`, `code`, `multiselect` dengan pencarian
+- [ ] Editor Tiptap (ekstensi MIT, sanitasi HTML di server)
+- [ ] Chart (ApexCharts)
+- [ ] Command palette Ctrl/Cmd+K + `CommandRegistry`, daftar shortcut
+- [ ] Dashboard widget registry
+
+### 1.8 Manajemen user
+- [ ] Daftar user (table builder), buat/edit di drawer, aktif/nonaktif, reset password, reset 2FA
+- [ ] Beri role + scope
+- [ ] Profil: data diri, foto, keamanan, preferensi, token API (setelah module-api)
+
+### 1.9 Audit log [spec 09 §2]
+- [ ] `spatie/laravel-activitylog`, trait `Auditable`, kejadian sistem (login, 2FA, settings, role, modul, impersonate)
+- [ ] Samarkan nilai sensitif
+- [ ] Halaman audit (filter, diff di drawer, export)
+- [ ] Hapus otomatis sesuai masa simpan (default 365 hari)
+
+### 1.10 Multi-bahasa [spec 06]
+- [ ] Middleware penentuan bahasa (admin: preferensi user; frontend: awalan URL; email: penerima)
+- [ ] Pemilih bahasa
+- [ ] Ubahan terjemahan di DB (`dk_translations`) + loader + cache
+- [ ] Halaman Terjemahan (filter belum diterjemahkan, edit inline, export/import)
+- [ ] `spatie/laravel-translatable` untuk konten
+- [ ] RTL (`dir`, cermin layout, drawer dari kiri, font Arab)
+- [ ] CI: key bahasa id ↔ en lengkap; `dk:lang:missing|export|import`
+
+### 1.11 Notifikasi & email [spec 09 §3]
+- [ ] Jenis notifikasi (registry), kanal in-app + email, preferensi user
+- [ ] Lonceng topbar + halaman semua notifikasi
+- [ ] Template email berbranding, tes kirim SMTP, log pengiriman 30 hari
+
+### 1.12 Theme engine [spec 05]
+- [ ] `ThemeRegistry` (scan `themes/`), validasi `theme.json` (tanpa PHP, versi core, app)
+- [ ] Theme aktif, preview per sesi, opsi theme → settings card, fallback view app
+- [ ] Layout per halaman
+- [ ] Custom CSS/JS (frontend saja, Super Admin, riwayat 10 versi, toggle, `dk:custom-code:disable`)
+- [ ] Helper theme: `theme_option()`, `asset_theme()`, `menu()`
+
+### 1.13 Sistem
+- [ ] Health check (registry pemeriksaan, halaman, widget, cek harian) [spec 09 §6]
+- [ ] Maintenance mode dari settings (admin tetap masuk, IP pengecualian) [spec 09 §7]
+- [ ] Log viewer [spec 09 §8]
+- [ ] Penyimpanan: disk lokal / S3 / R2 / S3-compatible + tes koneksi [spec 09 §1]
+- [ ] Scheduler cadangan tanpa cron [spec 07 §9]
+- [ ] Halaman Tentang (versi, lisensi, atribusi)
+
+### 1.14 Atribusi [spec 10]
+- [ ] Credit dirender core di semua layout web
+- [ ] Penegakan bertahap (banner → 503 setelah 3 hari, pulih otomatis), status di Health, audit
+- [ ] Pemberitahuan di installer (centang setuju), README, halaman Tentang
+
+---
+
+## Fase 2 — Modul bersama
+- [ ] `module-installer`: web + CLI + `--answers`, langkah bertahap & bisa dilanjutkan, data demo, `DK_INSTALL_TOKEN` [spec 07]
+- [ ] `module-updater`: cek GitHub Release, backup → unduh → verifikasi checksum + tanda tangan → ganti file → migrasi → rollback [spec 09 §5]
+- [ ] `module-backup`: dump DB (+ dumper PHP murni), file, tujuan lokal/S3/R2, jadwal, retensi, riwayat, unduh, restore [spec 09 §4]
+- [ ] `module-media`: media manager, thumbnail/WebP, publik/privat, pindah disk [spec 09 §9]
+- [ ] `module-import-export`: Excel/CSV/PDF, template, preview error per baris, queue [spec 09 §10]
+- [ ] `module-seo`: meta, OG, sitemap per bahasa, hreflang
+- [ ] `module-api`: Sanctum, token berizin terbatas, rate limit, OpenAPI [spec 09 §11]
+
+---
+
+## Fase 3 — Siakad Kampus (MVP)
+- [ ] Spesifikasi modul Siakad (`docs/spec/20-siakad-kampus.md`)
+- [ ] Role: BAAK, Kaprodi, Dosen, Mahasiswa, Keuangan + scope `fakultas` / `prodi`
+- [ ] Master: fakultas, prodi, tahun akademik, semester, kurikulum, mata kuliah, ruang, kelas
+- [ ] Dosen & mahasiswa (biodata, status, angkatan, dosen wali)
+- [ ] Jadwal kuliah
+- [ ] KRS + persetujuan dosen wali
+- [ ] Presensi
+- [ ] Nilai, KHS, transkrip, IPS/IPK
+- [ ] Keuangan: tagihan UKT/SPP, pembayaran, syarat KRS lunas
+- [ ] `module-feeder`: Neo Feeder PDDikti
+- [ ] Langkah installer Siakad (tahun akademik awal) + data demo
+- [ ] Theme frontend bawaan (2–3) di `themes/theme-siakad-kampus/`
+- [ ] Rilis `app-siakad-kampus-v1.0.0`
+
+---
+
+## Fase 4 — Aplikasi berikutnya
+- [ ] `app-siakad-sekolah` + `module-dapodik`
+- [ ] `app-ecommerce` + `module-payment` + `module-shipping` (toko online + kasir)
+- [ ] `app-berita`
+- [ ] `app-webdesa`
+
+## Nanti
+- [ ] Theme registry resmi + download theme dari dalam app (`theme-registry`)
+- [ ] Dukungan theme premium (entitlement di registry)
+- [ ] Upgrade ke Laravel 14
