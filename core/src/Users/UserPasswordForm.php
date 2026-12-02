@@ -43,6 +43,7 @@ class UserPasswordForm extends DrawerForm
             Field::password('password')->label(__('dk::users.form.password'))->required()->rules([PasswordRules::make(), 'confirmed']),
             Field::password('password_confirmation')->label(__('dk::users.form.password_confirmation'))->required(),
             Field::toggle('logout_sessions')->label(__('dk::users.password.logout_sessions'))->default(true),
+            Field::toggle('force_change')->label(__('dk::auth.change_password.force'))->default(true),
         ];
     }
 
@@ -68,7 +69,11 @@ class UserPasswordForm extends DrawerForm
     {
         $user = $this->target($this->recordId);
 
-        $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
+        $user->forceFill([
+            'password' => $data['password'],
+            'remember_token' => Str::random(60),
+            'password_change_required' => (bool) ($data['force_change'] ?? false),
+        ])->save();
 
         Audit::record('user.password_set', subject: $user);
         if (method_exists($user, 'notify')) {

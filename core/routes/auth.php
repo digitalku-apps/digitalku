@@ -1,6 +1,7 @@
 <?php
 
 use Digitalku\Core\Http\Controllers\Auth\ConfirmPasswordController;
+use Digitalku\Core\Http\Controllers\Auth\ForcedPasswordChangeController;
 use Digitalku\Core\Http\Controllers\Auth\LoginController;
 use Digitalku\Core\Http\Controllers\Auth\PasswordResetController;
 use Digitalku\Core\Http\Controllers\Auth\TwoFactorChallengeController;
@@ -26,6 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('confirm-password', [ConfirmPasswordController::class, 'show'])->name('password.confirm');
     Route::post('confirm-password', [ConfirmPasswordController::class, 'store'])->middleware('throttle:10,1')->name('password.confirm.store');
+
+    Route::get('change-password', [ForcedPasswordChangeController::class, 'show'])->name('password.change');
+    Route::post('change-password', [ForcedPasswordChangeController::class, 'store'])->middleware('throttle:10,1')->name('password.change.store');
 
     Route::get('two-factor/setup', [TwoFactorSetupController::class, 'show'])->name('2fa.setup');
     Route::post('two-factor/setup/totp', [TwoFactorSetupController::class, 'confirmTotp'])->middleware('throttle:10,1')->name('2fa.setup.totp');

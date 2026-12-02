@@ -6,6 +6,7 @@ use Digitalku\Core\Auth\UserAgent;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
@@ -145,4 +146,21 @@ it('returns POST actions to the previous page after confirming', function () {
         ->assertRedirect(route('dk.password.confirm'));
 
     expect(session('url.intended'))->toEndWith('/admin/profile/security');
+});
+
+it('makes users with a generated password choose a new one first', function () {
+    $user = makeUser(['password_change_required' => true]);
+
+    $this->actingAs($user)->get(route('dk.admin.dashboard'))->assertRedirect(route('dk.password.change'));
+    $this->actingAs($user)->getJson(route('dk.admin.dashboard'))->assertForbidden();
+    $this->actingAs($user)->get(route('dk.password.change'))->assertOk()->assertSee(__('dk::auth.change_password.title'));
+
+    $this->actingAs($user)->post(route('dk.password.change.store'), ['current_password' => 'salah', 'password' => 'NewSecret456', 'password_confirmation' => 'NewSecret456'])
+        ->assertSessionHasErrors('current_password');
+    $this->actingAs($user)->post(route('dk.password.change.store'), ['current_password' => 'Secret123', 'password' => 'NewSecret456', 'password_confirmation' => 'NewSecret456'])
+        ->assertRedirect(route('dk.admin.dashboard'));
+
+    expect($user->fresh()->password_change_required)->toBeFalse()
+        ->and(Hash::check('NewSecret456', $user->fresh()->password))->toBeTrue();
+    $this->actingAs($user->fresh())->get(route('dk.password.change'))->assertRedirect(route('dk.admin.dashboard'));
 });

@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property bool $is_active
+ * @property bool $password_change_required
  */
 trait HasTwoFactor
 {
@@ -33,6 +34,7 @@ trait HasTwoFactor
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'is_active' => 'boolean',
+            'password_change_required' => 'boolean',
             'last_login_at' => 'datetime',
         ]);
 

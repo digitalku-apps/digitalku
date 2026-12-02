@@ -64,6 +64,16 @@ return [
         'saved' => 'Sudah saya simpan',
     ],
 
+    'change_password' => [
+        'title' => 'Ganti password',
+        'intro' => 'Password Anda dibuat oleh sistem atau direset administrator. Buat password baru sebelum melanjutkan.',
+        'current' => 'Password saat ini',
+        'submit' => 'Simpan password baru',
+        'logout' => 'Keluar',
+        'done' => 'Password diganti.',
+        'required' => 'Ganti password terlebih dahulu.',
+        'force' => 'Wajib ganti password saat masuk berikutnya',
+    ],
     'reset' => [
         'forgot_title' => 'Lupa password',
         'forgot_intro' => 'Masukkan username Anda. Jika akun memiliki email, kami akan mengirim tautan untuk membuat password baru.',
