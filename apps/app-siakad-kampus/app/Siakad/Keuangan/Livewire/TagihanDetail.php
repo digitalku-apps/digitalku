@@ -53,7 +53,7 @@ class TagihanDetail extends Component
         $this->resetForm();
     }
 
-    public function upload(): void
+    public function sendProof(): void
     {
         $this->validate(['bukti' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'], 'tanggal' => ['required', 'date']],
             [], ['bukti' => __('siakad::siakad.keuangan.proof')]);

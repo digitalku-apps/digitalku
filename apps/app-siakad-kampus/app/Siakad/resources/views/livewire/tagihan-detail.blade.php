@@ -80,7 +80,7 @@
                 <x-dk::field :label="$t('proof')" for="sia-pay-proof" :error="$errors->first('bukti')" :help="$t('proof_help')"><input id="sia-pay-proof" type="file" accept=".jpg,.jpeg,.png,.pdf" wire:model="bukti" class="dk-input"></x-dk::field>
             </div>
             <x-dk::field class="mt-4" :label="$t('note')" for="sia-pay-note"><input id="sia-pay-note" type="text" wire:model="catatan" class="dk-input" maxlength="191"></x-dk::field>
-            <div class="mt-4 flex justify-end"><x-dk::button icon="upload" wire:click="upload" wire:loading.attr="disabled" wire:target="bukti,upload" data-siakad-upload-submit>{{ $t('upload') }}</x-dk::button></div>
+            <div class="mt-4 flex justify-end"><x-dk::button icon="upload" wire:click="sendProof" wire:loading.attr="disabled" wire:target="bukti,sendProof" data-siakad-upload-submit>{{ $t('upload') }}</x-dk::button></div>
         </x-dk::card>
     @endif
 

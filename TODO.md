@@ -176,7 +176,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] KRS + persetujuan dosen wali (batas SKS IPS/paket, prasyarat, bentrok, kuota, periode, cetak; syarat lunas lewat hook `KrsRequirement` → #129)
 - [x] Presensi (pertemuan + berita acara, hadir/izin/sakit/alpa, rekap per mahasiswa & kelas, syarat UAS `Kehadiran::memenuhiSyaratUjian()`)
 - [x] Nilai, KHS, transkrip, IPS/IPK
-- [ ] Keuangan: tagihan UKT/SPP, pembayaran, syarat KRS lunas
+- [x] Keuangan: tagihan UKT/SPP, pembayaran, syarat KRS lunas
 - [ ] `module-feeder`: Neo Feeder PDDikti
 - [ ] Langkah installer Siakad (tahun akademik awal) + data demo
 - [ ] Theme frontend bawaan (2–3) di `themes/theme-siakad-kampus/`

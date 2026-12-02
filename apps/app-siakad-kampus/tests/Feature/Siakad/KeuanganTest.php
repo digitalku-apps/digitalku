@@ -275,7 +275,7 @@ it('guards the finance pages and actions across roles and programs', function ()
     Livewire::actingAs($w['bUser'])->test(TagihanDetail::class, ['tagihanId' => $ta->id])->assertForbidden();
     Livewire::actingAs($w['aUser'])->test(TagihanDetail::class, ['tagihanId' => $ta->id])
         ->assertSee(__('siakad::siakad.keuangan.upload_title'))->assertDontSee(__('siakad::siakad.keuangan.record_cash'))
-        ->set('jumlah', '1000')->set('bukti', UploadedFile::fake()->image('b.jpg'))->call('upload')->assertSet('error', null);
+        ->set('jumlah', '1000')->set('bukti', UploadedFile::fake()->image('b.jpg'))->call('sendProof')->assertSet('error', null);
     $pending = Pembayaran::withoutDataScope()->where('tagihan_id', $ta->id)->sole();
     Livewire::actingAs($w['aUser'])->test(TagihanDetail::class, ['tagihanId' => $ta->id])->call('accept', $pending->id)->assertForbidden();
 
