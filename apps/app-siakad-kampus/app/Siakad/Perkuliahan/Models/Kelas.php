@@ -7,6 +7,7 @@ namespace App\Siakad\Perkuliahan\Models;
 use App\Siakad\Akademik\Models\MataKuliah;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Krs\Models\KrsDetail;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Access\Scopes\HasDataScope;
@@ -83,6 +84,12 @@ class Kelas extends Model implements BlocksDeletion
         return $this->hasMany(Jadwal::class)->orderBy('hari')->orderBy('jam_mulai');
     }
 
+    /** @return HasMany<KrsDetail, $this> students who took the class (any KRS status) */
+    public function peserta(): HasMany
+    {
+        return $this->hasMany(KrsDetail::class);
+    }
+
     /** "IF101 Algoritma — A" */
     public function label(?string $locale = null): string
     {
@@ -91,6 +98,6 @@ class Kelas extends Model implements BlocksDeletion
 
     public function deletionBlocker(): ?string
     {
-        return null; // extended when KRS arrives
+        return $this->peserta()->exists() ? __('siakad::siakad.kelas.in_use') : null;
     }
 }

@@ -11,6 +11,7 @@ use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\ScopeRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
+use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Livewire\Livewire;
@@ -41,6 +42,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
         // NIK (student, mother) is personal data: masked in the audit log.
         $this->app['config']->set('dk.audit.sensitive', array_values(array_unique([...(array) config('dk.audit.sensitive', []), 'nik'])));
         $this->app->singleton(Orang\Akun::class);
+        $this->app->singleton(Krs\Akses::class);
+        // Extra KRS conditions (e.g. tuition paid, spec 20 §10) are tagged Krs\Contracts\KrsRequirement::TAG.
     }
 
     public function boot(): void
@@ -61,6 +64,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'credentials' => Orang\Livewire\Credentials::class,
             'kelas-table' => Perkuliahan\Livewire\KelasTable::class, 'kelas-form' => Perkuliahan\Livewire\KelasForm::class,
             'kelas-detail' => Perkuliahan\Livewire\KelasDetail::class, 'jadwal-mingguan' => Perkuliahan\Livewire\JadwalMingguan::class,
+            'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
         }
@@ -80,15 +84,20 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('kurikulum', $crud, $l('kurikulum'))
             ->resource('dosen', $crud, $l('dosen'))
             ->resource('mahasiswa', $crud, $l('mahasiswa'))
-            ->resource('kelas', $crud, $l('kelas'));
+            ->resource('kelas', $crud, $l('kelas'))
+            ->resource('krs', ['view', 'update', 'approve', 'isi', 'export'], $l('krs'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
         }
 
-        $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*')
-            ->grant('baak', 'siakad.*')
-            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*'])
+        // Filling (isi) is for students, approving for advisors; staff change KRS with siakad.krs.update.
+        $personal = ['siakad.krs.isi', 'siakad.krs.approve'];
+        $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
+            ->grant('baak', 'siakad.*', $personal)
+            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal])
+            ->grant('dosen', ['siakad.krs.approve'])
+            ->grant('mahasiswa', ['siakad.krs.isi'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view']);
     }
 
@@ -118,6 +127,12 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->route('dk.siakad.admin.dosen')->can('siakad.dosen.view')->order(20);
         $menu->item('siakad-kelas')->label('siakad::siakad.menu.kelas')->icon('presentation')->group('akademik')
             ->route('dk.siakad.admin.kelas')->can('siakad.kelas.view')->order(30);
+        $menu->item('siakad-krs-saya')->label('siakad::siakad.menu.krs_saya')->icon('clipboard-list')->group('akademik')
+            ->route('dk.siakad.admin.krs.saya')->can('siakad.krs.isi')->order(5);
+        $menu->item('siakad-perwalian')->label('siakad::siakad.menu.perwalian')->icon('clipboard-check')->group('akademik')
+            ->route('dk.siakad.admin.perwalian')->can('siakad.krs.approve')->order(6);
+        $menu->item('siakad-krs')->label('siakad::siakad.menu.krs')->icon('clipboard-list')->group('akademik')
+            ->route('dk.siakad.admin.krs')->can('siakad.krs.view')->order(35);
         $menu->item('siakad-jadwal')->label('siakad::siakad.menu.jadwal')->icon('calendar-clock')->group('akademik')
             ->route('dk.siakad.admin.jadwal')->can('siakad.kelas.view')->order(40);
 
@@ -126,6 +141,12 @@ class SiakadServiceProvider extends ModuleServiceProvider
             $menu->item('siakad-'.$key)->label("siakad::siakad.menu.{$key}")->icon($icon)
                 ->route("dk.siakad.admin.{$key}")->can("siakad.{$key}.view")->parent('siakad-master')->order($order += 10);
         }
+    }
+
+    public function notifications(NotificationRegistry $notifications): void
+    {
+        $notifications->type('siakad.krs.submitted', 'siakad::siakad.krs.notify.type_submitted')->group('akademik');
+        $notifications->type('siakad.krs.decided', 'siakad::siakad.krs.notify.type_decided')->group('akademik');
     }
 
     public function settings(SettingsRegistry $settings): void
@@ -151,6 +172,14 @@ class SiakadServiceProvider extends ModuleServiceProvider
                 $c->number('pertemuan')->label($l('akademik.perkuliahan.pertemuan'))->help($l('akademik.perkuliahan.pertemuan_help'))
                     ->default(16)->rules('required|integer|min:1|max:32');
                 $c->keywords(['pertemuan', 'kuliah', 'presensi']);
+            })
+            ->card('krs', $l('akademik.krs.label'), function (Card $c) use ($l) {
+                $c->toggle('persetujuan_wali')->label($l('akademik.krs.persetujuan_wali'))->help($l('akademik.krs.persetujuan_wali_help'))->default(true);
+                $c->textarea('batas_sks')->label($l('akademik.krs.batas_sks'))->help($l('akademik.krs.batas_sks_help'))
+                    ->default(Krs\KrsService::DEFAULT_TIERS)->rules(['required', 'string', 'max:500', new Support\ValidTiers]);
+                $c->number('sks_bawaan')->label($l('akademik.krs.sks_bawaan'))->help($l('akademik.krs.sks_bawaan_help'))
+                    ->default(20)->rules('required|integer|min:1|max:30');
+                $c->keywords(['krs', 'sks', 'ips', 'dosen wali', 'perwalian']);
             });
     }
 }

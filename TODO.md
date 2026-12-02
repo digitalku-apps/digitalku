@@ -173,7 +173,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Master: fakultas, prodi, tahun akademik, semester, kurikulum, mata kuliah, ruang (kelas kuliah → bersama jadwal)
 - [x] Dosen & mahasiswa (biodata, status, angkatan, dosen wali)
 - [x] Jadwal kuliah (kelas kuliah, dosen pengampu, cek bentrok, salin tahun lalu, jadwal mingguan + cetak)
-- [ ] KRS + persetujuan dosen wali
+- [x] KRS + persetujuan dosen wali (batas SKS IPS/paket, prasyarat, bentrok, kuota, periode, cetak; syarat lunas lewat hook `KrsRequirement` → #129)
 - [ ] Presensi
 - [ ] Nilai, KHS, transkrip, IPS/IPK
 - [ ] Keuangan: tagihan UKT/SPP, pembayaran, syarat KRS lunas

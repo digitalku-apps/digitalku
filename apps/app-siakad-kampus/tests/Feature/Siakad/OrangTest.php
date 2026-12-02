@@ -17,11 +17,6 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
-function mahasiswa(string $nim, int $prodiId, array $attributes = []): Mahasiswa
-{
-    return Mahasiswa::create($attributes + ['nim' => $nim, 'nama' => 'Mhs '.$nim, 'prodi_id' => $prodiId, 'angkatan' => 2025]);
-}
-
 it('creates a lecturer with a sign-in account that must change its password', function () {
     $baak = siakadUser('baak');
     $prodi = prodi('55201');

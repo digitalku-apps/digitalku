@@ -7,6 +7,7 @@ namespace App\Siakad\Orang\Models;
 use App\Siakad\Akademik\Models\Kurikulum;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Access\Scopes\HasDataScope;
 use Digitalku\Core\Audit\Auditable;
@@ -83,7 +84,7 @@ class Mahasiswa extends Model implements BlocksDeletion
     /** @return BelongsTo<Dosen, $this> */
     public function dosenWali(): BelongsTo
     {
-        return $this->belongsTo(Dosen::class, 'dosen_wali_id');
+        return $this->belongsTo(Dosen::class, 'dosen_wali_id')->withoutGlobalScopes();
     }
 
     /** @return BelongsTo<Model, $this> */
@@ -113,6 +114,6 @@ class Mahasiswa extends Model implements BlocksDeletion
 
     public function deletionBlocker(): ?string
     {
-        return null; // extended when KRS and grades arrive
+        return Krs::withoutDataScope()->where('mahasiswa_id', $this->id)->whereHas('detail')->exists() ? __('siakad::siakad.mahasiswa.in_use') : null;
     }
 }

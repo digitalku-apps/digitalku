@@ -21,7 +21,7 @@
 <body>
     <div class="toolbar"><button onclick="window.print()">{{ $j('print') }}</button></div>
     <header>
-        <h1>{{ setting('kampus.identity.nama') ?: config('app.name') }}</h1>
+        <h1>{{ setting('kampus.identity.nama') ?: (setting('general.identity.name') ?: config('app.name')) }}</h1>
         <p>{{ $j('title') }} · {{ $semester?->name() }}@foreach ($subtitle as $s) · {{ $s }}@endforeach</p>
     </header>
     <table>
