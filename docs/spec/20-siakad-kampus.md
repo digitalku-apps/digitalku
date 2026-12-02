@@ -1,6 +1,6 @@
 # 20 — Siakad Kampus (MVP)
 
-Status: **draf** · 2026-12-02 — poin bertanda **[?]** menunggu keputusan.
+Status: disepakati · 2026-12-02
 
 App: `apps/app-siakad-kampus`. Memakai semua fitur core + modul Fase 2.
 Integrasi Neo Feeder PDDikti ada di `module-feeder` (spec 21, menyusul).
@@ -25,15 +25,13 @@ Integrasi Neo Feeder PDDikti ada di `module-feeder` (spec 21, menyusul).
 Di luar MVP (Fase berikutnya): PMB/pendaftaran online, wisuda & yudisium lengkap, kuesioner EDOM,
 payment gateway (`module-payment`), e-learning, alumni/tracer study, cetak ijazah.
 
-## 2. Struktur kode **[?]**
+## 2. Struktur kode
 
-Usulan: kode domain Siakad tinggal **di dalam app** (`app/Siakad/...`, namespace `App\Siakad\...`),
+Kode domain Siakad tinggal **di dalam app** (`app/Siakad/...`, namespace `App\Siakad\...`),
 dipecah per area (`Akademik`, `Orang`, `Perkuliahan`, `Krs`, `Presensi`, `Nilai`, `Keuangan`), masing-masing
 mendaftarkan permission, menu, settings dan widget lewat registry core (seperti modul).
 Alasan: tidak dipakai app lain; `module-feeder` tetap paket terpisah dan hanya bergantung pada
 kontrak (interface) yang disediakan app.
-
-Alternatif: tiap area jadi paket `modules/module-siakad-*` (lebih banyak repo, tidak ada pemakai lain).
 
 - Tabel: prefix `sia_` (mis. `sia_mahasiswa`), terpisah dari `dk_*` milik core.
 - Permission: `siakad.{resource}.{action}`, mis. `siakad.nilai.update`, `siakad.krs.approve`.
@@ -50,7 +48,7 @@ Alternatif: tiap area jadi paket `modules/module-siakad-*` (lebih banyak repo, t
 | `keuangan` | semua / `prodi` | tarif, tagihan, verifikasi pembayaran, dispensasi |
 
 - Scope `fakultas` meluas ke `prodi` (hierarki, spec 03).
-- Akun user dosen/mahasiswa dibuat otomatis saat data dibuat/diimpor (username = NIDN/NIP atau NIM) **[?]**,
+- Akun user dosen/mahasiswa dibuat otomatis saat data dibuat/diimpor (username = NIDN/NIP atau NIM),
   password awal acak dikirim ke email / dicetak; wajib ganti saat login pertama.
 - Satu orang bisa punya beberapa role (mis. dosen + kaprodi).
 
@@ -88,8 +86,7 @@ jabatan fungsional, status (aktif, tugas belajar, cuti, keluar, pensiun), kontak
 - Status: aktif, cuti, non-aktif, lulus, mengundurkan diri, dikeluarkan (DO), wafat. Riwayat status disimpan.
 - Status per semester (Aktivitas Kuliah Mahasiswa): status, IPS, IPK, SKS semester, SKS total — dihitung otomatis
   saat nilai dikunci, bisa dikoreksi BAAK.
-- Format NIM **[?]**: input bebas (unik) dengan validasi pola opsional di settings, atau generator otomatis
-  (mis. `{angkatan}{kode prodi}{urut}`).
+- Format NIM: input bebas (unik) dengan validasi pola opsional di settings.
 
 Impor dosen & mahasiswa memakai `module-import-export` (template Excel).
 
@@ -120,7 +117,7 @@ yang bisa mengubah.
   Semester 1 (dan mahasiswa tanpa IPS): paket semester dari kurikulum.
 - Prasyarat terpenuhi (sudah lulus MK prasyarat dengan nilai minimal).
 - Kuota kelas belum penuh; tidak bentrok jadwal; tidak mengambil MK yang sama dua kali di satu semester.
-- Mengulang MK yang sudah lulus diizinkan (perbaikan nilai) **[?]**.
+- Mengulang MK yang sudah lulus diizinkan (perbaikan nilai).
 - Syarat keuangan (opsional, Settings → Akademik): tagihan semester lunas atau ada dispensasi (§10).
 - Status mahasiswa harus aktif (cuti → tidak bisa KRS).
 
@@ -135,7 +132,7 @@ Cetak **KRS** (PDF, kop surat) setelah disetujui.
 - Pertemuan per kelas: bawaan 16 (14 kuliah + UTS + UAS), bisa diatur per prodi.
 - Dosen membuka pertemuan: tanggal, topik/materi (berita acara), lalu isi status tiap mahasiswa:
   hadir / izin / sakit / alpa (bawaan semua hadir, ubah yang tidak).
-- Presensi mandiri mahasiswa (kode/QR yang dibuka dosen) **[?]** — usulan: setelah MVP.
+- Presensi mandiri mahasiswa (kode/QR yang dibuka dosen): setelah MVP.
 - Rekap per mahasiswa & per kelas; persentase kehadiran.
 - Syarat ikut UAS: kehadiran minimal (bawaan 75%, Settings → Akademik); daftar yang tidak memenuhi tampil di kelas.
 
@@ -167,14 +164,14 @@ Batas waktu input nilai per semester (pengingat ke dosen yang belum mengunci).
 
 **Rekap**
 - IPS = Σ(bobot × SKS) / Σ SKS semester itu.
-- IPK = atas semua MK yang pernah diambil, MK diulang memakai nilai **terbaik** **[?]** (pilihan lain: terakhir).
+- IPK = atas semua MK yang pernah diambil, MK diulang memakai nilai **terbaik**.
 - **KHS** per semester dan **transkrip** (sementara / akhir) — tampil di portal, cetak PDF dengan kop surat,
   tanda tangan (nama pejabat dari settings) dan kode verifikasi (QR ke halaman cek keaslian publik).
 
 ## 10. Keuangan
 
 - **Jenis tagihan**: UKT/SPP (per semester), daftar ulang, praktikum, lain-lain.
-- **Tarif**: per prodi + angkatan (+ kelompok UKT, mis. I–VIII) **[?]**; mahasiswa bisa diberi kelompok UKT
+- **Tarif**: per prodi + angkatan (+ kelompok UKT, mis. I–VIII); mahasiswa bisa diberi kelompok UKT
   atau potongan/beasiswa (nominal atau %).
 - **Buat tagihan** massal per semester (pratinjau jumlah & total sebelum dibuat); tagihan manual per mahasiswa.
 - Tagihan: nomor, mahasiswa, semester, item, total, jatuh tempo, status (belum bayar / sebagian / lunas / batal).
@@ -220,12 +217,12 @@ Langkah tambahan app (setelah langkah core):
 nilai, aktivitas kuliah mahasiswa, mahasiswa lulus/keluar. Status sinkron per record + log galat.
 App menyiapkan kolom yang dibutuhkan Feeder sejak awal (ID Feeder per record).
 
-## 15. Keputusan yang perlu dikonfirmasi
+## 15. Keputusan (disepakati 2026-12-02)
 
-1. Struktur kode: di dalam app (`App\Siakad\...`) atau paket `module-siakad-*` (§2).
-2. Akun dosen/mahasiswa dibuat otomatis + username = NIDN/NIM (§3).
-3. Format NIM: input bebas + validasi pola, atau generator otomatis (§5).
-4. MK yang sudah lulus boleh diulang; IPK memakai nilai terbaik atau terakhir (§7, §9).
-5. Presensi mandiri mahasiswa (QR) masuk MVP atau sesudahnya (§8).
-6. Model tarif UKT: per prodi + angkatan + kelompok UKT (§10).
-7. Skala nilai bawaan (A … E dengan A-/B+/…) atau skala tanpa plus-minus (A, AB, B, BC, C, D, E) (§9).
+1. Kode domain di dalam app (`App\Siakad\...`), bukan paket terpisah.
+2. Akun dosen/mahasiswa dibuat otomatis, username = NIDN/NIM, wajib ganti password saat login pertama.
+3. NIM input bebas (unik) + validasi pola opsional di settings.
+4. MK yang sudah lulus boleh diulang; IPK memakai nilai terbaik.
+5. Presensi mandiri (QR) setelah MVP.
+6. Tarif UKT per prodi + angkatan + kelompok UKT, plus potongan/beasiswa.
+7. Skala nilai bawaan A, A-, B+, B, B-, C+, C, D, E (bisa diubah per prodi).

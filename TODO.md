@@ -168,7 +168,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 ---
 
 ## Fase 3 — Siakad Kampus (MVP)
-- [ ] Spesifikasi modul Siakad (`docs/spec/20-siakad-kampus.md`)
+- [x] Spesifikasi modul Siakad (`docs/spec/20-siakad-kampus.md`)
 - [ ] Role: BAAK, Kaprodi, Dosen, Mahasiswa, Keuangan + scope `fakultas` / `prodi`
 - [ ] Master: fakultas, prodi, tahun akademik, semester, kurikulum, mata kuliah, ruang, kelas
 - [ ] Dosen & mahasiswa (biodata, status, angkatan, dosen wali)
