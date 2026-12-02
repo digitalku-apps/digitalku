@@ -20,6 +20,9 @@ return [
         'krs' => 'KRS',
         'presensi' => 'Presensi',
         'nilai' => 'Nilai',
+        'tarif' => 'Tarif biaya',
+        'tagihan' => 'Tagihan & pembayaran',
+        'dispensasi' => 'Dispensasi KRS',
     ],
     'roles' => [
         'baak' => 'BAAK',

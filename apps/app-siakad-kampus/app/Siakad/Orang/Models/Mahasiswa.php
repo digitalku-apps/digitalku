@@ -32,6 +32,10 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $email
  * @property Carbon|null $tanggal_lahir
  * @property Carbon|null $tanggal_lulus
+ * @property string|null $kelompok_ukt
+ * @property string|null $potongan_jenis nominal | persen
+ * @property string|null $potongan_nilai
+ * @property string|null $potongan_keterangan
  */
 class Mahasiswa extends Model implements BlocksDeletion
 {

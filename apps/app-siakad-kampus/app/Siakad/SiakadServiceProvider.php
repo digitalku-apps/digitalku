@@ -46,6 +46,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Krs\Akses::class);
         $this->app->singleton(Presensi\Akses::class);
         $this->app->singleton(Nilai\Akses::class);
+        $this->app->singleton(Keuangan\Akses::class);
         // Extra KRS conditions (e.g. tuition paid, spec 20 §10) are tagged Krs\Contracts\KrsRequirement::TAG.
     }
 
@@ -92,20 +93,26 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('kelas', $crud, $l('kelas'))
             ->resource('krs', ['view', 'update', 'approve', 'isi', 'export'], $l('krs'))
             ->resource('presensi', ['view', 'update', 'isi', 'self'], $l('presensi'))
-            ->resource('nilai', ['view', 'update', 'isi', 'self'], $l('nilai'));
+            ->resource('nilai', ['view', 'update', 'isi', 'self'], $l('nilai'))
+            ->resource('tarif', $crud, $l('tarif'))
+            ->resource('tagihan', ['view', 'create', 'update', 'delete', 'verify', 'self', 'export'], $l('tagihan'))
+            ->resource('dispensasi', $crud, $l('dispensasi'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
         }
 
         // Filling (isi) is for students, approving for advisors; staff change KRS with siakad.krs.update.
-        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self', 'siakad.nilai.isi', 'siakad.nilai.self'];
+        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self', 'siakad.nilai.isi', 'siakad.nilai.self', 'siakad.tagihan.self'];
+        // Money is handled by the finance role (and admin); academic staff only look.
+        $finance = ['siakad.tarif.create', 'siakad.tarif.update', 'siakad.tarif.delete', 'siakad.tagihan.create', 'siakad.tagihan.update',
+            'siakad.tagihan.delete', 'siakad.tagihan.verify', 'siakad.dispensasi.create', 'siakad.dispensasi.update', 'siakad.dispensasi.delete'];
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
-            ->grant('baak', 'siakad.*', $personal)
-            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal])
+            ->grant('baak', 'siakad.*', [...$personal, ...$finance])
+            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal, ...$finance])
             ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi'])
-            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self'])
-            ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view']);
+            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self'])
+            ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*'], ['siakad.tagihan.self']);
     }
 
     public function scopes(ScopeRegistry $scopes): void

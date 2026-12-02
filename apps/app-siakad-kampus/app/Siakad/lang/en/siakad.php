@@ -20,6 +20,9 @@ return [
         'krs' => 'Study plans (KRS)',
         'presensi' => 'Attendance',
         'nilai' => 'Grades',
+        'tarif' => 'Fee rates',
+        'tagihan' => 'Bills & payments',
+        'dispensasi' => 'KRS dispensations',
     ],
     'roles' => [
         'baak' => 'Academic office',
