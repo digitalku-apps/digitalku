@@ -363,6 +363,7 @@ Kata sandi: :password',
         'tanggal_sk_yudisium' => 'Tanggal SK yudisium',
         'nomor_ijazah' => 'Nomor ijazah',
         'lulus_help' => 'Wajib untuk mahasiswa lulus sebelum dikirim ke Feeder.',
+        'jalur_feeder' => 'Jalur masuk (Feeder)',
     ],
     'hari' => [
         '1' => 'Senin',

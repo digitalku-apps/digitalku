@@ -41,6 +41,7 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $kewarganegaraan
  * @property string|null $nama_ibu
  * @property string|null $telepon
+ * @property string|null $id_jalur_masuk Feeder id_jalur_daftar
  * @property string|null $kelurahan
  * @property string|null $id_wilayah Feeder kecamatan id
  * @property string|null $nomor_sk_yudisium

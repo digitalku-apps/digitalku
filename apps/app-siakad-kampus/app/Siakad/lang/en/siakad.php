@@ -363,6 +363,7 @@ Password: :password',
         'tanggal_sk_yudisium' => 'Graduation decree date',
         'nomor_ijazah' => 'Diploma number',
         'lulus_help' => 'Required for graduates before sending to Feeder.',
+        'jalur_feeder' => 'Admission path (Feeder)',
     ],
     'hari' => [
         '1' => 'Monday',

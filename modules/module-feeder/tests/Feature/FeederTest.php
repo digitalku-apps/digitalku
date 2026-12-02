@@ -198,6 +198,9 @@ it('pulls Feeder reference tables for forms', function () {
         ->and(Reference::query()->where('ref_id', '020000')->exists())->toBeTrue(); // trimmed
     app(References::class)->pull();
     expect(Reference::query()->where('kind', 'agama')->count())->toBe(2); // replaced, not duplicated
+    expect(app(References::class)->match('agama', ['kristen', 'protestan']))->toBe('2')
+        ->and(app(References::class)->match('wilayah', ['coblong']))->toBe('026001') // "contains" when no exact name
+        ->and(app(References::class)->match('agama', ['budha']))->toBeNull();
     Livewire::actingAs(feederUser())->test(FeederPage::class)->call('pullReferences')->assertSet('pulled.agama', 2)->assertSeeHtml('data-feeder-pulled')->assertSee(__('feeder::feeder.references.wilayah').' 2');
 });
 

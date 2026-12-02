@@ -363,6 +363,7 @@ return [
         'tanggal_sk_yudisium' => 'تاريخ قرار التخرج',
         'nomor_ijazah' => 'رقم الشهادة',
         'lulus_help' => 'مطلوب للخريجين قبل الإرسال إلى Feeder.',
+        'jalur_feeder' => 'مسار القبول (Feeder)',
     ],
     'hari' => [
         '1' => 'الاثنين',

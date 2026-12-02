@@ -6,6 +6,7 @@ use App\Siakad\Orang\Models\Dosen;
 use Digitalku\Modules\Feeder\Livewire\FeederPage;
 use Digitalku\Modules\Feeder\Models\Log;
 use Digitalku\Modules\Feeder\Models\MapRecord;
+use Digitalku\Modules\Feeder\Models\Reference;
 use Digitalku\Modules\Feeder\Models\Run;
 use Digitalku\Modules\Feeder\Sync;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -196,4 +197,16 @@ it('checks synced students and term activity against Feeder without writing', fu
     expect(Log::query()->where('run_id', $run->id)->where('entity', 'aktivitas_kuliah')->where('local_id', $w['ani']->id.':'.$w['semester']->id)->value('status'))->toBe('ok')
         ->and(Log::query()->where('run_id', $run->id)->where('local_id', $w['budi']->id)->value('message'))->toBe(__('feeder::feeder.check.not_synced'));
     expect(count(Http::recorded(fn (Request $r) => ! str_starts_with((string) $r['act'], 'Get'))))->toBe($writes);
+});
+
+it('takes religion, entry type and admission path ids from the pulled Feeder references', function () {
+    $w = feederDunia();
+    siakadFakeFeeder();
+    foreach ([['agama', '15', 'Islam'], ['agama', '16', 'Budha'], ['jenis_daftar', '11', 'Peserta didik baru'], ['jenis_daftar', '12', 'Pindahan'], ['jalur_masuk', '5', 'SNBT']] as [$kind, $id, $name]) {
+        Reference::query()->create(['kind' => $kind, 'ref_id' => $id, 'name' => $name]);
+    }
+    $w['ani']->forceFill(['agama' => 'buddha', 'status_masuk' => 'pindahan', 'id_jalur_masuk' => '5'])->save();
+    app(Sync::class)->start(['prodi', 'mahasiswa'], false, null);
+    Http::assertSent(fn (Request $r) => $r['act'] === 'InsertBiodataMahasiswa' && $r['record']['id_agama'] === 16);
+    Http::assertSent(fn (Request $r) => $r['act'] === 'InsertRiwayatPendidikanMahasiswa' && $r['record']['id_jenis_daftar'] === '12' && $r['record']['id_jalur_daftar'] === '5');
 });

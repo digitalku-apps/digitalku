@@ -82,6 +82,8 @@ class MahasiswaForm extends MasterForm
                         Field::select('kelas_program')->label($t('kelas_program'))->required()->default('reguler')->options($list(Mahasiswa::KELAS_PROGRAM, 'kelas_list')),
                         Field::select('status_masuk')->label($t('status_masuk'))->required()->default('baru')->options(['baru' => $t('masuk_list.baru'), 'pindahan' => $t('masuk_list.pindahan')]),
                         Field::text('jalur_masuk')->label($t('jalur_masuk'))->rules(['max:50'])->placeholder('SNBP, SNBT, Mandiri…'),
+                        Field::select('id_jalur_masuk')->label($t('jalur_feeder'))->help($t('wilayah_help'))
+                            ->options(fn () => self::referensi('jalur_masuk'))->rules(['nullable', 'string', 'max:10']),
                         Field::select('dosen_wali_id')->label($t('dosen_wali'))->options($dosen)->searchable()
                             ->rules(['nullable', Rule::in(array_map('strval', array_keys($dosen)))]),
                     ]),
@@ -102,7 +104,7 @@ class MahasiswaForm extends MasterForm
                     Grid::make(2, [
                         Field::text('kelurahan')->label($t('kelurahan'))->rules(['max:60']),
                         Field::select('id_wilayah')->label($t('wilayah'))->help($t('wilayah_help'))->searchable()
-                            ->options(fn () => self::wilayah())->rules(['nullable', 'string', 'max:10']),
+                            ->options(fn () => self::referensi('wilayah', 3))->rules(['nullable', 'string', 'max:10']),
                     ]),
                 ]),
                 Tab::make($t('tab_lulus'), [
@@ -124,10 +126,10 @@ class MahasiswaForm extends MasterForm
         ];
     }
 
-    /** @return array<string, string> Feeder kecamatan list (pulled on the Neo Feeder page), empty without the module */
-    private static function wilayah(): array
+    /** @return array<string, string> a Feeder reference list (pulled on the Neo Feeder page), empty without the module */
+    private static function referensi(string $kind, ?int $level = null): array
     {
-        return class_exists(References::class) ? app(References::class)->options('wilayah', 3) : [];
+        return class_exists(References::class) ? app(References::class)->options($kind, $level) : [];
     }
 
     protected function fillRecord(Model $record, array $data): void

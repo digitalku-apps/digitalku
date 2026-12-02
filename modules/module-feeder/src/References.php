@@ -70,6 +70,31 @@ class References
             ->orderBy('name')->get(['ref_id', 'name'])->mapWithKeys(fn (Reference $r) => [$r->ref_id => $r->name.' ('.$r->ref_id.')'])->all();
     }
 
+    /**
+     * Feeder id of the reference whose name matches one of $names (exact first,
+     * then "contains"; case- and space-insensitive). Null when not pulled / no match.
+     *
+     * @param  list<string>  $names
+     */
+    public function match(string $kind, array $names): ?string
+    {
+        $norm = fn (string $v) => preg_replace('/[^a-z0-9]/', '', mb_strtolower($v)) ?? '';
+        $rows = Reference::query()->where('kind', $kind)->orderBy('ref_id')->get(['ref_id', 'name']);
+        foreach ([true, false] as $exact) {
+            foreach ($names as $name) {
+                $want = $norm($name);
+                foreach ($rows as $row) {
+                    $have = $norm($row->name);
+                    if ($want !== '' && ($exact ? $have === $want : str_contains($have, $want))) {
+                        return $row->ref_id;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
     public function name(string $kind, ?string $id): ?string
     {
         return $id === null ? null : Reference::query()->where('kind', $kind)->where('ref_id', $id)->value('name');
