@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $entity
  * @property string $local_id
+ * @property string|null $scope
  * @property array<string, string>|null $ids
  * @property string|null $hash
  * @property string $status

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Siakad\Feeder;
 
-use App\Siakad\Krs\Models\Krs;
+use Digitalku\Modules\Feeder\Contracts\RemovableEntity;
 use Digitalku\Modules\Feeder\FeederContext;
 use Digitalku\Modules\Feeder\FeederRecord;
-use Illuminate\Support\Facades\DB;
+use Digitalku\Modules\Feeder\Models\MapRecord;
 
-/** Class participants = approved KRS rows of the active term: InsertPesertaKelasKuliah. */
-class PesertaKelasEntity extends Entity
+/** Class participants = approved KRS rows of the chosen term: Insert/DeletePesertaKelasKuliah. */
+class PesertaKelasEntity extends Entity implements RemovableEntity
 {
     public function key(): string
     {
@@ -22,9 +22,9 @@ class PesertaKelasEntity extends Entity
         return 70;
     }
 
-    public function records(): iterable
+    public function records(array $options): iterable
     {
-        foreach ($this->rows() as $r) {
+        foreach ($this->krsRows($options) as $r) {
             yield new FeederRecord((string) $r->id, $r->nim.' — '.$r->kode.' '.$r->kelas, FeederRecord::hash([(int) $r->kelas_id, (int) $r->mahasiswa_id]), $r);
         }
     }
@@ -33,26 +33,19 @@ class PesertaKelasEntity extends Entity
     {
         /** @var object{kelas_id: int, mahasiswa_id: int} $r */
         $r = $record->model;
-        $context->insert('InsertPesertaKelasKuliah', [
+        $key = [
             'id_kelas_kuliah' => $context->ref('kelas', $r->kelas_id, 'id_kelas_kuliah'),
             'id_registrasi_mahasiswa' => $context->ref('mahasiswa', $r->mahasiswa_id, 'id_registrasi_mahasiswa'),
-        ]);
-        $context->keep('peserta', '1');
+        ];
+        $context->insert('InsertPesertaKelasKuliah', $key);
+        foreach ($key as $field => $value) {
+            $context->keep($field, $value);
+        }
     }
 
-    /** @return iterable<object> */
-    protected function rows(bool $graded = false): iterable
+    /** A dropped KRS row (or a KRS no longer approved) leaves the class in Feeder too. */
+    public function remove(MapRecord $map, FeederContext $context): void
     {
-        $semester = $this->semester();
-        if ($semester === null) {
-            return [];
-        }
-
-        return DB::table('sia_krs_detail as d')->join('sia_krs as k', 'k.id', '=', 'd.krs_id')->join('sia_kelas as c', 'c.id', '=', 'd.kelas_id')
-            ->join('sia_mahasiswa as m', 'm.id', '=', 'k.mahasiswa_id')->join('sia_mata_kuliah as mk', 'mk.id', '=', 'd.mata_kuliah_id')
-            ->where('k.semester_id', $semester->id)->where('k.status', Krs::DISETUJUI)
-            ->when($graded, fn ($q) => $q->whereNotNull('c.nilai_dikunci_at')->whereNotNull('d.nilai_huruf'))
-            ->orderBy('d.id')
-            ->get(['d.id', 'd.kelas_id', 'k.mahasiswa_id', 'm.nim', 'mk.kode', 'c.nama as kelas', 'd.nilai_angka', 'd.nilai_huruf', 'd.bobot']);
+        $context->delete('DeletePesertaKelasKuliah', ['id_kelas_kuliah' => (string) $context->id('id_kelas_kuliah'), 'id_registrasi_mahasiswa' => (string) $context->id('id_registrasi_mahasiswa')]);
     }
 }

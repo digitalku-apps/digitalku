@@ -22,7 +22,7 @@ class ProdiEntity extends Entity
         return 10;
     }
 
-    public function records(): iterable
+    public function records(array $options): iterable
     {
         foreach (Prodi::withoutDataScope()->orderBy('kode')->get() as $p) {
             yield new FeederRecord((string) $p->id, $p->kode.' '.$p->label(), FeederRecord::hash([$p->kode]), $p);

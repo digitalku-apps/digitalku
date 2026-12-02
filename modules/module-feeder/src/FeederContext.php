@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Digitalku\Modules\Feeder;
 
+use Digitalku\Modules\Feeder\Models\Log;
 use Digitalku\Modules\Feeder\Models\MapRecord;
 
 /**
@@ -24,7 +25,7 @@ class FeederContext
     /** @var array<string, mixed> per-run memo (e.g. id_perguruan_tinggi) */
     private array $memo = [];
 
-    public function __construct(private FeederClient $client, public readonly bool $dryRun) {}
+    public function __construct(private FeederClient $client, public readonly bool $dryRun, private ?int $runId = null) {}
 
     /**
      * Start a new record; $existing = IDs already stored for it.
@@ -39,7 +40,8 @@ class FeederContext
 
     /**
      * Feeder ID of another record (e.g. id_prodi of prodi 3). In a dry run a
-     * placeholder stands in for records not synced yet.
+     * placeholder stands in for records not synced yet, unless that record
+     * already failed earlier in this run.
      */
     public function ref(string $entity, int|string|null $localId, string $field): string
     {
@@ -48,10 +50,14 @@ class FeederContext
         if (is_string($value) && $value !== '') {
             return $value;
         }
-        if ($this->dryRun) {
+        $failed = $localId !== null && $this->runId !== null
+            && Log::query()->where('run_id', $this->runId)->where('entity', $entity)->where('local_id', (string) $localId)->where('status', 'error')->exists();
+        if ($this->dryRun && ! $failed) {
             return self::DRY;
         }
-        throw new MappingException(__('feeder::feeder.err.dependency', ['entity' => $entity, 'id' => (string) $localId]));
+        $sync = app(Sync::class);
+        $label = ($sync->entities()[$entity] ?? null)?->label() ?? $entity;
+        throw new MappingException(__('feeder::feeder.err.dependency', ['entity' => $label, 'id' => $localId === null ? '—' : $sync->labelOf($entity, (string) $localId)]));
     }
 
     /** ID of the current record stored earlier, if any. */
@@ -90,6 +96,17 @@ class FeederContext
     public function update(string $act, array $key, array $record): array
     {
         return $this->write($act, ['key' => $key, 'record' => $record]);
+    }
+
+    /**
+     * Delete a row in Feeder (e.g. DeletePesertaKelasKuliah). Dry run: nothing is sent.
+     *
+     * @param  array<string, mixed>  $key
+     * @return array<mixed>
+     */
+    public function delete(string $act, array $key): array
+    {
+        return $this->write($act, ['key' => $key]);
     }
 
     /**

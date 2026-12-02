@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Siakad\Feeder;
 
 use App\Siakad\Perkuliahan\Models\Kelas;
+use Digitalku\Modules\Feeder\Contracts\CheckableEntity;
+use Digitalku\Modules\Feeder\Contracts\RemovableEntity;
 use Digitalku\Modules\Feeder\FeederContext;
 use Digitalku\Modules\Feeder\FeederRecord;
+use Digitalku\Modules\Feeder\Models\MapRecord;
 
-/** Classes of the active term: InsertKelasKuliah / UpdateKelasKuliah (id_kelas_kuliah). */
-class KelasEntity extends Entity
+/** Classes of the chosen term: Insert/Update/DeleteKelasKuliah (id_kelas_kuliah). */
+class KelasEntity extends Entity implements CheckableEntity, RemovableEntity
 {
     public function key(): string
     {
@@ -21,9 +24,9 @@ class KelasEntity extends Entity
         return 50;
     }
 
-    public function records(): iterable
+    public function records(array $options): iterable
     {
-        $semester = $this->semester();
+        $semester = $this->semester($options);
         if ($semester === null) {
             return;
         }
@@ -46,5 +49,21 @@ class KelasEntity extends Entity
             return;
         }
         $context->keep('id_kelas_kuliah', $this->idFrom($context->insert('InsertKelasKuliah', $data), 'id_kelas_kuliah', $context));
+    }
+
+    public function remove(MapRecord $map, FeederContext $context): void
+    {
+        $context->delete('DeleteKelasKuliah', ['id_kelas_kuliah' => (string) $context->id('id_kelas_kuliah')]);
+    }
+
+    public function check(FeederRecord $record, FeederContext $context): array
+    {
+        /** @var Kelas $k */
+        $k = $record->model;
+        $local = ['nama_kelas_kuliah' => mb_substr($k->nama, 0, 5), 'id_semester' => (string) $k->semester?->kode,
+            'id_matkul' => $context->ref('matakuliah', $k->mata_kuliah_id, 'id_matkul')];
+        $row = $context->get('GetDetailKelasKuliah', "id_kelas_kuliah='".self::quote((string) $context->id('id_kelas_kuliah'))."'")[0] ?? null;
+
+        return $this->differences($local, $row);
     }
 }

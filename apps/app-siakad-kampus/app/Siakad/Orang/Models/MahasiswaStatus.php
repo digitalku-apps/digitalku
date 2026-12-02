@@ -9,6 +9,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property int $mahasiswa_id
+ * @property int|null $semester_id
  * @property string|null $dari
  * @property string $ke
  * @property Carbon $tanggal

@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Siakad\Feeder;
 
 use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Krs\Models\Krs;
 use Digitalku\Modules\Feeder\Contracts\FeederEntity;
 use Digitalku\Modules\Feeder\FeederContext;
 use Digitalku\Modules\Feeder\MappingException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Shared helpers for the Siakad → Neo Feeder mappings (spec 20 §14).
- * Term-bound data (classes, lecturers, participants, grades) uses the active term.
+ * Term-bound data (classes, lecturers, participants, grades, activity) uses the
+ * term chosen for the run ($options['period'] = semester id), else the active term.
  */
 abstract class Entity implements FeederEntity
 {
@@ -20,9 +23,59 @@ abstract class Entity implements FeederEntity
         return __('siakad::siakad.feeder.entities.'.$this->key());
     }
 
-    protected function semester(): ?Semester
+    /** @param  array<string, mixed>  $options */
+    protected function semester(array $options): ?Semester
     {
-        return Semester::active();
+        $id = $options['period'] ?? null;
+
+        return is_numeric($id) ? (Semester::query()->find((int) $id) ?? Semester::active()) : Semester::active();
+    }
+
+    /**
+     * Scope for removable term-bound entities: the term code.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function scope(array $options): string
+    {
+        return $this->semester($options)->kode ?? '-';
+    }
+
+    /**
+     * Fields that differ between the local payload and the Feeder row (trimmed
+     * strings, numbers as numbers, dates in any Feeder format).
+     *
+     * @param  array<string, mixed>  $local
+     * @param  array<string, mixed>|null  $feeder
+     * @return array<string, array{0: mixed, 1: mixed}>
+     */
+    protected function differences(array $local, ?array $feeder): array
+    {
+        if ($feeder === null) {
+            throw new MappingException(__('siakad::siakad.feeder.err.not_in_feeder'));
+        }
+        $diff = [];
+        foreach ($local as $field => $value) {
+            $other = $feeder[$field] ?? null;
+            if (self::normal($value) !== self::normal($other)) {
+                $diff[$field] = [$value, $other];
+            }
+        }
+
+        return $diff;
+    }
+
+    private static function normal(mixed $value): string
+    {
+        $value = is_string($value) ? trim($value) : $value;
+        if (is_numeric($value)) {
+            return (string) round((float) $value, 2);
+        }
+        if (is_string($value) && preg_match('/^(\d{4})-(\d{2})-(\d{2})|^(\d{2})-(\d{2})-(\d{4})$/', $value, $m)) {
+            return isset($m[4]) ? $m[6].'-'.$m[5].'-'.$m[4] : $m[1].'-'.$m[2].'-'.$m[3];
+        }
+
+        return mb_strtolower((string) ($value ?? ''));
     }
 
     /** id_perguruan_tinggi of this campus (GetProfilPT), once per run. */
@@ -59,5 +112,26 @@ abstract class Entity implements FeederEntity
     protected static function quote(string $value): string
     {
         return str_replace("'", "''", $value);
+    }
+
+    /**
+     * Approved KRS rows of the chosen term (graded = published grades only).
+     *
+     * @param  array<string, mixed>  $options
+     * @return iterable<object>
+     */
+    protected function krsRows(array $options, bool $graded = false): iterable
+    {
+        $semester = $this->semester($options);
+        if ($semester === null) {
+            return [];
+        }
+
+        return DB::table('sia_krs_detail as d')->join('sia_krs as k', 'k.id', '=', 'd.krs_id')->join('sia_kelas as c', 'c.id', '=', 'd.kelas_id')
+            ->join('sia_mahasiswa as m', 'm.id', '=', 'k.mahasiswa_id')->join('sia_mata_kuliah as mk', 'mk.id', '=', 'd.mata_kuliah_id')
+            ->where('k.semester_id', $semester->id)->where('k.status', Krs::DISETUJUI)
+            ->when($graded, fn ($q) => $q->whereNotNull('c.nilai_dikunci_at')->whereNotNull('d.nilai_huruf'))
+            ->orderBy('d.id')
+            ->get(['d.id', 'd.kelas_id', 'k.mahasiswa_id', 'm.nim', 'mk.kode', 'c.nama as kelas', 'd.nilai_angka', 'd.nilai_huruf', 'd.bobot']);
     }
 }

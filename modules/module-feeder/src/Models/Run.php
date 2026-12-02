@@ -12,7 +12,9 @@ use Illuminate\Support\Carbon;
  * One sync run (possibly dry) over a list of entities, processed stage by stage on the queue.
  *
  * @property int $id
+ * @property string $mode sync | check
  * @property list<string> $entities
+ * @property array<string, mixed>|null $options
  * @property bool $dry_run
  * @property string $status
  * @property string|null $current
@@ -35,16 +37,21 @@ class Run extends Model
 
     public const GAGAL = 'gagal';
 
+    public const SYNC = 'sync';
+
+    /** Read-only comparison with Feeder. */
+    public const CHECK = 'check';
+
     protected $table = 'dk_feeder_runs';
 
     protected $guarded = ['id'];
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => self::ANTRE];
+    protected $attributes = ['status' => self::ANTRE, 'mode' => self::SYNC];
 
     protected function casts(): array
     {
-        return ['entities' => 'array', 'dry_run' => 'boolean', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
+        return ['entities' => 'array', 'options' => 'array', 'dry_run' => 'boolean', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
     }
 
     /** @return HasMany<Log, $this> */

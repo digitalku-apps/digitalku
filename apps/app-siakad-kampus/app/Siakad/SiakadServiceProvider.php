@@ -17,6 +17,7 @@ use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Modules\Feeder\Contracts\FeederEntity;
+use Digitalku\Modules\Feeder\Contracts\FeederPeriods;
 use Livewire\Livewire;
 
 /**
@@ -52,7 +53,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $this->app->tag([Keuangan\KrsLunas::class], KrsRequirement::TAG);
         // Neo Feeder (module-feeder): what is sent, in order (spec 20 §14).
         $this->app->tag([Feeder\ProdiEntity::class, Feeder\MataKuliahEntity::class, Feeder\DosenEntity::class, Feeder\MahasiswaEntity::class,
-            Feeder\KelasEntity::class, Feeder\DosenPengajarEntity::class, Feeder\PesertaKelasEntity::class, Feeder\NilaiEntity::class], FeederEntity::TAG);
+            Feeder\KelasEntity::class, Feeder\DosenPengajarEntity::class, Feeder\PesertaKelasEntity::class, Feeder\NilaiEntity::class,
+            Feeder\AktivitasKuliahEntity::class, Feeder\LulusKeluarEntity::class], FeederEntity::TAG);
+        $this->app->bind(FeederPeriods::class, Feeder\Periods::class);
         // Extra KRS conditions (e.g. tuition paid, spec 20 §10) are tagged Krs\Contracts\KrsRequirement::TAG.
     }
 

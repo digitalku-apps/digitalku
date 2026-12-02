@@ -99,16 +99,20 @@ class Rekap
     }
 
     /**
-     * One row per course, chosen by the repeat rule.
+     * One row per course, chosen by the repeat rule (optionally as of the end of term $sampai).
      *
      * @return Collection<int, BarisNilai>
      */
-    public function transkrip(Mahasiswa $mahasiswa): Collection
+    public function transkrip(Mahasiswa $mahasiswa, ?Semester $sampai = null): Collection
     {
         $terakhir = self::aturanMengulang() === 'terakhir';
+        $rows = $this->rows($mahasiswa);
+        if ($sampai !== null) {
+            $rows = $rows->filter(fn (BarisNilai $r) => $r->semester_kode <= $sampai->kode);
+        }
 
         $chosen = [];
-        foreach ($this->rows($mahasiswa)->groupBy('mata_kuliah_id') as $attempts) {
+        foreach ($rows->groupBy('mata_kuliah_id') as $attempts) {
             $sorted = $terakhir
                 ? $attempts->sortBy('semester_kode')->reverse()
                 : $attempts->sortBy([['bobot', 'desc'], ['semester_kode', 'desc']]);
@@ -118,10 +122,10 @@ class Rekap
         return collect($chosen)->sortBy('kode')->values();
     }
 
-    /** @return array{ipk: float|null, sks: int, sks_ipk: int} sks = passed credits */
-    public function ipk(Mahasiswa $mahasiswa): array
+    /** @return array{ipk: float|null, sks: int, sks_ipk: int} sks = passed credits; $sampai = as of the end of that term */
+    public function ipk(Mahasiswa $mahasiswa, ?Semester $sampai = null): array
     {
-        $rows = $this->transkrip($mahasiswa);
+        $rows = $this->transkrip($mahasiswa, $sampai);
         $ip = $this->ip($rows);
 
         return ['ipk' => $ip['ip'], 'sks' => (int) $rows->where('lulus', true)->sum('sks'), 'sks_ipk' => $ip['sks']];

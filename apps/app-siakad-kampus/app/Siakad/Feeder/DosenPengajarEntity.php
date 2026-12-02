@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace App\Siakad\Feeder;
 
 use App\Siakad\Presensi\Models\Pertemuan;
+use Digitalku\Modules\Feeder\Contracts\RemovableEntity;
 use Digitalku\Modules\Feeder\FeederContext;
 use Digitalku\Modules\Feeder\FeederRecord;
 use Digitalku\Modules\Feeder\MappingException;
+use Digitalku\Modules\Feeder\Models\MapRecord;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Teaching lecturers of active-term classes: the lecturer's assignment of the
+ * Teaching lecturers of the chosen term's classes: the lecturer's assignment of the
  * academic year (GetListPenugasanDosen → id_registrasi_dosen), then
  * InsertDosenPengajarKelasKuliah (→ id_aktivitas_mengajar).
  */
-class DosenPengajarEntity extends Entity
+class DosenPengajarEntity extends Entity implements RemovableEntity
 {
     public function key(): string
     {
@@ -27,9 +29,9 @@ class DosenPengajarEntity extends Entity
         return 60;
     }
 
-    public function records(): iterable
+    public function records(array $options): iterable
     {
-        $semester = $this->semester();
+        $semester = $this->semester($options);
         if ($semester === null) {
             return;
         }
@@ -66,5 +68,10 @@ class DosenPengajarEntity extends Entity
             return;
         }
         $context->keep('id_aktivitas_mengajar', $this->idFrom($context->insert('InsertDosenPengajarKelasKuliah', $data), 'id_aktivitas_mengajar', $context));
+    }
+
+    public function remove(MapRecord $map, FeederContext $context): void
+    {
+        $context->delete('DeleteDosenPengajarKelasKuliah', ['id_aktivitas_mengajar' => (string) $context->id('id_aktivitas_mengajar')]);
     }
 }

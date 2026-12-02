@@ -16,6 +16,7 @@ use Digitalku\Core\UI\Form\Field;
 use Digitalku\Core\UI\Form\Grid;
 use Digitalku\Core\UI\Form\Tab;
 use Digitalku\Core\UI\Form\Tabs;
+use Digitalku\Modules\Feeder\References;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -98,6 +99,18 @@ class MahasiswaForm extends MasterForm
                         Field::email('email')->label('Email')->rules(['max:150']),
                     ]),
                     Field::textarea('alamat')->label($t('alamat'))->rows(2)->rules(['max:500']),
+                    Grid::make(2, [
+                        Field::text('kelurahan')->label($t('kelurahan'))->rules(['max:60']),
+                        Field::select('id_wilayah')->label($t('wilayah'))->help($t('wilayah_help'))->searchable()
+                            ->options(fn () => self::wilayah())->rules(['nullable', 'string', 'max:10']),
+                    ]),
+                ]),
+                Tab::make($t('tab_lulus'), [
+                    Grid::make(2, [
+                        Field::text('nomor_sk_yudisium')->label($t('nomor_sk_yudisium'))->help($t('lulus_help'))->rules(['max:80']),
+                        Field::date('tanggal_sk_yudisium')->label($t('tanggal_sk_yudisium'))->rules(['nullable', 'date']),
+                        Field::text('nomor_ijazah')->label($t('nomor_ijazah'))->rules(['max:80']),
+                    ]),
                 ]),
                 Tab::make($t('tab_family'), [
                     Grid::make(2, [
@@ -109,6 +122,12 @@ class MahasiswaForm extends MasterForm
                 ]),
             ]),
         ];
+    }
+
+    /** @return array<string, string> Feeder kecamatan list (pulled on the Neo Feeder page), empty without the module */
+    private static function wilayah(): array
+    {
+        return class_exists(References::class) ? app(References::class)->options('wilayah', 3) : [];
     }
 
     protected function fillRecord(Model $record, array $data): void

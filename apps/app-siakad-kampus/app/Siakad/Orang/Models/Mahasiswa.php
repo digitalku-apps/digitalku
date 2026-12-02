@@ -41,6 +41,11 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $kewarganegaraan
  * @property string|null $nama_ibu
  * @property string|null $telepon
+ * @property string|null $kelurahan
+ * @property string|null $id_wilayah Feeder kecamatan id
+ * @property string|null $nomor_sk_yudisium
+ * @property Carbon|null $tanggal_sk_yudisium
+ * @property string|null $nomor_ijazah
  * @property string|null $kelompok_ukt
  * @property string|null $potongan_jenis nominal | persen
  * @property string|null $potongan_nilai
@@ -68,7 +73,7 @@ class Mahasiswa extends Model implements BlocksDeletion
 
     protected function casts(): array
     {
-        return ['tanggal_lahir' => 'date', 'tanggal_lulus' => 'date', 'angkatan' => 'integer'];
+        return ['tanggal_lahir' => 'date', 'tanggal_lulus' => 'date', 'tanggal_sk_yudisium' => 'date', 'angkatan' => 'integer'];
     }
 
     public function dataScopeColumns(): array

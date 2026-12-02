@@ -28,8 +28,11 @@ interface FeederEntity
     /** Processing order: master data first, grades last. */
     public function order(): int;
 
-    /** @return iterable<FeederRecord> */
-    public function records(): iterable;
+    /**
+     * @param  array<string, mixed>  $options  run options, e.g. ['period' => '12']
+     * @return iterable<FeederRecord>
+     */
+    public function records(array $options): iterable;
 
     public function push(FeederRecord $record, FeederContext $context): void;
 }

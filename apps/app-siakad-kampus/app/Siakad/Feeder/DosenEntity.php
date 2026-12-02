@@ -22,7 +22,7 @@ class DosenEntity extends Entity
         return 30;
     }
 
-    public function records(): iterable
+    public function records(array $options): iterable
     {
         foreach (Dosen::withoutDataScope()->where('status', 'aktif')->orderBy('nama')->get() as $d) {
             yield new FeederRecord((string) $d->id, trim(($d->nidn ?? '-').' '.$d->namaLengkap()), FeederRecord::hash([$d->nidn]), $d);

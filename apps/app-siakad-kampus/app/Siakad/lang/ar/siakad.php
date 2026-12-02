@@ -355,6 +355,14 @@ return [
             'wafat' => 'متوفى',
         ],
         'in_use' => 'للطالب خطة دراسية بالفعل.',
+        'kelurahan' => 'القرية',
+        'wilayah' => 'المنطقة الفرعية (منطقة Feeder)',
+        'wilayah_help' => 'القائمة من بيانات Feeder المرجعية؛ اسحبها أولًا في صفحة Neo Feeder.',
+        'tab_lulus' => 'التخرج',
+        'nomor_sk_yudisium' => 'رقم قرار التخرج',
+        'tanggal_sk_yudisium' => 'تاريخ قرار التخرج',
+        'nomor_ijazah' => 'رقم الشهادة',
+        'lulus_help' => 'مطلوب للخريجين قبل الإرسال إلى Feeder.',
     ],
     'hari' => [
         '1' => 'الاثنين',
@@ -751,6 +759,8 @@ return [
             'dosen_pengajar' => 'أساتذة الشعب',
             'peserta_kelas' => 'المسجلون في الشعب (خطط معتمدة)',
             'nilai' => 'درجات المقررات (المنشورة)',
+            'aktivitas_kuliah' => 'نشاط الطالب في الفصل (الحالة، المعدل، الساعات)',
+            'lulus_keluar' => 'الطلاب الخريجون / المنسحبون',
         ],
         'err' => [
             'missing' => 'بيانات ناقصة: :fields.',
@@ -758,6 +768,8 @@ return [
             'prodi_not_found' => 'لا يوجد برنامج برمز :kode في Feeder.',
             'dosen_not_found' => 'لا يوجد أستاذ برقم NIDN :nidn في Feeder.',
             'no_assignment' => 'لا يوجد تكليف للأستاذ لسنة :tahun في Feeder.',
+            'not_in_feeder' => 'غير موجود في Feeder.',
         ],
+        'tanggal_keluar' => 'تاريخ الخروج',
     ],
 ];
