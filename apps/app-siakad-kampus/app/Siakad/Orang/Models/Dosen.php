@@ -12,6 +12,7 @@ use Digitalku\Core\Auth\Users;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -83,7 +84,10 @@ class Dosen extends Model implements BlocksDeletion
 
     public function deletionBlocker(): ?string
     {
-        return Mahasiswa::withoutDataScope()->where('dosen_wali_id', $this->id)->exists() ? __('siakad::siakad.dosen.in_use') : null;
+        $used = Mahasiswa::withoutDataScope()->where('dosen_wali_id', $this->id)->exists()
+            || DB::table('sia_kelas_dosen')->where('dosen_id', $this->id)->exists();
+
+        return $used ? __('siakad::siakad.dosen.in_use') : null;
     }
 
     /** @return array<int, string> active lecturers, id → full name */

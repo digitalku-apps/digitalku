@@ -172,7 +172,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Role: BAAK, Kaprodi, Dosen, Mahasiswa, Keuangan + scope `fakultas` / `prodi`
 - [x] Master: fakultas, prodi, tahun akademik, semester, kurikulum, mata kuliah, ruang (kelas kuliah → bersama jadwal)
 - [x] Dosen & mahasiswa (biodata, status, angkatan, dosen wali)
-- [ ] Jadwal kuliah
+- [x] Jadwal kuliah (kelas kuliah, dosen pengampu, cek bentrok, salin tahun lalu, jadwal mingguan + cetak)
 - [ ] KRS + persetujuan dosen wali
 - [ ] Presensi
 - [ ] Nilai, KHS, transkrip, IPS/IPK

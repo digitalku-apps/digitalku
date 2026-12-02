@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Siakad\Akademik\Models;
 
 use App\Siakad\Orang\Models\Mahasiswa;
+use App\Siakad\Perkuliahan\Models\Kelas;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
@@ -80,7 +81,10 @@ class Semester extends Model implements BlocksDeletion
             return __('siakad::siakad.semester.active_delete');
         }
 
-        return Mahasiswa::withoutDataScope()->where('semester_masuk_id', $this->id)->exists() ? __('siakad::siakad.semester.in_use') : null;
+        $used = Mahasiswa::withoutDataScope()->where('semester_masuk_id', $this->id)->exists()
+            || Kelas::withoutDataScope()->where('semester_id', $this->id)->exists();
+
+        return $used ? __('siakad::siakad.semester.in_use') : null;
     }
 
     /** @return array<int, string> id → "2025/2026 Ganjil", newest first */

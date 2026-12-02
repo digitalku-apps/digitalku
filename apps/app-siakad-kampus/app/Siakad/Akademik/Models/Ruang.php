@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Siakad\Akademik\Models;
 
+use App\Siakad\Perkuliahan\Models\Jadwal;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,6 @@ class Ruang extends Model implements BlocksDeletion
 
     public function deletionBlocker(): ?string
     {
-        return null; // extended when jadwal arrives
+        return Jadwal::query()->where('ruang_id', $this->id)->exists() ? __('siakad::siakad.ruang.in_use') : null;
     }
 }

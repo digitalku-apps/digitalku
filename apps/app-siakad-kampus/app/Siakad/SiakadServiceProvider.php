@@ -59,6 +59,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'mahasiswa-table' => Orang\Livewire\MahasiswaTable::class, 'mahasiswa-form' => Orang\Livewire\MahasiswaForm::class,
             'mahasiswa-status' => Orang\Livewire\MahasiswaStatusForm::class,
             'credentials' => Orang\Livewire\Credentials::class,
+            'kelas-table' => Perkuliahan\Livewire\KelasTable::class, 'kelas-form' => Perkuliahan\Livewire\KelasForm::class,
+            'kelas-detail' => Perkuliahan\Livewire\KelasDetail::class, 'jadwal-mingguan' => Perkuliahan\Livewire\JadwalMingguan::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
         }
@@ -77,7 +79,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('matakuliah', $crud, $l('matakuliah'))
             ->resource('kurikulum', $crud, $l('kurikulum'))
             ->resource('dosen', $crud, $l('dosen'))
-            ->resource('mahasiswa', $crud, $l('mahasiswa'));
+            ->resource('mahasiswa', $crud, $l('mahasiswa'))
+            ->resource('kelas', $crud, $l('kelas'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
@@ -85,7 +88,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*')
             ->grant('baak', 'siakad.*')
-            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*'])
+            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view']);
     }
 
@@ -113,6 +116,10 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->route('dk.siakad.admin.mahasiswa')->can('siakad.mahasiswa.view')->order(10);
         $menu->item('siakad-dosen')->label('siakad::siakad.menu.dosen')->icon('user-round-check')->group('akademik')
             ->route('dk.siakad.admin.dosen')->can('siakad.dosen.view')->order(20);
+        $menu->item('siakad-kelas')->label('siakad::siakad.menu.kelas')->icon('presentation')->group('akademik')
+            ->route('dk.siakad.admin.kelas')->can('siakad.kelas.view')->order(30);
+        $menu->item('siakad-jadwal')->label('siakad::siakad.menu.jadwal')->icon('calendar-clock')->group('akademik')
+            ->route('dk.siakad.admin.jadwal')->can('siakad.kelas.view')->order(40);
 
         $order = 0;
         foreach (['fakultas' => 'building-2', 'prodi' => 'graduation-cap', 'semester' => 'calendar-range', 'kurikulum' => 'list-tree', 'matakuliah' => 'book-open', 'ruang' => 'door-open'] as $key => $icon) {
@@ -139,6 +146,11 @@ class SiakadServiceProvider extends ModuleServiceProvider
                 $c->text('nim_pattern')->label($l('akademik.mahasiswa.nim_pattern'))->help($l('akademik.mahasiswa.nim_pattern_help'))
                     ->rules(['nullable', 'string', 'max:100', new Support\ValidPattern]);
                 $c->keywords(['nim', 'mahasiswa', 'format']);
+            })
+            ->card('perkuliahan', $l('akademik.perkuliahan.label'), function (Card $c) use ($l) {
+                $c->number('pertemuan')->label($l('akademik.perkuliahan.pertemuan'))->help($l('akademik.perkuliahan.pertemuan_help'))
+                    ->default(16)->rules('required|integer|min:1|max:32');
+                $c->keywords(['pertemuan', 'kuliah', 'presensi']);
             });
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Siakad\Akademik\Models;
 
+use App\Siakad\Perkuliahan\Models\Kelas;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Access\Scopes\HasDataScope;
 use Digitalku\Core\Audit\Auditable;
@@ -82,7 +83,7 @@ class MataKuliah extends Model implements BlocksDeletion
             return __('siakad::siakad.matakuliah.in_use');
         }
 
-        return null;
+        return Kelas::withoutDataScope()->where('mata_kuliah_id', $this->id)->exists() ? __('siakad::siakad.matakuliah.in_use_kelas') : null;
     }
 
     /** @return array<int, string> id → "IF101 Algoritma", within the user's scope */

@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use App\Siakad\Akademik\Livewire\FakultasForm;
 use App\Siakad\Akademik\Livewire\FakultasTable;
 use App\Siakad\Akademik\Livewire\KurikulumForm;
@@ -22,25 +21,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
-
-function siakadUser(string $role, array $attributes = []): User
-{
-    static $n = 0;
-    $n++;
-    app(PermissionRegistry::class)->sync();
-    $user = User::create($attributes + ['name' => ucfirst($role).' '.$n, 'username' => $role.$n, 'email' => "{$role}{$n}@x.test", 'password' => 'Secret123']);
-    $user->assignRole($role);
-    $user->enableTwoFactor('totp', ['aaaaa-bbbbb'], 'JBSWY3DPEHPK3PXP');
-
-    return $user;
-}
-
-function prodi(string $kode, ?Fakultas $fakultas = null): Prodi
-{
-    $fakultas ??= Fakultas::create(['kode' => 'F'.$kode, 'nama' => ['id' => 'Fakultas '.$kode]]);
-
-    return Prodi::create(['fakultas_id' => $fakultas->id, 'kode' => $kode, 'nama' => ['id' => 'Prodi '.$kode, 'en' => 'Program '.$kode], 'jenjang' => 'S1']);
-}
 
 it('registers Siakad roles, permissions and scope types', function () {
     app(PermissionRegistry::class)->sync();
