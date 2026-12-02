@@ -49,7 +49,7 @@ it('renders the admin dashboard with menu, credit and direction', function () {
         ->assertOk()
         ->assertSee('dir="ltr"', false)
         ->assertSee('Powered by', false)
-        ->assertSee('https://digitalku.com', false)
+        ->assertSee('https://www.digitalku.com', false)
         ->assertSee(__('dk::menu.dashboard'));
 });
 

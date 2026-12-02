@@ -23,7 +23,7 @@
                     <p class="flex flex-wrap gap-4">
                         <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline">GNU AGPL v3</a>
                         <a href="https://github.com/digitalku-apps" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline">{{ __('dk::about.source') }}</a>
-                        <a href="https://digitalku.com" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline">digitalku.com</a>
+                        <a href="https://www.digitalku.com" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline">digitalku.com</a>
                     </p>
                 </div>
             </x-dk::card>

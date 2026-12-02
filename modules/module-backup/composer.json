@@ -3,7 +3,7 @@
     "description": "Digitalku backup & restore: database (native or pure PHP dumper) and files, local/S3/R2, schedule, retention, history.",
     "type": "digitalku-module",
     "license": "AGPL-3.0-only",
-    "homepage": "https://digitalku.com",
+    "homepage": "https://www.digitalku.com",
     "keywords": [
         "laravel",
         "digitalku",

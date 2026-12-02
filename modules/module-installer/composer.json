@@ -3,7 +3,7 @@
     "description": "Digitalku installer: web, interactive CLI and non-interactive (answers file) installation.",
     "type": "digitalku-module",
     "license": "AGPL-3.0-only",
-    "homepage": "https://digitalku.com",
+    "homepage": "https://www.digitalku.com",
     "keywords": ["laravel", "digitalku", "installer"],
     "require": {
         "php": "^8.4",

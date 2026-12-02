@@ -722,7 +722,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../core",
-                "reference": "fc14d57bdf67c6b94879e005ea8e098b9aced351"
+                "reference": "ae9fc48dcc4a4e94bfcbcd1ee88e7fbc09c73dd4"
             },
             "require": {
                 "bacon/bacon-qr-code": "^3.0",
@@ -782,7 +782,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku Core: shared foundation for Digitalku applications.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "digitalku",
                 "laravel"
@@ -797,7 +797,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/module-api",
-                "reference": "ddc69b759070cd5eaa3694233c087fb2ecea7620"
+                "reference": "07248f11d6ad8c61752dd3d33a5f13c5632de0d6"
             },
             "require": {
                 "digitalku-apps/core": "*",
@@ -826,7 +826,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku API: personal tokens with limited permissions (Sanctum), per-token rate limit, audit of write requests, OpenAPI docs.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "api",
                 "digitalku",
@@ -844,7 +844,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/module-backup",
-                "reference": "7e90ae433306c297c7930347e1ffcfb82f759ff2"
+                "reference": "64994dae9e1eca1354edc1233123389d8f1c4c1e"
             },
             "require": {
                 "digitalku-apps/core": "*",
@@ -877,7 +877,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku backup & restore: database (native or pure PHP dumper) and files, local/S3/R2, schedule, retention, history.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "backup",
                 "digitalku",
@@ -894,7 +894,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/module-import-export",
-                "reference": "bb3a73910e9ac92a1f6f096d77a43595e20707f8"
+                "reference": "96f67eb82d4c7628d1d0035b5816a8c40ef3c795"
             },
             "require": {
                 "barryvdh/laravel-dompdf": "^3.1",
@@ -924,7 +924,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku import & export: Excel/CSV/PDF exports from any data table, importers with template, column mapping, per-row preview and failed-row report.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "digitalku",
                 "excel",
@@ -943,7 +943,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/module-installer",
-                "reference": "4d4da02e0a4ddb6d01bfbc27e315964d9d0b6918"
+                "reference": "ff495dbce8926d92fcdc601a1c4cf88536dbafb2"
             },
             "require": {
                 "digitalku-apps/core": "*",
@@ -971,7 +971,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku installer: web, interactive CLI and non-interactive (answers file) installation.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "digitalku",
                 "installer",
@@ -987,7 +987,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/module-media",
-                "reference": "55d37ca77a4e64501ae32b060122672e668ac653"
+                "reference": "17fb4b805fb6d59ba1b30bac0a9e6b1696caa6f9"
             },
             "require": {
                 "digitalku-apps/core": "*",
@@ -1017,7 +1017,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku media manager: folders, uploads, thumbnails/WebP, public and private files, local or S3/R2.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "digitalku",
                 "laravel",
@@ -1033,7 +1033,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/module-seo",
-                "reference": "584e480fa58794c7bf4f2a66af35fd51dc830a4b"
+                "reference": "8848422287bfa5e183668ca80e67308dcab62c7a"
             },
             "require": {
                 "digitalku-apps/core": "*",
@@ -1061,7 +1061,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku SEO: meta & Open Graph, canonical, structured data, sitemap per language with hreflang, robots.txt, per-page SEO fields.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "digitalku",
                 "laravel",
@@ -1079,7 +1079,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/module-updater",
-                "reference": "96fb4658b73b06ebea51ae483f1275664d0ab361"
+                "reference": "ce4d9c7884fdccfc901ae0e852ab880651d5406b"
             },
             "require": {
                 "digitalku-apps/core": "*",
@@ -1109,7 +1109,7 @@
                 "AGPL-3.0-only"
             ],
             "description": "Digitalku self-update from signed GitHub releases, with automatic rollback.",
-            "homepage": "https://digitalku.com",
+            "homepage": "https://www.digitalku.com",
             "keywords": [
                 "digitalku",
                 "laravel",

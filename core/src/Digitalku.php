@@ -8,7 +8,7 @@ final class Digitalku
 {
     public const string NAME = 'Digitalku';
 
-    public const string URL = 'https://digitalku.com';
+    public const string URL = 'https://www.digitalku.com';
 
     public const string GITHUB_ORG = 'digitalku-apps';
 

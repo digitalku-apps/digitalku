@@ -7,7 +7,7 @@ Lokasi: `core/src/Attribution/`
 | | Nilai |
 |---|---|
 | Teks | **Powered by Digitalku** |
-| Tautan | **https://digitalku.com** |
+| Tautan | **https://www.digitalku.com** |
 | Tampil di | **halaman web saja**: admin, frontend, login/auth, installer, halaman error/maintenance |
 | Tidak tampil di | email, PDF/export |
 

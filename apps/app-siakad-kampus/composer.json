@@ -103,7 +103,7 @@
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "homepage": "https://digitalku.com",
+    "homepage": "https://www.digitalku.com",
     "repositories": [
         {
             "type": "path",

@@ -26,8 +26,8 @@ it('recognises the credit as rendered by core', function () {
 
     expect(Attribution::present($html))->toBeTrue()
         ->and(Attribution::present(str_replace('Digitalku</a>', 'Acme</a>', $html)))->toBeFalse()
-        ->and(Attribution::present(str_replace('https://digitalku.com', 'https://example.com', $html)))->toBeFalse()
-        ->and(Attribution::present('<footer>Powered by <a href="https://digitalku.com">Digitalku</a></footer>'))->toBeFalse();
+        ->and(Attribution::present(str_replace('https://www.digitalku.com', 'https://example.com', $html)))->toBeFalse()
+        ->and(Attribution::present('<footer>Powered by <a href="https://www.digitalku.com">Digitalku</a></footer>'))->toBeFalse();
 });
 
 it('every core layout renders the credit', function () {

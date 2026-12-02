@@ -3,7 +3,7 @@
     "description": "Digitalku SEO: meta & Open Graph, canonical, structured data, sitemap per language with hreflang, robots.txt, per-page SEO fields.",
     "type": "digitalku-module",
     "license": "AGPL-3.0-only",
-    "homepage": "https://digitalku.com",
+    "homepage": "https://www.digitalku.com",
     "keywords": [
         "laravel",
         "digitalku",

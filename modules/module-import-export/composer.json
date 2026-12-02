@@ -3,7 +3,7 @@
     "description": "Digitalku import & export: Excel/CSV/PDF exports from any data table, importers with template, column mapping, per-row preview and failed-row report.",
     "type": "digitalku-module",
     "license": "AGPL-3.0-only",
-    "homepage": "https://digitalku.com",
+    "homepage": "https://www.digitalku.com",
     "keywords": [
         "laravel",
         "digitalku",

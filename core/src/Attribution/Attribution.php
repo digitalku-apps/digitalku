@@ -26,7 +26,7 @@ final class Attribution
 
     public const NAME = 'Digitalku';
 
-    public const URL = 'https://digitalku.com';
+    public const URL = 'https://www.digitalku.com';
 
     public const GRACE_DAYS = 3;
 
@@ -37,7 +37,7 @@ final class Attribution
     /** Credit element as rendered by <x-dk::credit />. */
     public static function present(string $html): bool
     {
-        return preg_match('~<[^>]*\bdata-dk-credit\b[^>]*>\s*Powered by\s*<a\b[^>]*\bhref="https://digitalku\.com/?"[^>]*>\s*Digitalku\s*</a>~i', $html) === 1;
+        return preg_match('~<[^>]*\bdata-dk-credit\b[^>]*>\s*Powered by\s*<a\b[^>]*\bhref="https://(?:www\.)?digitalku\.com/?"[^>]*>\s*Digitalku\s*</a>~i', $html) === 1;
     }
 
     public static function area(Request $request): string

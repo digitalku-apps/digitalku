@@ -1,6 +1,6 @@
 # Digitalku Apps — Monorepo
 
-Kumpulan aplikasi Laravel open source dari [Digitalku](https://digitalku.com): Siakad Kampus, Siakad Sekolah,
+Kumpulan aplikasi Laravel open source dari [Digitalku](https://www.digitalku.com): Siakad Kampus, Siakad Sekolah,
 E-commerce, Berita, dan Web Desa. Semuanya dibangun di atas satu paket `core`.
 
 ## Struktur
@@ -43,7 +43,7 @@ php artisan serve
 | `tools/build/release.sh <app> <versi>` | buat zip rilis app |
 
 ## Atribusi
-Credit **"Powered by Digitalku"** (tautan ke https://digitalku.com) wajib dipertahankan di footer setiap halaman web
+Credit **"Powered by Digitalku"** (tautan ke https://www.digitalku.com) wajib dipertahankan di footer setiap halaman web
 sesuai syarat tambahan AGPL-3.0 Pasal 7(b). Mengubah atau menghapus credit membuat aplikasi menampilkan peringatan,
 lalu berhenti melayani setelah 3 hari. Lihat [`LICENSE`](LICENSE) dan [`docs/spec/10-atribusi.md`](docs/spec/10-atribusi.md).
 

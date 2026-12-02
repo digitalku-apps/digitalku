@@ -3,7 +3,7 @@
     "description": "Digitalku media manager: folders, uploads, thumbnails/WebP, public and private files, local or S3/R2.",
     "type": "digitalku-module",
     "license": "AGPL-3.0-only",
-    "homepage": "https://digitalku.com",
+    "homepage": "https://www.digitalku.com",
     "keywords": [
         "laravel",
         "digitalku",

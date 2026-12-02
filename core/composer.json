@@ -3,7 +3,7 @@
     "description": "Digitalku Core: shared foundation for Digitalku applications.",
     "type": "library",
     "license": "AGPL-3.0-only",
-    "homepage": "https://digitalku.com",
+    "homepage": "https://www.digitalku.com",
     "keywords": [
         "laravel",
         "digitalku"

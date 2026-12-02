@@ -4,7 +4,7 @@ Semua aplikasi Digitalku (core, app, modul, theme) dirilis dengan **AGPL-3.0-onl
 sesuai Pasal 7(b): credit atribusi wajib dipertahankan.
 
 ## Apa yang wajib
-- Setiap halaman web (admin dan situs publik) menampilkan **"Powered by Digitalku"** dengan tautan ke https://digitalku.com.
+- Setiap halaman web (admin dan situs publik) menampilkan **"Powered by Digitalku"** dengan tautan ke https://www.digitalku.com.
 - Credit dirender otomatis oleh core di semua layout bawaan. Theme cukup memanggil `<x-dk::theme.body />`.
 - Email, PDF, ekspor Excel, dan respons API **tidak** wajib memuat credit.
 
@@ -34,7 +34,7 @@ Tidak. Semua pemeriksaan berjalan lokal di server Anda. Tidak ada data yang diki
 Pastikan layout memanggil `<x-dk::theme.body />` sebelum `</body>`, atau `<x-dk::credit />` di footer.
 
 **Bisakah credit dihapus dengan izin khusus?**
-Hubungi Digitalku melalui https://digitalku.com untuk menanyakan lisensi terpisah.
+Hubungi Digitalku melalui https://www.digitalku.com untuk menanyakan lisensi terpisah.
 
 **Apakah kode yang saya ubah juga harus dibuka?**
 Ya, sesuai AGPL-3.0: bila aplikasi yang diubah dijalankan untuk pengguna melalui jaringan, kode sumbernya harus
