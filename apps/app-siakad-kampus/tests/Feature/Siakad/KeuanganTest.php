@@ -2,14 +2,21 @@
 
 use App\Models\User;
 use App\Siakad\Keuangan\Akses;
+use App\Siakad\Keuangan\Kasir;
+use App\Siakad\Keuangan\KeuanganException;
 use App\Siakad\Keuangan\Models\Dispensasi;
 use App\Siakad\Keuangan\Models\Pembayaran;
 use App\Siakad\Keuangan\Models\Tagihan;
 use App\Siakad\Keuangan\Models\Tarif;
+use App\Siakad\Keuangan\Penagihan;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use Digitalku\Core\Access\Scopes\DataScopes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(RefreshDatabase::class);
 
@@ -128,4 +135,87 @@ it('treats a dispensation as valid until the end of its last day', function () {
     expect($d->berlaku())->toBeTrue();
     $d->update(['berlaku_sampai' => today()->subDay()]);
     expect($d->fresh()->berlaku())->toBeFalse();
+});
+
+it('bills a term in bulk after a preview: most specific rate, discounts, no duplicates, scope', function () {
+    $w = keuanganDunia();
+    $s = semester();
+    $w['a']->forceFill(['kelompok_ukt' => 'III'])->save();
+    $w['b']->forceFill(['potongan_jenis' => 'persen', 'potongan_nilai' => 50, 'potongan_keterangan' => 'Beasiswa Prestasi'])->save();
+    Tarif::withoutDataScope()->create(['prodi_id' => $w['p1']->id, 'jenis' => 'ukt', 'nama' => 'UKT umum', 'nominal' => 4000000]);
+    Tarif::withoutDataScope()->create(['prodi_id' => $w['p1']->id, 'angkatan' => 2025, 'kelompok_ukt' => 'III', 'jenis' => 'ukt', 'nama' => 'UKT III 2025', 'nominal' => 3000000]);
+    Tarif::withoutDataScope()->create(['prodi_id' => $w['p2']->id, 'jenis' => 'ukt', 'nama' => 'UKT', 'nominal' => 5000000]);
+    $pen = app(Penagihan::class);
+
+    $k1 = keuanganUser($w['p1']->id);
+    $preview = $pen->pratinjau($s, 'ukt', $k1);
+    expect($preview->map(fn ($r) => [$r['mahasiswa']->nim, $r['total']])->all())->toBe([['2025000001', 3000000.0], ['2025000002', 2000000.0]]); // c (other program) left out
+    expect(Tagihan::withoutDataScope()->count())->toBe(0); // preview writes nothing
+
+    expect($pen->buatMassal($s, 'ukt', today()->addMonth(), $k1))->toBe(2)
+        ->and($pen->buatMassal($s, 'ukt', today()->addMonth(), $k1))->toBe(0); // no duplicates
+    $tb = Tagihan::withoutDataScope()->where('mahasiswa_id', $w['b']->id)->sole();
+    expect([(float) $tb->subtotal, (float) $tb->potongan, (float) $tb->total])->toBe([4000000.0, 2000000.0, 2000000.0])
+        ->and($tb->items()->pluck('nama')->all())->toBe(['UKT umum', 'Beasiswa Prestasi'])
+        ->and($tb->user_id)->toBe($w['b']->user_id)
+        ->and(DB::table('dk_audit_log')->where('event', 'siakad.tagihan.bulk')->exists())->toBeTrue();
+});
+
+it('creates manual bills and cancels only unpaid ones with a reason', function () {
+    $w = keuanganDunia();
+    $k1 = keuanganUser($w['p1']->id);
+    $pen = app(Penagihan::class);
+
+    expect(fn () => $pen->buatManual($w['a'], null, 'praktikum', [['nama' => '', 'nominal' => 5]], false, null, null, $k1))->toThrow(KeuanganException::class);
+    $t = $pen->buatManual($w['a'], null, 'praktikum', [['nama' => 'Lab jaringan', 'nominal' => '250000'], ['nama' => 'Modul', 'nominal' => 50000]], false, today()->addWeek(), 'Semester ganjil', $k1);
+    expect((float) $t->total)->toBe(300000.0)->and($t->items()->count())->toBe(2);
+    expect(fn () => $pen->buatManual($w['c'], null, 'lain', [['nama' => 'X', 'nominal' => 1]], false, null, null, $k1))->toThrow(HttpException::class); // other program
+
+    expect(fn () => $pen->batal($t, '  ', $k1))->toThrow(KeuanganException::class);
+    app(Kasir::class)->catatTunai($t, $k1, 100000, null, null);
+    expect(fn () => $pen->batal($t->fresh(), 'Salah input', $k1))->toThrow(KeuanganException::class, __('siakad::siakad.keuangan.err.has_payments'));
+    $t2 = $pen->buatManual($w['a'], null, 'lain', [['nama' => 'Denda', 'nominal' => 10000]], false, null, null, $k1);
+    $pen->batal($t2, 'Salah input', $k1);
+    expect($t2->fresh()->status)->toBe(Tagihan::BATAL);
+});
+
+it('takes transfer proofs, accepts or rejects them with a reason, records cash instalments and prints receipts', function () {
+    Storage::fake('local');
+    $w = keuanganDunia();
+    $k1 = keuanganUser($w['p1']->id);
+    $kasir = app(Kasir::class);
+    $t = tagihanUntuk($w['a'], 3000000);
+
+    // Student uploads a proof (instalment); cannot claim more than what is still owed.
+    $proof = UploadedFile::fake()->image('bukti.jpg');
+    expect(fn () => $kasir->unggah($t, $w['aUser'], 3500000, $proof, null, null))->toThrow(KeuanganException::class);
+    $p1 = $kasir->unggah($t, $w['aUser'], 1000000, $proof, null, 'Cicilan 1');
+    Storage::disk('local')->assertExists($p1->bukti_path);
+    expect($p1->status)->toBe(Pembayaran::MENUNGGU)->and($t->fresh()->status)->toBe(Tagihan::BELUM);
+    expect(fn () => $kasir->unggah($t, $w['bUser'], 1, UploadedFile::fake()->image('x.jpg'), null, null))->toThrow(HttpException::class);
+
+    // Proof visible to the owner and finance staff, not to another student.
+    $this->actingAs($w['aUser'])->get(route('dk.siakad.admin.keuangan.bukti', $p1->id))->assertOk();
+    $this->actingAs($w['bUser'])->get(route('dk.siakad.admin.keuangan.bukti', $p1->id))->assertForbidden();
+    $this->actingAs($k1)->get(route('dk.siakad.admin.keuangan.bukti', $p1->id))->assertOk();
+
+    // Reject needs a reason; the student then uploads again.
+    expect(fn () => $kasir->tolak($p1, $k1, ''))->toThrow(KeuanganException::class);
+    $kasir->tolak($p1, $k1, 'Bukti tidak terbaca');
+    expect($p1->fresh()->status)->toBe(Pembayaran::DITOLAK)->and($p1->fresh()->alasan_tolak)->toBe('Bukti tidak terbaca');
+    $p2 = $kasir->unggah($t->fresh(), $w['aUser'], 1000000, UploadedFile::fake()->image('b2.jpg'), null, null);
+    expect(fn () => $kasir->terima($p2, $w['aUser']))->toThrow(HttpException::class); // student cannot accept
+    $kasir->terima($p2, $k1);
+    expect($p2->fresh()->nomor)->toMatch('/^KW\d{10}$/')->and($t->fresh()->status)->toBe(Tagihan::SEBAGIAN);
+
+    // Cash for the rest → paid off; receipt printable for owner and staff only.
+    $cash = $kasir->catatTunai($t->fresh(), $k1, 2000000, null, 'Lunas di loket');
+    expect($t->fresh()->status)->toBe(Tagihan::LUNAS)->and((float) $t->fresh()->dibayar)->toBe(3000000.0);
+    $this->actingAs($w['aUser'])->get(route('dk.siakad.admin.keuangan.kuitansi', $cash->id))->assertOk()->assertSee($cash->nomor)->assertSee('Rp 2.000.000');
+    $this->actingAs($w['bUser'])->get(route('dk.siakad.admin.keuangan.kuitansi', $cash->id))->assertForbidden();
+    $this->actingAs(keuanganUser($w['p2']->id))->get(route('dk.siakad.admin.keuangan.kuitansi', $cash->id))->assertForbidden();
+    $this->actingAs($w['aUser'])->get(route('dk.siakad.admin.keuangan.kuitansi', $p1->id))->assertNotFound(); // rejected → no receipt
+    expect(fn () => $kasir->catatTunai($t->fresh(), $k1, 1, null, null))->toThrow(HttpException::class); // paid off
+
+    expect(DB::table('dk_audit_log')->whereIn('event', ['siakad.pembayaran.uploaded', 'siakad.pembayaran.rejected', 'siakad.pembayaran.accepted', 'siakad.pembayaran.cash'])->distinct()->count('event'))->toBe(4);
 });

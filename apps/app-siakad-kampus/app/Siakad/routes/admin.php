@@ -4,6 +4,7 @@ use App\Siakad\Akademik\Models\Kurikulum;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Ruang;
 use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Keuangan\KeuanganController;
 use App\Siakad\Krs\Akses;
 use App\Siakad\Krs\KrsService;
 use App\Siakad\Krs\Models\Krs;
@@ -140,3 +141,7 @@ Route::get('khs', [NilaiController::class, 'khs'])->middleware('can:siakad.nilai
 Route::get('transkrip', [NilaiController::class, 'transkrip'])->middleware('can:siakad.nilai.self')->name('transkrip');
 Route::get('nilai/mahasiswa/{mahasiswa}/khs', [NilaiController::class, 'khs'])->whereNumber('mahasiswa')->name('nilai.mahasiswa.khs');
 Route::get('nilai/mahasiswa/{mahasiswa}/transkrip', [NilaiController::class, 'transkrip'])->whereNumber('mahasiswa')->name('nilai.mahasiswa.transkrip');
+
+// Keuangan (spec 20 §10). Access: Keuangan\Akses.
+Route::get('keuangan/pembayaran/{pembayaran}/kuitansi', [KeuanganController::class, 'kuitansi'])->whereNumber('pembayaran')->name('keuangan.kuitansi');
+Route::get('keuangan/pembayaran/{pembayaran}/bukti', [KeuanganController::class, 'bukti'])->whereNumber('pembayaran')->name('keuangan.bukti');
