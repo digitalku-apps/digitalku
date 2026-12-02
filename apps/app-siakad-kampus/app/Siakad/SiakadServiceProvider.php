@@ -8,6 +8,7 @@ use App\Siakad\Akademik\Livewire as Akademik;
 use App\Siakad\Akademik\Models\Fakultas;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Skala;
+use App\Siakad\Krs\Contracts\KrsRequirement;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\ScopeRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
@@ -47,6 +48,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Presensi\Akses::class);
         $this->app->singleton(Nilai\Akses::class);
         $this->app->singleton(Keuangan\Akses::class);
+        $this->app->tag([Keuangan\KrsLunas::class], KrsRequirement::TAG);
         // Extra KRS conditions (e.g. tuition paid, spec 20 §10) are tagged Krs\Contracts\KrsRequirement::TAG.
     }
 
@@ -70,6 +72,16 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'kelas-detail' => Perkuliahan\Livewire\KelasDetail::class, 'jadwal-mingguan' => Perkuliahan\Livewire\JadwalMingguan::class,
             'presensi-kelas' => Presensi\Livewire\PresensiKelas::class,
             'nilai-kelas' => Nilai\Livewire\NilaiKelas::class,
+            'tarif-table' => Keuangan\Livewire\TarifTable::class,
+            'tarif-form' => Keuangan\Livewire\TarifForm::class,
+            'dispensasi-table' => Keuangan\Livewire\DispensasiTable::class,
+            'dispensasi-form' => Keuangan\Livewire\DispensasiForm::class,
+            'tagihan-table' => Keuangan\Livewire\TagihanTable::class,
+            'tagihan-manual' => Keuangan\Livewire\TagihanManual::class,
+            'tagihan-massal' => Keuangan\Livewire\TagihanMassal::class,
+            'tagihan-detail' => Keuangan\Livewire\TagihanDetail::class,
+            'pembayaran-table' => Keuangan\Livewire\PembayaranTable::class,
+            'mahasiswa-keuangan' => Keuangan\Livewire\MahasiswaKeuanganForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
@@ -158,6 +170,18 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $menu->item('siakad-jadwal')->label('siakad::siakad.menu.jadwal')->icon('calendar-clock')->group('akademik')
             ->route('dk.siakad.admin.jadwal')->can('siakad.kelas.view')->order(40);
 
+        $menu->group('keuangan', 'siakad::siakad.menu.keuangan', 110);
+        $menu->item('siakad-tagihan')->label('siakad::siakad.menu.tagihan')->icon('receipt')->group('keuangan')
+            ->route('dk.siakad.admin.keuangan.tagihan')->can('siakad.tagihan.view')->order(10);
+        $menu->item('siakad-pembayaran')->label('siakad::siakad.menu.pembayaran')->icon('badge-check')->group('keuangan')
+            ->route('dk.siakad.admin.keuangan.pembayaran')->can('siakad.tagihan.verify')->order(20);
+        $menu->item('siakad-tarif')->label('siakad::siakad.menu.tarif')->icon('tags')->group('keuangan')
+            ->route('dk.siakad.admin.tarif')->can('siakad.tarif.view')->order(30);
+        $menu->item('siakad-dispensasi')->label('siakad::siakad.menu.dispensasi')->icon('calendar-clock')->group('keuangan')
+            ->route('dk.siakad.admin.dispensasi')->can('siakad.dispensasi.view')->order(40);
+        $menu->item('siakad-tagihan-saya')->label('siakad::siakad.menu.tagihan_saya')->icon('wallet')->group('keuangan')
+            ->route('dk.siakad.admin.tagihan.saya')->can('siakad.tagihan.self')->order(50);
+
         $order = 0;
         foreach (['fakultas' => 'building-2', 'prodi' => 'graduation-cap', 'semester' => 'calendar-range', 'kurikulum' => 'list-tree', 'matakuliah' => 'book-open', 'ruang' => 'door-open'] as $key => $icon) {
             $menu->item('siakad-'.$key)->label("siakad::siakad.menu.{$key}")->icon($icon)
@@ -210,11 +234,18 @@ class SiakadServiceProvider extends ModuleServiceProvider
             })
             ->card('krs', $l('akademik.krs.label'), function (Card $c) use ($l) {
                 $c->toggle('persetujuan_wali')->label($l('akademik.krs.persetujuan_wali'))->help($l('akademik.krs.persetujuan_wali_help'))->default(true);
+                $c->toggle('syarat_lunas')->label($l('akademik.krs.syarat_lunas'))->help($l('akademik.krs.syarat_lunas_help'))->default(false);
                 $c->textarea('batas_sks')->label($l('akademik.krs.batas_sks'))->help($l('akademik.krs.batas_sks_help'))
                     ->default(Krs\KrsService::DEFAULT_TIERS)->rules(['required', 'string', 'max:500', new Support\ValidTiers]);
                 $c->number('sks_bawaan')->label($l('akademik.krs.sks_bawaan'))->help($l('akademik.krs.sks_bawaan_help'))
                     ->default(20)->rules('required|integer|min:1|max:30');
-                $c->keywords(['krs', 'sks', 'ips', 'dosen wali', 'perwalian']);
+                $c->keywords(['krs', 'sks', 'ips', 'dosen wali', 'perwalian', 'lunas']);
+            })
+            ->card('keuangan', $l('akademik.keuangan.label'), function (Card $c) use ($l) {
+                $c->textarea('rekening')->label($l('akademik.keuangan.rekening'))->help($l('akademik.keuangan.rekening_help'))->rules('nullable|string|max:1000');
+                $c->number('jatuh_tempo_hari')->label($l('akademik.keuangan.jatuh_tempo_hari'))->help($l('akademik.keuangan.jatuh_tempo_hari_help'))
+                    ->default(30)->rules('required|integer|min:1|max:365');
+                $c->keywords(['ukt', 'spp', 'tagihan', 'rekening', 'pembayaran']);
             });
     }
 }

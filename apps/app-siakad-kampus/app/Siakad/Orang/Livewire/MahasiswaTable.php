@@ -77,6 +77,7 @@ class MahasiswaTable extends MasterTable
             Action::make('transkrip')->label(__('siakad::siakad.nilai.transkrip'))->icon('scroll-text')
                 ->can(fn () => (auth()->user()?->can('siakad.nilai.view') ?? false) || (auth()->user()?->can('siakad.nilai.update') ?? false))
                 ->url(fn (Model $r) => route('dk.siakad.admin.nilai.mahasiswa.transkrip', $r->getKey())),
+            Action::drawer('keuangan', 'siakad-mahasiswa-keuangan')->label(__('siakad::siakad.keuangan.student_finance'))->icon('wallet')->can('siakad.tagihan.update'),
             Action::drawer('status', 'siakad-mahasiswa-status')->label(__('siakad::siakad.mahasiswa.change_status'))->icon('repeat')->can('siakad.mahasiswa.update'),
             Action::make('reset_password')->label(__('siakad::siakad.akun.reset'))->icon('key-round')
                 ->confirm(__('siakad::siakad.akun.reset_confirm'))->can('siakad.mahasiswa.update')

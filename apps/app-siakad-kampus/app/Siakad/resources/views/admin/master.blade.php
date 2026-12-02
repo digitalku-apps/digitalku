@@ -2,8 +2,9 @@
 @php
     $t = fn (string $k) => __("siakad::siakad.{$master}.{$k}");
     $orang = in_array($master, ['dosen', 'mahasiswa'], true);
-    $crumbs = $orang || $master === 'kelas' ? [__('siakad::siakad.menu.group') => null, $t('title') => null]
-        : [__('siakad::siakad.menu.group') => null, __('siakad::siakad.menu.master') => null, $t('title') => null];
+    $keuangan = in_array($master, ['tarif', 'dispensasi'], true);
+    $crumbs = $keuangan ? [__('siakad::siakad.menu.keuangan') => null, $t('title') => null] : ($orang || $master === 'kelas' ? [__('siakad::siakad.menu.group') => null, $t('title') => null]
+        : [__('siakad::siakad.menu.group') => null, __('siakad::siakad.menu.master') => null, $t('title') => null]);
 @endphp
 <x-dk::layouts.admin :title="$t('title')" :description="$t('description')"
                      :breadcrumbs="$crumbs">
@@ -29,6 +30,11 @@
                     @livewire('siakad-mahasiswa-status')
                 @endif
             @endcan
+            @if ($master === 'mahasiswa')
+                @can('siakad.tagihan.update')
+                    @livewire('siakad-mahasiswa-keuangan')
+                @endcan
+            @endif
             @livewire('siakad-credentials')
         @endif
     </x-slot:drawers>

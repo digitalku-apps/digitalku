@@ -4,11 +4,19 @@ use App\Models\User;
 use App\Siakad\Keuangan\Akses;
 use App\Siakad\Keuangan\Kasir;
 use App\Siakad\Keuangan\KeuanganException;
+use App\Siakad\Keuangan\KrsLunas;
+use App\Siakad\Keuangan\Livewire\DispensasiForm;
+use App\Siakad\Keuangan\Livewire\MahasiswaKeuanganForm;
+use App\Siakad\Keuangan\Livewire\TagihanDetail;
+use App\Siakad\Keuangan\Livewire\TagihanManual;
+use App\Siakad\Keuangan\Livewire\TagihanMassal;
 use App\Siakad\Keuangan\Models\Dispensasi;
 use App\Siakad\Keuangan\Models\Pembayaran;
 use App\Siakad\Keuangan\Models\Tagihan;
 use App\Siakad\Keuangan\Models\Tarif;
 use App\Siakad\Keuangan\Penagihan;
+use App\Siakad\Krs\KrsException;
+use App\Siakad\Krs\KrsService;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use Digitalku\Core\Access\Scopes\DataScopes;
@@ -16,6 +24,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(RefreshDatabase::class);
@@ -218,4 +227,98 @@ it('takes transfer proofs, accepts or rejects them with a reason, records cash i
     expect(fn () => $kasir->catatTunai($t->fresh(), $k1, 1, null, null))->toThrow(HttpException::class); // paid off
 
     expect(DB::table('dk_audit_log')->whereIn('event', ['siakad.pembayaran.uploaded', 'siakad.pembayaran.rejected', 'siakad.pembayaran.accepted', 'siakad.pembayaran.cash'])->distinct()->count('event'))->toBe(4);
+});
+
+it('blocks KRS submission until the term tuition is paid, when the setting is on, or a dispensation is valid', function () {
+    $w = keuanganDunia();
+    $s = krsSemester();
+    $service = app(KrsService::class);
+    $krs = $service->forMahasiswa($w['a'], $s);
+    $service->add($krs, kelas(mk($w['p1'], 'IF101', 3), $s));
+    $t = tagihanUntuk($w['a'], 2000000, $s->id);
+
+    // Off by default (spec: optional) → no block.
+    expect(KrsLunas::aktif())->toBeFalse();
+    settings()->set('akademik.krs.syarat_lunas', true);
+    expect(fn () => $service->submit($krs->fresh()))->toThrow(KrsException::class, 'Rp 2.000.000');
+
+    // Valid dispensation → allowed; expired → blocked again.
+    $d = Dispensasi::withoutDataScope()->create(['mahasiswa_id' => $w['a']->id, 'semester_id' => $s->id, 'prodi_id' => $w['p1']->id, 'user_id' => $w['a']->user_id,
+        'alasan' => 'Menunggu beasiswa', 'berlaku_sampai' => today()->subDay()]);
+    expect(app(KrsLunas::class)->failure($w['a'], $s))->not->toBeNull();
+    $d->update(['berlaku_sampai' => today()->addWeek()]);
+    expect(app(KrsLunas::class)->failure($w['a'], $s))->toBeNull();
+    $d->delete();
+
+    // Paid off → allowed.
+    app(Kasir::class)->catatTunai($t, keuanganUser(), 2000000, null, null);
+    $service->submit($krs->fresh());
+    expect($krs->fresh()->status)->not->toBe('draf');
+});
+
+it('guards the finance pages and actions across roles and programs', function () {
+    Storage::fake('local');
+    $w = keuanganDunia();
+    $ta = tagihanUntuk($w['a']);
+    $tc = tagihanUntuk($w['c']);
+    $k1 = keuanganUser($w['p1']->id);
+    $baak = siakadUser('baak');
+    $route = fn (string $n, array $p = []) => route('dk.siakad.admin.'.$n, $p);
+
+    // Student: own bill page & list only; no staff pages.
+    $this->actingAs($w['aUser'])->get($route('tagihan.saya'))->assertOk()->assertSee($ta->nomor)->assertDontSee($tc->nomor);
+    $this->actingAs($w['aUser'])->get($route('keuangan.tagihan.show', ['tagihan' => $ta->id]))->assertOk();
+    $this->actingAs($w['bUser'])->get($route('keuangan.tagihan.show', ['tagihan' => $ta->id]))->assertForbidden();
+    foreach (['keuangan.tagihan', 'keuangan.massal', 'keuangan.pembayaran', 'tarif', 'dispensasi'] as $page) {
+        $this->actingAs($w['aUser'])->get($route($page))->assertForbidden();
+    }
+    Livewire::actingAs($w['bUser'])->test(TagihanDetail::class, ['tagihanId' => $ta->id])->assertForbidden();
+    Livewire::actingAs($w['aUser'])->test(TagihanDetail::class, ['tagihanId' => $ta->id])
+        ->assertSee(__('siakad::siakad.keuangan.upload_title'))->assertDontSee(__('siakad::siakad.keuangan.record_cash'))
+        ->set('jumlah', '1000')->set('bukti', UploadedFile::fake()->image('b.jpg'))->call('upload')->assertSet('error', null);
+    $pending = Pembayaran::withoutDataScope()->where('tagihan_id', $ta->id)->sole();
+    Livewire::actingAs($w['aUser'])->test(TagihanDetail::class, ['tagihanId' => $ta->id])->call('accept', $pending->id)->assertForbidden();
+
+    // Finance staff of program 1: own program; other program forbidden.
+    foreach (['keuangan.tagihan', 'keuangan.massal', 'keuangan.pembayaran', 'tarif', 'dispensasi'] as $page) {
+        $this->actingAs($k1)->get($route($page))->assertOk();
+    }
+    $this->actingAs($k1)->get($route('keuangan.tagihan.show', ['tagihan' => $tc->id]))->assertForbidden();
+    Livewire::actingAs($k1)->test(TagihanDetail::class, ['tagihanId' => $tc->id])->assertForbidden();
+    Livewire::actingAs($k1)->test(TagihanDetail::class, ['tagihanId' => $ta->id])->call('accept', $pending->id)->assertSet('error', null);
+    expect($pending->fresh()->status)->toBe(Pembayaran::DITERIMA);
+    Livewire::actingAs($k1)->test(DispensasiForm::class)->set('data.mahasiswa_id', (string) $w['c']->id)->set('data.semester_id', (string) semester()->id)
+        ->set('data.alasan', 'x')->set('data.berlaku_sampai', today()->toDateString())->call('submit')->assertHasErrors('data.mahasiswa_id');
+    Livewire::actingAs($k1)->test(TagihanManual::class)->set('data.mahasiswa_id', (string) $w['c']->id)->set('data.jenis', 'lain')
+        ->set('data.items', 'Denda=1000')->call('submit')->assertHasErrors('data.mahasiswa_id');
+    Livewire::actingAs($k1)->test(MahasiswaKeuanganForm::class)->call('open', ['id' => $w['c']->id])->assertForbidden();
+    Livewire::actingAs($k1)->test(MahasiswaKeuanganForm::class)->call('open', ['id' => $w['a']->id])
+        ->set('data.kelompok_ukt', 'IV')->set('data.potongan_jenis', 'persen')->set('data.potongan_nilai', '25')->call('submit')->assertHasNoErrors();
+    expect($w['a']->fresh()->kelompok_ukt)->toBe('IV')->and((float) $w['a']->fresh()->potongan_nilai)->toBe(25.0);
+
+    // BAAK: may look at bills, not manage money.
+    $this->actingAs($baak)->get($route('keuangan.tagihan'))->assertOk();
+    $this->actingAs($baak)->get($route('keuangan.tagihan.show', ['tagihan' => $tc->id]))->assertOk();
+    foreach (['keuangan.massal', 'keuangan.pembayaran'] as $page) {
+        $this->actingAs($baak)->get($route($page))->assertForbidden();
+    }
+    Livewire::actingAs($baak)->test(TagihanMassal::class)->assertForbidden();
+    Livewire::actingAs($baak)->test(TagihanDetail::class, ['tagihanId' => $tc->id])->assertDontSee(__('siakad::siakad.keuangan.record_cash'))
+        ->set('jumlah', '1000')->call('recordCash')->assertForbidden();
+    Livewire::actingAs($baak)->test(MahasiswaKeuanganForm::class)->call('open', ['id' => $w['a']->id])->assertForbidden();
+});
+
+it('creates bills from the UI: bulk preview then create, manual items', function () {
+    $w = keuanganDunia();
+    $s = semester();
+    Tarif::withoutDataScope()->create(['prodi_id' => $w['p1']->id, 'jenis' => 'ukt', 'nama' => 'UKT', 'nominal' => 4000000]);
+    $k1 = keuanganUser($w['p1']->id);
+
+    Livewire::actingAs($k1)->test(TagihanMassal::class)->set('semesterId', (string) $s->id)->call('showPreview')
+        ->assertSee(__('siakad::siakad.keuangan.bulk_create', ['count' => 2]))->call('create');
+    expect(Tagihan::withoutDataScope()->where('semester_id', $s->id)->count())->toBe(2);
+
+    Livewire::actingAs($k1)->test(TagihanManual::class)->set('data.mahasiswa_id', (string) $w['a']->id)->set('data.jenis', 'praktikum')
+        ->set('data.items', "Lab jaringan=250.000\nModul=50000")->call('submit')->assertHasNoErrors();
+    expect((float) Tagihan::withoutDataScope()->where('jenis', 'praktikum')->sole()->total)->toBe(300000.0);
 });

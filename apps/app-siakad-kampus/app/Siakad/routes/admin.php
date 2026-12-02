@@ -4,7 +4,9 @@ use App\Siakad\Akademik\Models\Kurikulum;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Ruang;
 use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Keuangan\Akses as KeuanganAkses;
 use App\Siakad\Keuangan\KeuanganController;
+use App\Siakad\Keuangan\Models\Tagihan;
 use App\Siakad\Krs\Akses;
 use App\Siakad\Krs\KrsService;
 use App\Siakad\Krs\Models\Krs;
@@ -21,7 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-foreach (['fakultas', 'prodi', 'semester', 'ruang', 'matakuliah', 'kurikulum', 'dosen', 'mahasiswa', 'kelas'] as $master) {
+foreach (['fakultas', 'prodi', 'semester', 'ruang', 'matakuliah', 'kurikulum', 'dosen', 'mahasiswa', 'kelas', 'tarif', 'dispensasi'] as $master) {
     Route::view($master, 'siakad::admin.master', ['master' => $master])
         ->middleware("can:siakad.{$master}.view")->name($master);
 }
@@ -145,3 +147,20 @@ Route::get('nilai/mahasiswa/{mahasiswa}/transkrip', [NilaiController::class, 'tr
 // Keuangan (spec 20 §10). Access: Keuangan\Akses.
 Route::get('keuangan/pembayaran/{pembayaran}/kuitansi', [KeuanganController::class, 'kuitansi'])->whereNumber('pembayaran')->name('keuangan.kuitansi');
 Route::get('keuangan/pembayaran/{pembayaran}/bukti', [KeuanganController::class, 'bukti'])->whereNumber('pembayaran')->name('keuangan.bukti');
+Route::view('keuangan/tagihan', 'siakad::admin.tagihan')->middleware('can:siakad.tagihan.view')->name('keuangan.tagihan');
+Route::view('keuangan/tagihan/massal', 'siakad::admin.tagihan-massal')->middleware('can:siakad.tagihan.create')->name('keuangan.massal');
+Route::view('keuangan/pembayaran', 'siakad::admin.pembayaran')->middleware('can:siakad.tagihan.verify')->name('keuangan.pembayaran');
+Route::get('keuangan/tagihan/{tagihan}', function (int $tagihan) {
+    $record = Tagihan::withoutDataScope()->with('mahasiswa')->findOrFail($tagihan);
+    $akses = app(KeuanganAkses::class);
+    abort_unless($akses->canViewTagihan(auth()->user(), $record), 403);
+
+    return view('siakad::admin.tagihan-detail', ['tagihan' => $record, 'staff' => ! $akses->isOwner(auth()->user(), $record)]);
+})->whereNumber('tagihan')->name('keuangan.tagihan.show');
+Route::get('tagihan-saya', function () {
+    $mahasiswa = app(KeuanganAkses::class)->mahasiswaOf(auth()->user());
+    $tagihan = $mahasiswa === null ? collect() : Tagihan::withoutDataScope()->with('semester')->where('mahasiswa_id', $mahasiswa->id)
+        ->where('user_id', auth()->id())->latest('id')->get();
+
+    return view('siakad::admin.tagihan-saya', ['tagihan' => $tagihan, 'sisa' => $tagihan->filter->terbuka()->sum(fn (Tagihan $t) => $t->sisa())]);
+})->middleware('can:siakad.tagihan.self')->name('tagihan.saya');
