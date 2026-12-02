@@ -141,19 +141,21 @@ it('computes IPS and IPK with repeated courses (best or latest) and the passed-o
     nilaiTerbit($m, $s2, $x, 'C');   // retake, worse
     $rekap = app(Rekap::class);
 
-    // Passed-only (default): IPS 1 = (3×3 + 4×2) / 5 = 3.40.
-    expect($rekap->ips($m, $s1))->toBe(['ip' => 3.4, 'sks' => 5, 'sks_lulus' => 5])
-        ->and($rekap->ipk($m))->toBe(['ipk' => 3.4, 'sks' => 5, 'sks_ipk' => 5])             // best: X = B
+    // Default (spec §9): every graded course counts. IPS 1 = (3×3 + 4×2 + 0×2) / 7 = 2.43.
+    expect($rekap->ips($m, $s1))->toBe(['ip' => 2.43, 'sks' => 7, 'sks_lulus' => 5])
+        ->and($rekap->ipk($m))->toBe(['ipk' => 2.43, 'sks' => 5, 'sks_ipk' => 7])            // best: X = B
         ->and($rekap->transkrip($m)->pluck('nilai_huruf', 'kode')->all())->toBe(['X101' => 'B', 'Y101' => 'A', 'Z101' => 'E']);
 
     settings()->set('akademik.nilai.mengulang', 'terakhir');
-    expect($rekap->ipk($m)['ipk'])->toBe(2.8)                                                 // latest: X = C → (2×3 + 4×2) / 5
+    expect($rekap->ipk($m)['ipk'])->toBe(2.0)                                                 // latest: X = C → (2×3 + 4×2 + 0) / 7
         ->and($rekap->transkrip($m)->firstWhere('kode', 'X101')->nilai_huruf)->toBe('C');
 
+    // Optional rule: only passed credits.
+    settings()->set('akademik.nilai.ipk_hanya_lulus', true);
+    expect($rekap->ipk($m))->toBe(['ipk' => 2.8, 'sks' => 5, 'sks_ipk' => 5]);              // latest, passed: (6 + 8) / 5
     settings()->set('akademik.nilai.mengulang', 'terbaik');
-    settings()->set('akademik.nilai.ipk_hanya_lulus', false);
-    expect($rekap->ips($m, $s1)['ip'])->toBe(2.43)                                            // (9 + 8 + 0) / 7
-        ->and($rekap->ipk($m))->toBe(['ipk' => 2.43, 'sks' => 5, 'sks_ipk' => 7]);
+    expect($rekap->ips($m, $s1)['ip'])->toBe(3.4)                                             // (9 + 8) / 5
+        ->and($rekap->ipk($m))->toBe(['ipk' => 3.4, 'sks' => 5, 'sks_ipk' => 5]);
 });
 
 it('uses the program scale for letters and the same scale for KRS prerequisites', function () {

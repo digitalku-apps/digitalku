@@ -198,7 +198,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
                 $c->select('mengulang')->label($l('akademik.nilai.mengulang'))->help($l('akademik.nilai.mengulang_help'))
                     ->options(['terbaik' => $l('akademik.nilai.mengulang_terbaik'), 'terakhir' => $l('akademik.nilai.mengulang_terakhir')])
                     ->default('terbaik')->rules('required|in:terbaik,terakhir');
-                $c->toggle('ipk_hanya_lulus')->label($l('akademik.nilai.ipk_hanya_lulus'))->help($l('akademik.nilai.ipk_hanya_lulus_help'))->default(true);
+                $c->toggle('ipk_hanya_lulus')->label($l('akademik.nilai.ipk_hanya_lulus'))->help($l('akademik.nilai.ipk_hanya_lulus_help'))->default(false);
                 $c->keywords(['nilai', 'skala', 'ipk', 'ips', 'khs', 'transkrip', 'bobot']);
             })
             ->card('krs', $l('akademik.krs.label'), function (Card $c) use ($l) {

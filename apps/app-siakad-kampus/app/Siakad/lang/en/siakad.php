@@ -101,7 +101,7 @@ return [
                 'mengulang_terbaik' => 'Best grade',
                 'mengulang_terakhir' => 'Latest grade',
                 'ipk_hanya_lulus' => 'Term GPA/GPA from passed courses only',
-                'ipk_hanya_lulus_help' => 'When on, failed courses (below the program pass grade) are left out of term GPA and GPA.',
+                'ipk_hanya_lulus_help' => 'Off by default: every graded course counts toward term GPA and GPA. When on, failed courses (below the program pass grade) are left out.',
             ],
         ],
     ],

@@ -91,13 +91,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
 - Use array shape type definitions in PHPDoc blocks.
 
-=== deployments rules ===
-
-# Deployment
-
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
-
 === tests rules ===
 
 # Test Enforcement
@@ -157,3 +150,17 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+# Aturan proyek Digitalku (di luar blok Boost; diutamakan bila bertentangan)
+
+- Monorepo `digitalku-apps/digitalku`: `core/` (paket `digitalku/core`), `apps/`, `modules/`, `themes/`. App ini memakai core lewat path repository.
+- Kode SIAKAD di `app/Siakad` (namespace `App\Siakad`), per area: Akademik, Orang, Perkuliahan, Krs, Presensi, Nilai, Keuangan, Support. Route di `app/Siakad/routes/admin.php` (`/admin/siakad/*`, nama `dk.siakad.admin.*`), migrasi di `app/Siakad/database/migrations` dengan prefiks tabel `sia_`.
+- UI admin: Blade + Livewire + komponen `x-dk::*` dari core (bukan Filament). Tailwind v4 dengan kelas logis (`ms-`, `pe-`, `text-start`) agar RTL (ar) benar. Form tambah/ubah memakai drawer kanan.
+- Bahasa: setiap teks lewat `__()`; kunci di `app/Siakad/lang/{id,en,ar}/siakad.php` harus sama persis di ketiga bahasa.
+- Hak akses: permission `siakad.{resource}.{action}`, didaftarkan di `SiakadServiceProvider`. Otorisasi data lewat kelas Akses per area dan `HasDataScope`; selalu uji akses lintas (mahasiswa/dosen/prodi lain ditolak).
+- Pengaturan lewat `setting('akademik.…')`, didefinisikan sebagai settings card di provider.
+- Tidak menambah dependency tanpa alasan kuat dan persetujuan.
+- Sebelum selesai: `vendor/bin/pest`, `vendor/bin/phpstan analyse` (Larastan level 6, tanpa ignore/baseline baru), `vendor/bin/pint`, cek paritas bahasa, dan cek alur utama di browser. File di `core/` diformat dengan pint milik core.
+- Data uji manual untuk cek browser boleh dibuat lewat tinker, lalu dibersihkan kembali. Test memakai helper bersama di `tests/Feature/Siakad/helpers.php` (model SIAKAD tidak punya factory).
+- Atribusi footer dan lisensi: jangan dihapus atau dikaburkan; implementasi transparan.
+

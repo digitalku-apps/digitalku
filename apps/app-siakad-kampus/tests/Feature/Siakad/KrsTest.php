@@ -135,9 +135,10 @@ it('enforces the SKS limit, schedule clashes, same course, quota and prerequisit
     $old->detail()->create(['kelas_id' => $kD->id, 'mata_kuliah_id' => $mkD->id, 'sks' => 3, 'nilai_huruf' => 'D', 'bobot' => 1.0]);
     $editor()->call('add', $kLanjut->id)->assertSet('error', null);
 
-    expect($service->batasSks($w['mhs'], $w['semester']))->toMatchArray(['sks' => 24, 'ips' => 3.0, 'basis' => 'ips']);
-    settings()->set('akademik.nilai.ipk_hanya_lulus', false);
+    // Default (spec §9): every graded course counts → (3×2 + 1×3) / 5 = 1.8.
     expect($service->batasSks($w['mhs'], $w['semester']))->toMatchArray(['sks' => 15, 'ips' => 1.8, 'basis' => 'ips']);
+    settings()->set('akademik.nilai.ipk_hanya_lulus', true);
+    expect($service->batasSks($w['mhs'], $w['semester']))->toMatchArray(['sks' => 24, 'ips' => 3.0, 'basis' => 'ips']);
 });
 
 it('uses the curriculum package for first-term students', function () {

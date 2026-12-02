@@ -18,8 +18,9 @@ use Illuminate\Support\Facades\DB;
  *
  * - IPS = Σ(weight × SKS) / Σ SKS of a term; IPK over the transcript.
  * - Repeated course: best or latest grade (Settings → Akademik → Nilai).
- * - "Only passed credits" (setting, on by default): failed courses are left
- *   out of IPS/IPK; passed = weight ≥ weight of the program's pass grade.
+ * - By default every graded course counts (spec §9). Optional setting
+ *   "only passed credits" (off by default) leaves failed courses out of
+ *   IPS/IPK; passed = weight ≥ weight of the program's pass grade.
  */
 class Rekap
 {
@@ -57,7 +58,7 @@ class Rekap
 
     public static function hanyaLulus(): bool
     {
-        return (bool) setting('akademik.nilai.ipk_hanya_lulus', true);
+        return (bool) setting('akademik.nilai.ipk_hanya_lulus', false);
     }
 
     /** 'terbaik' | 'terakhir' */

@@ -101,7 +101,7 @@ return [
                 'mengulang_terbaik' => 'Nilai terbaik',
                 'mengulang_terakhir' => 'Nilai terakhir',
                 'ipk_hanya_lulus' => 'IPS/IPK hanya dari mata kuliah lulus',
-                'ipk_hanya_lulus_help' => 'Jika aktif, mata kuliah tidak lulus (di bawah nilai lulus prodi) tidak dihitung dalam IPS dan IPK.',
+                'ipk_hanya_lulus_help' => 'Bawaan nonaktif: semua mata kuliah yang sudah dinilai dihitung dalam IPS dan IPK (spec). Jika aktif, mata kuliah tidak lulus (di bawah nilai lulus prodi) tidak dihitung.',
             ],
         ],
     ],
