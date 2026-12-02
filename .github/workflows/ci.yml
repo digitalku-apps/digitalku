@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: [api, backup, import-export, installer, media, seo, updater]
+        module: [api, backup, feeder, import-export, installer, media, seo, updater]
         php: ['8.4', '8.5']
     name: module-${{ matrix.module }} · PHP ${{ matrix.php }}
     defaults:

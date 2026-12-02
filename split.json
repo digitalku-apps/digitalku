@@ -10,6 +10,7 @@
         {"path": "modules/module-import-export", "repo": "module-import-export"},
         {"path": "modules/module-seo", "repo": "module-seo"},
         {"path": "modules/module-api", "repo": "module-api"},
+        {"path": "modules/module-feeder", "repo": "module-feeder"},
         {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"}
     ]
 }
