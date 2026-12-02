@@ -45,6 +45,7 @@ abstract class MasterForm extends DrawerForm
         $record = $this->isCreating() ? new ($this->model()) : $this->find($this->recordId ?? 0);
         $this->fillRecord($record, $data);
         $record->save();
+        $this->afterPersist($record, $data);
 
         return $record;
     }
@@ -52,6 +53,19 @@ abstract class MasterForm extends DrawerForm
     /** @param  array<string, mixed>  $data */
     protected function fillRecord(Model $record, array $data): void
     {
-        $record->fill($data);
+        $record->fill(array_diff_key($data, array_flip($this->extraFields())));
     }
+
+    /**
+     * Form fields that are not model attributes (handled in afterPersist()).
+     *
+     * @return list<string>
+     */
+    protected function extraFields(): array
+    {
+        return [];
+    }
+
+    /** @param  array<string, mixed>  $data */
+    protected function afterPersist(Model $record, array $data): void {}
 }

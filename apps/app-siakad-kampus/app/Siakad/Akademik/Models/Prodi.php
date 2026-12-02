@@ -61,7 +61,10 @@ class Prodi extends Model implements BlocksDeletion
 
     public function deletionBlocker(): ?string
     {
-        return null; // extended as kurikulum, mahasiswa etc. arrive
+        $used = MataKuliah::withoutDataScope()->where('prodi_id', $this->id)->exists()
+            || Kurikulum::withoutDataScope()->where('prodi_id', $this->id)->exists();
+
+        return $used ? __('siakad::siakad.prodi.in_use') : null;
     }
 
     /** @return array<int, string> id → "S1 Informatika", within the user's scope */

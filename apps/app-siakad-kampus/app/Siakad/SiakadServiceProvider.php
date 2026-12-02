@@ -43,6 +43,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'prodi-table' => Akademik\ProdiTable::class, 'prodi-form' => Akademik\ProdiForm::class,
             'semester-table' => Akademik\SemesterTable::class, 'semester-form' => Akademik\SemesterForm::class,
             'ruang-table' => Akademik\RuangTable::class, 'ruang-form' => Akademik\RuangForm::class,
+            'matakuliah-table' => Akademik\MataKuliahTable::class, 'matakuliah-form' => Akademik\MataKuliahForm::class,
+            'kurikulum-table' => Akademik\KurikulumTable::class, 'kurikulum-form' => Akademik\KurikulumForm::class,
+            'kurikulum-isi' => Akademik\KurikulumIsi::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
         }
@@ -57,7 +60,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('fakultas', $crud, $l('fakultas'))
             ->resource('prodi', $crud, $l('prodi'))
             ->resource('semester', $crud, $l('semester'))
-            ->resource('ruang', $crud, $l('ruang'));
+            ->resource('ruang', $crud, $l('ruang'))
+            ->resource('matakuliah', $crud, $l('matakuliah'))
+            ->resource('kurikulum', $crud, $l('kurikulum'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
@@ -65,7 +70,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*')
             ->grant('baak', 'siakad.*')
-            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update'], ['siakad.ruang.*'])
+            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*'], ['siakad.ruang.*'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view']);
     }
 
@@ -90,7 +95,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $menu->item('siakad-master')->label('siakad::siakad.menu.master')->icon('database')->group('akademik')->order(90);
 
         $order = 0;
-        foreach (['fakultas' => 'building-2', 'prodi' => 'graduation-cap', 'semester' => 'calendar-range', 'ruang' => 'door-open'] as $key => $icon) {
+        foreach (['fakultas' => 'building-2', 'prodi' => 'graduation-cap', 'semester' => 'calendar-range', 'kurikulum' => 'list-tree', 'matakuliah' => 'book-open', 'ruang' => 'door-open'] as $key => $icon) {
             $menu->item('siakad-'.$key)->label("siakad::siakad.menu.{$key}")->icon($icon)
                 ->route("dk.siakad.admin.{$key}")->can("siakad.{$key}.view")->parent('siakad-master')->order($order += 10);
         }

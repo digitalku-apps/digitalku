@@ -3,11 +3,17 @@
 use App\Models\User;
 use App\Siakad\Akademik\Livewire\FakultasForm;
 use App\Siakad\Akademik\Livewire\FakultasTable;
+use App\Siakad\Akademik\Livewire\KurikulumForm;
+use App\Siakad\Akademik\Livewire\KurikulumIsi;
+use App\Siakad\Akademik\Livewire\MataKuliahForm;
+use App\Siakad\Akademik\Livewire\MataKuliahTable;
 use App\Siakad\Akademik\Livewire\ProdiForm;
 use App\Siakad\Akademik\Livewire\ProdiTable;
 use App\Siakad\Akademik\Livewire\SemesterForm;
 use App\Siakad\Akademik\Livewire\SemesterTable;
 use App\Siakad\Akademik\Models\Fakultas;
+use App\Siakad\Akademik\Models\Kurikulum;
+use App\Siakad\Akademik\Models\MataKuliah;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Semester;
 use Digitalku\Core\Access\PermissionRegistry;
@@ -122,4 +128,68 @@ it('hides Siakad master data from students', function () {
     $mhs = siakadUser('mahasiswa');
 
     $this->actingAs($mhs)->get(route('dk.siakad.admin.prodi'))->assertForbidden();
+});
+
+it('manages courses with credits and prerequisites inside the program', function () {
+    $if = prodi('55201');
+    $si = prodi('57201');
+    $kaprodi = siakadUser('kaprodi');
+    app(DataScopes::class)->set($kaprodi, 'kaprodi', ['prodi' => [$if->id]]);
+
+    $form = fn () => Livewire::actingAs($kaprodi)->test(MataKuliahForm::class);
+    $form()->set('data.prodi_id', $if->id)->set('data.kode', 'IF101')->set('data.nama', ['id' => 'Algoritma'])
+        ->set('data.sks_tatap_muka', 2)->set('data.sks_praktikum', 1)->call('submit')->assertHasNoErrors();
+    $algo = MataKuliah::firstOrFail();
+    expect($algo->sks)->toBe(3);
+
+    $foreign = MataKuliah::create(['prodi_id' => $si->id, 'kode' => 'SI101', 'nama' => ['id' => 'Sistem'], 'sks_tatap_muka' => 3]);
+
+    $form()->set('data.prodi_id', $if->id)->set('data.kode', 'IF201')->set('data.nama', ['id' => 'Struktur Data'])
+        ->set('data.sks_tatap_muka', 3)->set('data.prasyarat', [(string) $algo->id, (string) $foreign->id])->set('data.nilai_prasyarat', 'C')
+        ->call('submit')->assertHasNoErrors();
+    $sd = MataKuliah::where('kode', 'IF201')->firstOrFail();
+    expect($sd->prasyarat->pluck('kode')->all())->toBe(['IF101']); // the other program's course is ignored
+
+    $form()->set('data.prodi_id', $if->id)->set('data.kode', 'IF101')->set('data.nama', ['id' => 'Dobel'])->set('data.sks_tatap_muka', 2)
+        ->call('submit')->assertHasErrors('data.kode');
+    $form()->set('data.prodi_id', $si->id)->set('data.kode', 'X1')->set('data.nama', ['id' => 'Bukan prodiku'])->set('data.sks_tatap_muka', 2)
+        ->call('submit')->assertHasErrors('data.prodi_id');
+    $form()->set('data.prodi_id', $if->id)->set('data.kode', 'IF000')->set('data.nama', ['id' => 'Nol SKS'])
+        ->call('submit')->assertHasErrors('data.sks_tatap_muka');
+});
+
+it('builds a curriculum per semester and protects used courses', function () {
+    $if = prodi('55201');
+    $baak = siakadUser('baak');
+    $mk = fn (string $kode, int $sks) => MataKuliah::create(['prodi_id' => $if->id, 'kode' => $kode, 'nama' => ['id' => 'MK '.$kode], 'sks_tatap_muka' => $sks]);
+    [$a, $b, $c] = [$mk('IF101', 3), $mk('IF102', 2), $mk('IF201', 4)];
+
+    Livewire::actingAs($baak)->test(KurikulumForm::class)
+        ->set('data.prodi_id', $if->id)->set('data.nama', 'Kurikulum 2024')->set('data.tahun_mulai', 2024)->call('submit')->assertHasNoErrors();
+    $kur = Kurikulum::firstOrFail();
+
+    $this->actingAs($baak)->get(route('dk.siakad.admin.kurikulum.show', $kur))->assertOk()->assertSee('Kurikulum 2024');
+
+    $isi = Livewire::actingAs($baak)->test(KurikulumIsi::class, ['kurikulumId' => $kur->id]);
+    $isi->set('mataKuliah', [(string) $a->id, (string) $b->id])->set('semester', 1)->call('add')->assertHasNoErrors();
+    $isi->set('mataKuliah', [(string) $c->id])->set('semester', 2)->set('wajib', false)->call('add')->assertHasNoErrors();
+    $isi->set('mataKuliah', [(string) $a->id])->set('semester', 3)->call('add')->assertHasErrors('mataKuliah.0'); // already in
+    $isi->call('move', $b->id, 2)->assertSee('Semester 2');
+
+    expect($kur->mataKuliah()->wherePivot('semester', 2)->pluck('kode')->sort()->values()->all())->toBe(['IF102', 'IF201'])
+        ->and((int) $kur->mataKuliah()->sum('sks'))->toBe(9);
+
+    Livewire::actingAs($baak)->test(MataKuliahTable::class)->call('runAction', 'delete', $a->id);
+    expect($a->fresh())->not->toBeNull();
+    Livewire::actingAs($baak)->test(ProdiTable::class)->call('runAction', 'delete', $if->id);
+    expect($if->fresh())->not->toBeNull();
+
+    $isi->call('remove', $a->id);
+    Livewire::actingAs($baak)->test(MataKuliahTable::class)->call('runAction', 'delete', $a->id);
+    expect($a->fresh())->toBeNull();
+
+    // Other programs' curricula are out of reach for a kaprodi.
+    $kaprodi = siakadUser('kaprodi');
+    app(DataScopes::class)->set($kaprodi, 'kaprodi', ['prodi' => [prodi('57201')->id]]);
+    $this->actingAs($kaprodi)->get(route('dk.siakad.admin.kurikulum.show', $kur))->assertNotFound();
 });
