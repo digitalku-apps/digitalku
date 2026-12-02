@@ -7,7 +7,7 @@
     <div class="grid gap-4 sm:grid-cols-4">
         <x-dk::card><p class="text-sm text-gray-500">{{ $t('status_label') }}</p>
             <p class="mt-1"><x-dk::badge :variant="$badge[$run->status] ?? 'gray'">{{ $t('status.'.$run->status) }}</x-dk::badge>@if ($run->dry_run) <x-dk::badge variant="gray">{{ $t('dry_run_short') }}</x-dk::badge>@endif</p>
-            @if ($run->current)<p class="mt-1 text-xs text-gray-500">{{ $t('current', ['entity' => $run->current]) }}</p>@endif</x-dk::card>
+            @if ($run->current)<p class="mt-1 text-xs text-gray-500">{{ $t('current', ['entity' => $labels[$run->current] ?? $run->current]) }}</p>@endif</x-dk::card>
         <x-dk::card><p class="text-sm text-gray-500">{{ $t('row.ok') }}</p><p class="mt-1 text-xl font-semibold tabular-nums" data-feeder-ok>{{ $run->ok }}</p></x-dk::card>
         <x-dk::card><p class="text-sm text-gray-500">{{ $t('row.error') }}</p><p class="mt-1 text-xl font-semibold tabular-nums" data-feeder-errors>{{ $run->error }}</p></x-dk::card>
         <x-dk::card><p class="text-sm text-gray-500">{{ $t('row.skip') }}</p><p class="mt-1 text-xl font-semibold tabular-nums">{{ $run->skipped }}</p></x-dk::card>
@@ -28,7 +28,7 @@
                 @foreach ($logs as $log)
                     <li class="flex flex-wrap items-start gap-3 py-2 text-sm">
                         <x-dk::badge :variant="$rowBadge[$log->status] ?? 'gray'">{{ $t('row.'.$log->status) }}</x-dk::badge>
-                        <span class="text-gray-500">{{ $log->entity }}</span>
+                        <span class="text-gray-500">{{ $labels[$log->entity] ?? $log->entity }}</span>
                         <span class="font-medium">{{ $log->label }}</span>
                         @if ($log->message)<span class="w-full text-xs text-gray-600 dark:text-gray-400">{{ $log->message }}</span>@endif
                     </li>

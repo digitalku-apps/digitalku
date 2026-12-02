@@ -40,7 +40,7 @@ class MahasiswaEntity extends Entity
         $m = $record->model;
         $bio = $this->biodata($m);
         $this->required([
-            __('siakad::siakad.jenis_kelamin') => $bio['jenis_kelamin'], __('siakad::siakad.mahasiswa.tempat_lahir') => $bio['tempat_lahir'],
+            __('siakad::siakad.dosen.jenis_kelamin') => $bio['jenis_kelamin'], __('siakad::siakad.mahasiswa.tempat_lahir') => $bio['tempat_lahir'],
             __('siakad::siakad.mahasiswa.tanggal_lahir') => $bio['tanggal_lahir'], __('siakad::siakad.mahasiswa.agama') => $bio['id_agama'],
             'NIK' => strlen((string) $bio['nik']) === 16 ? $bio['nik'] : null, __('siakad::siakad.mahasiswa.nama_ibu') => $bio['nama_ibu_kandung'],
         ]);

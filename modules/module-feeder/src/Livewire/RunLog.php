@@ -6,6 +6,7 @@ namespace Digitalku\Modules\Feeder\Livewire;
 
 use Digitalku\Modules\Feeder\Models\Log;
 use Digitalku\Modules\Feeder\Models\Run;
+use Digitalku\Modules\Feeder\Sync;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -38,6 +39,7 @@ class RunLog extends Component
 
         return view('feeder::livewire.run-log', [
             'run' => $run,
+            'labels' => array_map(fn ($entity) => $entity->label(), app(Sync::class)->entities()),
             'logs' => Log::query()->where('run_id', $run->id)->when($this->status !== '', fn ($q) => $q->where('status', $this->status))->orderBy('id')->paginate(50),
         ]);
     }

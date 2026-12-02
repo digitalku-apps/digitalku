@@ -78,7 +78,7 @@ it('maps Siakad data to Feeder payloads in order, logging row errors without sto
         ->and(Log::query()->where('entity', 'prodi')->where('status', 'error')->value('message'))->toContain('99999')
         ->and($w['prodi']->fresh()->feeder_id)->toBe('prodi-1');
     expect($log('mahasiswa'))->toEqual([(string) $w['ani']->id => 'ok', (string) $w['budi']->id => 'error'])
-        ->and(Log::query()->where('local_id', $w['budi']->id)->where('entity', 'mahasiswa')->value('message'))->toContain('NIK')
+        ->and(Log::query()->where('local_id', $w['budi']->id)->where('entity', 'mahasiswa')->value('message'))->toContain('NIK')->toContain(__('siakad::siakad.dosen.jenis_kelamin'))->not->toContain('siakad::')
         ->and($w['ani']->fresh()->feeder_id)->toBe('regm-2025000001');
     // Budi's participant / grade rows fail because his registration id is missing; Ani's go through.
     expect(array_count_values($log('peserta_kelas')))->toEqual(['ok' => 1, 'error' => 1])
