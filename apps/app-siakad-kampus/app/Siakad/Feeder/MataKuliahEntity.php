@@ -50,7 +50,7 @@ class MataKuliahEntity extends Entity
     private function data(MataKuliah $mk, string $idProdi): array
     {
         return [
-            'kode_mata_kuliah' => $mk->kode, 'nama_mata_kuliah' => $mk->label('id'), 'id_prodi' => $idProdi,
+            'kode_mata_kuliah' => $mk->kode, 'nama_mata_kuliah' => $mk->getTranslation('nama', 'id'), 'id_prodi' => $idProdi,
             'id_jenis_mata_kuliah' => self::JENIS[$mk->jenis] ?? 'A',
             'sks_mata_kuliah' => (int) $mk->sks, 'sks_tatap_muka' => (int) $mk->sks_tatap_muka, 'sks_praktek' => (int) $mk->sks_praktikum,
             'sks_praktek_lapangan' => (int) $mk->sks_lapangan, 'sks_simulasi' => (int) $mk->sks_simulasi,
