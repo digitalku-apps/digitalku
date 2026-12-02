@@ -24,6 +24,7 @@ done
 
 for app in "$ROOT"/apps/*/; do
   run "$app" vendor/bin/pint --test
+  [[ -f "$app/phpstan.neon.dist" ]] && run "$app" vendor/bin/phpstan analyse --memory-limit=1G --no-progress
   run "$app" vendor/bin/pest
 done
 

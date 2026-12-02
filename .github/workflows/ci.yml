@@ -192,4 +192,5 @@ jobs:
           esac
       - run: php artisan migrate --force
       - run: vendor/bin/pint --test
+      - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: vendor/bin/pest
