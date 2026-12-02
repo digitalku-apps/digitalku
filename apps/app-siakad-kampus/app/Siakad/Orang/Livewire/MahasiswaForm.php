@@ -152,7 +152,7 @@ class MahasiswaForm extends MasterForm
         $result = app(Akun::class)->sync($record->user, $record->nim, $record->nama, $record->email, 'mahasiswa',
             in_array($record->status, Mahasiswa::CAN_SIGN_IN, true), 'data.nim');
         if ($record->user_id === null) {
-            $record->forceFill(['user_id' => $result['user']->getKey()])->saveQuietly();
+            $record->tautkanAkun((int) $result['user']->getKey());
         }
         if ($result['password'] !== null) {
             $this->dispatch('siakad-credentials', name: $record->nama, username: (string) $result['user']->getAttribute('username'), password: $result['password']);

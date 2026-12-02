@@ -3,10 +3,12 @@
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Modules\Installer\Demo\Demo;
 use Digitalku\Modules\Installer\Demo\RemoveDemoData;
+use Digitalku\Modules\Installer\Events\DemoAccountCreated;
 use Digitalku\Modules\Installer\InstallerRegistry;
 use Digitalku\Modules\Installer\Tests\Fixtures\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
@@ -25,7 +27,9 @@ it('records demo data and removes exactly that', function () {
     $mine = User::create(['name' => 'Mine', 'username' => 'mine', 'password' => 'x']);
     app(InstallerRegistry::class)->demo(SampleDemoSeeder::class);
 
+    Event::fake([DemoAccountCreated::class]);
     $accounts = app(Demo::class)->install();
+    Event::assertDispatched(DemoAccountCreated::class, fn (DemoAccountCreated $e) => $e->role === 'admin' && $e->user->getAttribute('username') === 'demo-admin');
 
     expect(collect($accounts)->pluck('username')->all())->toContain('demo-admin', 'demo-user')
         ->and(app(Demo::class)->active())->toBeTrue()

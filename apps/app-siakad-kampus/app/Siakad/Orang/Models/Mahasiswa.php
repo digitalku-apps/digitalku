@@ -118,6 +118,23 @@ class Mahasiswa extends Model implements BlocksDeletion
         return $this->hasMany(MahasiswaStatus::class)->latest('tanggal')->latest('id');
     }
 
+    /**
+     * Link the student's account; rows the student owns that were created
+     * before the account existed (KRS, bills, payments, dispensations) follow,
+     * so the "self" scope shows them.
+     */
+    public function tautkanAkun(int $userId): void
+    {
+        DB::transaction(function () use ($userId) {
+            $this->forceFill(['user_id' => $userId])->saveQuietly();
+            foreach (['sia_krs', 'sia_tagihan', 'sia_dispensasi'] as $table) {
+                DB::table($table)->where('mahasiswa_id', $this->id)->whereNull('user_id')->update(['user_id' => $userId]);
+            }
+            DB::table('sia_pembayaran')->whereNull('user_id')
+                ->whereIn('tagihan_id', DB::table('sia_tagihan')->where('mahasiswa_id', $this->id)->select('id'))->update(['user_id' => $userId]);
+        });
+    }
+
     /** Change status with history; the account follows (spec 20 §5). */
     public function changeStatus(string $status, ?string $keterangan = null, ?string $tanggal = null): void
     {

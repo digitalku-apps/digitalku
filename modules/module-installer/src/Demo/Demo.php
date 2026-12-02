@@ -8,6 +8,7 @@ use Closure;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Audit\AuditEntry;
 use Digitalku\Core\Auth\Users;
+use Digitalku\Modules\Installer\Events\DemoAccountCreated;
 use Digitalku\Modules\Installer\InstallerRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
@@ -150,6 +151,7 @@ class Demo
             if (method_exists($user, 'assignRole')) {
                 $user->assignRole($role);
             }
+            event(new DemoAccountCreated($user, $role));
             $accounts[] = ['role' => $registry->roleLabel($role), 'username' => $username, 'password' => $password];
         }
 

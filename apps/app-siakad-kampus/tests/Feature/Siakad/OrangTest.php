@@ -3,6 +3,9 @@
 use App\Models\User;
 use App\Siakad\Akademik\Models\Kurikulum;
 use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Keuangan\Models\Pembayaran;
+use App\Siakad\Keuangan\Models\Tagihan;
+use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Orang\Livewire\DosenForm;
 use App\Siakad\Orang\Livewire\DosenTable;
 use App\Siakad\Orang\Livewire\MahasiswaForm;
@@ -163,4 +166,16 @@ it('keeps dates and saves the Feeder address / graduation fields when a student 
         ->call('submit')->assertHasNoErrors();
     expect($m->fresh()->only('kelurahan', 'id_wilayah', 'nomor_sk_yudisium'))->toBe(['kelurahan' => 'Dago', 'id_wilayah' => '026001', 'nomor_sk_yudisium' => 'SK/1'])
         ->and($m->fresh()->tanggal_lahir->format('Y-m-d'))->toBe('2007-03-04');
+});
+
+it('gives a student account created later the KRS and bills that already existed', function () {
+    $prodi = prodi('55201');
+    $s = semester();
+    $m = mahasiswa('2025000010', $prodi->id);
+    $krs = Krs::withoutDataScope()->create(['mahasiswa_id' => $m->id, 'semester_id' => $s->id, 'prodi_id' => $prodi->id, 'status' => Krs::DRAF, 'batas_sks' => 24]);
+    $t = Tagihan::withoutDataScope()->create(['mahasiswa_id' => $m->id, 'prodi_id' => $prodi->id, 'jenis' => 'ukt', 'subtotal' => 100, 'total' => 100]);
+    $p = Pembayaran::withoutDataScope()->create(['tagihan_id' => $t->id, 'prodi_id' => $prodi->id, 'jumlah' => 100, 'metode' => 'tunai', 'tanggal' => now(), 'status' => 'menunggu']);
+    Livewire::actingAs(siakadUser('baak'))->test(MahasiswaForm::class)->call('open', ['id' => $m->id])->call('submit')->assertHasNoErrors(); // creates the account
+    $userId = $m->fresh()->user_id;
+    expect($userId)->not->toBeNull()->and([$krs->fresh()->user_id, $t->fresh()->user_id, $p->fresh()->user_id])->toBe([$userId, $userId, $userId]);
 });

@@ -18,6 +18,9 @@ use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Modules\Feeder\Contracts\FeederEntity;
 use Digitalku\Modules\Feeder\Contracts\FeederPeriods;
+use Digitalku\Modules\Installer\Events\DemoAccountCreated;
+use Digitalku\Modules\Installer\InstallerRegistry;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 
 /**
@@ -62,6 +65,12 @@ class SiakadServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        // Installer (module-installer): campus identity + first term step, demo campus, demo accounts linked to it (spec 20 §13).
+        $this->callAfterResolving(InstallerRegistry::class, function (InstallerRegistry $installer) {
+            $installer->add(new Install\TahunAkademikStep, after: 'identity')->demo(Install\DemoSeeder::class);
+        });
+        Event::listen(DemoAccountCreated::class, Install\DemoAkun::class);
 
         foreach ([
             'fakultas-table' => Akademik\FakultasTable::class, 'fakultas-form' => Akademik\FakultasForm::class,
