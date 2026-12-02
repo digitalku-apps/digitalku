@@ -10,7 +10,12 @@ use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Perkuliahan\Models\Jadwal;
 use App\Siakad\Perkuliahan\Models\Kelas;
+use App\Siakad\Presensi\Akses as PresensiAkses;
+use App\Siakad\Presensi\Kehadiran;
+use App\Siakad\Presensi\Models\Pertemuan;
+use App\Siakad\Presensi\Models\Presensi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 foreach (['fakultas', 'prodi', 'semester', 'ruang', 'matakuliah', 'kurikulum', 'dosen', 'mahasiswa', 'kelas'] as $master) {
@@ -74,3 +79,47 @@ Route::get('krs/{krs}/cetak', function (int $krs) {
 
     return view('siakad::print.krs', ['krs' => $record]);
 })->whereNumber('krs')->name('krs.cetak');
+
+// Presensi (spec 20 §8). Per-class access is decided by Presensi\Akses.
+Route::get('presensi/kelas/{kelas}', function (int $kelas) {
+    $record = Kelas::withoutDataScope()->with(['semester', 'prodi', 'mataKuliah'])->findOrFail($kelas);
+    $akses = app(PresensiAkses::class);
+    abort_unless($akses->canView(auth()->user(), $record), 403);
+    $back = $akses->isPengampu(auth()->user(), $record) ? route('dk.siakad.admin.mengajar') : route('dk.siakad.admin.kelas');
+
+    return view('siakad::admin.presensi', ['kelas' => $record, 'back' => $back]);
+})->whereNumber('kelas')->name('presensi.kelas');
+
+Route::get('mengajar', function () {
+    $dosen = app(Akses::class)->dosenOf(auth()->user());
+    $semester = Semester::active();
+    $kelas = $dosen === null || $semester === null ? collect() : Kelas::withoutDataScope()->where('semester_id', $semester->id)
+        ->whereHas('dosen', fn ($q) => $q->whereKey($dosen->id))->with(['mataKuliah', 'jadwal.ruang'])->withCount('pertemuan')->get()
+        ->sortBy(fn (Kelas $k) => $k->label())->values();
+    $kehadiran = app(Kehadiran::class);
+    $peserta = $kelas->mapWithKeys(fn (Kelas $k) => [$k->id => $kehadiran->peserta($k)->count()])->all();
+
+    return view('siakad::admin.mengajar', ['dosen' => $dosen, 'semester' => $semester, 'kelas' => $kelas, 'peserta' => $peserta]);
+})->middleware('can:siakad.presensi.isi')->name('mengajar');
+
+Route::get('presensi-saya', function () {
+    $mahasiswa = app(Akses::class)->mahasiswaOf(auth()->user());
+    $semester = Semester::active();
+    $rows = [];
+    if ($mahasiswa !== null && $semester !== null) {
+        $kehadiran = app(Kehadiran::class);
+        $kelasIds = DB::table('sia_krs_detail as d')->join('sia_krs as k', 'k.id', '=', 'd.krs_id')
+            ->where('k.mahasiswa_id', $mahasiswa->id)->where('k.semester_id', $semester->id)->where('k.status', Krs::DISETUJUI)->pluck('d.kelas_id');
+        foreach (Kelas::withoutDataScope()->whereIn('id', $kelasIds)->with('mataKuliah')->get() as $k) {
+            $pertemuan = Pertemuan::query()->where('kelas_id', $k->id)->orderBy('ke')->get();
+            $persen = $kehadiran->persen($mahasiswa, $k);
+            $rows[] = [
+                'kelas' => $k, 'pertemuan' => $pertemuan, 'persen' => $persen,
+                'memenuhi' => $persen === null || $persen >= Kehadiran::minimal(),
+                'status' => Presensi::query()->where('mahasiswa_id', $mahasiswa->id)->whereIn('pertemuan_id', $pertemuan->pluck('id'))->pluck('status', 'pertemuan_id')->all(),
+            ];
+        }
+    }
+
+    return view('siakad::admin.presensi-saya', ['mahasiswa' => $mahasiswa, 'semester' => $semester, 'rows' => $rows, 'minimal' => Kehadiran::minimal()]);
+})->middleware('can:siakad.presensi.self')->name('presensi.saya');

@@ -9,6 +9,7 @@ use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Semester;
 use App\Siakad\Krs\Models\KrsDetail;
 use App\Siakad\Orang\Models\Dosen;
+use App\Siakad\Presensi\Models\Pertemuan;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Access\Scopes\HasDataScope;
 use Digitalku\Core\Audit\Auditable;
@@ -88,6 +89,12 @@ class Kelas extends Model implements BlocksDeletion
     public function peserta(): HasMany
     {
         return $this->hasMany(KrsDetail::class);
+    }
+
+    /** @return HasMany<Pertemuan, $this> */
+    public function pertemuan(): HasMany
+    {
+        return $this->hasMany(Pertemuan::class);
     }
 
     /** "IF101 Algoritma — A" */

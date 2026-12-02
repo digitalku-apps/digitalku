@@ -5,6 +5,8 @@ use App\Siakad\Akademik\Models\Fakultas;
 use App\Siakad\Akademik\Models\MataKuliah;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Orang\Akun;
+use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Perkuliahan\Models\Kelas;
 use Digitalku\Core\Access\PermissionRegistry;
@@ -52,4 +54,27 @@ function kelas(MataKuliah $mk, Semester $semester, string $nama = 'A'): Kelas
 function mahasiswa(string $nim, int $prodiId, array $attributes = []): Mahasiswa
 {
     return Mahasiswa::create($attributes + ['nim' => $nim, 'nama' => 'Mhs '.$nim, 'prodi_id' => $prodiId, 'angkatan' => 2025]);
+}
+
+/** A signed-in account for a lecturer / student record (role + "self" scope, like the real flow). */
+function akunUntuk(Dosen|Mahasiswa $orang): User
+{
+    app(PermissionRegistry::class)->sync();
+    $role = $orang instanceof Dosen ? 'dosen' : 'mahasiswa';
+    $username = $orang instanceof Dosen ? (string) $orang->nidn : $orang->nim;
+    $user = app(Akun::class)->sync(null, $username, $orang->nama, null, $role, true, 'x')['user'];
+    $user->forceFill(['password_change_required' => false])->save();
+    $user->enableTwoFactor('totp', ['aaaaa-bbbbb'], 'JBSWY3DPEHPK3PXP');
+    $orang->forceFill(['user_id' => $user->getKey()])->saveQuietly();
+
+    return User::query()->findOrFail($user->getKey());
+}
+
+function krsSemester(bool $open = true): Semester
+{
+    $s = Semester::create(['tahun' => 2025, 'jenis' => 1,
+        'krs_mulai' => $open ? now()->subDay() : now()->subMonth(), 'krs_selesai' => $open ? now()->addWeek() : now()->subWeeks(2)]);
+    $s->activate();
+
+    return $s;
 }

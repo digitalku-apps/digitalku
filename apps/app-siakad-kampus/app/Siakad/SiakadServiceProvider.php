@@ -43,6 +43,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $this->app['config']->set('dk.audit.sensitive', array_values(array_unique([...(array) config('dk.audit.sensitive', []), 'nik'])));
         $this->app->singleton(Orang\Akun::class);
         $this->app->singleton(Krs\Akses::class);
+        $this->app->singleton(Presensi\Akses::class);
         // Extra KRS conditions (e.g. tuition paid, spec 20 §10) are tagged Krs\Contracts\KrsRequirement::TAG.
     }
 
@@ -64,6 +65,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'credentials' => Orang\Livewire\Credentials::class,
             'kelas-table' => Perkuliahan\Livewire\KelasTable::class, 'kelas-form' => Perkuliahan\Livewire\KelasForm::class,
             'kelas-detail' => Perkuliahan\Livewire\KelasDetail::class, 'jadwal-mingguan' => Perkuliahan\Livewire\JadwalMingguan::class,
+            'presensi-kelas' => Presensi\Livewire\PresensiKelas::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
@@ -85,19 +87,20 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('dosen', $crud, $l('dosen'))
             ->resource('mahasiswa', $crud, $l('mahasiswa'))
             ->resource('kelas', $crud, $l('kelas'))
-            ->resource('krs', ['view', 'update', 'approve', 'isi', 'export'], $l('krs'));
+            ->resource('krs', ['view', 'update', 'approve', 'isi', 'export'], $l('krs'))
+            ->resource('presensi', ['view', 'update', 'isi', 'self'], $l('presensi'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
         }
 
         // Filling (isi) is for students, approving for advisors; staff change KRS with siakad.krs.update.
-        $personal = ['siakad.krs.isi', 'siakad.krs.approve'];
+        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self'];
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
             ->grant('baak', 'siakad.*', $personal)
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal])
-            ->grant('dosen', ['siakad.krs.approve'])
-            ->grant('mahasiswa', ['siakad.krs.isi'])
+            ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi'])
+            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view']);
     }
 
@@ -131,6 +134,10 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->route('dk.siakad.admin.krs.saya')->can('siakad.krs.isi')->order(5);
         $menu->item('siakad-perwalian')->label('siakad::siakad.menu.perwalian')->icon('clipboard-check')->group('akademik')
             ->route('dk.siakad.admin.perwalian')->can('siakad.krs.approve')->order(6);
+        $menu->item('siakad-presensi-saya')->label('siakad::siakad.menu.presensi_saya')->icon('calendar-check')->group('akademik')
+            ->route('dk.siakad.admin.presensi.saya')->can('siakad.presensi.self')->order(7);
+        $menu->item('siakad-mengajar')->label('siakad::siakad.menu.mengajar')->icon('presentation')->group('akademik')
+            ->route('dk.siakad.admin.mengajar')->can('siakad.presensi.isi')->order(8);
         $menu->item('siakad-krs')->label('siakad::siakad.menu.krs')->icon('clipboard-list')->group('akademik')
             ->route('dk.siakad.admin.krs')->can('siakad.krs.view')->order(35);
         $menu->item('siakad-jadwal')->label('siakad::siakad.menu.jadwal')->icon('calendar-clock')->group('akademik')
@@ -171,6 +178,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->card('perkuliahan', $l('akademik.perkuliahan.label'), function (Card $c) use ($l) {
                 $c->number('pertemuan')->label($l('akademik.perkuliahan.pertemuan'))->help($l('akademik.perkuliahan.pertemuan_help'))
                     ->default(16)->rules('required|integer|min:1|max:32');
+                $c->number('kehadiran_minimal')->label($l('akademik.perkuliahan.kehadiran_minimal'))->help($l('akademik.perkuliahan.kehadiran_minimal_help'))
+                    ->default(75)->rules('required|integer|min:0|max:100');
                 $c->keywords(['pertemuan', 'kuliah', 'presensi']);
             })
             ->card('krs', $l('akademik.krs.label'), function (Card $c) use ($l) {

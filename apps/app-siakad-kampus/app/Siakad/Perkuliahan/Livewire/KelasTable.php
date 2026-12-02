@@ -87,6 +87,9 @@ class KelasTable extends MasterTable
         return [
             Action::make('detail')->label(__('siakad::siakad.kelas.manage'))->icon('calendar-clock')
                 ->url(fn (Model $r) => route('dk.siakad.admin.kelas.show', $r->getKey())),
+            Action::make('presensi')->label(__('siakad::siakad.presensi.title'))->icon('clipboard-check')
+                ->can(fn () => (auth()->user()?->can('siakad.presensi.view') ?? false) || (auth()->user()?->can('siakad.presensi.update') ?? false))
+                ->url(fn (Model $r) => route('dk.siakad.admin.presensi.kelas', $r->getKey())),
             ...parent::actions(),
         ];
     }

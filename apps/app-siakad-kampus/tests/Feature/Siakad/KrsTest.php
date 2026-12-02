@@ -13,40 +13,15 @@ use App\Siakad\Krs\Livewire\Perwalian;
 use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Krs\Notifications\KrsDiajukan;
 use App\Siakad\Krs\Notifications\KrsDiputuskan;
-use App\Siakad\Orang\Akun;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Perkuliahan\Models\Kelas;
-use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\DataScopes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
-
-/** A signed-in account for a lecturer / student record (role + "self" scope, like the real flow). */
-function akunUntuk(Dosen|Mahasiswa $orang): User
-{
-    app(PermissionRegistry::class)->sync();
-    $role = $orang instanceof Dosen ? 'dosen' : 'mahasiswa';
-    $username = $orang instanceof Dosen ? (string) $orang->nidn : $orang->nim;
-    $user = app(Akun::class)->sync(null, $username, $orang->nama, null, $role, true, 'x')['user'];
-    $user->forceFill(['password_change_required' => false])->save();
-    $user->enableTwoFactor('totp', ['aaaaa-bbbbb'], 'JBSWY3DPEHPK3PXP');
-    $orang->forceFill(['user_id' => $user->getKey()])->saveQuietly();
-
-    return User::query()->findOrFail($user->getKey());
-}
-
-function krsSemester(bool $open = true): Semester
-{
-    $s = Semester::create(['tahun' => 2025, 'jenis' => 1,
-        'krs_mulai' => $open ? now()->subDay() : now()->subMonth(), 'krs_selesai' => $open ? now()->addWeek() : now()->subWeeks(2)]);
-    $s->activate();
-
-    return $s;
-}
 
 /** @return array{prodi: Prodi, semester: Semester, wali: Dosen, waliUser: User, mhs: Mahasiswa, mhsUser: User, a: Kelas, b: Kelas} */
 function krsDunia(bool $open = true): array
