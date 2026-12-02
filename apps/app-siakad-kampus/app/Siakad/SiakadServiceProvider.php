@@ -34,6 +34,15 @@ class SiakadServiceProvider extends ModuleServiceProvider
         return __DIR__;
     }
 
+    public function register(): void
+    {
+        parent::register();
+
+        // NIK (student, mother) is personal data: masked in the audit log.
+        $this->app['config']->set('dk.audit.sensitive', array_values(array_unique([...(array) config('dk.audit.sensitive', []), 'nik'])));
+        $this->app->singleton(Orang\Akun::class);
+    }
+
     public function boot(): void
     {
         parent::boot();
@@ -46,6 +55,10 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'matakuliah-table' => Akademik\MataKuliahTable::class, 'matakuliah-form' => Akademik\MataKuliahForm::class,
             'kurikulum-table' => Akademik\KurikulumTable::class, 'kurikulum-form' => Akademik\KurikulumForm::class,
             'kurikulum-isi' => Akademik\KurikulumIsi::class,
+            'dosen-table' => Orang\Livewire\DosenTable::class, 'dosen-form' => Orang\Livewire\DosenForm::class,
+            'mahasiswa-table' => Orang\Livewire\MahasiswaTable::class, 'mahasiswa-form' => Orang\Livewire\MahasiswaForm::class,
+            'mahasiswa-status' => Orang\Livewire\MahasiswaStatusForm::class,
+            'credentials' => Orang\Livewire\Credentials::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
         }
@@ -62,7 +75,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('semester', $crud, $l('semester'))
             ->resource('ruang', $crud, $l('ruang'))
             ->resource('matakuliah', $crud, $l('matakuliah'))
-            ->resource('kurikulum', $crud, $l('kurikulum'));
+            ->resource('kurikulum', $crud, $l('kurikulum'))
+            ->resource('dosen', $crud, $l('dosen'))
+            ->resource('mahasiswa', $crud, $l('mahasiswa'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
@@ -70,8 +85,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*')
             ->grant('baak', 'siakad.*')
-            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*'], ['siakad.ruang.*'])
-            ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view']);
+            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*'])
+            ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view']);
     }
 
     public function scopes(ScopeRegistry $scopes): void
@@ -94,6 +109,11 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $menu->group('akademik', 'siakad::siakad.menu.group', 100);
         $menu->item('siakad-master')->label('siakad::siakad.menu.master')->icon('database')->group('akademik')->order(90);
 
+        $menu->item('siakad-mahasiswa')->label('siakad::siakad.menu.mahasiswa')->icon('users')->group('akademik')
+            ->route('dk.siakad.admin.mahasiswa')->can('siakad.mahasiswa.view')->order(10);
+        $menu->item('siakad-dosen')->label('siakad::siakad.menu.dosen')->icon('user-round-check')->group('akademik')
+            ->route('dk.siakad.admin.dosen')->can('siakad.dosen.view')->order(20);
+
         $order = 0;
         foreach (['fakultas' => 'building-2', 'prodi' => 'graduation-cap', 'semester' => 'calendar-range', 'kurikulum' => 'list-tree', 'matakuliah' => 'book-open', 'ruang' => 'door-open'] as $key => $icon) {
             $menu->item('siakad-'.$key)->label("siakad::siakad.menu.{$key}")->icon($icon)
@@ -112,6 +132,13 @@ class SiakadServiceProvider extends ModuleServiceProvider
                 $c->text('nama')->label($l('identity.nama'))->rules('nullable|string|max:150');
                 $c->text('singkatan')->label($l('identity.singkatan'))->rules('nullable|string|max:30');
                 $c->keywords(['kampus', 'perguruan tinggi', 'pddikti', 'kode pt']);
+            });
+
+        $settings->category('akademik', $l('akademik.label'))->icon('graduation-cap')->order(16)->permission('siakad.mahasiswa.update')
+            ->card('mahasiswa', $l('akademik.mahasiswa.label'), function (Card $c) use ($l) {
+                $c->text('nim_pattern')->label($l('akademik.mahasiswa.nim_pattern'))->help($l('akademik.mahasiswa.nim_pattern_help'))
+                    ->rules(['nullable', 'string', 'max:100', new Support\ValidPattern]);
+                $c->keywords(['nim', 'mahasiswa', 'format']);
             });
     }
 }

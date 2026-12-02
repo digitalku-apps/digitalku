@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Siakad\Akademik\Models;
 
+use App\Siakad\Orang\Models\Dosen;
+use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Access\Scopes\HasDataScope;
 use Digitalku\Core\Audit\Auditable;
@@ -62,7 +64,9 @@ class Prodi extends Model implements BlocksDeletion
     public function deletionBlocker(): ?string
     {
         $used = MataKuliah::withoutDataScope()->where('prodi_id', $this->id)->exists()
-            || Kurikulum::withoutDataScope()->where('prodi_id', $this->id)->exists();
+            || Kurikulum::withoutDataScope()->where('prodi_id', $this->id)->exists()
+            || Mahasiswa::withoutDataScope()->where('prodi_id', $this->id)->exists()
+            || Dosen::withoutDataScope()->where('prodi_id', $this->id)->exists();
 
         return $used ? __('siakad::siakad.prodi.in_use') : null;
     }

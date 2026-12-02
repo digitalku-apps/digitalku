@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Siakad\Orang\Models;
+
+use App\Siakad\Akademik\Models\Kurikulum;
+use App\Siakad\Akademik\Models\Prodi;
+use App\Siakad\Akademik\Models\Semester;
+use App\Siakad\Support\BlocksDeletion;
+use Digitalku\Core\Access\Scopes\HasDataScope;
+use Digitalku\Core\Audit\Auditable;
+use Digitalku\Core\Auth\Users;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * @property int $id
+ * @property int|null $user_id
+ * @property string $nim
+ * @property string $nama
+ * @property int $prodi_id
+ * @property int|null $kurikulum_id
+ * @property int $angkatan
+ * @property int|null $semester_masuk_id
+ * @property int|null $dosen_wali_id
+ * @property string $status
+ * @property string|null $email
+ * @property Carbon|null $tanggal_lahir
+ * @property Carbon|null $tanggal_lulus
+ */
+class Mahasiswa extends Model implements BlocksDeletion
+{
+    use Auditable, HasDataScope;
+
+    public const STATUS = ['aktif', 'cuti', 'non_aktif', 'lulus', 'mengundurkan_diri', 'dikeluarkan', 'wafat'];
+
+    /** Statuses that keep the sign-in account active (graduates still see their transcript). */
+    public const CAN_SIGN_IN = ['aktif', 'cuti', 'non_aktif', 'lulus'];
+
+    public const KELAS_PROGRAM = ['reguler', 'karyawan'];
+
+    public const AGAMA = ['islam', 'kristen', 'katolik', 'hindu', 'buddha', 'khonghucu', 'lainnya'];
+
+    protected $table = 'sia_mahasiswa';
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['status' => 'aktif'];
+
+    protected $guarded = ['id', 'user_id', 'status'];
+
+    protected function casts(): array
+    {
+        return ['tanggal_lahir' => 'date', 'tanggal_lulus' => 'date', 'angkatan' => 'integer'];
+    }
+
+    public function dataScopeColumns(): array
+    {
+        return ['prodi' => 'prodi_id', 'self' => 'user_id'];
+    }
+
+    /** @return BelongsTo<Prodi, $this> */
+    public function prodi(): BelongsTo
+    {
+        return $this->belongsTo(Prodi::class);
+    }
+
+    /** @return BelongsTo<Kurikulum, $this> */
+    public function kurikulum(): BelongsTo
+    {
+        return $this->belongsTo(Kurikulum::class);
+    }
+
+    /** @return BelongsTo<Semester, $this> */
+    public function semesterMasuk(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class, 'semester_masuk_id');
+    }
+
+    /** @return BelongsTo<Dosen, $this> */
+    public function dosenWali(): BelongsTo
+    {
+        return $this->belongsTo(Dosen::class, 'dosen_wali_id');
+    }
+
+    /** @return BelongsTo<Model, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(Users::model());
+    }
+
+    /** @return HasMany<MahasiswaStatus, $this> */
+    public function riwayatStatus(): HasMany
+    {
+        return $this->hasMany(MahasiswaStatus::class)->latest('tanggal')->latest('id');
+    }
+
+    /** Change status with history; the account follows (spec 20 §5). */
+    public function changeStatus(string $status, ?string $keterangan = null, ?string $tanggal = null): void
+    {
+        DB::transaction(function () use ($status, $keterangan, $tanggal) {
+            $this->riwayatStatus()->create([
+                'dari' => $this->status, 'ke' => $status, 'semester_id' => Semester::active()?->id,
+                'tanggal' => $tanggal ?? now()->toDateString(), 'keterangan' => $keterangan, 'user_id' => auth()->id(),
+            ]);
+            $this->forceFill(['status' => $status, 'tanggal_lulus' => $status === 'lulus' ? ($tanggal ?? now()->toDateString()) : $this->tanggal_lulus])->save();
+            $this->user?->forceFill(['is_active' => in_array($status, self::CAN_SIGN_IN, true)])->save();
+        });
+    }
+
+    public function deletionBlocker(): ?string
+    {
+        return null; // extended when KRS and grades arrive
+    }
+}

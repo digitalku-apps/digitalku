@@ -171,7 +171,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Spesifikasi modul Siakad (`docs/spec/20-siakad-kampus.md`)
 - [x] Role: BAAK, Kaprodi, Dosen, Mahasiswa, Keuangan + scope `fakultas` / `prodi`
 - [x] Master: fakultas, prodi, tahun akademik, semester, kurikulum, mata kuliah, ruang (kelas kuliah → bersama jadwal)
-- [ ] Dosen & mahasiswa (biodata, status, angkatan, dosen wali)
+- [x] Dosen & mahasiswa (biodata, status, angkatan, dosen wali)
 - [ ] Jadwal kuliah
 - [ ] KRS + persetujuan dosen wali
 - [ ] Presensi

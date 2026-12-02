@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Siakad\Akademik\Models;
 
+use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Support\BlocksDeletion;
 use Digitalku\Core\Access\Scopes\HasDataScope;
 use Digitalku\Core\Audit\Auditable;
@@ -50,6 +51,6 @@ class Kurikulum extends Model implements BlocksDeletion
 
     public function deletionBlocker(): ?string
     {
-        return null; // extended when mahasiswa are linked to a kurikulum
+        return Mahasiswa::withoutDataScope()->where('kurikulum_id', $this->id)->exists() ? __('siakad::siakad.kurikulum.in_use') : null;
     }
 }

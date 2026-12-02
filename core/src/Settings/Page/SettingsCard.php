@@ -16,6 +16,7 @@ use Digitalku\Core\Settings\SettingsStore;
 use Digitalku\Core\UI\Form\Field;
 use Digitalku\Core\UI\Form\Form;
 use Digitalku\Core\UI\MediaPicker;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
@@ -114,12 +115,12 @@ class SettingsCard extends Form
         return $field;
     }
 
-    /** @return list<string> */
+    /** @return list<string|ValidationRule> */
     private function rulesOf(SettingField $setting): array
     {
         $rules = [];
         foreach ($setting->getRules() as $rule) {
-            if (! str_starts_with($rule, 'regex:') && str_contains($rule, '|')) {
+            if (is_string($rule) && ! str_starts_with($rule, 'regex:') && str_contains($rule, '|')) {
                 array_push($rules, ...explode('|', $rule));
             } else {
                 $rules[] = $rule;

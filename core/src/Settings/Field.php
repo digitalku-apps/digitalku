@@ -6,6 +6,7 @@ namespace Digitalku\Core\Settings;
 
 use Closure;
 use Digitalku\Core\Support\Label;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * One setting field. Full key: {category}.{card}.{field}
@@ -24,7 +25,7 @@ final class Field
 
     private mixed $default = null;
 
-    /** @var list<string>|string */
+    /** @var list<string|ValidationRule>|string */
     private array|string $rules = [];
 
     /** @var array<int|string, string>|Closure|null */
@@ -77,7 +78,7 @@ final class Field
         return $this;
     }
 
-    /** @param list<string>|string $rules */
+    /** @param list<string|ValidationRule>|string $rules  rule strings or rule objects */
     public function rules(array|string $rules): self
     {
         $this->rules = $rules;
@@ -175,7 +176,7 @@ final class Field
         return $this->default;
     }
 
-    /** @return list<string> */
+    /** @return list<string|ValidationRule> */
     public function getRules(): array
     {
         $rules = is_string($this->rules) ? explode('|', $this->rules) : $this->rules;

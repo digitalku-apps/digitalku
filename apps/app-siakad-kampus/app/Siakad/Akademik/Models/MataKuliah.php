@@ -10,11 +10,13 @@ use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\DB;
 use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
+ * @property-read Pivot|null $pivot  set when loaded through a kurikulum or prasyarat relation
  * @property int $prodi_id
  * @property string $kode
  * @property int $sks_tatap_muka
