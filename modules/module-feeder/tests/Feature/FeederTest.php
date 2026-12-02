@@ -227,10 +227,12 @@ it('passes the chosen period to the entities and queues scheduled runs', functio
     $this->artisan('dk:feeder:sync', ['--dry-run' => true])->assertSuccessful();
     expect(Run::query()->latest('id')->first()->options['period'])->toBe('12');
 
+    $find = fn () => collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'dk:feeder:sync'));
+    expect($find())->toBeNull(); // off by default
     settings()->set('feeder.schedule.frequency', 'weekly');
     settings()->set('feeder.schedule.time', '03:30');
     settings()->set('feeder.schedule.weekday', 1);
     $this->app->forgetInstance(Schedule::class);
-    $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'dk:feeder:sync'));
+    $event = $find();
     expect($event)->not->toBeNull()->and($event->expression)->toBe('30 3 * * 1');
 });

@@ -45,13 +45,14 @@ class FeederContext
      */
     public function ref(string $entity, int|string|null $localId, string $field): string
     {
-        $ids = $localId === null ? null : MapRecord::query()->where('entity', $entity)->where('local_id', (string) $localId)->value('ids');
-        $value = is_string($ids) ? (json_decode($ids, true)[$field] ?? null) : (is_array($ids) ? ($ids[$field] ?? null) : null);
+        $map = $localId === null ? null : MapRecord::query()->where('entity', $entity)->where('local_id', (string) $localId)->first();
+        $value = $map?->ids[$field] ?? null;
         if (is_string($value) && $value !== '') {
             return $value;
         }
-        $failed = $localId !== null && $this->runId !== null
-            && Log::query()->where('run_id', $this->runId)->where('entity', $entity)->where('local_id', (string) $localId)->where('status', 'error')->exists();
+        // Known to fail: marked as error in the ID map, or failed earlier in this run.
+        $failed = $map?->status === 'error' || ($localId !== null && $this->runId !== null
+            && Log::query()->where('run_id', $this->runId)->where('entity', $entity)->where('local_id', (string) $localId)->where('status', 'error')->exists());
         if ($this->dryRun && ! $failed) {
             return self::DRY;
         }

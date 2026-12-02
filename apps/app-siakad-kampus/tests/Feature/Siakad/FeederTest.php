@@ -110,6 +110,12 @@ it('maps Siakad data to Feeder payloads in order, logging row errors without sto
     $w['ani']->forceFill(['tempat_lahir' => 'Bogor'])->save();
     app(Sync::class)->start(['mahasiswa'], false, null);
     Http::assertSent(fn (Request $r) => $r['act'] === 'UpdateBiodataMahasiswa' && $r['key'] === ['id_mahasiswa' => 'mhs-3201010101060001'] && $r['record']['tempat_lahir'] === 'Bogor');
+
+    // A later dry run of just the participants still knows Budi's biodata failed.
+    $dry = app(Sync::class)->start(['peserta_kelas', 'nilai'], true, null)->refresh();
+    expect(Log::query()->where('run_id', $dry->id)->pluck('status')->sort()->values()->all())->toBe(['error', 'error', 'skip', 'skip'])
+        ->and(Log::query()->where('run_id', $dry->id)->where('status', 'error')->pluck('message')->unique()->all())
+        ->toBe([__('feeder::feeder.err.dependency', ['entity' => __('siakad::siakad.feeder.entities.mahasiswa'), 'id' => '2025000002 Mhs 2025000002'])]);
     expect(Http::recorded(fn (Request $r) => $r['act'] === 'InsertRiwayatPendidikanMahasiswa'))->toHaveCount(1);
 });
 

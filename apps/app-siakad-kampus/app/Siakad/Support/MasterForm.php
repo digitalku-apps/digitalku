@@ -29,6 +29,13 @@ abstract class MasterForm extends DrawerForm
         abort_unless(auth()->user()?->can($this->permission().'.update') ?? false, 403);
         $record = $this->find($id);
         $values = $record->attributesToArray();
+        // Date inputs need Y-m-d (attributesToArray() gives ISO 8601, which the browser drops → saved as null).
+        foreach ($record->getCasts() as $attribute => $cast) {
+            $value = $record->getAttribute($attribute);
+            if ($value instanceof \DateTimeInterface && in_array($cast, ['date', 'immutable_date', 'datetime', 'immutable_datetime'], true)) {
+                $values[$attribute] = $value->format(str_contains($cast, 'datetime') ? 'Y-m-d\TH:i' : 'Y-m-d');
+            }
+        }
 
         foreach ((array) ($record->translatable ?? []) as $attribute) {
             $values[$attribute] = method_exists($record, 'getTranslations') ? $record->getTranslations($attribute) : [];

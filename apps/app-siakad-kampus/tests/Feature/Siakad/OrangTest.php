@@ -153,3 +153,14 @@ it('validates the NIM pattern setting', function () {
     expect(validator(['v' => '[0-9'], ['v' => $rule])->fails())->toBeTrue()
         ->and(validator(['v' => '20[0-9]{2}/[0-9]{4}'], ['v' => $rule])->passes())->toBeTrue();
 });
+
+it('keeps dates and saves the Feeder address / graduation fields when a student is edited', function () {
+    $prodi = prodi('55201');
+    $m = mahasiswa('2025000009', $prodi->id, ['tanggal_lahir' => '2007-03-04', 'tanggal_sk_yudisium' => '2029-07-30']);
+    Livewire::actingAs(siakadUser('baak'))->test(MahasiswaForm::class)->call('open', ['id' => $m->id])
+        ->assertSet('data.tanggal_lahir', '2007-03-04')->assertSet('data.tanggal_sk_yudisium', '2029-07-30')
+        ->set('data.kelurahan', 'Dago')->set('data.id_wilayah', '026001')->set('data.nomor_sk_yudisium', 'SK/1')
+        ->call('submit')->assertHasNoErrors();
+    expect($m->fresh()->only('kelurahan', 'id_wilayah', 'nomor_sk_yudisium'))->toBe(['kelurahan' => 'Dago', 'id_wilayah' => '026001', 'nomor_sk_yudisium' => 'SK/1'])
+        ->and($m->fresh()->tanggal_lahir->format('Y-m-d'))->toBe('2007-03-04');
+});

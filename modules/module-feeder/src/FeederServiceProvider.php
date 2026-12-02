@@ -56,12 +56,11 @@ class FeederServiceProvider extends ModuleServiceProvider
             } catch (Throwable) {
                 return; // not installed yet
             }
+            if (! in_array($frequency, ['daily', 'weekly'], true)) {
+                return; // off
+            }
             $event = $schedule->command('dk:feeder:sync'.($dry ? ' --dry-run' : ''))->withoutOverlapping();
-            match ($frequency) {
-                'daily' => $event->dailyAt($time),
-                'weekly' => $event->weeklyOn($weekday, $time),
-                default => $event->when(fn () => false),
-            };
+            $frequency === 'daily' ? $event->dailyAt($time) : $event->weeklyOn($weekday, $time);
         });
     }
 
