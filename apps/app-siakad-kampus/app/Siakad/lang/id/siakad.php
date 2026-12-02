@@ -741,4 +741,23 @@ Kata sandi: :password',
         'description' => 'Izin mengisi KRS walau tagihan semester belum lunas.',
         'create' => 'Tambah dispensasi',
     ],
+    'feeder' => [
+        'entities' => [
+            'prodi' => 'Program studi (cocokkan kode PDDikti)',
+            'matakuliah' => 'Mata kuliah',
+            'dosen' => 'Dosen (cocokkan NIDN)',
+            'mahasiswa' => 'Mahasiswa (biodata + riwayat pendidikan)',
+            'kelas' => 'Kelas kuliah (semester aktif)',
+            'dosen_pengajar' => 'Dosen pengajar kelas',
+            'peserta_kelas' => 'Peserta kelas (KRS disetujui)',
+            'nilai' => 'Nilai perkuliahan (yang sudah dipublikasi)',
+        ],
+        'err' => [
+            'missing' => 'Data belum lengkap: :fields.',
+            'no_id' => 'Feeder tidak mengembalikan :field.',
+            'prodi_not_found' => 'Prodi dengan kode :kode tidak ditemukan di Feeder.',
+            'dosen_not_found' => 'Dosen dengan NIDN :nidn tidak ditemukan di Feeder.',
+            'no_assignment' => 'Penugasan dosen tahun :tahun tidak ditemukan di Feeder.',
+        ],
+    ],
 ];

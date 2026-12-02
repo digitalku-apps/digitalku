@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "355614eb1b09d3f2f400292cb8768981",
+    "content-hash": "953ba7b160e19a334ec6bc0660f610df",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -883,6 +883,52 @@
                 "digitalku",
                 "laravel",
                 "restore"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-feeder",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-feeder",
+                "reference": "ac21fc377fa28164503ddcb8d8164889072af231"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Feeder\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Feeder\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku Feeder: sync academic data to Neo Feeder PDDikti (queued, per-row status and error log, dry run).",
+            "homepage": "https://www.digitalku.com",
+            "keywords": [
+                "digitalku",
+                "feeder",
+                "laravel",
+                "neo-feeder",
+                "pddikti"
             ],
             "transport-options": {
                 "relative": true
@@ -13171,6 +13217,7 @@
         "digitalku-apps/core": 20,
         "digitalku-apps/module-api": 20,
         "digitalku-apps/module-backup": 20,
+        "digitalku-apps/module-feeder": 20,
         "digitalku-apps/module-import-export": 20,
         "digitalku-apps/module-installer": 20,
         "digitalku-apps/module-media": 20,

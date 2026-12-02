@@ -32,6 +32,15 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $email
  * @property Carbon|null $tanggal_lahir
  * @property Carbon|null $tanggal_lulus
+ * @property string $status_masuk
+ * @property string|null $nik
+ * @property string|null $nisn
+ * @property string|null $tempat_lahir
+ * @property string|null $jenis_kelamin
+ * @property string|null $agama
+ * @property string|null $kewarganegaraan
+ * @property string|null $nama_ibu
+ * @property string|null $telepon
  * @property string|null $kelompok_ukt
  * @property string|null $potongan_jenis nominal | persen
  * @property string|null $potongan_nilai

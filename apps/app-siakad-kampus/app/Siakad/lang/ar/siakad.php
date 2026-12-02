@@ -741,4 +741,23 @@ return [
         'description' => 'إذن بتعبئة خطة الدراسة قبل سداد فاتورة الفصل.',
         'create' => 'إضافة استثناء',
     ],
+    'feeder' => [
+        'entities' => [
+            'prodi' => 'البرامج الدراسية (مطابقة رمز PDDikti)',
+            'matakuliah' => 'المقررات',
+            'dosen' => 'الأساتذة (مطابقة NIDN)',
+            'mahasiswa' => 'الطلاب (البيانات الشخصية + السجل الدراسي)',
+            'kelas' => 'الشعب الدراسية (الفصل النشط)',
+            'dosen_pengajar' => 'أساتذة الشعب',
+            'peserta_kelas' => 'المسجلون في الشعب (خطط معتمدة)',
+            'nilai' => 'درجات المقررات (المنشورة)',
+        ],
+        'err' => [
+            'missing' => 'بيانات ناقصة: :fields.',
+            'no_id' => 'لم يُرجع Feeder :field.',
+            'prodi_not_found' => 'لا يوجد برنامج برمز :kode في Feeder.',
+            'dosen_not_found' => 'لا يوجد أستاذ برقم NIDN :nidn في Feeder.',
+            'no_assignment' => 'لا يوجد تكليف للأستاذ لسنة :tahun في Feeder.',
+        ],
+    ],
 ];

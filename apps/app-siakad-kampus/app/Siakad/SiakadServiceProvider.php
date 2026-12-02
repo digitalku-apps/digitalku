@@ -16,6 +16,7 @@ use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Modules\Feeder\Contracts\FeederEntity;
 use Livewire\Livewire;
 
 /**
@@ -49,6 +50,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Nilai\Akses::class);
         $this->app->singleton(Keuangan\Akses::class);
         $this->app->tag([Keuangan\KrsLunas::class], KrsRequirement::TAG);
+        // Neo Feeder (module-feeder): what is sent, in order (spec 20 §14).
+        $this->app->tag([Feeder\ProdiEntity::class, Feeder\MataKuliahEntity::class, Feeder\DosenEntity::class, Feeder\MahasiswaEntity::class,
+            Feeder\KelasEntity::class, Feeder\DosenPengajarEntity::class, Feeder\PesertaKelasEntity::class, Feeder\NilaiEntity::class], FeederEntity::TAG);
         // Extra KRS conditions (e.g. tuition paid, spec 20 §10) are tagged Krs\Contracts\KrsRequirement::TAG.
     }
 
@@ -120,7 +124,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $finance = ['siakad.tarif.create', 'siakad.tarif.update', 'siakad.tarif.delete', 'siakad.tagihan.create', 'siakad.tagihan.update',
             'siakad.tagihan.delete', 'siakad.tagihan.verify', 'siakad.dispensasi.create', 'siakad.dispensasi.update', 'siakad.dispensasi.delete'];
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
-            ->grant('baak', 'siakad.*', [...$personal, ...$finance])
+            ->grant('baak', ['siakad.*', 'feeder.*'], [...$personal, ...$finance])
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal, ...$finance])
             ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi'])
             ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self'])

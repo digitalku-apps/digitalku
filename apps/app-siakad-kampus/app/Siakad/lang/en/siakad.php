@@ -741,4 +741,23 @@ Password: :password',
         'description' => 'Permission to fill in the study plan before the term bill is paid.',
         'create' => 'Add dispensation',
     ],
+    'feeder' => [
+        'entities' => [
+            'prodi' => 'Study programs (match PDDikti code)',
+            'matakuliah' => 'Courses',
+            'dosen' => 'Lecturers (match NIDN)',
+            'mahasiswa' => 'Students (biodata + education history)',
+            'kelas' => 'Classes (active term)',
+            'dosen_pengajar' => 'Teaching lecturers',
+            'peserta_kelas' => 'Class participants (approved KRS)',
+            'nilai' => 'Course grades (published)',
+        ],
+        'err' => [
+            'missing' => 'Incomplete data: :fields.',
+            'no_id' => 'Feeder returned no :field.',
+            'prodi_not_found' => 'No program with code :kode in Feeder.',
+            'dosen_not_found' => 'No lecturer with NIDN :nidn in Feeder.',
+            'no_assignment' => 'No lecturer assignment for year :tahun in Feeder.',
+        ],
+    ],
 ];
