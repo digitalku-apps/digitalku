@@ -7,6 +7,8 @@ use App\Siakad\Akademik\Models\Semester;
 use App\Siakad\Krs\Akses;
 use App\Siakad\Krs\KrsService;
 use App\Siakad\Krs\Models\Krs;
+use App\Siakad\Nilai\Akses as NilaiAkses;
+use App\Siakad\Nilai\NilaiController;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Perkuliahan\Models\Jadwal;
 use App\Siakad\Perkuliahan\Models\Kelas;
@@ -123,3 +125,18 @@ Route::get('presensi-saya', function () {
 
     return view('siakad::admin.presensi-saya', ['mahasiswa' => $mahasiswa, 'semester' => $semester, 'rows' => $rows, 'minimal' => Kehadiran::minimal()]);
 })->middleware('can:siakad.presensi.self')->name('presensi.saya');
+
+// Nilai, KHS, transkrip (spec 20 §9). Access: Nilai\Akses.
+Route::get('nilai/kelas/{kelas}', function (int $kelas) {
+    $record = Kelas::withoutDataScope()->with(['semester', 'prodi', 'mataKuliah'])->findOrFail($kelas);
+    $akses = app(NilaiAkses::class);
+    abort_unless($akses->canView(auth()->user(), $record), 403);
+    $back = $akses->isPengampu(auth()->user(), $record) ? route('dk.siakad.admin.mengajar') : route('dk.siakad.admin.kelas');
+
+    return view('siakad::admin.nilai', ['kelas' => $record, 'back' => $back]);
+})->whereNumber('kelas')->name('nilai.kelas');
+
+Route::get('khs', [NilaiController::class, 'khs'])->middleware('can:siakad.nilai.self')->name('khs');
+Route::get('transkrip', [NilaiController::class, 'transkrip'])->middleware('can:siakad.nilai.self')->name('transkrip');
+Route::get('nilai/mahasiswa/{mahasiswa}/khs', [NilaiController::class, 'khs'])->whereNumber('mahasiswa')->name('nilai.mahasiswa.khs');
+Route::get('nilai/mahasiswa/{mahasiswa}/transkrip', [NilaiController::class, 'transkrip'])->whereNumber('mahasiswa')->name('nilai.mahasiswa.transkrip');

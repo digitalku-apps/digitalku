@@ -9,7 +9,7 @@ use App\Siakad\Krs\KrsException;
 use App\Siakad\Krs\KrsService;
 use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Krs\Periode;
-use App\Siakad\Krs\Rekap;
+use App\Siakad\Nilai\Rekap;
 use App\Siakad\Perkuliahan\Models\Kelas;
 use Closure;
 use Illuminate\Contracts\View\View;

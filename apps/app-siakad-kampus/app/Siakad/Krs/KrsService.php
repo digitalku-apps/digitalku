@@ -11,6 +11,7 @@ use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Krs\Models\KrsDetail;
 use App\Siakad\Krs\Notifications\KrsDiajukan;
 use App\Siakad\Krs\Notifications\KrsDiputuskan;
+use App\Siakad\Nilai\Rekap;
 use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Perkuliahan\Models\Jadwal;
 use App\Siakad\Perkuliahan\Models\Kelas;

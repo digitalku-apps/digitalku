@@ -59,6 +59,7 @@
                                     @if ($k)
                                         <x-dk::button size="sm" variant="ghost" icon="eye" :href="route('dk.siakad.admin.krs.show', $k->id)">{{ $t('open') }}</x-dk::button>
                                     @endif
+                                    <x-dk::button size="sm" variant="ghost" icon="scroll-text" :href="route('dk.siakad.admin.nilai.mahasiswa.transkrip', $m->id)">{{ __('siakad::siakad.nilai.transkrip') }}</x-dk::button>
                                 </td>
                             </tr>
                         @empty

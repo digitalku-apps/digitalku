@@ -90,6 +90,9 @@ class KelasTable extends MasterTable
             Action::make('presensi')->label(__('siakad::siakad.presensi.title'))->icon('clipboard-check')
                 ->can(fn () => (auth()->user()?->can('siakad.presensi.view') ?? false) || (auth()->user()?->can('siakad.presensi.update') ?? false))
                 ->url(fn (Model $r) => route('dk.siakad.admin.presensi.kelas', $r->getKey())),
+            Action::make('nilai')->label(__('siakad::siakad.nilai.title'))->icon('graduation-cap')
+                ->can(fn () => (auth()->user()?->can('siakad.nilai.view') ?? false) || (auth()->user()?->can('siakad.nilai.update') ?? false))
+                ->url(fn (Model $r) => route('dk.siakad.admin.nilai.kelas', $r->getKey())),
             ...parent::actions(),
         ];
     }

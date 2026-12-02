@@ -7,6 +7,7 @@ namespace App\Siakad\Akademik\Livewire;
 use App\Siakad\Akademik\Models\Fakultas;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Support\MasterForm;
+use App\Siakad\Support\ValidSkala;
 use Digitalku\Core\UI\Form\Field;
 use Digitalku\Core\UI\Form\Grid;
 use Digitalku\Core\UI\Form\Section;
@@ -68,6 +69,8 @@ class ProdiForm extends MasterForm
                     Field::number('sks_lulus')->label($t('sks_lulus'))->required()->default(144)->rules(['integer', 'min:1', 'max:400']),
                     Field::text('nilai_lulus')->label($t('nilai_lulus'))->required()->default('C')->rules(['max:3']),
                 ]),
+                Field::textarea('skala_nilai')->label($t('skala_nilai'))->rows(4)->help($t('skala_nilai_help'))
+                    ->rules(['nullable', 'string', 'max:500', new ValidSkala]),
                 Field::toggle('aktif')->label(__('siakad::siakad.aktif'))->default(true),
             ]),
         ];

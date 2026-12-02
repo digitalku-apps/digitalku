@@ -13,6 +13,7 @@ use App\Siakad\Krs\Livewire\Perwalian;
 use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Krs\Notifications\KrsDiajukan;
 use App\Siakad\Krs\Notifications\KrsDiputuskan;
+use App\Siakad\Nilai\Rekap;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Perkuliahan\Models\Kelas;
@@ -119,14 +120,23 @@ it('enforces the SKS limit, schedule clashes, same course, quota and prerequisit
     $kLanjut = kelas($lanjut, $w['semester']);
     $editor()->call('add', $kLanjut->id)->assertSet('error', fn ($e) => str_contains((string) $e, 'IF100'));
 
-    // Passed IF100 last year with B → allowed; previous IPS (B×2 + D×3) / 5 = 1.80 → limit 15.
+    // Passed IF100 last year with B → allowed. Previous IPS: D (1.00) is below the pass grade C,
+    // so with "only passed courses" (default) IPS = B = 3.00 → limit 24; counting all: (3×2 + 1×3) / 5 = 1.80 → 15.
     $lalu = Semester::create(['tahun' => 2024, 'jenis' => 2]);
     $old = Krs::withoutDataScope()->create(['mahasiswa_id' => $w['mhs']->id, 'semester_id' => $lalu->id, 'prodi_id' => $w['prodi']->id, 'status' => Krs::DISETUJUI, 'batas_sks' => 20]);
-    $old->detail()->create(['kelas_id' => kelas($pra, $lalu)->id, 'mata_kuliah_id' => $pra->id, 'sks' => 2, 'nilai_huruf' => 'B', 'bobot' => 3.0]);
+    // Only published (locked) grades count.
+    $kPra = kelas($pra, $lalu);
+    $old->detail()->create(['kelas_id' => $kPra->id, 'mata_kuliah_id' => $pra->id, 'sks' => 2, 'nilai_huruf' => 'B', 'bobot' => 3.0]);
+    expect(app(Rekap::class)->lulus($w['mhs'], $pra->id, 'C'))->toBeFalse();
+    $kPra->forceFill(['nilai_dikunci_at' => now()])->save();
     $mkD = mk($w['prodi'], 'IF050', 3);
-    $old->detail()->create(['kelas_id' => kelas($mkD, $lalu)->id, 'mata_kuliah_id' => $mkD->id, 'sks' => 3, 'nilai_huruf' => 'D', 'bobot' => 1.0]);
+    $kD = kelas($mkD, $lalu);
+    $kD->forceFill(['nilai_dikunci_at' => now()])->save();
+    $old->detail()->create(['kelas_id' => $kD->id, 'mata_kuliah_id' => $mkD->id, 'sks' => 3, 'nilai_huruf' => 'D', 'bobot' => 1.0]);
     $editor()->call('add', $kLanjut->id)->assertSet('error', null);
 
+    expect($service->batasSks($w['mhs'], $w['semester']))->toMatchArray(['sks' => 24, 'ips' => 3.0, 'basis' => 'ips']);
+    settings()->set('akademik.nilai.ipk_hanya_lulus', false);
     expect($service->batasSks($w['mhs'], $w['semester']))->toMatchArray(['sks' => 15, 'ips' => 1.8, 'basis' => 'ips']);
 });
 

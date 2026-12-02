@@ -24,6 +24,7 @@ use Spatie\Translatable\HasTranslations;
  * @property string|null $gelar
  * @property int $sks_lulus
  * @property string $nilai_lulus
+ * @property string|null $skala_nilai
  * @property bool $aktif
  */
 class Prodi extends Model implements BlocksDeletion

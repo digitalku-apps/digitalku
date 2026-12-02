@@ -7,6 +7,7 @@ namespace App\Siakad;
 use App\Siakad\Akademik\Livewire as Akademik;
 use App\Siakad\Akademik\Models\Fakultas;
 use App\Siakad\Akademik\Models\Prodi;
+use App\Siakad\Akademik\Skala;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\ScopeRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
@@ -44,6 +45,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Orang\Akun::class);
         $this->app->singleton(Krs\Akses::class);
         $this->app->singleton(Presensi\Akses::class);
+        $this->app->singleton(Nilai\Akses::class);
         // Extra KRS conditions (e.g. tuition paid, spec 20 §10) are tagged Krs\Contracts\KrsRequirement::TAG.
     }
 
@@ -66,6 +68,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'kelas-table' => Perkuliahan\Livewire\KelasTable::class, 'kelas-form' => Perkuliahan\Livewire\KelasForm::class,
             'kelas-detail' => Perkuliahan\Livewire\KelasDetail::class, 'jadwal-mingguan' => Perkuliahan\Livewire\JadwalMingguan::class,
             'presensi-kelas' => Presensi\Livewire\PresensiKelas::class,
+            'nilai-kelas' => Nilai\Livewire\NilaiKelas::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
@@ -88,19 +91,20 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('mahasiswa', $crud, $l('mahasiswa'))
             ->resource('kelas', $crud, $l('kelas'))
             ->resource('krs', ['view', 'update', 'approve', 'isi', 'export'], $l('krs'))
-            ->resource('presensi', ['view', 'update', 'isi', 'self'], $l('presensi'));
+            ->resource('presensi', ['view', 'update', 'isi', 'self'], $l('presensi'))
+            ->resource('nilai', ['view', 'update', 'isi', 'self'], $l('nilai'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
         }
 
         // Filling (isi) is for students, approving for advisors; staff change KRS with siakad.krs.update.
-        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self'];
+        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self', 'siakad.nilai.isi', 'siakad.nilai.self'];
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
             ->grant('baak', 'siakad.*', $personal)
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal])
-            ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi'])
-            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self'])
+            ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi'])
+            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view']);
     }
 
@@ -136,6 +140,10 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->route('dk.siakad.admin.perwalian')->can('siakad.krs.approve')->order(6);
         $menu->item('siakad-presensi-saya')->label('siakad::siakad.menu.presensi_saya')->icon('calendar-check')->group('akademik')
             ->route('dk.siakad.admin.presensi.saya')->can('siakad.presensi.self')->order(7);
+        $menu->item('siakad-khs')->label('siakad::siakad.menu.khs')->icon('file-text')->group('akademik')
+            ->route('dk.siakad.admin.khs')->can('siakad.nilai.self')->order(7);
+        $menu->item('siakad-transkrip')->label('siakad::siakad.menu.transkrip')->icon('scroll-text')->group('akademik')
+            ->route('dk.siakad.admin.transkrip')->can('siakad.nilai.self')->order(7);
         $menu->item('siakad-mengajar')->label('siakad::siakad.menu.mengajar')->icon('presentation')->group('akademik')
             ->route('dk.siakad.admin.mengajar')->can('siakad.presensi.isi')->order(8);
         $menu->item('siakad-krs')->label('siakad::siakad.menu.krs')->icon('clipboard-list')->group('akademik')
@@ -181,6 +189,17 @@ class SiakadServiceProvider extends ModuleServiceProvider
                 $c->number('kehadiran_minimal')->label($l('akademik.perkuliahan.kehadiran_minimal'))->help($l('akademik.perkuliahan.kehadiran_minimal_help'))
                     ->default(75)->rules('required|integer|min:0|max:100');
                 $c->keywords(['pertemuan', 'kuliah', 'presensi']);
+            })
+            ->card('nilai', $l('akademik.nilai.label'), function (Card $c) use ($l) {
+                $c->textarea('skala')->label($l('akademik.nilai.skala'))->help($l('akademik.nilai.skala_help'))
+                    ->default(Skala::DEFAULT)->rules(['required', 'string', 'max:500', new Support\ValidSkala]);
+                $c->textarea('komponen')->label($l('akademik.nilai.komponen'))->help($l('akademik.nilai.komponen_help'))
+                    ->default(Nilai\Penilaian::DEFAULT_KOMPONEN)->rules(['required', 'string', 'max:500', new Support\ValidKomponen]);
+                $c->select('mengulang')->label($l('akademik.nilai.mengulang'))->help($l('akademik.nilai.mengulang_help'))
+                    ->options(['terbaik' => $l('akademik.nilai.mengulang_terbaik'), 'terakhir' => $l('akademik.nilai.mengulang_terakhir')])
+                    ->default('terbaik')->rules('required|in:terbaik,terakhir');
+                $c->toggle('ipk_hanya_lulus')->label($l('akademik.nilai.ipk_hanya_lulus'))->help($l('akademik.nilai.ipk_hanya_lulus_help'))->default(true);
+                $c->keywords(['nilai', 'skala', 'ipk', 'ips', 'khs', 'transkrip', 'bobot']);
             })
             ->card('krs', $l('akademik.krs.label'), function (Card $c) use ($l) {
                 $c->toggle('persetujuan_wali')->label($l('akademik.krs.persetujuan_wali'))->help($l('akademik.krs.persetujuan_wali_help'))->default(true);

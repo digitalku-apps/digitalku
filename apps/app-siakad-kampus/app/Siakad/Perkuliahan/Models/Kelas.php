@@ -8,6 +8,7 @@ use App\Siakad\Akademik\Models\MataKuliah;
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Semester;
 use App\Siakad\Krs\Models\KrsDetail;
+use App\Siakad\Nilai\Models\Komponen;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Presensi\Models\Pertemuan;
 use App\Siakad\Support\BlocksDeletion;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Class of a course in one term (spec 20 §6).
@@ -29,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $nama
  * @property int|null $kuota
  * @property string $bahasa
+ * @property Carbon|null $nilai_dikunci_at
+ * @property int|null $nilai_dikunci_oleh
  * @property-read Semester|null $semester
  * @property-read MataKuliah|null $mataKuliah
  * @property-read Prodi|null $prodi
@@ -45,7 +49,7 @@ class Kelas extends Model implements BlocksDeletion
 
     protected function casts(): array
     {
-        return ['kuota' => 'integer'];
+        return ['kuota' => 'integer', 'nilai_dikunci_at' => 'datetime'];
     }
 
     /** @return array<string, string> */
@@ -95,6 +99,17 @@ class Kelas extends Model implements BlocksDeletion
     public function pertemuan(): HasMany
     {
         return $this->hasMany(Pertemuan::class);
+    }
+
+    /** @return HasMany<Komponen, $this> */
+    public function komponen(): HasMany
+    {
+        return $this->hasMany(Komponen::class)->orderBy('urutan')->orderBy('id');
+    }
+
+    public function nilaiTerkunci(): bool
+    {
+        return $this->nilai_dikunci_at !== null;
     }
 
     /** "IF101 Algoritma — A" */
