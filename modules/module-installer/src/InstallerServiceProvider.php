@@ -7,6 +7,7 @@ namespace Digitalku\Modules\Installer;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Core\Support\MiddlewareGroups;
 use Digitalku\Core\UI\Banner;
 use Digitalku\Core\UI\BannerRegistry;
 use Digitalku\Modules\Installer\Demo\Demo;
@@ -18,7 +19,6 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Routing\Router;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -63,9 +63,7 @@ class InstallerServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        /** @var Router $router */
-        $router = $this->app['router'];
-        $router->prependMiddlewareToGroup('web', RedirectToInstaller::class);
+        MiddlewareGroups::prepend($this->app, 'web', RedirectToInstaller::class);
 
         if (! $this->app->routesAreCached()) {
             Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, SubstituteBindings::class, InstallerGate::class])

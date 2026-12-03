@@ -23,6 +23,7 @@ use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\Settings\SettingsStore;
 use Digitalku\Core\Settings\SettingsTransfer;
+use Digitalku\Core\Support\MiddlewareGroups;
 use Digitalku\Core\UI\BannerRegistry;
 use Digitalku\Core\UI\Commands\CommandRegistry;
 use Digitalku\Core\UI\Commands\CoreCommands;
@@ -273,12 +274,16 @@ class CoreServiceProvider extends ServiceProvider
         $router->aliasMiddleware('dk.locale', Http\Middleware\SetAdminLocale::class);
         $router->aliasMiddleware('dk.locale.url', Http\Middleware\SetLocaleFromUrl::class);
         $router->aliasMiddleware('dk.frontend', Http\Middleware\FrontendGate::class);
-        $router->pushMiddlewareToGroup('web', Http\Middleware\HandleImpersonation::class);
-        $router->pushMiddlewareToGroup('web', Http\Middleware\CheckAttribution::class);
-        $router->pushMiddlewareToGroup('web', Http\Middleware\ApplyTheme::class);
-        $router->pushMiddlewareToGroup('web', Http\Middleware\CheckMaintenance::class);
-        $router->pushMiddlewareToGroup('api', Http\Middleware\CheckMaintenance::class);
-        $router->pushMiddlewareToGroup('web', Http\Middleware\RunScheduleFallback::class);
+        foreach ([
+            ['web', Http\Middleware\HandleImpersonation::class],
+            ['web', Http\Middleware\CheckAttribution::class],
+            ['web', Http\Middleware\ApplyTheme::class],
+            ['web', Http\Middleware\CheckMaintenance::class],
+            ['api', Http\Middleware\CheckMaintenance::class],
+            ['web', Http\Middleware\RunScheduleFallback::class],
+        ] as [$group, $middleware]) {
+            MiddlewareGroups::append($this->app, $group, $middleware);
+        }
         // Livewire requests keep the language of the page they came from.
         Livewire::addPersistentMiddleware([Http\Middleware\SetAdminLocale::class]);
 
