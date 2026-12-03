@@ -14,7 +14,7 @@ Helper yang boleh dipakai: `setting()`, `theme_option()`, `asset_theme()`, `them
 dan komponen `<x-dk::...>`. Layout wajib memanggil `<x-dk::theme.head />` di `<head>` dan `<x-dk::theme.body />` sebelum `</body>`.
 
 ## Kontrak data halaman (app-siakad-kampus)
-Semua halaman menerima `$tautan` = `['beranda', 'pengumuman', 'masuk']` (URL sudah sesuai bahasa aktif).
+Semua halaman menerima `$tautan` = `['beranda', 'pengumuman', 'kontak', 'masuk']` (URL sudah sesuai bahasa aktif).
 Teks memakai kunci `siakad::siakad.situs.*`.
 
 | Halaman | View | Data |
@@ -22,8 +22,14 @@ Teks memakai kunci `siakad::siakad.situs.*`.
 | Beranda `/` | `pages/home` | `$pengumuman` (3 terbaru), `$prodi` (`kode, label, jenjang, nama, fakultas, akreditasi`), `$statistik` (`mahasiswa, dosen, prodi`) |
 | Pengumuman `/pengumuman` | `pages/news` | `$items`, `$halaman` (`ke, dari, sebelum, berikut`) |
 | Detail `/pengumuman/{id}` | `pages/news-detail` | `$item`, `$lainnya` (3 lainnya) |
+| Halaman `/halaman/{slug}` | `pages/page` | `$halaman` (`judul, isi, gambar, url, diperbarui`) |
+| Kontak `/kontak` | `pages/contact` | `$kontak` (`nama, alamat, telepon, email, website, whatsapp, whatsapp_url, jam, peta`; selain `nama` bisa `null`) |
 
-Item pengumuman: `id, judul, ringkas, isi` (teks biasa; tampilkan dengan `white-space: pre-line`), `tanggal, tanggal_iso, url`.
+Item pengumuman: `id, judul, ringkas, isi` (teks biasa; tampilkan dengan `white-space: pre-line`), `tanggal, tanggal_iso, url`,
+`gambar` (URL atau `null`), `lampiran` (`['url', 'nama']` atau `null`).
+`$halaman['isi']` sudah disanitasi dan berupa `HtmlString`: cetak dengan `{{ $halaman['isi'] }}` (tidak di-escape).
+`$kontak['peta']` hanya berisi URL sematan Google Maps/OpenStreetMap yang lolos pemeriksaan; tampilkan dalam `<iframe>`.
+Menu `menu('header')` berisi Beranda, halaman yang tampil di menu, Pengumuman, Kontak. Halaman tanpa view di theme memakai view bawaan app.
 Hanya pengumuman bertanda "tampil di situs publik" yang sudah terbit dan belum berakhir.
 
 ## Atribusi

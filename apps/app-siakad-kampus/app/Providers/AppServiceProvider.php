@@ -18,13 +18,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Frontend menu locations for themes (CMS module will manage the items later).
+        // Frontend menu locations for themes: home, the website pages marked "in menu", announcements, contact.
         $this->app->make(FrontMenu::class)
             ->location('header', ['id' => 'Menu utama', 'en' => 'Main menu'])
             ->location('footer', ['id' => 'Menu bawah', 'en' => 'Footer menu'])
             ->items('header', fn () => [
                 ['label' => Label::from(['id' => 'Beranda', 'en' => 'Home', 'ar' => 'الرئيسية'])->resolve(), 'url' => Publik::url('home'), 'active' => request()->routeIs('home', Locales::ROUTE_PREFIX.'home')],
+                ...array_map(fn (array $h) => ['label' => $h['judul'], 'url' => $h['url'], 'active' => $h['aktif']], Publik::halamanMenu()),
                 ['label' => __('siakad::siakad.situs.announcements'), 'url' => Publik::url('situs.pengumuman'), 'active' => request()->routeIs('situs.pengumuman*', Locales::ROUTE_PREFIX.'situs.pengumuman*')],
+                ['label' => __('siakad::siakad.situs.contact'), 'url' => Publik::url('situs.kontak'), 'active' => request()->routeIs('situs.kontak', Locales::ROUTE_PREFIX.'situs.kontak')],
             ])
             ->items('footer', fn () => [
                 ['label' => 'Admin', 'url' => route('dk.login')],

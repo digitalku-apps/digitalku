@@ -120,6 +120,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'ringkasan-penerimaan' => Keuangan\Livewire\RingkasanPenerimaan::class,
             'mahasiswa-keuangan' => Keuangan\Livewire\MahasiswaKeuanganForm::class,
             'pengumuman-table' => Pengumuman\Livewire\PengumumanTable::class, 'pengumuman-form' => Pengumuman\Livewire\PengumumanForm::class,
+            'halaman-table' => Situs\Livewire\HalamanTable::class, 'halaman-form' => Situs\Livewire\HalamanForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
@@ -147,7 +148,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('tarif', $crud, $l('tarif'))
             ->resource('tagihan', ['view', 'create', 'update', 'delete', 'verify', 'self', 'export'], $l('tagihan'))
             ->resource('dispensasi', $crud, $l('dispensasi'))
-            ->resource('pengumuman', ['view', 'create', 'update', 'delete'], $l('pengumuman'));
+            ->resource('pengumuman', ['view', 'create', 'update', 'delete'], $l('pengumuman'))
+            ->resource('halaman', ['view', 'create', 'update', 'delete'], $l('halaman'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
@@ -210,7 +212,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->group('akademik', 'siakad::siakad.menu.group', 100)
             ->group('siakad-master', 'siakad::siakad.menu.master', 105)
             ->group('keuangan', 'siakad::siakad.menu.keuangan', 110)
-            ->group('siakad-pelaporan', 'siakad::siakad.menu.pelaporan', 120);
+            ->group('siakad-pelaporan', 'siakad::siakad.menu.pelaporan', 120)
+            ->group('siakad-situs', 'siakad::siakad.menu.situs', 125);
 
         $items = [
             // key => [label, icon, route, permission, group, order, condition]
@@ -238,6 +241,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'laporan-penerimaan' => ['laporan_penerimaan', 'chart-column', 'keuangan.laporan', 'siakad.tagihan.view', 'keuangan', 25, null],
             'tarif' => ['tarif', 'tags', 'tarif', 'siakad.tarif.view', 'keuangan', 30, null],
             'dispensasi' => ['dispensasi', 'calendar-x', 'dispensasi', 'siakad.dispensasi.view', 'keuangan', 40, null],
+            'halaman' => ['halaman', 'file-text', 'halaman', 'siakad.halaman.view', 'siakad-situs', 10, null],
         ];
         foreach ($items as $key => [$label, $icon, $route, $permission, $group, $order, $condition]) {
             $item = $menu->item('siakad-'.$key)->label("siakad::siakad.menu.{$label}")->icon($icon)
@@ -273,6 +277,13 @@ class SiakadServiceProvider extends ModuleServiceProvider
                 $c->text('nama')->label($l('identity.nama'))->rules('nullable|string|max:150');
                 $c->text('singkatan')->label($l('identity.singkatan'))->rules('nullable|string|max:30');
                 $c->keywords(['kampus', 'perguruan tinggi', 'pddikti', 'kode pt']);
+            })
+            ->card('kontak', $l('kontak.label'), function (Card $c) use ($l) {
+                $c->description($l('kontak.description'));
+                $c->textarea('jam')->label($l('kontak.jam'))->help($l('kontak.jam_help'))->translatable()->rules('nullable');
+                $c->text('whatsapp')->label($l('kontak.whatsapp'))->help($l('kontak.whatsapp_help'))->rules(['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/']);
+                $c->url('peta')->label($l('kontak.peta'))->help($l('kontak.peta_help'))->rules(['nullable', 'url:https', 'max:2000', 'regex:'.Situs\Publik::PETA_PATTERN]);
+                $c->keywords(['kontak', 'contact', 'peta', 'map', 'whatsapp', 'jam layanan']);
             });
 
         $settings->category('akademik', $l('akademik.label'))->icon('graduation-cap')->order(16)->permission('siakad.mahasiswa.update')

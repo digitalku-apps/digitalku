@@ -9,6 +9,9 @@
     </style>
 </head>
 <body>
+    <nav class="fallback" style="padding-block: 1rem 0">
+        @foreach (menu('header') as $item)<a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif style="margin-inline-end: 1rem">{{ $item['label'] }}</a>@endforeach
+    </nav>
     <main class="fallback">@yield('content')</main>
     <x-dk::theme.body />
 </body>

@@ -3,8 +3,8 @@
     $t = fn (string $k) => __("siakad::siakad.{$master}.{$k}");
     $orang = in_array($master, ['dosen', 'mahasiswa'], true);
     $keuangan = in_array($master, ['tarif', 'dispensasi'], true);
-    $crumbs = $keuangan ? [__('siakad::siakad.menu.keuangan') => null, $t('title') => null] : ($orang || in_array($master, ['kelas', 'pengumuman'], true) ? [__('siakad::siakad.menu.group') => null, $t('title') => null]
-        : [__('siakad::siakad.menu.group') => null, __('siakad::siakad.menu.master') => null, $t('title') => null]);
+    $crumbs = $master === 'halaman' ? [__('siakad::siakad.menu.situs') => null, $t('title') => null] : ($keuangan ? [__('siakad::siakad.menu.keuangan') => null, $t('title') => null] : ($orang || in_array($master, ['kelas', 'pengumuman'], true) ? [__('siakad::siakad.menu.group') => null, $t('title') => null]
+        : [__('siakad::siakad.menu.group') => null, __('siakad::siakad.menu.master') => null, $t('title') => null]));
 @endphp
 <x-dk::layouts.admin :title="$t('title')" :description="$t('description')"
                      :breadcrumbs="$crumbs">
@@ -25,6 +25,9 @@
                         <x-dk::dropdown.item icon="file-spreadsheet" :href="route('dk.import-export.admin.template', ['siakad.nilai', 'format' => 'xlsx'])">{{ __('siakad::siakad.import.nilai_template') }}</x-dk::dropdown.item>
                     @endif
                 </x-dk::dropdown>
+            @endif
+            @if ($master === 'halaman')
+                <x-dk::button variant="outline" icon="external-link" :href="\App\Siakad\Situs\Publik::url('home')" target="_blank" data-help="{{ $t('help.view_site') }}">{{ $t('view_site') }}</x-dk::button>
             @endif
             <x-dk::button icon="plus" @click="dk.drawer.open('siakad-{{ $master }}-form')">{{ $t('create') }}</x-dk::button>
         </x-slot:actions>

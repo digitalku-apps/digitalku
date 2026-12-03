@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Siakad\Situs;
 
 use App\Siakad\Pengumuman\Models\Pengumuman;
+use App\Siakad\Situs\Models\Halaman;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -42,6 +43,28 @@ final class SitusController
             'title' => $item['judul'],
             'item' => $item,
             'lainnya' => Publik::terbaru(3, $p->id),
+            'tautan' => Publik::tautan(),
+        ]);
+    }
+
+    public function halaman(Request $request): View
+    {
+        $h = Publik::halamanQuery()->where('slug', (string) $request->route('halaman'))->first();
+        abort_unless($h instanceof Halaman, 404);
+        $halaman = Publik::halaman($h);
+
+        return view('theme::pages.page', [
+            'title' => $halaman['judul'],
+            'halaman' => $halaman,
+            'tautan' => Publik::tautan(),
+        ]);
+    }
+
+    public function kontak(): View
+    {
+        return view('theme::pages.contact', [
+            'title' => __('siakad::siakad.situs.contact'),
+            'kontak' => Publik::kontak(),
             'tautan' => Publik::tautan(),
         ]);
     }

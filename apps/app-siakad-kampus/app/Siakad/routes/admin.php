@@ -24,7 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-foreach (['fakultas', 'prodi', 'semester', 'ruang', 'matakuliah', 'kurikulum', 'dosen', 'mahasiswa', 'kelas', 'tarif', 'dispensasi', 'pengumuman'] as $master) {
+foreach (['fakultas', 'prodi', 'semester', 'ruang', 'matakuliah', 'kurikulum', 'dosen', 'mahasiswa', 'kelas', 'tarif', 'dispensasi', 'pengumuman', 'halaman'] as $master) {
     Route::view($master, 'siakad::admin.master', ['master' => $master])
         ->middleware("can:siakad.{$master}.view")->name($master);
 }

@@ -20,7 +20,7 @@ Integrasi Neo Feeder PDDikti ada di `module-feeder` (spec 21, menyusul).
 | Keuangan | jenis & tarif tagihan, tagihan per semester, pembayaran manual + verifikasi, syarat KRS lunas |
 | Portal | dasbor per peran (mahasiswa, dosen, kaprodi, BAAK, keuangan) |
 | Installer | identitas perguruan tinggi, tahun akademik awal, data demo |
-| Frontend | 3 theme bawaan (`classic`, `modern`, `minimal`): beranda profil kampus (angka, prodi, pengumuman terbaru), daftar + detail pengumuman publik (`/pengumuman`); kontrak data di README theme |
+| Frontend | 3 theme bawaan (`classic`, `modern`, `minimal`): beranda profil kampus (angka, prodi, pengumuman terbaru), daftar + detail pengumuman publik (`/pengumuman`, dengan gambar & lampiran), halaman statis (`/halaman/{slug}`, dikelola di Situs → Halaman situs; draf "Profil" disiapkan), Kontak (`/kontak`, dari identitas + Kampus → Kontak situs); kontrak data di README theme; situs publik bisa dimatikan/dialihkan (spec 05) |
 
 Di luar MVP (Fase berikutnya): PMB/pendaftaran online, wisuda & yudisium lengkap, kuesioner EDOM,
 payment gateway (`module-payment`), e-learning, alumni/tracer study, cetak ijazah.

@@ -8,6 +8,8 @@ Route::dkLocalized(function () {
     Route::get('/', [SitusController::class, 'beranda'])->name('home');
     Route::get('pengumuman', [SitusController::class, 'pengumuman'])->name('situs.pengumuman');
     Route::get('pengumuman/{pengumuman}', [SitusController::class, 'baca'])->whereNumber('pengumuman')->name('situs.pengumuman.baca');
+    Route::get('halaman/{halaman}', [SitusController::class, 'halaman'])->where('halaman', '[a-z0-9-]+')->name('situs.halaman');
+    Route::get('kontak', [SitusController::class, 'kontak'])->name('situs.kontak');
 });
 
 // Attachment link shared by the website, the dashboard and notifications (access checked in the controller).
