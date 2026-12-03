@@ -48,6 +48,10 @@ class CoreServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/dk.php', 'dk');
+        // In register(), not boot(): settings cards translate labels (e.g. theme options) as soon as
+        // SettingsRegistry is resolved, which may happen before boot; a group read before its
+        // namespace exists is memoised empty and would show raw keys like dk::theme.custom_code.css.
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'dk');
         // After every provider registered (spatie merges its config in register()).
         $this->app->booting(function () {
             $this->configurePermissionTables();
@@ -130,7 +134,6 @@ class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'dk');
-        $this->loadTranslationsFrom(__DIR__.'/../lang', 'dk');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->bootAuth();
         $this->bootAdminRoutes();
