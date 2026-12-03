@@ -6,11 +6,16 @@ namespace Digitalku\Modules\Installer\Steps;
 
 use Digitalku\Modules\Installer\Installer;
 use Digitalku\Modules\Installer\Migrations;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /** Step 4: migrations in chunks (web: AJAX, CLI: loop) + base data. */
 class MigrateStep extends Step
 {
+    /** Held while a chunk runs; the file store works before the database has tables. */
+    public const string LOCK = 'dk-installer.migrate';
+
     public function key(): string
     {
         return 'migrate';
@@ -41,11 +46,21 @@ class MigrateStep extends Step
 
     /**
      * One chunk; returns progress. Marks the step done after the last chunk.
+     * While another request (second tab, reload) runs a chunk, this one only
+     * reports progress with "busy", so migrations and base data never run twice.
      *
-     * @return array{done: int, total: int, finished: bool, ran: list<string>}
+     * @return array{done: int, total: int, finished: bool, ran: list<string>, busy?: bool}
      */
     public static function chunk(int $size): array
     {
+        $store = Cache::store('file')->getStore();
+        $lock = $store instanceof LockProvider ? $store->lock(self::LOCK, 600) : null;
+        if ($lock !== null && ! $lock->get()) {
+            $total = count(app(Migrations::class)->all());
+
+            return ['done' => $total - count(app(Migrations::class)->pending()), 'total' => $total, 'finished' => false, 'ran' => [], 'busy' => true];
+        }
+
         try {
             $result = app(Migrations::class)->runChunk($size);
             if ($result['finished']) {
@@ -57,6 +72,8 @@ class MigrateStep extends Step
         } catch (Throwable $e) {
             Installer::log("Migration failed: {$e->getMessage()}\n{$e->getTraceAsString()}");
             throw new StepFailed(__('installer::installer.errors.migrate', ['error' => mb_substr($e->getMessage(), 0, 300)]));
+        } finally {
+            $lock?->release();
         }
     }
 

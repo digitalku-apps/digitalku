@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Digitalku\Core\Access;
 
 use Digitalku\Core\Support\Label;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -15,7 +16,9 @@ use Spatie\Permission\PermissionRegistrar;
  * and synchronises them into the database.
  *
  * Sync never removes grants an administrator changed: default grants are
- * applied only to permissions that are created during that sync.
+ * applied only to permissions that are created during that sync. It runs in
+ * one transaction, so a failed sync leaves nothing half-done and the next
+ * sync creates and grants everything again.
  */
 class PermissionRegistry
 {
@@ -140,6 +143,21 @@ class PermissionRegistry
      */
     public function sync(bool $prune = false): array
     {
+        // A cache from before (e.g. another database) must not decide what exists.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        try {
+            return DB::transaction(fn () => $this->syncNow($prune));
+        } finally {
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        }
+    }
+
+    /**
+     * @return array{roles: list<string>, permissions: list<string>, pruned: list<string>}
+     */
+    private function syncNow(bool $prune): array
+    {
         $createdRoles = [];
         $createdPermissions = [];
         $pruned = [];
@@ -173,8 +191,6 @@ class PermissionRegistry
             $pruned = array_values(array_diff($existing, $this->names()));
             Permission::query()->where('guard_name', $this->guard)->whereIn('name', $pruned)->delete();
         }
-
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         return ['roles' => $createdRoles, 'permissions' => $createdPermissions, 'pruned' => $pruned];
     }

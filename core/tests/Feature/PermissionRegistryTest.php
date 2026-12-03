@@ -4,8 +4,10 @@ use Digitalku\Core\Access\AbilityLimit;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Tests\Fixtures\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 uses(RefreshDatabase::class);
 
@@ -48,6 +50,28 @@ it('applies default grants with exceptions', function () {
         ->and($admin->hasPermissionTo('core.logs.view'))->toBeFalse()
         ->and(Role::findByName('alpha-operator')->permissions->pluck('name')->sort()->values()->all())
         ->toBe(['alpha.items.create', 'alpha.items.view']);
+});
+
+it('grants defaults even when the permission cache is stale', function () {
+    registry()->sync();
+    app(PermissionRegistrar::class)->getPermissions(); // cache now holds the permissions
+    DB::table('dk_role_has_permissions')->delete();
+    DB::table('dk_permissions')->delete(); // e.g. a fresh database while the old cache survives
+
+    registry()->sync();
+
+    expect(Permission::count())->toBe(count(registry()->names()))
+        ->and(Role::findByName('alpha-operator')->permissions->pluck('name')->sort()->values()->all())->toBe(['alpha.items.create', 'alpha.items.view']);
+});
+
+it('creates nothing when a sync fails halfway, so the next sync starts over', function () {
+    $roles = Mockery::mock(PermissionRegistry::class.'[defaultsFor]', ['web'])->makePartial();
+    $roles->role('ops', 'Ops')->grant('ops', 'x.*');
+    $roles->group('x', 'X')->resource('items', ['view'], 'Items');
+    $roles->shouldReceive('defaultsFor')->andThrow(new RuntimeException('boom'));
+
+    expect(fn () => $roles->sync())->toThrow(RuntimeException::class)
+        ->and(Permission::query()->where('name', 'x.items.view')->exists())->toBeFalse();
 });
 
 it('does not override grants changed by an administrator', function () {

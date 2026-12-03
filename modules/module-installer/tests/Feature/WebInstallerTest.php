@@ -1,7 +1,9 @@
 <?php
 
 use Digitalku\Modules\Installer\Installer;
+use Digitalku\Modules\Installer\Steps\MigrateStep;
 use Digitalku\Modules\Installer\Tests\Fixtures\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use PragmaRX\Google2FA\Google2FA;
@@ -53,6 +55,11 @@ it('installs through the web installer', function () {
     expect(file_get_contents($this->dir.'/.env'))->toContain('DB_DATABASE='.$db)->toContain('APP_KEY=');
 
     $this->get(step('migrate'))->assertOk()->assertSee('data-migrate', false);
+    // A second tab or a reload while a chunk runs only waits; it never runs the same migrations twice.
+    $lock = Cache::store('file')->lock(MigrateStep::LOCK, 60);
+    $lock->get();
+    expect($this->postJson(route('dk.installer.migrate'))->assertOk()->json())->toMatchArray(['busy' => true, 'finished' => false, 'ran' => []]);
+    $lock->release();
     do {
         $progress = $this->postJson(route('dk.installer.migrate'))->assertOk()->json();
     } while (! $progress['finished']);

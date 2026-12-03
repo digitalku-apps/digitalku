@@ -11,6 +11,7 @@
                         const data = await res.json().catch(() => ({ message: res.statusText }));
                         if (! res.ok) { this.error = data.message; this.running = false; return; }
                         this.done = data.done; this.total = Math.max(data.total, 1); this.finished = data.finished;
+                        if (data.busy) { await new Promise(r => setTimeout(r, 1500)); }
                     }
                     window.location = {{ Js::from(route('dk.installer.index')) }};
                 },
