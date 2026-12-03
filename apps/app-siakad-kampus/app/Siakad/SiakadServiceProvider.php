@@ -113,6 +113,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'tagihan-massal' => Keuangan\Livewire\TagihanMassal::class,
             'tagihan-detail' => Keuangan\Livewire\TagihanDetail::class,
             'pembayaran-table' => Keuangan\Livewire\PembayaranTable::class,
+            'penerimaan-table' => Keuangan\Livewire\PenerimaanTable::class,
+            'ringkasan-penerimaan' => Keuangan\Livewire\RingkasanPenerimaan::class,
             'mahasiswa-keuangan' => Keuangan\Livewire\MahasiswaKeuanganForm::class,
             'pengumuman-table' => Pengumuman\Livewire\PengumumanTable::class, 'pengumuman-form' => Pengumuman\Livewire\PengumumanForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
@@ -230,6 +232,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'ruang' => ['ruang', 'door-open', 'ruang', 'siakad.ruang.view', 'siakad-master', 60, null],
             'tagihan' => ['tagihan', 'receipt', 'keuangan.tagihan', 'siakad.tagihan.view', 'keuangan', 10, null],
             'pembayaran' => ['pembayaran', 'badge-check', 'keuangan.pembayaran', 'siakad.tagihan.verify', 'keuangan', 20, null],
+            'laporan-penerimaan' => ['laporan_penerimaan', 'chart-column', 'keuangan.laporan', 'siakad.tagihan.view', 'keuangan', 25, null],
             'tarif' => ['tarif', 'tags', 'tarif', 'siakad.tarif.view', 'keuangan', 30, null],
             'dispensasi' => ['dispensasi', 'calendar-x', 'dispensasi', 'siakad.dispensasi.view', 'keuangan', 40, null],
         ];

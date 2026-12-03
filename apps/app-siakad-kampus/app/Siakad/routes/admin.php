@@ -150,6 +150,7 @@ Route::get('keuangan/pembayaran/{pembayaran}/kuitansi', [KeuanganController::cla
 Route::get('keuangan/pembayaran/{pembayaran}/bukti', [KeuanganController::class, 'bukti'])->whereNumber('pembayaran')->name('keuangan.bukti');
 Route::view('keuangan/tagihan', 'siakad::admin.tagihan')->middleware('can:siakad.tagihan.view')->name('keuangan.tagihan');
 Route::view('keuangan/tagihan/massal', 'siakad::admin.tagihan-massal')->middleware('can:siakad.tagihan.create')->name('keuangan.massal');
+Route::view('keuangan/laporan', 'siakad::admin.laporan-penerimaan')->middleware('can:siakad.tagihan.view')->name('keuangan.laporan');
 Route::view('keuangan/pembayaran', 'siakad::admin.pembayaran')->middleware('can:siakad.tagihan.verify')->name('keuangan.pembayaran');
 Route::get('keuangan/tagihan/{tagihan}', function (int $tagihan) {
     $record = Tagihan::withoutDataScope()->with('mahasiswa')->findOrFail($tagihan);
