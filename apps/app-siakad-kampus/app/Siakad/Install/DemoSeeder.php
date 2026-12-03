@@ -14,6 +14,7 @@ use App\Siakad\Akademik\Skala;
 use App\Siakad\Keuangan\Models\Pembayaran;
 use App\Siakad\Keuangan\Models\Tagihan;
 use App\Siakad\Keuangan\Models\Tarif;
+use App\Siakad\Krs\KrsService;
 use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
@@ -58,9 +59,9 @@ class DemoSeeder extends Seeder
             $ruang = $this->ruang();
             $prodi = $this->prodi();
             $mk = $this->mataKuliah($prodi);
-            $this->kurikulum($prodi, $mk, $lalu);
+            $kurikulum = $this->kurikulum($prodi, $mk, $lalu);
             $dosen = $this->dosen($prodi);
-            $mahasiswa = $this->mahasiswa($prodi, $dosen, $lalu);
+            $mahasiswa = $this->mahasiswa($prodi, $dosen, $kurikulum, $lalu);
             $kelasLalu = $this->kelas($prodi, $mk, $dosen, $ruang, $lalu, 1);
             $kelasKini = $this->kelas($prodi, $mk, $dosen, $ruang, $kini, 2);
             $this->krs($mahasiswa, $kelasLalu, $kelasKini, $lalu, $kini);
@@ -132,15 +133,20 @@ class DemoSeeder extends Seeder
     /**
      * @param  list<Prodi>  $prodi
      * @param  array<int, list<MataKuliah>>  $mk
+     * @return array<int, int> prodi id → curriculum id
      */
-    private function kurikulum(array $prodi, array $mk, Semester $lalu): void
+    private function kurikulum(array $prodi, array $mk, Semester $lalu): array
     {
+        $list = [];
         foreach ($prodi as $p) {
             $k = Kurikulum::query()->create(['prodi_id' => $p->id, 'nama' => 'Kurikulum '.$lalu->tahun.' (Demo)', 'tahun_mulai' => $lalu->tahun]);
             foreach ($mk[$p->id] as $i => $m) {
                 $k->mataKuliah()->attach($m->id, ['semester' => $i < 5 ? 1 : 2, 'wajib' => true]);
             }
+            $list[$p->id] = $k->id;
         }
+
+        return $list;
     }
 
     /**
@@ -168,9 +174,10 @@ class DemoSeeder extends Seeder
      *
      * @param  list<Prodi>  $prodi
      * @param  array<int, list<Dosen>>  $dosen
+     * @param  array<int, int>  $kurikulum
      * @return array<int, list<Mahasiswa>> prodi id → students
      */
-    private function mahasiswa(array $prodi, array $dosen, Semester $lalu): array
+    private function mahasiswa(array $prodi, array $dosen, array $kurikulum, Semester $lalu): array
     {
         $list = [];
         $n = 0;
@@ -179,7 +186,7 @@ class DemoSeeder extends Seeder
                 $n++;
                 $nim = $n === 1 ? self::NIM : 'DEMO-'.sprintf('%04d', $n);
                 $list[$p->id][] = Mahasiswa::query()->create([
-                    'nim' => $nim, 'nama' => self::DEPAN[$n % 20].' '.self::BELAKANG[($n * 7) % 10], 'prodi_id' => $p->id, 'angkatan' => $lalu->tahun,
+                    'nim' => $nim, 'nama' => self::DEPAN[$n % 20].' '.self::BELAKANG[($n * 7) % 10], 'prodi_id' => $p->id, 'kurikulum_id' => $kurikulum[$p->id], 'angkatan' => $lalu->tahun,
                     'semester_masuk_id' => $lalu->id, 'dosen_wali_id' => $dosen[$p->id][$i % count($dosen[$p->id])]->id, 'jalur_masuk' => ['SNBP', 'SNBT', 'Mandiri'][$n % 3],
                     'jenis_kelamin' => $n % 2 === 0 ? 'P' : 'L', 'tempat_lahir' => self::KOTA[$n % 8], 'tanggal_lahir' => sprintf('%d-%02d-%02d', $lalu->tahun - 18, ($n % 12) + 1, ($n % 27) + 1),
                     'agama' => ['islam', 'islam', 'islam', 'kristen', 'katolik', 'hindu', 'buddha'][$n % 7], 'nik' => '3273'.sprintf('%012d', 100000 + $n),
@@ -231,7 +238,7 @@ class DemoSeeder extends Seeder
     {
         foreach ($mahasiswa as $prodiId => $students) {
             $skala = Skala::untuk($prodiId);
-            foreach ($students as $i => $m) {
+            foreach ($students as $m) {
                 $krs = Krs::withoutDataScope()->create(['mahasiswa_id' => $m->id, 'semester_id' => $lalu->id, 'prodi_id' => $prodiId, 'dosen_wali_id' => $m->dosen_wali_id,
                     'status' => Krs::DISETUJUI, 'batas_sks' => 24]);
                 foreach ($kelasLalu[$prodiId] as $k) {
@@ -240,19 +247,24 @@ class DemoSeeder extends Seeder
                     $krs->detail()->create(['kelas_id' => $k->id, 'mata_kuliah_id' => $k->mata_kuliah_id, 'sks' => $k->mataKuliah->sks ?? 2,
                         'nilai_angka' => $angka, 'nilai_huruf' => $nilai['huruf'], 'bobot' => $nilai['bobot']]);
                 }
-                if ($i >= 40) {
-                    continue;
-                }
-                $now = Krs::withoutDataScope()->create(['mahasiswa_id' => $m->id, 'semester_id' => $kini->id, 'prodi_id' => $prodiId, 'dosen_wali_id' => $m->dosen_wali_id,
-                    'status' => $i < 20 ? Krs::DISETUJUI : Krs::DIAJUKAN, 'batas_sks' => 24]);
-                foreach ($kelasKini[$prodiId] as $k) {
-                    $now->detail()->create(['kelas_id' => $k->id, 'mata_kuliah_id' => $k->mata_kuliah_id, 'sks' => $k->mataKuliah->sks ?? 2]);
-                }
             }
         }
         foreach ($kelasLalu as $classes) {
             foreach ($classes as $k) {
                 $k->forceFill(['nilai_dikunci_at' => $lalu->selesai ?? now()->subMonths(2)])->save();
+            }
+        }
+
+        // Current term: credit limit and last-term IPS as the KRS screen computes them.
+        $service = app(KrsService::class);
+        foreach ($mahasiswa as $prodiId => $students) {
+            foreach (array_slice($students, 0, 40) as $i => $m) {
+                $batas = $service->batasSks($m, $kini);
+                $now = Krs::withoutDataScope()->create(['mahasiswa_id' => $m->id, 'semester_id' => $kini->id, 'prodi_id' => $prodiId, 'dosen_wali_id' => $m->dosen_wali_id,
+                    'status' => $i < 20 ? Krs::DISETUJUI : Krs::DIAJUKAN, 'batas_sks' => $batas['sks'], 'ips_lalu' => $batas['ips']]);
+                foreach ($kelasKini[$prodiId] as $k) {
+                    $now->detail()->create(['kelas_id' => $k->id, 'mata_kuliah_id' => $k->mata_kuliah_id, 'sks' => $k->mataKuliah->sks ?? 2]);
+                }
             }
         }
     }

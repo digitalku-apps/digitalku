@@ -61,6 +61,8 @@ it('installs a demo campus with linked demo accounts and removes it again', func
     // Last term is graded and published: the demo student has an IPK.
     $mhs = Mahasiswa::withoutDataScope()->where('nim', DemoSeeder::NIM)->firstOrFail();
     expect(app(Rekap::class)->ipk($mhs)['ipk'])->toBeGreaterThan(0.0)->and($mhs->kelurahan)->not->toBeNull();
+    expect((float) Krs::withoutDataScope()->where('mahasiswa_id', $mhs->id)->where('semester_id', Semester::active()->id)->value('ips_lalu'))
+        ->toBe(app(Rekap::class)->ipsSebelum($mhs, Semester::active()))->and($mhs->kurikulum_id)->not->toBeNull();
 
     // Demo accounts see their own data.
     $student = User::query()->where('username', 'demo-mahasiswa')->firstOrFail();
