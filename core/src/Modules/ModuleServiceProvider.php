@@ -50,6 +50,12 @@ abstract class ModuleServiceProvider extends ServiceProvider
         if (is_file($config)) {
             $this->mergeConfigFrom($config, 'dk-'.$this->name());
         }
+
+        // In register(), not boot(): another provider may translate this module's texts while booting
+        // (e.g. settings cards), and a group read before its namespace exists is memoised empty.
+        if (is_dir($lang = $this->modulePath('lang'))) {
+            $this->loadTranslationsFrom($lang, $this->name());
+        }
     }
 
     public function boot(): void
@@ -60,10 +66,6 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
         if (is_dir($views = $this->modulePath('resources/views'))) {
             $this->loadViewsFrom($views, $name);
-        }
-
-        if (is_dir($lang = $this->modulePath('lang'))) {
-            $this->loadTranslationsFrom($lang, $name);
         }
 
         $this->bootRoutes();
