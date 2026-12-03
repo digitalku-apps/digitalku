@@ -58,6 +58,16 @@ return [
             'density_compact' => 'Padat',
             'density_normal' => 'Normal',
         ],
+        'frontend' => [
+            'label' => 'Situs publik',
+            'description' => 'Atur apakah halaman depan (theme) dibuka untuk umum. Pengelola tampilan tetap bisa melihat situs untuk membangun atau mencoba theme sendiri.',
+            'mode' => 'Mode situs publik',
+            'mode_theme' => 'Aktif, memakai theme',
+            'mode_off' => 'Nonaktif (beranda diarahkan ke halaman login, halaman lain 404)',
+            'mode_redirect' => 'Alihkan ke situs kampus sendiri',
+            'redirect_url' => 'Alamat situs kampus',
+            'redirect_url_help' => 'Wajib untuk mode alihkan, mis. https://www.kampus.ac.id. Tanpa alamat yang valid situs dianggap nonaktif.',
+        ],
     ],
     'security' => [
         'label' => 'Keamanan',

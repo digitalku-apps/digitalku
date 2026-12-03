@@ -65,6 +65,15 @@ final class CoreSettings
                     ->options(['compact' => $t('appearance.admin.density_compact'), 'normal' => $t('appearance.admin.density_normal')])
                     ->rules('required|in:compact,normal')->userOverridable();
             })
+            ->card('frontend', $t('appearance.frontend.label'), function (Card $c) use ($t) {
+                $c->description($t('appearance.frontend.description'));
+                $c->radio('mode')->label($t('appearance.frontend.mode'))->default('theme')
+                    ->options(['theme' => $t('appearance.frontend.mode_theme'), 'off' => $t('appearance.frontend.mode_off'), 'redirect' => $t('appearance.frontend.mode_redirect')])
+                    ->rules('required|in:theme,off,redirect');
+                $c->url('redirect_url')->label($t('appearance.frontend.redirect_url'))->help($t('appearance.frontend.redirect_url_help'))
+                    ->visibleWhen('mode', 'redirect')->rules('nullable|url:https,http|max:500');
+                $c->keywords(['frontend', 'situs', 'website', 'theme', 'nonaktif', 'disable']);
+            })
             ->card('theme', $t('appearance.theme.label'), function (Card $c) use ($t) {
                 $c->description($t('appearance.theme.description'));
                 $c->view('dk::admin.settings.theme-picker');

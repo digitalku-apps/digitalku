@@ -272,6 +272,7 @@ class CoreServiceProvider extends ServiceProvider
         $router->aliasMiddleware('dk.password.confirm', RequirePassword::class);
         $router->aliasMiddleware('dk.locale', Http\Middleware\SetAdminLocale::class);
         $router->aliasMiddleware('dk.locale.url', Http\Middleware\SetLocaleFromUrl::class);
+        $router->aliasMiddleware('dk.frontend', Http\Middleware\FrontendGate::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\HandleImpersonation::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\CheckAttribution::class);
         $router->pushMiddlewareToGroup('web', Http\Middleware\ApplyTheme::class);
@@ -283,9 +284,9 @@ class CoreServiceProvider extends ServiceProvider
 
         // Frontend routes: default language without prefix, others under /{locale}.
         Route::macro('dkLocalized', function (\Closure $routes) {
-            Route::middleware('dk.locale.url')->group($routes);
+            Route::middleware(['dk.locale.url', 'dk.frontend'])->group($routes);
             Route::prefix('{locale}')->where(['locale' => '[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?'])
-                ->middleware('dk.locale.url')->name(Localization\Locales::ROUTE_PREFIX)->group($routes);
+                ->middleware(['dk.locale.url', 'dk.frontend'])->name(Localization\Locales::ROUTE_PREFIX)->group($routes);
         });
 
         Authenticate::redirectUsing(fn () => route('dk.login'));

@@ -58,6 +58,16 @@ return [
             'density_compact' => 'Compact',
             'density_normal' => 'Normal',
         ],
+        'frontend' => [
+            'label' => 'Public website',
+            'description' => 'Choose whether the front pages (theme) are open to the public. Staff who manage the appearance still see the site, to build or try their own theme.',
+            'mode' => 'Public website mode',
+            'mode_theme' => 'On, using a theme',
+            'mode_off' => 'Off (home goes to the sign-in page, other pages give 404)',
+            'mode_redirect' => 'Redirect to the campus\'s own website',
+            'redirect_url' => 'Campus website address',
+            'redirect_url_help' => 'Required for redirect mode, e.g. https://www.campus.edu. Without a valid address the site counts as off.',
+        ],
     ],
     'security' => [
         'label' => 'Security',

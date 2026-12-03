@@ -98,6 +98,13 @@ themes/theme-siakad-kampus/
 - Tombol **Aktifkan** dengan konfirmasi.
 - Opsi theme disimpan per theme, jadi saat kembali ke theme lama pengaturannya tetap ada.
 
+### Situs publik aktif/nonaktif
+**Tampilan → Situs publik** (`appearance.frontend.mode`), berlaku untuk semua route `Route::dkLocalized()` (middleware `dk.frontend`):
+- `theme` (bawaan): situs publik memakai theme aktif.
+- `off`: beranda (`/`, `/{locale}`) dialihkan ke halaman login, halaman frontend lain 404. Untuk kampus yang punya situs sendiri atau sedang membuat theme sendiri.
+- `redirect`: semua halaman frontend dialihkan ke `appearance.frontend.redirect_url` (situs kampus sendiri); tanpa URL valid dianggap `off`.
+- Pengelola tampilan (`core.settings.appearance`) tetap melihat situs dalam mode apa pun, supaya theme buatan sendiri bisa dibangun dan dipratinjau sebelum dibuka.
+
 ## 3. Layout per halaman
 - Tiap halaman/konten (mis. halaman statis, PMB) bisa memilih layout dari daftar `layouts` milik theme aktif.
 - App bisa menetapkan layout default per jenis halaman. Contoh: PMB memakai `landing`.
