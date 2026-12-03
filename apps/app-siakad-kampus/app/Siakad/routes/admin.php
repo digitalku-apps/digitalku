@@ -171,3 +171,8 @@ Route::get('tagihan-saya', function () {
 Route::get('pengumuman/baca', fn () => view('siakad::admin.pengumuman-baca', [
     'pengumuman' => app(Penerima::class)->untuk(auth()->user())->with('prodi')->paginate(20),
 ]))->name('pengumuman.baca');
+
+// Lecturer evaluation by students (EDOM).
+Route::view('edom', 'siakad::admin.edom', ['page' => 'isi'])->middleware('can:siakad.edom.isi')->name('edom.isi');
+Route::view('edom/hasil', 'siakad::admin.edom', ['page' => 'hasil'])->name('edom.hasil'); // lecturers (own) or staff (scope): checked by the component
+Route::view('edom/pertanyaan', 'siakad::admin.edom', ['page' => 'pertanyaan'])->middleware('can:siakad.edom.view')->name('edom.pertanyaan');

@@ -8,6 +8,12 @@
         <x-dk::empty-state icon="file-text" :title="$t('khs_empty')" />
     @else
         <div class="space-y-6" data-siakad-khs>
+            @if (($edomBelum ?? 0) > 0)
+                <x-dk::alert variant="warning" icon="message-square-heart" data-siakad-edom-required>
+                    {{ __('siakad::siakad.edom.required_notice', ['count' => $edomBelum]) }}
+                    <a href="{{ route('dk.siakad.admin.edom.isi') }}" class="font-semibold underline">{{ __('siakad::siakad.edom.fill_now') }}</a>
+                </x-dk::alert>
+            @endif
             <x-dk::card>
                 <form method="get" action="{{ $base }}" class="flex flex-wrap items-end gap-3" data-help="{{ $t('help.semester') }}">
                     <x-dk::field :label="__('siakad::siakad.semester.title')" for="sia-khs-sem">

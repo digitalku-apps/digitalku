@@ -8,6 +8,12 @@
         <x-dk::button variant="outline" icon="printer" :href="$print" target="_blank" data-help="{{ $t('help.print') }}">{{ $t('print') }}</x-dk::button>
     </x-slot:actions>
     <div class="space-y-6" data-siakad-transkrip>
+        @if (($edomBelum ?? 0) > 0)
+            <x-dk::alert variant="warning" icon="message-square-heart" data-siakad-edom-required>
+                {{ __('siakad::siakad.edom.required_notice_transkrip', ['count' => $edomBelum]) }}
+                <a href="{{ route('dk.siakad.admin.edom.isi') }}" class="font-semibold underline">{{ __('siakad::siakad.edom.fill_now') }}</a>
+            </x-dk::alert>
+        @endif
         <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.transkrip_stats') }}">
             <x-dk::stat-card variant="primary" label="IPK" :value="$ipk['ipk'] ?? '—'" icon="award" />
             <x-dk::stat-card variant="accent" :label="$t('sks_lulus')" :value="$ipk['sks']" icon="sigma" />
