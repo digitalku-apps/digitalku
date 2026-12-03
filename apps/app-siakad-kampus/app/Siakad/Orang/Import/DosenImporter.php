@@ -55,7 +55,7 @@ class DosenImporter extends OrangImporter
             ImportColumn::make('gelar_depan')->label($t('gelar_depan'))->rules(['string', 'max:30'])->example('Dr.'),
             ImportColumn::make('nama')->label($t('nama'))->required()->rules(['string', 'max:150'])->example('Budi Santoso')->aliases(['nama lengkap', 'name']),
             ImportColumn::make('gelar_belakang')->label($t('gelar_belakang'))->rules(['string', 'max:50'])->example('M.Kom.'),
-            ImportColumn::make('prodi')->label($t('homebase'))->rules([$this->prodiRule()])->example('55201')->hint($h('prodi_hint'))->aliases(['kode prodi', 'program studi', 'prodi']),
+            ImportColumn::make('prodi')->label($t('homebase'))->rules([$this->prodiRule()])->example($this->exampleProdi())->hint($h('prodi_hint'))->aliases(['kode prodi', 'program studi', 'prodi']),
             ImportColumn::make('jabatan_fungsional')->label($t('jabatan'))->rules([$this->choiceRule(Dosen::JABATAN)])->example('Lektor')
                 ->hint($h('choices', ['values' => implode(', ', Dosen::JABATAN)])),
             ImportColumn::make('status')->label(__('siakad::siakad.status'))->rules([$this->choiceRule($status)])->example('aktif')
@@ -70,7 +70,7 @@ class DosenImporter extends OrangImporter
     /** @return list<string> */
     public function instructions(): array
     {
-        return [__('siakad::siakad.import.account_note', ['id' => 'NIDN / NIDK / NUPTK / NIP'])];
+        return [__('siakad::siakad.import.account_note', ['id' => 'NIDN / NIDK / NUPTK / NIP']), $this->prodiList()];
     }
 
     public function find(array $row): ?Model

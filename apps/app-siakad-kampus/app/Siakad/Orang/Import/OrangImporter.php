@@ -40,6 +40,20 @@ abstract class OrangImporter extends Importer
         return $this->prodiLookup[mb_strtolower(trim((string) $value))] ?? null;
     }
 
+    /** Code of the first program in scope, as the template example. */
+    protected function exampleProdi(): string
+    {
+        return (string) (Prodi::query()->orderBy('kode')->value('kode') ?? '55201');
+    }
+
+    /** Template instruction line listing the program codes the importing user may use. */
+    protected function prodiList(): string
+    {
+        $codes = Prodi::query()->orderBy('kode')->get()->map(fn (Prodi $p) => $p->kode.' = '.$p->label())->implode('; ');
+
+        return __('siakad::siakad.import.prodi_list', ['list' => $codes !== '' ? $codes : '—']);
+    }
+
     /** Lecturer by NIDN, NIDK, NUPTK or NIP. */
     protected function dosenId(mixed $value): ?int
     {

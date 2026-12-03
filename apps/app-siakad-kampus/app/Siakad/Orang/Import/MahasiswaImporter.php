@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Siakad\Orang\Import;
 
+use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Support\ValidPattern;
 use Digitalku\Core\Auth\PasswordRules;
@@ -51,7 +52,7 @@ class MahasiswaImporter extends OrangImporter
         return [
             ImportColumn::make('nim')->label('NIM')->required()->rules($nimRules)->example('2025010001'),
             ImportColumn::make('nama')->label($t('nama'))->required()->rules(['string', 'max:150'])->example('Ani Lestari')->aliases(['nama lengkap', 'name']),
-            ImportColumn::make('prodi')->label(__('siakad::siakad.prodi.title'))->required()->rules([$this->prodiRule()])->example('55201')
+            ImportColumn::make('prodi')->label(__('siakad::siakad.prodi.title'))->required()->rules([$this->prodiRule()])->example($this->exampleProdi())
                 ->hint($h('prodi_hint'))->aliases(['kode prodi', 'program studi', 'program']),
             ImportColumn::make('angkatan')->label($t('angkatan'))->required()->rules(['integer', 'min:1990', 'max:2100'])->example((string) now()->year),
             ImportColumn::make('kelas_program')->label($t('kelas_program'))->rules([$this->choiceRule(Mahasiswa::KELAS_PROGRAM)])->example('reguler')
@@ -82,7 +83,14 @@ class MahasiswaImporter extends OrangImporter
     /** @return list<string> */
     public function instructions(): array
     {
-        return [__('siakad::siakad.import.account_note', ['id' => 'NIM'])];
+        $wali = Dosen::withoutDataScope()->where('status', 'aktif')->orderBy('nama')->limit(200)->get()
+            ->map(fn (Dosen $d) => $d->username().' = '.$d->namaLengkap())->implode('; ');
+
+        return [
+            __('siakad::siakad.import.account_note', ['id' => 'NIM']),
+            $this->prodiList(),
+            __('siakad::siakad.import.dosen_list', ['list' => $wali !== '' ? $wali : '—']),
+        ];
     }
 
     public function find(array $row): ?Model

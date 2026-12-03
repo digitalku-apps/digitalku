@@ -863,6 +863,11 @@ return [
         'unknown_dosen' => 'المحاضر ":value" غير موجود.',
         'invalid_choice' => 'قيمة غير معروفة. الخيارات: :values.',
         'cannot_update' => 'لا يحق لك تعديل السجلات الموجودة.',
+        'from_file' => 'استيراد من ملف…',
+        'template_xlsx' => 'تنزيل قالب Excel',
+        'template_csv' => 'تنزيل قالب CSV',
+        'prodi_list' => 'رموز البرامج المتاحة: :list',
+        'dosen_list' => 'أرقام المرشدين المتاحة: :list',
     ],
     'dasbor' => [
         'semester' => 'الفصل النشط: :semester',

@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use Digitalku\Core\Access\Scopes\DataScopes;
+use Digitalku\Modules\ImportExport\Files\Spreadsheet;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
 use Digitalku\Modules\ImportExport\ImportManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,7 +34,8 @@ it('imports students with accounts, matching programs by code or name and refusi
     $wali = Dosen::create(['nidn' => '0011223344', 'nama' => 'Wali', 'prodi_id' => $p->id]);
     mahasiswa('2501', $p->id);
 
-    $this->get(route('dk.siakad.admin.mahasiswa'))->assertOk()->assertSee(route('dk.import-export.admin.import', 'siakad.mahasiswa'), false);
+    $this->get(route('dk.siakad.admin.mahasiswa'))->assertOk()->assertSee(route('dk.import-export.admin.import', 'siakad.mahasiswa'), false)
+        ->assertSee(e(route('dk.import-export.admin.template', ['siakad.mahasiswa', 'format' => 'xlsx'])), false);
 
     $result = importCsv($baak, 'siakad.mahasiswa', [
         ['NIM', 'Nama', 'Prodi', 'Angkatan', 'Kelas program', 'Dosen wali', 'Jenis kelamin', 'Email', 'Kata sandi'],
@@ -103,4 +105,25 @@ it('imports lecturers by any national id and refuses rows without one or with a 
     expect([$budi->jabatan_fungsional, $budi->status, $budi->user->username])->toBe(['Lektor Kepala', 'aktif', '0011223344'])
         ->and($budi->user->hasRole('dosen'))->toBeTrue()
         ->and(Dosen::query()->where('nip', '198001012005011001')->firstOrFail()->user->username)->toBe('198001012005011001');
+});
+
+it('offers ready-to-fill templates with real program codes and the lists to choose from', function () {
+    $baak = siakadUser('baak');
+    $this->actingAs($baak);
+    prodi('55201');
+    Dosen::create(['nidn' => '0011223344', 'nama' => 'Wali Satu']);
+
+    foreach (['siakad.mahasiswa' => 'NIM', 'siakad.dosen' => 'NIDN'] as $key => $first) {
+        $importer = app(ImporterRegistry::class)->get($key);
+        $read = app(Spreadsheet::class)->read(app(ImportManager::class)->template($importer), 'xlsx');
+        $headers = $read['headers'];
+        $example = array_values(iterator_to_array($read['rows']))[0];
+
+        expect($headers[0])->toBe($first)
+            ->and($example[array_search(__('siakad::siakad.prodi.title'), $headers, true) ?: array_search(__('siakad::siakad.dosen.homebase'), $headers, true)])->toBe('55201')
+            ->and(implode(' ', $importer->instructions()))->toContain('55201 = S1 Prodi 55201');
+
+        $this->get(route('dk.import-export.admin.template', [$key, 'format' => 'csv']))->assertOk()->assertDownload();
+    }
+    expect(implode(' ', app(ImporterRegistry::class)->get('siakad.mahasiswa')->instructions()))->toContain('0011223344 = Wali Satu');
 });
