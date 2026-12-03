@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Siakad;
 
+use App\Siakad\Akademik\Import\MataKuliahImporter;
 use App\Siakad\Akademik\Livewire as Akademik;
 use App\Siakad\Akademik\Models\Fakultas;
 use App\Siakad\Akademik\Models\Prodi;
@@ -83,9 +84,11 @@ class SiakadServiceProvider extends ModuleServiceProvider
         }
         // Scheduled announcements notify their audience once the publish time has come.
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('siakad:pengumuman-kirim')->everyFiveMinutes()->withoutOverlapping());
-        // Import lecturers and students from Excel/CSV (module-import-export, spec 20 §3).
+        // Import from Excel/CSV (module-import-export, spec 20 §3): people, and courses/classes/past grades for migration.
         $this->callAfterResolving(ImporterRegistry::class, function (ImporterRegistry $importers) {
-            $importers->add(Orang\Import\DosenImporter::class, 'siakad.dosen')->add(Orang\Import\MahasiswaImporter::class, 'siakad.mahasiswa');
+            $importers->add(Orang\Import\DosenImporter::class, 'siakad.dosen')->add(Orang\Import\MahasiswaImporter::class, 'siakad.mahasiswa')
+                ->add(MataKuliahImporter::class, 'siakad.matakuliah')->add(Perkuliahan\Import\KelasImporter::class, 'siakad.kelas')
+                ->add(Nilai\Import\NilaiImporter::class, 'siakad.nilai');
         });
 
         foreach ([

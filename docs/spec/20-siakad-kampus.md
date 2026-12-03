@@ -89,6 +89,7 @@ jabatan fungsional, status (aktif, tugas belajar, cuti, keluar, pensiun), kontak
 - Format NIM: input bebas (unik) dengan validasi pola opsional di settings.
 
 Impor dosen & mahasiswa memakai `module-import-export` (template Excel/CSV, tombol Impor di halaman Mahasiswa/Dosen): kunci NIM / NIDN-NIDK-NUPTK-NIP, prodi lewat kode atau nama dalam cakupan, akun login dibuat otomatis (kata sandi dari berkas atau acak, wajib diganti). Mode tambah + perbarui hanya bagi yang punya izin ubah.
+Untuk migrasi dari sistem lama juga ada impor **mata kuliah** (kunci prodi + kode; cukup kolom SKS total), **kelas** (kunci semester + kode MK + nama kelas; dosen pengampu dan jadwal `Senin 07:30-09:10 R101; Rabu …` dalam satu baris, bentrok ruang/dosen ditolak, saat memperbarui hanya menambah), dan **nilai lama** (NIM + semester + kode MK + huruf/angka; hanya semester sebelum semester aktif; dibuatkan KRS disetujui dan kelas bernilai terkunci agar masuk KHS/transkrip/IPK). Tombolnya di halaman Mata kuliah dan Kelas. Izin impor BAAK di instalasi lama ditambahkan lewat migrasi.
 
 ## 6. Kelas kuliah & jadwal
 

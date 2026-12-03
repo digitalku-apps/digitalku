@@ -10,6 +10,10 @@ use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Perkuliahan\Models\Kelas;
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
+use Digitalku\Modules\ImportExport\ImportManager;
+use Digitalku\Modules\ImportExport\ImportRecord;
+use Illuminate\Http\UploadedFile;
 
 /** Shared helpers for the Siakad feature tests. */
 function siakadUser(string $role, array $attributes = []): User
@@ -83,4 +87,21 @@ function krsSemester(bool $open = true): Semester
 function helpMark(string $key): string
 {
     return 'data-help="'.e(__('siakad::siakad.'.$key)).'"';
+}
+
+/**
+ * Store, preview and run a CSV import as $user.
+ *
+ * @param  list<list<string>>  $rows
+ * @return array{preview: array<string, mixed>, record: ImportRecord}
+ */
+function importCsv(User $user, string $importer, array $rows, string $mode = 'create'): array
+{
+    $csv = implode("\n", array_map(fn (array $r) => implode(',', array_map(fn ($v) => '"'.str_replace('"', '""', $v).'"', $r)), $rows));
+    $manager = app(ImportManager::class);
+    $record = $manager->store(UploadedFile::fake()->createWithContent('data.csv', $csv), app(ImporterRegistry::class)->get($importer), $user->id);
+    $preview = $manager->preview($record, $mode);
+    $manager->start($record, $mode);
+
+    return ['preview' => $preview, 'record' => $record->refresh()];
 }

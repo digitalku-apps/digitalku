@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use App\Siakad\Orang\Livewire\MahasiswaTable;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
@@ -9,24 +8,11 @@ use Digitalku\Modules\ImportExport\Files\Spreadsheet;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
 use Digitalku\Modules\ImportExport\ImportManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
 beforeEach(fn () => app()->setLocale('id'));
-
-/** @param  list<list<string>>  $rows */
-function importCsv(User $user, string $importer, array $rows, string $mode = 'create'): array
-{
-    $csv = implode("\n", array_map(fn (array $r) => implode(',', array_map(fn ($v) => '"'.str_replace('"', '""', $v).'"', $r)), $rows));
-    $manager = app(ImportManager::class);
-    $record = $manager->store(UploadedFile::fake()->createWithContent('data.csv', $csv), app(ImporterRegistry::class)->get($importer), $user->id);
-    $preview = $manager->preview($record, $mode);
-    $manager->start($record, $mode);
-
-    return ['preview' => $preview, 'record' => $record->refresh()];
-}
 
 it('imports students with accounts, matching programs by code or name and refusing bad rows', function () {
     $baak = siakadUser('baak');

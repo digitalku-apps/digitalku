@@ -14,12 +14,16 @@
                 <x-dk::button variant="outline" icon="copy" data-help="{{ __('siakad::siakad.kelas.help.copy') }}"
                               @click="dk.confirm({ message: {{ Js::from(__('siakad::siakad.kelas.copy_confirm')) }} }).then(ok => ok && Livewire.dispatch('siakad-kelas-copy'))">{{ __('siakad::siakad.kelas.copy') }}</x-dk::button>
             @endif
-            @if ($orang && Route::has('dk.import-export.admin.import') && auth()->user()?->can('import-export.imports.create'))
+            @if (in_array($master, ['dosen', 'mahasiswa', 'matakuliah', 'kelas'], true) && Route::has('dk.import-export.admin.import') && auth()->user()?->can('import-export.imports.create'))
                 <x-dk::dropdown width="w-56" data-help="{{ __('siakad::siakad.import.help') }}">
                     <x-slot:trigger><x-dk::button variant="outline" icon="upload" data-siakad-import-menu>{{ __('siakad::siakad.import.button') }}</x-dk::button></x-slot:trigger>
                     <x-dk::dropdown.item icon="upload" :href="route('dk.import-export.admin.import', 'siakad.'.$master)" data-siakad-import>{{ __('siakad::siakad.import.from_file') }}</x-dk::dropdown.item>
                     <x-dk::dropdown.item icon="file-spreadsheet" :href="route('dk.import-export.admin.template', ['siakad.'.$master, 'format' => 'xlsx'])" data-siakad-template>{{ __('siakad::siakad.import.template_xlsx') }}</x-dk::dropdown.item>
                     <x-dk::dropdown.item icon="file" :href="route('dk.import-export.admin.template', ['siakad.'.$master, 'format' => 'csv'])">{{ __('siakad::siakad.import.template_csv') }}</x-dk::dropdown.item>
+                    @if ($master === 'kelas' && auth()->user()?->can('siakad.nilai.update'))
+                        <x-dk::dropdown.item icon="graduation-cap" :href="route('dk.import-export.admin.import', 'siakad.nilai')" data-siakad-import-nilai>{{ __('siakad::siakad.import.nilai_menu') }}</x-dk::dropdown.item>
+                        <x-dk::dropdown.item icon="file-spreadsheet" :href="route('dk.import-export.admin.template', ['siakad.nilai', 'format' => 'xlsx'])">{{ __('siakad::siakad.import.nilai_template') }}</x-dk::dropdown.item>
+                    @endif
                 </x-dk::dropdown>
             @endif
             <x-dk::button icon="plus" @click="dk.drawer.open('siakad-{{ $master }}-form')">{{ $t('create') }}</x-dk::button>
