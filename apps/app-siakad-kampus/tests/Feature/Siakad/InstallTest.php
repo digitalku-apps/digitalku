@@ -76,6 +76,15 @@ it('installs a demo campus with linked demo accounts and removes it again', func
     }
     $this->actingAs($student)->get(route('dk.siakad.admin.tagihan.saya'))->assertOk()->assertSee(Tagihan::withoutDataScope()->where('mahasiswa_id', $mhs->id)->value('nomor'));
 
+    // The program head only sees their own program, its students and its options.
+    $head = User::query()->where('username', 'demo-kaprodi')->firstOrFail();
+    $this->actingAs($head);
+    expect(array_keys(Prodi::options()))->toBe([$mhs->prodi_id])
+        ->and(Mahasiswa::query()->count())->toBe(50)
+        ->and(Mahasiswa::query()->where('prodi_id', '!=', $mhs->prodi_id)->exists())->toBeFalse()
+        ->and(Krs::query()->where('prodi_id', '!=', $mhs->prodi_id)->exists())->toBeFalse();
+    auth()->logout();
+
     // Remove: everything the demo created goes, the rest stays.
     expect(app(Demo::class)->remove())->toBeGreaterThan(2000);
     expect(Mahasiswa::withoutDataScope()->count())->toBe(0)->and(Prodi::withoutDataScope()->pluck('kode')->all())->toBe(['11111'])
