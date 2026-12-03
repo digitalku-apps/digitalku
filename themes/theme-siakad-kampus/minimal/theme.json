@@ -1,13 +1,17 @@
 {
     "name": "minimal",
     "title": { "id": "Minimal", "en": "Minimal", "ar": "بسيط" },
-    "description": { "id": "Tipografis dan lapang, fokus pada teks pengumuman; cocok untuk situs resmi yang tenang.", "en": "Typographic and airy, focused on announcement text; suits a calm official site.", "ar": "طباعي وفسيح يركز على نص الإعلانات؛ مناسب لموقع رسمي هادئ." },
-    "version": "1.0.0",
+    "description": {
+        "id": "Gaya editorial yang tenang: judul serif besar, kertas putih gading, garis tipis dan ruang lapang; pengumuman tersusun seperti daftar majalah dengan tanggal di margin.",
+        "en": "A calm editorial style: large serif headlines, off-white paper, hairline rules and generous whitespace; announcements laid out like a magazine list with dates in the margin.",
+        "ar": "أسلوب تحريري هادئ: عناوين كبيرة بخط مذيّل، وخلفية بلون الورق، وخطوط رفيعة ومساحات واسعة؛ تُعرض الإعلانات كقائمة مجلة مع التاريخ في الهامش."
+    },
+    "version": "2.0.0",
     "app": "app-siakad-kampus",
     "requires": { "core": "*" },
     "author": "Digitalku",
     "rtl": true,
-    "pages": ["home", "news", "news-detail"],
+    "pages": ["home", "news", "news-detail", "page", "contact"],
     "layouts": ["default"],
     "options": {
         "hero_title": {
@@ -15,9 +19,24 @@
             "label": { "id": "Judul halaman depan", "en": "Front page title", "ar": "عنوان الصفحة الرئيسية" },
             "help": { "id": "Kosongkan untuk memakai nama institusi.", "en": "Leave empty to use the institution name.", "ar": "اتركه فارغًا لاستخدام اسم المؤسسة." }
         },
+        "masthead_eyebrow": {
+            "type": "text",
+            "label": { "id": "Label kecil di atas judul", "en": "Small label above the title", "ar": "تسمية صغيرة فوق العنوان" },
+            "help": { "id": "Kosongkan untuk memakai singkatan institusi.", "en": "Leave empty to use the institution's short name.", "ar": "اتركه فارغًا لاستخدام الاسم المختصر للمؤسسة." }
+        },
+        "show_figures": {
+            "type": "toggle",
+            "label": { "id": "Tampilkan angka kampus", "en": "Show campus figures", "ar": "إظهار أرقام الجامعة" },
+            "default": true
+        },
         "show_programs": {
             "type": "toggle",
             "label": { "id": "Tampilkan program studi", "en": "Show study programs", "ar": "إظهار البرامج الدراسية" },
+            "default": true
+        },
+        "drop_cap": {
+            "type": "toggle",
+            "label": { "id": "Huruf awal besar pada artikel", "en": "Drop cap in articles", "ar": "حرف استهلالي كبير في المقالات" },
             "default": true
         }
     }
