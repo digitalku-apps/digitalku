@@ -113,6 +113,26 @@ it('imports past grades into the transcript and refuses the running term', funct
     expect(app(Rekap::class)->ipk($ani)['ipk'])->toBe(3.0);
 });
 
+it('does not lock an old class that still has ungraded students of its own', function () {
+    $baak = siakadUser('baak');
+    $this->actingAs($baak);
+    $p = prodi('55201');
+    $lalu = semester(2024, 1, false);
+    semester(2025, 1);
+    $mk = mk($p, 'IF101');
+    $kelas = kelas($mk, $lalu);
+    $budi = mahasiswa('2402', $p->id);
+    $krs = Krs::withoutDataScope()->forceCreate(['mahasiswa_id' => $budi->id, 'semester_id' => $lalu->id, 'prodi_id' => $p->id, 'batas_sks' => 24, 'status' => Krs::DISETUJUI]);
+    KrsDetail::query()->create(['krs_id' => $krs->id, 'kelas_id' => $kelas->id, 'mata_kuliah_id' => $mk->id, 'sks' => 3]);
+    mahasiswa('2401', $p->id);
+
+    $result = importCsv($baak, 'siakad.nilai', [['NIM', 'Semester', 'Kode MK', 'Nilai huruf', 'Kelas'], ['2401', '20241', 'IF101', 'A', ''], ['2401', '20241', 'IF101', 'A', 'MIG']]);
+
+    expect($result['preview']['rows'][0]['errors'])->toHaveKey('nim')
+        ->and($result['record']->created)->toBe(1)
+        ->and($kelas->refresh()->nilai_dikunci_at)->toBeNull();
+});
+
 it('keeps students and courses of other programs out of a scoped import', function () {
     $p1 = prodi('55201');
     $p2 = prodi('57201');

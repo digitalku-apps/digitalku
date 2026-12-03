@@ -921,6 +921,7 @@ Kata sandi: :password',
         'col_angka' => 'Nilai angka',
         'nilai_menu' => 'Impor nilai lama…',
         'nilai_template' => 'Template nilai lama (Excel)',
+        'kelas_open' => 'Kelas :kelas sudah ada dengan peserta lain dan nilainya belum dikunci. Kunci dulu lewat halaman nilai kelas, atau isi kolom kelas dengan nama lain.',
     ],
     'dasbor' => [
         'semester' => 'Semester aktif: :semester',

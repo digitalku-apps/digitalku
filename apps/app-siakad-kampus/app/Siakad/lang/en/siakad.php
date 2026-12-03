@@ -921,6 +921,7 @@ Password: :password',
         'col_angka' => 'Score',
         'nilai_menu' => 'Import past grades…',
         'nilai_template' => 'Past grades template (Excel)',
+        'kelas_open' => 'Class :kelas already exists with other students and its grades are not locked. Lock it on the class grades page first, or use another class name.',
     ],
     'dasbor' => [
         'semester' => 'Active term: :semester',

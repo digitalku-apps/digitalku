@@ -99,6 +99,18 @@ class NilaiImporter extends Importer
         }
 
         return [
+            // On "nim" (always filled): the class column may be empty (= "A").
+            'nim' => [function (string $attribute, mixed $value, Closure $fail) use ($row, $mahasiswa): void {
+                $semester = $this->semesterId($row['semester'] ?? null);
+                $mk = $this->mk($row, $mahasiswa);
+                $kelas = $semester === null || $mk === null ? null : Kelas::query()->withoutGlobalScopes()
+                    ->where(['semester_id' => $semester, 'mata_kuliah_id' => $mk->id, 'nama' => self::namaKelas($row)])->first();
+                $others = $kelas !== null && $kelas->nilai_dikunci_at === null && KrsDetail::query()->where('kelas_id', $kelas->id)
+                    ->whereNotIn('krs_id', Krs::withoutDataScope()->select('id')->where('mahasiswa_id', $mahasiswa->id))->exists();
+                if ($others) {
+                    $fail(__('siakad::siakad.import.kelas_open', ['kelas' => $kelas->label()]));
+                }
+            }],
             'kode_mk' => [function (string $attribute, mixed $value, Closure $fail) use ($row, $mahasiswa): void {
                 if (is_scalar($value) && trim((string) $value) !== '' && $this->mk($row, $mahasiswa) === null) {
                     $fail(__('siakad::siakad.import.unknown_mk', ['value' => (string) $value]));
@@ -136,7 +148,7 @@ class NilaiImporter extends Importer
         $mahasiswa = $this->mahasiswa($row) ?? throw new \RuntimeException('student');
         $semester = (int) $this->semesterId($row['semester']);
         $mk = $this->mk($row, $mahasiswa) ?? throw new \RuntimeException('course');
-        $nama = is_scalar($row['kelas'] ?? null) && trim((string) $row['kelas']) !== '' ? strtoupper(trim((string) $row['kelas'])) : 'A';
+        $nama = self::namaKelas($row);
 
         $kelas = Kelas::query()->withoutGlobalScopes()->firstOrCreate(
             ['semester_id' => $semester, 'mata_kuliah_id' => $mk->id, 'nama' => $nama],
@@ -164,6 +176,12 @@ class NilaiImporter extends Importer
             ['krs_id' => $krs->id, 'mata_kuliah_id' => $mk->id],
             ['kelas_id' => $kelas->id, 'sks' => $mk->sks, 'nilai_angka' => $angka, 'nilai_huruf' => $huruf, 'bobot' => $skala->bobot($huruf)],
         );
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function namaKelas(array $row): string
+    {
+        return is_scalar($row['kelas'] ?? null) && trim((string) $row['kelas']) !== '' ? strtoupper(trim((string) $row['kelas'])) : 'A';
     }
 
     /** @param array<string, mixed> $row */
