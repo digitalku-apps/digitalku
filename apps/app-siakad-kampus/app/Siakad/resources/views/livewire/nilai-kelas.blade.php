@@ -5,7 +5,7 @@
 @endphp
 <div class="space-y-6" data-siakad-nilai="{{ $kelas->nilaiTerkunci() ? 'terkunci' : 'draf' }}">
     <div class="grid gap-4 sm:grid-cols-3">
-        <x-dk::card>
+        <x-dk::card data-help="{{ $t('help.status') }}">
             <p class="text-sm text-gray-500">{{ __('siakad::siakad.status') }}</p>
             <p class="mt-2">
                 @if ($kelas->nilaiTerkunci())
@@ -28,7 +28,7 @@
         </x-dk::alert>
     @endif
 
-    <x-dk::card :title="$t('components')">
+    <x-dk::card :title="$t('components')" data-help="{{ $t('help.components') }}">
         @if ($canEditKomponen)
             <x-slot:actions>
                 @unless ($editKomponen)
@@ -73,7 +73,7 @@
 
     <x-dk::card :title="$t('sheet')" :padding="false">
         <div class="overflow-x-auto">
-            <table class="w-full text-sm" data-siakad-grade-sheet>
+            <table class="w-full text-sm" data-siakad-grade-sheet data-help="{{ $t('help.sheet') }}">
                 <thead class="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800/50">
                     <tr>
                         <th class="px-4 py-2 text-start">NIM</th>
@@ -114,7 +114,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 p-4 dark:border-gray-800">
             <p class="text-xs text-gray-500">{{ $t('scale') }}: {{ collect($skala->rows)->map(fn ($s) => $s['huruf'].' ≥ '.$s['min'])->implode(' · ') }}</p>
             @if ($canEdit && $rows->isNotEmpty())
-                <div class="flex gap-2">
+                <div class="flex gap-2" data-help="{{ $t('help.save') }}">
                     <x-dk::button variant="outline" icon="save" wire:click="save" data-siakad-save-grades>{{ $t('save_draft') }}</x-dk::button>
                     <x-dk::button icon="lock" data-siakad-lock-grades
                                   @click="dk.confirm({ message: {{ Js::from($t('lock_confirm')) }} }).then(ok => ok && $wire.lock())">{{ $t('lock') }}</x-dk::button>
@@ -124,7 +124,7 @@
     </x-dk::card>
 
     @if ($canUnlock)
-        <x-dk::card :title="$t('unlock_title')" data-siakad-unlock>
+        <x-dk::card :title="$t('unlock_title')" data-siakad-unlock data-help="{{ $t('help.unlock') }}">
             <x-dk::field :label="$t('reason')" for="sia-nilai-reason" :help="$t('reason_help')">
                 <textarea id="sia-nilai-reason" rows="2" wire:model="alasan" class="dk-input" maxlength="500"></textarea>
             </x-dk::field>

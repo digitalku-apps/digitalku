@@ -5,15 +5,15 @@
 <x-dk::layouts.admin :title="$t('transkrip').($own ? '' : ' — '.$mahasiswa->nama)" :description="$mahasiswa->nim.' · '.$mahasiswa->prodi?->label()"
                      :breadcrumbs="[__('siakad::siakad.menu.group') => null, $t('transkrip') => null]">
     <x-slot:actions>
-        <x-dk::button variant="outline" icon="printer" :href="$print" target="_blank">{{ $t('print') }}</x-dk::button>
+        <x-dk::button variant="outline" icon="printer" :href="$print" target="_blank" data-help="{{ $t('help.print') }}">{{ $t('print') }}</x-dk::button>
     </x-slot:actions>
     <div class="space-y-6" data-siakad-transkrip>
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.transkrip_stats') }}">
             <x-dk::stat-card label="IPK" :value="$ipk['ipk'] ?? '—'" icon="award" />
             <x-dk::stat-card :label="$t('sks_lulus')" :value="$ipk['sks']" icon="sigma" />
             <x-dk::stat-card :label="$t('courses')" :value="$rows->count()" icon="book-open" />
         </div>
-        <x-dk::card :padding="false">
+        <x-dk::card :padding="false" data-help="{{ $t('help.transkrip_table') }}">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800/50">

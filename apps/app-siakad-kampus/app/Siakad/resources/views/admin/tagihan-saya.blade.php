@@ -8,8 +8,8 @@
     @if ($tagihan->isEmpty())
         <x-dk::empty-state icon="receipt" :title="$t('mine_empty')" />
     @else
-        @if ($sisa > 0)<x-dk::alert variant="warning" class="mb-4" data-siakad-outstanding>{{ $t('mine_outstanding', ['sisa' => $rp($sisa)]) }}</x-dk::alert>@endif
-        <div class="space-y-3" data-siakad-my-bills>
+        @if ($sisa > 0)<x-dk::alert variant="warning" class="mb-4" data-siakad-outstanding data-help="{{ $t('help.outstanding') }}">{{ $t('mine_outstanding', ['sisa' => $rp($sisa)]) }}</x-dk::alert>@endif
+        <div class="space-y-3" data-siakad-my-bills data-help="{{ $t('help.my_bills') }}">
             @foreach ($tagihan as $tg)
                 <a href="{{ route('dk.siakad.admin.keuangan.tagihan.show', $tg->id) }}" wire:navigate data-siakad-my-bill="{{ $tg->nomor }}"
                    class="block rounded-xl border border-gray-200 bg-white p-4 transition hover:border-primary-400 dark:border-gray-800 dark:bg-gray-900">

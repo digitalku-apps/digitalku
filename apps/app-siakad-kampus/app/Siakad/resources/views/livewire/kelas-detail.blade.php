@@ -4,7 +4,7 @@
     $pertemuan = $kelas->dosen->sum(fn ($d) => (int) $d->pivot->rencana_pertemuan);
 @endphp
 <div class="space-y-6">
-    <div class="grid gap-4 sm:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-4" data-help="{{ $t('help.stats') }}">
         <x-dk::stat-card label="SKS" :value="$kelas->mataKuliah?->sks" icon="sigma" />
         <x-dk::stat-card :label="$t('kuota')" :value="$kelas->kuota ?? '—'" icon="users" />
         <x-dk::stat-card :label="$t('dosen')" :value="$kelas->dosen->count()" icon="user-round-check" />
@@ -18,7 +18,7 @@
     @endif
 
     <div class="grid gap-6 lg:grid-cols-2">
-        <x-dk::card :title="$t('dosen')" :padding="false">
+        <x-dk::card :title="$t('dosen')" :padding="false" data-help="{{ $t('help.dosen') }}">
             <ul class="divide-y divide-gray-100 dark:divide-gray-800">
                 @forelse ($kelas->dosen as $d)
                     <li class="flex items-center gap-3 px-5 py-2.5 text-sm" wire:key="kd-{{ $d->id }}">
@@ -57,7 +57,7 @@
             @endif
         </x-dk::card>
 
-        <x-dk::card :title="$t('jadwal')" :padding="false">
+        <x-dk::card :title="$t('jadwal')" :padding="false" data-help="{{ $t('help.jadwal') }}">
             <ul class="divide-y divide-gray-100 dark:divide-gray-800">
                 @forelse ($kelas->jadwal as $slot)
                     <li class="flex items-center gap-3 px-5 py-2.5 text-sm" wire:key="kj-{{ $slot->id }}">

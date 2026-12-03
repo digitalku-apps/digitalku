@@ -49,8 +49,9 @@ function bukaPertemuan($test, string $jenis = 'kuliah', string $topik = 'Pengant
 
 it('lets the lecturer open meetings, mark attendance and see the recap with exam eligibility', function () {
     $w = presensiDunia();
-    $this->actingAs($w['dosenUser'])->get(route('dk.siakad.admin.mengajar'))->assertOk()->assertSee('IF101')->assertDontSee('IF102');
-    $this->actingAs($w['dosenUser'])->get(route('dk.siakad.admin.presensi.kelas', $w['kelas']))->assertOk();
+    $this->actingAs($w['dosenUser'])->get(route('dk.siakad.admin.mengajar'))->assertOk()->assertSee('IF101')->assertDontSee('IF102')->assertSee(helpMark('presensi.help.teaching'), false);
+    $this->actingAs($w['dosenUser'])->get(route('dk.siakad.admin.presensi.kelas', $w['kelas']))->assertOk()
+        ->assertSee(helpMark('presensi.help.meetings'), false)->assertSee(helpMark('presensi.help.recap'), false);
 
     $lw = Livewire::actingAs($w['dosenUser'])->test(PresensiKelas::class, ['kelasId' => $w['kelas']->id]);
     bukaPertemuan($lw);

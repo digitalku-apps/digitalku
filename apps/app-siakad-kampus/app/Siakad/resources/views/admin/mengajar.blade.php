@@ -6,7 +6,7 @@
     @elseif ($kelas->isEmpty())
         <x-dk::empty-state icon="presentation" :title="$t('no_classes')" />
     @else
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-siakad-teaching>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-siakad-teaching data-help="{{ $t('help.teaching') }}">
             @foreach ($kelas as $k)
                 <x-dk::card wire:key="mg-{{ $k->id }}">
                     <p class="font-medium text-gray-900 dark:text-gray-100">{{ $k->label() }}</p>

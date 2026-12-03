@@ -7,7 +7,7 @@
         <x-dk::empty-state icon="user-round-x" :title="$t('not_dosen')" :description="$t('not_dosen_help')" />
     @else
         <x-dk::card>
-            <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" data-help="{{ $t('help.perwalian_filters') }}">
                 <x-dk::field :label="__('siakad::siakad.semester.title')" for="sia-pw-sem">
                     <select id="sia-pw-sem" wire:model.live="semester" class="dk-input">
                         @foreach ($semesters as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach
@@ -20,14 +20,14 @@
                         @foreach (\App\Siakad\Krs\Models\Krs::STATUS as $s)<option value="{{ $s }}">{{ $t('status_list.'.$s) }}</option>@endforeach
                     </select>
                 </x-dk::field>
-                <x-dk::button icon="check-check" wire:click="approveSelected" :disabled="$selected === []" data-siakad-bulk-approve>{{ $t('approve_selected') }}</x-dk::button>
+                <x-dk::button icon="check-check" wire:click="approveSelected" :disabled="$selected === []" data-siakad-bulk-approve data-help="{{ $t('help.bulk_approve') }}">{{ $t('approve_selected') }}</x-dk::button>
             </div>
             <p class="mt-3 text-sm text-gray-500">{{ $t('waiting', ['count' => $waiting]) }}</p>
         </x-dk::card>
 
         <x-dk::card :padding="false">
             <div class="overflow-x-auto">
-                <table class="w-full text-sm" data-siakad-perwalian>
+                <table class="w-full text-sm" data-siakad-perwalian data-help="{{ $t('help.perwalian_table') }}">
                     <thead class="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800/50">
                         <tr>
                             <th class="w-10 px-4 py-2"></th>

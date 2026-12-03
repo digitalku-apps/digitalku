@@ -78,3 +78,9 @@ function krsSemester(bool $open = true): Semester
 
     return $s;
 }
+
+/** The `data-help` attribute the help tour highlights, as rendered for a Siakad lang key. */
+function helpMark(string $key): string
+{
+    return 'data-help="'.e(__('siakad::siakad.'.$key)).'"';
+}

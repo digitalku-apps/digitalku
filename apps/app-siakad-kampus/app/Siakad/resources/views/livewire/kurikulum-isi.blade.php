@@ -3,14 +3,14 @@
     $total = $semesters->flatten()->sum('sks');
 @endphp
 <div class="space-y-6">
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.stats') }}">
         <x-dk::stat-card :label="$t('mk_count')" :value="$semesters->flatten()->count()" icon="book-open" />
         <x-dk::stat-card :label="$t('sks_total')" :value="$total" icon="sigma" />
         <x-dk::stat-card :label="$t('sks_wajib')" :value="$semesters->flatten()->filter(fn ($mk) => (bool) $mk->pivot->wajib)->sum('sks')" icon="circle-check" />
     </div>
 
     @if ($canEdit)
-        <x-dk::card :title="$t('add_title')">
+        <x-dk::card :title="$t('add_title')" data-help="{{ $t('help.add') }}">
             <form wire:submit="add" class="grid gap-4 md:grid-cols-[1fr_8rem_auto_auto] md:items-end">
                 <x-dk::field :label="__('siakad::siakad.matakuliah.title')" for="sia-kmk" :error="$errors->first('mataKuliah')">
                     <select id="sia-kmk" wire:model="mataKuliah" multiple size="4" class="dk-input">
@@ -28,7 +28,7 @@
     @endif
 
     @forelse ($semesters as $semester => $courses)
-        <x-dk::card :title="$t('semester_n', ['n' => $semester])" :padding="false" wire:key="sem-{{ $semester }}">
+        <x-dk::card :title="$t('semester_n', ['n' => $semester])" :padding="false" wire:key="sem-{{ $semester }}" :data-help="$loop->first ? $t('help.semesters') : null">
             <x-slot:actions><x-dk::badge>{{ $courses->sum('sks') }} SKS</x-dk::badge></x-slot:actions>
             <ul class="divide-y divide-gray-100 dark:divide-gray-800">
                 @foreach ($courses as $mk)

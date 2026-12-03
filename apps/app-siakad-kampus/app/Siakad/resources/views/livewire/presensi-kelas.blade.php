@@ -5,7 +5,7 @@
     $kurang = $rekap->reject(fn ($r) => $r['memenuhi']);
 @endphp
 <div class="space-y-6">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-help="{{ $t('help.stats') }}">
         <x-dk::stat-card :label="$t('held')" :value="$pertemuan->count().' / '.$rencana" icon="calendar-check" />
         <x-dk::stat-card :label="$t('participants')" :value="$peserta->count()" icon="users" />
         <x-dk::stat-card :label="$t('average')" :value="$rata === null ? '—' : $rata.'%'" icon="percent" />
@@ -19,7 +19,7 @@
     @endif
 
     <div class="grid gap-6 lg:grid-cols-[22rem_1fr]">
-        <x-dk::card :title="$t('meetings')" :padding="false">
+        <x-dk::card :title="$t('meetings')" :padding="false" data-help="{{ $t('help.meetings') }}">
             @if ($canEdit)
                 <x-slot:actions>
                     <x-dk::button size="sm" icon="plus" wire:click="startCreate" data-siakad-open-meeting>{{ $t('open') }}</x-dk::button>
@@ -79,7 +79,7 @@
                     </form>
                 </x-dk::card>
             @elseif ($selected)
-                <x-dk::card :title="$t('ke_n', ['n' => $selected->ke]).' · '.$selected->tanggal->translatedFormat('j M Y')" :padding="false" data-siakad-attendance>
+                <x-dk::card :title="$t('ke_n', ['n' => $selected->ke]).' · '.$selected->tanggal->translatedFormat('j M Y')" :padding="false" data-siakad-attendance data-help="{{ $t('help.attendance') }}">
                     <div class="border-b border-gray-100 px-5 py-3 text-sm dark:border-gray-800">
                         <p class="font-medium text-gray-900 dark:text-gray-100">{{ $selected->topik }}</p>
                         @if ($selected->catatan)<p class="mt-1 text-gray-600 dark:text-gray-400">{{ $selected->catatan }}</p>@endif
@@ -141,7 +141,7 @@
                 </x-dk::card>
             @endif
 
-            <x-dk::card :title="$t('recap')" :padding="false">
+            <x-dk::card :title="$t('recap')" :padding="false" data-help="{{ $t('help.recap') }}">
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm" data-siakad-recap>
                         <thead class="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800/50">

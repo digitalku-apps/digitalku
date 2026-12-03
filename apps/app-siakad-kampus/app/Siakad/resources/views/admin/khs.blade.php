@@ -9,7 +9,7 @@
     @else
         <div class="space-y-6" data-siakad-khs>
             <x-dk::card>
-                <form method="get" action="{{ $base }}" class="flex flex-wrap items-end gap-3">
+                <form method="get" action="{{ $base }}" class="flex flex-wrap items-end gap-3" data-help="{{ $t('help.semester') }}">
                     <x-dk::field :label="__('siakad::siakad.semester.title')" for="sia-khs-sem">
                         <select id="sia-khs-sem" name="semester" class="dk-input" onchange="this.form.submit()">
                             @foreach ($semesters as $s)<option value="{{ $s->id }}" @selected($s->id === $semester->id)>{{ $s->name() }}</option>@endforeach
@@ -19,12 +19,12 @@
                     @unless ($own)<x-dk::button variant="ghost" icon="scroll-text" :href="route('dk.siakad.admin.nilai.mahasiswa.transkrip', $mahasiswa->id)">{{ $t('transkrip') }}</x-dk::button>@endunless
                 </form>
             </x-dk::card>
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.stats') }}">
                 <x-dk::stat-card label="IPS" :value="$ips['ip'] ?? '—'" icon="trending-up" />
                 <x-dk::stat-card label="IPK" :value="$ipk['ipk'] ?? '—'" icon="award" />
                 <x-dk::stat-card :label="$t('sks_lulus')" :value="$ipk['sks']" icon="sigma" />
             </div>
-            @include('siakad::admin.partials.khs-table')
+            <div data-help="{{ $t('help.khs_table') }}">@include('siakad::admin.partials.khs-table')</div>
         </div>
     @endif
 </x-dk::layouts.admin>

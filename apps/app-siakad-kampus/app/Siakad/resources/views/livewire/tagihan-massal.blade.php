@@ -3,7 +3,7 @@
     $rp = fn ($n) => \App\Siakad\Keuangan\Kasir::rupiah($n);
 @endphp
 <div class="space-y-6" data-siakad-bulk>
-    <x-dk::card :title="$t('bulk_criteria')">
+    <x-dk::card :title="$t('bulk_criteria')" data-help="{{ $t('help.criteria') }}">
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <x-dk::field :label="__('siakad::siakad.semester.title')" for="sia-bulk-semester" :error="$errors->first('semesterId')">
                 <select id="sia-bulk-semester" wire:model.live="semesterId" class="dk-input"><option value="">—</option>@foreach ($semesters as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach</select>
@@ -19,14 +19,14 @@
             </x-dk::field>
         </div>
         <div class="mt-4 flex justify-end">
-            <x-dk::button variant="outline" icon="eye" wire:click="showPreview" data-siakad-bulk-preview>{{ $t('preview') }}</x-dk::button>
+            <x-dk::button variant="outline" icon="eye" wire:click="showPreview" data-siakad-bulk-preview data-help="{{ $t('help.preview') }}">{{ $t('preview') }}</x-dk::button>
         </div>
     </x-dk::card>
 
     @if ($preview)
         <x-dk::card :title="$t('preview')" data-siakad-bulk-result>
             <x-slot:actions>
-                <x-dk::button icon="receipt" :disabled="$baru->isEmpty()" data-siakad-bulk-create
+                <x-dk::button icon="receipt" :disabled="$baru->isEmpty()" data-siakad-bulk-create data-help="{{ $t('help.create') }}"
                               @click="dk.confirm({ message: {{ Js::from($t('bulk_confirm', ['count' => $baru->count(), 'total' => $rp($baru->sum('total'))])) }} }).then(ok => ok && $wire.create())">{{ $t('bulk_create', ['count' => $baru->count()]) }}</x-dk::button>
             </x-slot:actions>
             <p class="mb-3 text-sm" data-siakad-bulk-summary>{{ $t('bulk_summary', ['count' => $baru->count(), 'total' => $rp($baru->sum('total')), 'skip' => $sudah, 'norate' => $tanpaTarif]) }}</p>

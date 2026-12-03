@@ -56,7 +56,8 @@ it('grades a class: components total 100, scores, letters, lock & publish, audit
         ->call('startCreate')->set('baru.topik', 'Pengantar')->call('create');
     $p->set('status.'.$w['m2']->id, 'alpa')->call('save');
 
-    $this->actingAs($w['dosenUser'])->get(route('dk.siakad.admin.nilai.kelas', $w['kelas']))->assertOk();
+    $this->actingAs($w['dosenUser'])->get(route('dk.siakad.admin.nilai.kelas', $w['kelas']))->assertOk()
+        ->assertSee(helpMark('nilai.help.components'), false)->assertSee(helpMark('nilai.help.sheet'), false);
     $lw = Livewire::actingAs($w['dosenUser'])->test(NilaiKelas::class, ['kelasId' => $w['kelas']->id])
         ->assertSee('Kehadiran')->assertSee(__('siakad::siakad.nilai.attendance_warning', ['min' => 75]));
     $komponen = $w['kelas']->komponen()->get()->keyBy('nama');
@@ -113,7 +114,7 @@ it('lets BAAK unlock with a reason for correction; students see grades only whil
 
     $pen->kunci($w['kelas'], null);
     $this->actingAs($w['m1User'])->get(route('dk.siakad.admin.khs'))->assertOk()->assertDontSee(__('siakad::siakad.nilai.not_published'))->assertSee('4.00');
-    $this->actingAs($w['m1User'])->get(route('dk.siakad.admin.transkrip'))->assertOk()->assertSee('IF101');
+    $this->actingAs($w['m1User'])->get(route('dk.siakad.admin.transkrip'))->assertOk()->assertSee('IF101')->assertSee(helpMark('nilai.help.transkrip_table'), false);
 
     $baak = siakadUser('baak');
     $lw = Livewire::actingAs($baak)->test(NilaiKelas::class, ['kelasId' => $w['kelas']->id])

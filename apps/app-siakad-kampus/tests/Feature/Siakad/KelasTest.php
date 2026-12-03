@@ -33,7 +33,8 @@ it('creates a class and rejects duplicates in the same term', function () {
         ->and($mk->deletionBlocker())->not->toBeNull()
         ->and($semester->deletionBlocker())->not->toBeNull();
 
-    $this->actingAs($baak)->get(route('dk.siakad.admin.kelas.show', Kelas::query()->first()))->assertOk()->assertSee(__('siakad::siakad.jadwal.add'));
+    $this->actingAs($baak)->get(route('dk.siakad.admin.kelas.show', Kelas::query()->first()))->assertOk()->assertSee(__('siakad::siakad.jadwal.add'))
+        ->assertSee(helpMark('kelas.help.dosen'), false)->assertSee(helpMark('kelas.help.jadwal'), false);
 });
 
 it('detects room and lecturer clashes when scheduling', function () {
@@ -103,7 +104,7 @@ it('shows the weekly timetable and print view within the program scope', functio
     $kaprodi = siakadUser('kaprodi');
     app(DataScopes::class)->set($kaprodi, 'kaprodi', ['prodi' => [$a->id]]);
 
-    $this->actingAs($kaprodi)->get(route('dk.siakad.admin.jadwal'))->assertOk()->assertSee('IF101')->assertDontSee('SI101');
+    $this->actingAs($kaprodi)->get(route('dk.siakad.admin.jadwal'))->assertOk()->assertSee('IF101')->assertDontSee('SI101')->assertSee(helpMark('jadwal.help.timetable'), false);
     $this->actingAs($kaprodi)->get(route('dk.siakad.admin.jadwal.cetak', ['semester' => $semester->id]))->assertOk()->assertSee('IF101')->assertDontSee('SI101');
     expect($kaprodi->can('siakad.kelas.create'))->toBeTrue();
 

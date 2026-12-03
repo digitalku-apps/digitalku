@@ -9,7 +9,7 @@
     @elseif ($rows === [])
         <x-dk::empty-state icon="clipboard-list" :title="$t('mine_empty')" :description="$t('mine_empty_help')" />
     @else
-        <div class="space-y-4" data-siakad-my-attendance>
+        <div class="space-y-4" data-siakad-my-attendance data-help="{{ $t('help.mine') }}">
             @foreach ($rows as $row)
                 <x-dk::card :title="$row['kelas']->label()">
                     <x-slot:actions>

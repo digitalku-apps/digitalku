@@ -266,7 +266,7 @@ it('guards the finance pages and actions across roles and programs', function ()
     $route = fn (string $n, array $p = []) => route('dk.siakad.admin.'.$n, $p);
 
     // Student: own bill page & list only; no staff pages.
-    $this->actingAs($w['aUser'])->get($route('tagihan.saya'))->assertOk()->assertSee($ta->nomor)->assertDontSee($tc->nomor);
+    $this->actingAs($w['aUser'])->get($route('tagihan.saya'))->assertOk()->assertSee($ta->nomor)->assertDontSee($tc->nomor)->assertSee(helpMark('keuangan.help.my_bills'), false);
     $this->actingAs($w['aUser'])->get($route('keuangan.tagihan.show', ['tagihan' => $ta->id]))->assertOk();
     $this->actingAs($w['bUser'])->get($route('keuangan.tagihan.show', ['tagihan' => $ta->id]))->assertForbidden();
     foreach (['keuangan.tagihan', 'keuangan.massal', 'keuangan.pembayaran', 'tarif', 'dispensasi'] as $page) {

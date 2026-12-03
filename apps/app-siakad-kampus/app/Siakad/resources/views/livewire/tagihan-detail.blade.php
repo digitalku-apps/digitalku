@@ -7,7 +7,7 @@
 <div class="space-y-6" data-siakad-tagihan="{{ $tagihan->status }}">
     @if ($error)<x-dk::alert variant="danger" data-siakad-keuangan-error>{{ $error }}</x-dk::alert>@endif
 
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.summary') }}">
         <x-dk::card>
             <p class="text-sm text-gray-500">{{ __('siakad::siakad.status') }}</p>
             <p class="mt-1"><x-dk::badge :variant="$badge[$tagihan->status]" data-siakad-bill-status>{{ $t('status_list.'.$tagihan->status) }}</x-dk::badge></p>
@@ -35,7 +35,7 @@
         </table>
     </x-dk::card>
 
-    <x-dk::card :title="$t('payments')">
+    <x-dk::card :title="$t('payments')" data-help="{{ $t('help.payments') }}">
         @if ($payments->isEmpty())
             <p class="text-sm text-gray-500">{{ $t('no_payments') }}</p>
         @else
@@ -72,7 +72,7 @@
     </x-dk::card>
 
     @if ($canUpload)
-        <x-dk::card :title="$t('upload_title')" data-siakad-upload>
+        <x-dk::card :title="$t('upload_title')" data-siakad-upload data-help="{{ $t('help.upload') }}">
             @if ($rekening !== '')<x-dk::alert variant="info" class="mb-4" :title="$t('transfer_to')"><span class="whitespace-pre-line">{{ $rekening }}</span></x-dk::alert>@endif
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-dk::field :label="$t('amount')" for="sia-pay-amount" :help="$t('instalment_help')"><input id="sia-pay-amount" type="number" min="1" step="1" wire:model="jumlah" class="dk-input"></x-dk::field>
@@ -85,7 +85,7 @@
     @endif
 
     @if ($canRecord)
-        <x-dk::card :title="$t('record_cash')" data-siakad-cash>
+        <x-dk::card :title="$t('record_cash')" data-siakad-cash data-help="{{ $t('help.cash') }}">
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-dk::field :label="$t('amount')" for="sia-cash-amount" :help="$t('instalment_help')"><input id="sia-cash-amount" type="number" min="1" step="1" wire:model="jumlah" class="dk-input"></x-dk::field>
                 <x-dk::field :label="$t('date')" for="sia-cash-date"><input id="sia-cash-date" type="date" wire:model="tanggal" class="dk-input"></x-dk::field>
@@ -96,7 +96,7 @@
     @endif
 
     @if ($canManage)
-        <x-dk::card :title="$t('cancel_title')">
+        <x-dk::card :title="$t('cancel_title')" data-help="{{ $t('help.cancel') }}">
             <x-dk::field :label="$t('cancel_reason')" for="sia-cancel-reason" :help="$t('cancel_help')">
                 <input id="sia-cancel-reason" type="text" wire:model="alasanBatal" class="dk-input" maxlength="191">
             </x-dk::field>
