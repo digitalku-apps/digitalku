@@ -17,8 +17,8 @@
                 @endif
             </p>
         </x-dk::card>
-        <x-dk::stat-card :label="$t('participants')" :value="$rows->count()" icon="users" />
-        <x-dk::stat-card :label="$t('graded')" :value="$rows->filter(fn ($r) => $r['detail']->nilai_huruf !== null)->count().' / '.$rows->count()" icon="clipboard-check" />
+        <x-dk::stat-card variant="primary" :label="$t('participants')" :value="$rows->count()" icon="users" />
+        <x-dk::stat-card variant="accent" :label="$t('graded')" :value="$rows->filter(fn ($r) => $r['detail']->nilai_huruf !== null)->count().' / '.$rows->count()" icon="clipboard-check" />
     </div>
 
     @if ($error)<x-dk::alert variant="danger" data-siakad-nilai-error>{{ $error }}</x-dk::alert>@endif

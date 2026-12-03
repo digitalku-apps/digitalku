@@ -9,9 +9,9 @@
             <x-dk::alert variant="danger" :title="__('backup::backup.failed')">{{ session('dk-backup.error') }}</x-dk::alert>
         @endif
         <div class="grid gap-4 sm:grid-cols-3">
-            <x-dk::stat-card :label="__('backup::backup.stats.last')" :value="$last?->created_at?->diffForHumans() ?? '—'" icon="database-backup" />
-            <x-dk::stat-card :label="__('backup::backup.stats.method')" :value="__('backup::backup.methods.'.$manager->dumpMethod())" icon="cpu" />
-            <x-dk::stat-card :label="__('backup::backup.stats.schedule')" :value="__('backup::backup.frequencies.'.setting('system.backup.frequency', 'off'))" icon="calendar-clock" />
+            <x-dk::stat-card variant="primary" :label="__('backup::backup.stats.last')" :value="$last?->created_at?->diffForHumans() ?? '—'" icon="database-backup" />
+            <x-dk::stat-card variant="accent" :label="__('backup::backup.stats.method')" :value="__('backup::backup.methods.'.$manager->dumpMethod())" icon="cpu" />
+            <x-dk::stat-card variant="info" :label="__('backup::backup.stats.schedule')" :value="__('backup::backup.frequencies.'.setting('system.backup.frequency', 'off'))" icon="calendar-clock" />
         </div>
         <livewire:dk-backups-table />
     </div>

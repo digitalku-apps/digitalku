@@ -25,6 +25,6 @@ it('gives the admin pages the warning shown when a request fails', function () {
 });
 
 it('tints info cards by variant instead of plain white', function () {
-    expect(Blade::render('<x-dk::stat-card label="A" value="1" variant="warning" />'))->toContain('bg-warning-50')
-        ->and(Blade::render('<x-dk::stat-card label="A" value="1" variant="unknown" />'))->toContain('bg-primary-50');
+    expect(Blade::render('<x-dk::stat-card label="A" value="1" variant="warning" />'))->toContain('bg-warning-600')
+        ->and(Blade::render('<x-dk::stat-card label="A" value="1" variant="unknown" />'))->toContain('bg-primary-600');
 });

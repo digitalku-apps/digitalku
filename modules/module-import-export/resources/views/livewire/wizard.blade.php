@@ -85,10 +85,10 @@
     @if ($step === 'preview' && $record && $preview)
         @php($counts = $preview['counts'])
         <div class="grid gap-4 sm:grid-cols-4">
-            <x-dk::stat-card :label="$t('preview.create')" :value="$counts['create']" icon="plus" />
-            <x-dk::stat-card :label="$t('preview.update')" :value="$counts['update']" icon="refresh-cw" />
-            <x-dk::stat-card :label="$t('preview.skip')" :value="$counts['skip']" icon="skip-forward" />
-            <x-dk::stat-card :label="$t('preview.fail')" :value="$counts['fail']" icon="circle-alert" />
+            <x-dk::stat-card variant="success" :label="$t('preview.create')" :value="$counts['create']" icon="plus" />
+            <x-dk::stat-card variant="info" :label="$t('preview.update')" :value="$counts['update']" icon="refresh-cw" />
+            <x-dk::stat-card variant="secondary" :label="$t('preview.skip')" :value="$counts['skip']" icon="skip-forward" />
+            <x-dk::stat-card variant="danger" :label="$t('preview.fail')" :value="$counts['fail']" icon="circle-alert" />
         </div>
 
         <x-dk::card :title="$t('preview.title')" :description="$t('preview.help', ['shown' => count($preview['rows']), 'total' => $record->total])" :padding="false">
@@ -150,10 +150,10 @@
             @endif
 
             <div class="mt-4 grid gap-4 sm:grid-cols-4">
-                <x-dk::stat-card :label="$t('result.created')" :value="$record->created" icon="plus" />
-                <x-dk::stat-card :label="$t('result.updated')" :value="$record->updated" icon="refresh-cw" />
-                <x-dk::stat-card :label="$t('result.skipped')" :value="$record->skipped" icon="skip-forward" />
-                <x-dk::stat-card :label="$t('result.failed')" :value="$record->failed" icon="circle-alert" />
+                <x-dk::stat-card variant="primary" :label="$t('result.created')" :value="$record->created" icon="plus" />
+                <x-dk::stat-card variant="secondary" :label="$t('result.updated')" :value="$record->updated" icon="refresh-cw" />
+                <x-dk::stat-card variant="info" :label="$t('result.skipped')" :value="$record->skipped" icon="skip-forward" />
+                <x-dk::stat-card variant="accent" :label="$t('result.failed')" :value="$record->failed" icon="circle-alert" />
             </div>
 
             <div class="mt-4 flex flex-wrap gap-2">

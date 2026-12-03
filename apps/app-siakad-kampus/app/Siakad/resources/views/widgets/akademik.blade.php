@@ -4,9 +4,9 @@
     $link = fn (string $route, string $ability) => auth()->user()?->can($ability) && Route::has($route) ? route($route) : null;
     $cards = [
         ['label' => $t('mahasiswa_aktif'), 'value' => $d['mahasiswa'], 'icon' => 'users', 'href' => $link('dk.siakad.admin.mahasiswa', 'siakad.mahasiswa.view'), 'variant' => 'primary'],
-        ['label' => $t('dosen_aktif'), 'value' => $d['dosen'], 'icon' => 'user-round-check', 'href' => $link('dk.siakad.admin.dosen', 'siakad.dosen.view'), 'variant' => 'primary'],
-        ['label' => $t('kelas_semester'), 'value' => $d['kelas'], 'icon' => 'presentation', 'href' => $link('dk.siakad.admin.kelas', 'siakad.kelas.view'), 'variant' => 'primary'],
-        ['label' => $t('krs_menunggu'), 'value' => $d['krs_diajukan'], 'icon' => 'clipboard-list', 'href' => $link('dk.siakad.admin.krs', 'siakad.krs.view'), 'variant' => $d['krs_diajukan'] > 0 ? 'warning' : 'primary'],
+        ['label' => $t('dosen_aktif'), 'value' => $d['dosen'], 'icon' => 'user-round-check', 'href' => $link('dk.siakad.admin.dosen', 'siakad.dosen.view'), 'variant' => 'info'],
+        ['label' => $t('kelas_semester'), 'value' => $d['kelas'], 'icon' => 'presentation', 'href' => $link('dk.siakad.admin.kelas', 'siakad.kelas.view'), 'variant' => 'success'],
+        ['label' => $t('krs_menunggu'), 'value' => $d['krs_diajukan'], 'icon' => 'clipboard-list', 'href' => $link('dk.siakad.admin.krs', 'siakad.krs.view'), 'variant' => $d['krs_diajukan'] > 0 ? 'warning' : 'accent'],
     ];
 @endphp
 <div class="space-y-2" data-siakad-widget="akademik">

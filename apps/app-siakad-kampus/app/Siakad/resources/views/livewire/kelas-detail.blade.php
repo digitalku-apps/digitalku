@@ -5,10 +5,10 @@
 @endphp
 <div class="space-y-6">
     <div class="grid gap-4 sm:grid-cols-4" data-help="{{ $t('help.stats') }}">
-        <x-dk::stat-card label="SKS" :value="$kelas->mataKuliah?->sks" icon="sigma" />
-        <x-dk::stat-card :label="$t('kuota')" :value="$kelas->kuota ?? '—'" icon="users" />
-        <x-dk::stat-card :label="$t('dosen')" :value="$kelas->dosen->count()" icon="user-round-check" />
-        <x-dk::stat-card :label="$t('rencana_total')" :value="$pertemuan" icon="calendar-check" />
+        <x-dk::stat-card variant="primary" label="SKS" :value="$kelas->mataKuliah?->sks" icon="sigma" />
+        <x-dk::stat-card variant="accent" :label="$t('kuota')" :value="$kelas->kuota ?? '—'" icon="users" />
+        <x-dk::stat-card variant="info" :label="$t('dosen')" :value="$kelas->dosen->count()" icon="user-round-check" />
+        <x-dk::stat-card variant="success" :label="$t('rencana_total')" :value="$pertemuan" icon="calendar-check" />
     </div>
 
     @if ($clashes !== [])

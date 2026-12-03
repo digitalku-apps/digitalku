@@ -4,9 +4,9 @@
 @endphp
 <div class="space-y-6">
     <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.stats') }}">
-        <x-dk::stat-card :label="$t('mk_count')" :value="$semesters->flatten()->count()" icon="book-open" />
-        <x-dk::stat-card :label="$t('sks_total')" :value="$total" icon="sigma" />
-        <x-dk::stat-card :label="$t('sks_wajib')" :value="$semesters->flatten()->filter(fn ($mk) => (bool) $mk->pivot->wajib)->sum('sks')" icon="circle-check" />
+        <x-dk::stat-card variant="primary" :label="$t('mk_count')" :value="$semesters->flatten()->count()" icon="book-open" />
+        <x-dk::stat-card variant="accent" :label="$t('sks_total')" :value="$total" icon="sigma" />
+        <x-dk::stat-card variant="info" :label="$t('sks_wajib')" :value="$semesters->flatten()->filter(fn ($mk) => (bool) $mk->pivot->wajib)->sum('sks')" icon="circle-check" />
     </div>
 
     @if ($canEdit)

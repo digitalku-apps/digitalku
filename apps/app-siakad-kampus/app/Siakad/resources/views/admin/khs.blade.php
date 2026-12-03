@@ -20,9 +20,9 @@
                 </form>
             </x-dk::card>
             <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.stats') }}">
-                <x-dk::stat-card label="IPS" :value="$ips['ip'] ?? '—'" icon="trending-up" />
-                <x-dk::stat-card label="IPK" :value="$ipk['ipk'] ?? '—'" icon="award" />
-                <x-dk::stat-card :label="$t('sks_lulus')" :value="$ipk['sks']" icon="sigma" />
+                <x-dk::stat-card variant="primary" label="IPS" :value="$ips['ip'] ?? '—'" icon="trending-up" />
+                <x-dk::stat-card variant="accent" label="IPK" :value="$ipk['ipk'] ?? '—'" icon="award" />
+                <x-dk::stat-card variant="info" :label="$t('sks_lulus')" :value="$ipk['sks']" icon="sigma" />
             </div>
             <div data-help="{{ $t('help.khs_table') }}">@include('siakad::admin.partials.khs-table')</div>
         </div>

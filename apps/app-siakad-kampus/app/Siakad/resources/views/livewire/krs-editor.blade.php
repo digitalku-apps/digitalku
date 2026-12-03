@@ -10,9 +10,9 @@
             <p class="mt-2"><x-dk::badge :variant="$statusVariant">{{ $t('status_list.'.$krs->status) }}</x-dk::badge></p>
             @if ($krs->diajukan_at)<p class="mt-2 text-xs text-gray-500">{{ $t('submitted_at', ['at' => $krs->diajukan_at->translatedFormat('j M Y H:i')]) }}</p>@endif
         </x-dk::card>
-        <x-dk::stat-card :label="$t('sks_taken')" :value="$total.' / '.$krs->batas_sks" icon="sigma" />
-        <x-dk::stat-card :label="$t('ips_lalu')" :value="$krs->ips_lalu ?? '—'" icon="trending-up" />
-        <x-dk::stat-card :label="$t('dosen_wali')" :value="$krs->mahasiswa?->dosenWali?->namaLengkap() ?? '—'" icon="user-round-check" />
+        <x-dk::stat-card variant="primary" :label="$t('sks_taken')" :value="$total.' / '.$krs->batas_sks" icon="sigma" />
+        <x-dk::stat-card variant="accent" :label="$t('ips_lalu')" :value="$krs->ips_lalu ?? '—'" icon="trending-up" />
+        <x-dk::stat-card variant="info" :label="$t('dosen_wali')" :value="$krs->mahasiswa?->dosenWali?->namaLengkap() ?? '—'" icon="user-round-check" />
     </div>
 
     @if ($krs->catatan)

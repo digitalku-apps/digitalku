@@ -6,10 +6,10 @@
 @endphp
 <div class="space-y-6">
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-help="{{ $t('help.stats') }}">
-        <x-dk::stat-card :label="$t('held')" :value="$pertemuan->count().' / '.$rencana" icon="calendar-check" />
-        <x-dk::stat-card :label="$t('participants')" :value="$peserta->count()" icon="users" />
-        <x-dk::stat-card :label="$t('average')" :value="$rata === null ? '—' : $rata.'%'" icon="percent" />
-        <x-dk::stat-card :label="$t('below_min', ['min' => $minimal])" :value="$kurang->count()" icon="triangle-alert" :variant="$kurang->isEmpty() ? 'primary' : 'danger'" />
+        <x-dk::stat-card variant="primary" :label="$t('held')" :value="$pertemuan->count().' / '.$rencana" icon="calendar-check" />
+        <x-dk::stat-card variant="accent" :label="$t('participants')" :value="$peserta->count()" icon="users" />
+        <x-dk::stat-card variant="info" :label="$t('average')" :value="$rata === null ? '—' : $rata.'%'" icon="percent" />
+        <x-dk::stat-card variant="success" :label="$t('below_min', ['min' => $minimal])" :value="$kurang->count()" icon="triangle-alert" :variant="$kurang->isEmpty() ? 'primary' : 'danger'" />
     </div>
 
     @if ($kurang->isNotEmpty())

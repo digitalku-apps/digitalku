@@ -9,9 +9,9 @@
     </x-slot:actions>
     <div class="space-y-6" data-siakad-transkrip>
         <div class="grid gap-4 sm:grid-cols-3" data-help="{{ $t('help.transkrip_stats') }}">
-            <x-dk::stat-card label="IPK" :value="$ipk['ipk'] ?? '—'" icon="award" />
-            <x-dk::stat-card :label="$t('sks_lulus')" :value="$ipk['sks']" icon="sigma" />
-            <x-dk::stat-card :label="$t('courses')" :value="$rows->count()" icon="book-open" />
+            <x-dk::stat-card variant="primary" label="IPK" :value="$ipk['ipk'] ?? '—'" icon="award" />
+            <x-dk::stat-card variant="accent" :label="$t('sks_lulus')" :value="$ipk['sks']" icon="sigma" />
+            <x-dk::stat-card variant="info" :label="$t('courses')" :value="$rows->count()" icon="book-open" />
         </div>
         <x-dk::card :padding="false" data-help="{{ $t('help.transkrip_table') }}">
             <div class="overflow-x-auto">
