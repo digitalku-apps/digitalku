@@ -4,6 +4,7 @@ use App\Siakad\Keuangan\Models\Tagihan;
 use App\Siakad\Krs\KrsService;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Perkuliahan\Models\Jadwal;
+use App\Siakad\Presensi\Models\Pertemuan;
 use Digitalku\Core\Access\Scopes\DataScopes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -30,6 +31,7 @@ it('shows staff the figures of their own scope only', function () {
         ->assertSee('data-siakad-widget="akademik"', false)
         ->assertSeeInOrder([__('siakad::siakad.dasbor.mahasiswa_aktif'), '2', __('siakad::siakad.dasbor.kelas_semester'), '1'])
         ->assertSee(__('siakad::siakad.dasbor.progress_nilai', ['done' => 0, 'all' => 1]))
+        ->assertSee('data-siakad-per-angkatan', false)->assertSee(__('siakad::siakad.mahasiswa.status_list.aktif').' · 2')
         ->assertSee('data-siakad-widget="keuangan"', false) // academic staff may look at the money, not change it
         ->assertDontSee('data-siakad-widget="mahasiswa"', false);
 
@@ -65,10 +67,12 @@ it('shows a lecturer their classes and today\'s schedule', function () {
     $dosen = Dosen::create(['nidn' => '0011223344', 'nama' => 'Dosen A', 'prodi_id' => $p->id]);
     $kelas->dosen()->attach($dosen->id, ['rencana_pertemuan' => 16]);
     Jadwal::create(['kelas_id' => $kelas->id, 'hari' => 2, 'jam_mulai' => '10:00', 'jam_selesai' => '11:40']);
+    Pertemuan::create(['kelas_id' => $kelas->id, 'ke' => 1, 'jenis' => 'kuliah', 'tanggal' => now()->toDateString(), 'topik' => 'Pengantar']);
 
     $this->actingAs(akunUntuk($dosen))->get(route('dk.admin.dashboard'))->assertOk()
         ->assertSee('data-siakad-widget="mengajar"', false)
         ->assertSee(__('siakad::siakad.dasbor.today_empty')) // the class is on Tuesday
         ->assertSee(__('siakad::siakad.dasbor.grades_unlocked', ['count' => 1]))
+        ->assertSee(__('siakad::siakad.dasbor.attendance_missing', ['count' => 1]))
         ->assertDontSee('data-siakad-widget="mahasiswa"', false);
 });

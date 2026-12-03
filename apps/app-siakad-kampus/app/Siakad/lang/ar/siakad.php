@@ -915,6 +915,9 @@ return [
         'progress_nilai' => 'الدرجات المقفلة: :done من :all شعبة',
         'paid_term' => 'المدفوع هذا الفصل: :paid من :total',
         'grades_unlocked' => 'عدد الشعب التي لم تُقفل درجاتها: :count',
+        'per_angkatan' => 'الطلاب حسب دفعة القبول',
+        'per_status' => 'الطلاب حسب الحالة',
+        'attendance_missing' => 'عدد اللقاءات دون تسجيل حضور: :count',
     ],
     'pengumuman' => [
         'title' => 'الإعلانات',

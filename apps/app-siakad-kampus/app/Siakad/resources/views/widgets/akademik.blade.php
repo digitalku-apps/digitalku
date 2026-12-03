@@ -34,4 +34,31 @@
             @endforeach
         </div>
     @endif
+    @if ($d['per_angkatan'] !== [] || $d['per_status'] !== [])
+        <div class="grid gap-4 pt-2 lg:grid-cols-2">
+            <x-dk::card :title="$t('per_angkatan')" :padding="false" data-siakad-per-angkatan>
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800/50">
+                        <tr><th class="px-4 py-2 text-start">{{ __('siakad::siakad.mahasiswa.angkatan') }}</th>
+                            <th class="px-4 py-2 text-end">{{ __('siakad::siakad.mahasiswa.status_list.aktif') }}</th>
+                            <th class="px-4 py-2 text-end">{{ __('siakad::siakad.mahasiswa.status_list.cuti') }}</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                        @foreach ($d['per_angkatan'] as $angkatan => $n)
+                            <tr><td class="px-4 py-2">{{ $angkatan }}</td><td class="px-4 py-2 text-end tabular-nums">{{ $n['aktif'] }}</td><td class="px-4 py-2 text-end tabular-nums">{{ $n['cuti'] }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </x-dk::card>
+            <x-dk::card :title="$t('per_status')" data-siakad-per-status>
+                <ul class="flex flex-wrap gap-2">
+                    @foreach (\App\Siakad\Orang\Models\Mahasiswa::STATUS as $status)
+                        @if (($d['per_status'][$status] ?? 0) > 0)
+                            <li><x-dk::badge :variant="match ($status) { 'aktif' => 'success', 'cuti' => 'warning', 'lulus' => 'info', default => 'gray' }">{{ __('siakad::siakad.mahasiswa.status_list.'.$status) }} · {{ $d['per_status'][$status] }}</x-dk::badge></li>
+                        @endif
+                    @endforeach
+                </ul>
+            </x-dk::card>
+        </div>
+    @endif
 </div>

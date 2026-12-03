@@ -14,6 +14,7 @@ use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use App\Siakad\Perkuliahan\Models\Jadwal;
 use App\Siakad\Perkuliahan\Models\Kelas;
+use App\Siakad\Presensi\Models\Pertemuan;
 use Digitalku\Core\Access\Scopes\DataScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -25,7 +26,7 @@ use Illuminate\Support\Collection;
  */
 class Dasbor
 {
-    /** @return array{semester: ?Semester, mahasiswa: int, dosen: int, kelas: int, krs_diajukan: int, krs_disetujui: int, nilai_terkunci: int} */
+    /** @return array{semester: ?Semester, mahasiswa: int, dosen: int, kelas: int, krs_diajukan: int, krs_disetujui: int, nilai_terkunci: int, per_status: array<string, int>, per_angkatan: array<int, array{aktif: int, cuti: int}>} */
     public function akademik(): array
     {
         $semester = Semester::active();
@@ -38,7 +39,24 @@ class Dasbor
             'krs_diajukan' => $semester === null ? 0 : Krs::query()->where('semester_id', $semester->id)->where('status', Krs::DIAJUKAN)->count(),
             'krs_disetujui' => $semester === null ? 0 : Krs::query()->where('semester_id', $semester->id)->where('status', Krs::DISETUJUI)->count(),
             'nilai_terkunci' => $semester === null ? 0 : Kelas::query()->where('semester_id', $semester->id)->whereNotNull('nilai_dikunci_at')->count(),
+            'per_status' => Mahasiswa::query()->toBase()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->map(fn ($n) => (int) $n)->all(),
+            'per_angkatan' => $this->perAngkatan(),
         ];
+    }
+
+    /** @return array<int, array{aktif: int, cuti: int}> latest six intake years, active and on leave */
+    private function perAngkatan(): array
+    {
+        $rows = Mahasiswa::query()->toBase()->whereIn('status', ['aktif', 'cuti'])->selectRaw('angkatan, status, COUNT(*) as n')
+            ->groupBy('angkatan', 'status')->get();
+        $out = [];
+        foreach ($rows as $r) {
+            $out[(int) $r->angkatan] ??= ['aktif' => 0, 'cuti' => 0];
+            $out[(int) $r->angkatan][(string) $r->status] = (int) $r->n;
+        }
+        krsort($out);
+
+        return array_slice($out, 0, 6, true);
     }
 
     /** @return array{terbuka: int, sisa: float, menunggu: int, semester_total: float, semester_dibayar: float} */
@@ -58,7 +76,7 @@ class Dasbor
         ];
     }
 
-    /** @return array{dosen: Dosen, semester: ?Semester, kelas: int, belum_dikunci: int, perwalian: int, hari_ini: Collection<int, Jadwal>}|null */
+    /** @return array{dosen: Dosen, semester: ?Semester, kelas: int, belum_dikunci: int, presensi_kosong: int, perwalian: int, hari_ini: Collection<int, Jadwal>}|null */
     public function mengajar(?Model $user): ?array
     {
         $dosen = app(Akses::class)->dosenOf($user);
@@ -75,6 +93,9 @@ class Dasbor
             'semester' => $semester,
             'kelas' => $kelasIds->count(),
             'belum_dikunci' => $kelas->whereNull('nilai_dikunci_at')->count(),
+            // Meetings opened without any attendance marked yet.
+            'presensi_kosong' => $kelasIds->isEmpty() ? 0 : Pertemuan::query()->withoutGlobalScopes()->whereIn('kelas_id', $kelasIds->all())
+                ->whereDoesntHave('presensi', fn ($q) => $q->withoutGlobalScopes())->count(),
             'perwalian' => $semester === null ? 0 : Krs::withoutDataScope()->where('semester_id', $semester->id)->where('status', Krs::DIAJUKAN)
                 ->whereHas('mahasiswa', fn ($q) => $q->withoutGlobalScope(DataScope::class)->where('dosen_wali_id', $dosen->id))->count(),
             'hari_ini' => $this->jadwalHariIni($kelasIds),
