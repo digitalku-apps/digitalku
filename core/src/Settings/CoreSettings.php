@@ -81,7 +81,7 @@ final class CoreSettings
             })
             ->card('two_factor', $t('security.two_factor.label'), function (Card $c) use ($t) {
                 $c->multiselect('required_roles')->label($t('security.two_factor.required_roles'))
-                    ->default(['super-admin', 'admin'])->options(Options::roles(...))->rules('array');
+                    ->default([])->options(Options::roles(...))->rules('array');
                 $c->multiselect('methods')->label($t('security.two_factor.methods'))->default(['totp', 'email'])
                     ->options(['totp' => $t('security.two_factor.method_totp'), 'email' => $t('security.two_factor.method_email')])
                     ->rules('required|array|min:1');

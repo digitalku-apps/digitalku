@@ -76,7 +76,7 @@ it('installs through the web installer', function () {
     expect($admin->hasRole('super-admin'))->toBeTrue()
         ->and(json_encode(Installer::state()))->not->toContain('Rahasia123');
 
-    $this->get(step('two_factor'))->assertOk()->assertSee('data-qr', false);
+    $this->get(step('two_factor'))->assertOk()->assertSee('data-qr', false)->assertSee('name="skip"', false); // optional
     $secret = session('dk-installer.totp_secret');
     $this->post(route('dk.installer.step.store', 'two_factor'), ['method' => 'totp', 'code' => '000000'])->assertSessionHas('dk-installer.error');
     $code = app(Google2FA::class)->getCurrentOtp($secret);

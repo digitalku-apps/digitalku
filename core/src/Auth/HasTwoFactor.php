@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Digitalku\Core\Auth;
 
-use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Audit\Audit;
 use Illuminate\Support\Carbon;
 
@@ -46,13 +45,12 @@ trait HasTwoFactor
         return $this->two_factor_method !== null && $this->two_factor_confirmed_at !== null;
     }
 
-    /** Whether one of the user's roles must use 2FA (Settings → Security). */
+    /** Whether one of the user's roles must use 2FA (Settings → Security; optional for every role by default). */
     public function requiresTwoFactor(): bool
     {
-        $roles = (array) setting('security.two_factor.required_roles', []);
-        $roles[] = PermissionRegistry::SUPER_ADMIN; // cannot be turned off
+        $roles = array_values(array_map('strval', (array) setting('security.two_factor.required_roles', [])));
 
-        return $this->hasAnyRole(array_values(array_unique($roles)));
+        return $roles !== [] && $this->hasAnyRole($roles);
     }
 
     public function isActive(): bool

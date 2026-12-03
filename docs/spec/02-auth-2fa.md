@@ -43,9 +43,8 @@ Lokasi: `core/src/Auth/` · Basis: implementasi sendiri + `pragmarx/google2fa` +
 
 ### Wajib 2FA
 - Diatur per role di Settings → Keamanan.
-- Default: wajib untuk **Super Admin** dan **Admin**.
+- Default: **tidak wajib** untuk semua role (termasuk Super Admin); admin bisa mewajibkan per role.
 - User wajib yang belum setup: setelah login langsung diarahkan ke halaman setup 2FA dan tidak bisa membuka halaman lain sampai selesai.
-- Super Admin tidak bisa mematikan aturan wajib 2FA untuk role Super Admin.
 
 ### Peringatan
 - Banner kuning permanen di semua halaman admin selama 2FA user belum aktif (untuk role yang tidak wajib).
@@ -77,7 +76,7 @@ Kategori **Keamanan**:
 | Password | Panjang minimal | 8 |
 | | Wajib huruf besar / angka / simbol | ya / ya / tidak |
 | | Tolak password yang pernah bocor (HIBP) | tidak (butuh internet) |
-| Two-Factor | Role yang wajib 2FA | Super Admin, Admin |
+| Two-Factor | Role yang wajib 2FA | (kosong — tidak wajib) |
 | | Metode yang diizinkan | TOTP, Email |
 | Sesi | Masa berlaku sesi (menit) | 120 |
 | | Notifikasi login perangkat baru | ya |

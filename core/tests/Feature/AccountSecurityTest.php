@@ -131,6 +131,7 @@ it('regenerates recovery codes and disables optional 2FA', function () {
 });
 
 it('does not let required users disable 2FA', function () {
+    settings()->set('security.two_factor.required_roles', ['super-admin']);
     $user = makeSuperAdmin();
 
     $this->actingAs($user)->withSession(confirmed())

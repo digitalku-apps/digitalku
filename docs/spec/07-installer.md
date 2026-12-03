@@ -28,7 +28,7 @@ Lokasi: `modules/module-installer/` · Dipakai semua app
 | 4 | Migrasi | Jalankan migrasi core, modul, dan app **bertahap** (lihat bagian 5) + data dasar (role, permission, settings default) |
 | 5 | Email (opsional) | SMTP + tes kirim. Bisa dilewati. Jika diisi, 2FA email bisa dipakai sejak awal |
 | 6 | Super Admin | Nama, username, email, password |
-| 7 | Setup 2FA | Wajib. TOTP, atau email OTP jika langkah 5 diisi. Tampilkan recovery code |
+| 7 | Setup 2FA | Opsional (bisa dilewati, disarankan). TOTP, atau email OTP jika langkah 5 diisi. Tampilkan recovery code |
 | 8 | Identitas | Nama institusi, alamat, logo, warna primary, zona waktu |
 | 9 | Theme | Pilih theme frontend dari theme bawaan app |
 | 10 | Data demo | Ya / tidak |
@@ -101,7 +101,7 @@ php artisan dk:install --answers=install.json --no-interaction
 }
 ```
 - Output JSON (status + pesan per langkah) untuk dibaca panel hosting.
-- 2FA tidak bisa disetup tanpa interaksi. Super Admin **wajib setup 2FA saat login pertama**.
+- 2FA tidak bisa disetup tanpa interaksi; langkah ini dilewati dan 2FA bisa diaktifkan nanti dari profil.
 - File jawaban berisi password: panel hosting wajib menghapusnya setelah dipakai.
 
 ## 9. Setelah instalasi

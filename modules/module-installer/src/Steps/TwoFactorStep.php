@@ -11,8 +11,8 @@ use Digitalku\Modules\Installer\Installer;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Step 7: 2FA for the Super Admin (required). TOTP, or email OTP when SMTP was set up.
- * Not possible with --answers: the Super Admin sets it up at first login.
+ * Step 7: 2FA for the Super Admin (optional, recommended). TOTP, or email OTP when SMTP was set up.
+ * Skipped with --answers or the "Skip" button: it can be turned on later from the profile.
  */
 class TwoFactorStep extends Step
 {
@@ -22,6 +22,11 @@ class TwoFactorStep extends Step
     }
 
     public function interactive(): bool
+    {
+        return true;
+    }
+
+    public function optional(): bool
     {
         return true;
     }

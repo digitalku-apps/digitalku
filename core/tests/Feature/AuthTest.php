@@ -124,7 +124,13 @@ it('burns the email code after five wrong attempts', function () {
     $this->assertGuest();
 });
 
+it('does not require 2FA by default, not even for the Super Admin', function () {
+    $this->actingAs(makeUser([], ['super-admin']))->get('/admin')->assertOk();
+    $this->actingAs(makeUser([], ['admin']))->get('/admin')->assertOk();
+});
+
 it('forces users whose role requires 2FA to set it up', function () {
+    settings()->set('security.two_factor.required_roles', ['admin']);
     $user = makeUser([], ['admin']);
 
     $this->actingAs($user)->get('/admin')->assertRedirect(route('dk.2fa.setup'));
