@@ -115,15 +115,18 @@ it('offers ready-to-fill templates with real program codes and the lists to choo
 
     foreach (['siakad.mahasiswa' => 'NIM', 'siakad.dosen' => 'NIDN'] as $key => $first) {
         $importer = app(ImporterRegistry::class)->get($key);
-        $read = app(Spreadsheet::class)->read(app(ImportManager::class)->template($importer), 'xlsx');
+        $path = app(ImportManager::class)->template($importer);
+        $read = app(Spreadsheet::class)->read($path, 'xlsx');
         $headers = $read['headers'];
         $example = array_values(iterator_to_array($read['rows']))[0];
+        unlink($path);
 
         expect($headers[0])->toBe($first)
             ->and($example[array_search(__('siakad::siakad.prodi.title'), $headers, true) ?: array_search(__('siakad::siakad.dosen.homebase'), $headers, true)])->toBe('55201')
             ->and(implode(' ', $importer->instructions()))->toContain('55201 = S1 Prodi 55201');
 
-        $this->get(route('dk.import-export.admin.template', [$key, 'format' => 'csv']))->assertOk()->assertDownload();
+        $download = $this->get(route('dk.import-export.admin.template', [$key, 'format' => 'csv']))->assertOk()->assertDownload();
+        @unlink($download->baseResponse->getFile()->getPathname()); // deleted after sending in a real request
     }
     expect(implode(' ', app(ImporterRegistry::class)->get('siakad.mahasiswa')->instructions()))->toContain('0011223344 = Wali Satu');
 });
