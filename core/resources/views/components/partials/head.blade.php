@@ -8,6 +8,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="dk-upload" content="{{ \Digitalku\Core\Support\UploadLimit::bytes() }}"
       data-too-big="{{ __('dk::ui.upload.too_big', ['max' => \Digitalku\Core\Support\UploadLimit::label()]) }}" data-failed="{{ __('dk::ui.upload.failed', ['max' => \Digitalku\Core\Support\UploadLimit::label()]) }}">
+<meta name="dk-error" content="{{ __('dk::ui.error.support', ['email' => config('dk.support.email')]) }}" data-debug="{{ config('app.debug') ? '1' : '0' }}">
 <title>{{ $title ? $title.' · '.$appName : $appName }}</title>
 @if ($favicon = setting('branding.logos.favicon'))<link rel="icon" href="{{ $favicon }}">@endif
 <x-dk::brand-styles />

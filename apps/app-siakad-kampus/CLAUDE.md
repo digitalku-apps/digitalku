@@ -159,6 +159,8 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Bahasa: setiap teks lewat `__()`; kunci di `app/Siakad/lang/{id,en,ar}/siakad.php` harus sama persis di ketiga bahasa.
 - Hak akses: permission `siakad.{resource}.{action}`, didaftarkan di `SiakadServiceProvider`. Otorisasi data lewat kelas Akses per area dan `HasDataScope`; selalu uji akses lintas (mahasiswa/dosen/prodi lain ditolak).
 - Setiap halaman baru: beri `data-help="{{ __('…') }}"` pada fitur khususnya (tombol Bantuan di topbar menyorotnya); kunci teks di ketiga bahasa. Aksi baris tabel > 3 otomatis jadi menu hamburger (dari core).
+- Error sistem: core otomatis menampilkan toast + email support (`config('dk.support.email')`, default support@digitalku.com) untuk request gagal dan halaman 5xx. Jangan menelan exception diam-diam; pesan error buatan sendiri sertakan `__('dk::ui.error.support', ['email' => config('dk.support.email')])`.
+- Kartu angka/info pakai `x-dk::stat-card` (berlatar warna sesuai `variant`), jangan kartu putih polos buatan sendiri.
 - Pengaturan lewat `setting('akademik.…')`, didefinisikan sebagai settings card di provider.
 - Tidak menambah dependency tanpa alasan kuat dan persetujuan.
 - Sebelum selesai: `vendor/bin/pest`, `vendor/bin/phpstan analyse` (Larastan level 6, tanpa ignore/baseline baru), `vendor/bin/pint`, cek paritas bahasa, dan cek alur utama di browser. File di `core/` diformat dengan pint milik core.

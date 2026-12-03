@@ -537,6 +537,23 @@ document.addEventListener(
 );
 window.addEventListener('livewire-upload-error', () => uploads.failed());
 
+// Failed admin requests (server error or no connection): say so and name the support contact (meta dk-error).
+// With APP_DEBUG the Livewire error modal still shows; in production the toast replaces it.
+const errorWarning = () => {
+    const meta = () => document.querySelector('meta[name=dk-error]');
+    const warn = () => window.dk?.toast(meta()?.content ?? 'Error', 'danger', 12000);
+    window.Livewire.interceptRequest(({ onError, onFailure }) => {
+        onError(({ response, preventDefault }) => {
+            if (response.status < 500) return; // 419/403/422 have their own handling
+            if (meta()?.dataset.debug !== '1') preventDefault();
+            warn();
+        });
+        onFailure(() => warn());
+    });
+};
+if (window.Livewire?.interceptRequest) errorWarning();
+else document.addEventListener('livewire:init', errorWarning);
+
 // "Choose from media" (only when a module rendered the dk-media-picker drawer).
 const mediaPicker = {
     callback: null,

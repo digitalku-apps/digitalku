@@ -20,6 +20,10 @@ return [
     'home' => 'Home',
     'dismiss' => 'Dismiss',
     'copied' => 'Copied',
+    'error' => [
+        'support' => 'Something went wrong. Please try again; if it keeps happening, contact support at :email.',
+        'contact' => 'Contact support: :email',
+    ],
     'upload' => [
         'too_big' => 'The file :name is too large. Maximum size is :max.',
         'failed' => 'Upload failed. Check your connection and the file size (max :max), then try again.',

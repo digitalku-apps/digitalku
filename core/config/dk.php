@@ -30,6 +30,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Support contact
+    |--------------------------------------------------------------------------
+    |
+    | Shown whenever the system fails (error pages, failed admin requests),
+    | so users know whom to tell.
+    |
+    */
+
+    'support' => [
+        'email' => env('DK_SUPPORT_EMAIL', 'support@digitalku.com'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Database table prefix for Digitalku tables
     |--------------------------------------------------------------------------
     */

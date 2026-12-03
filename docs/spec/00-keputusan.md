@@ -79,6 +79,8 @@ Aturan: **modular selalu**. Modul hanya bergantung pada `core` atau modul lain, 
 - **Aksi baris tabel lebih dari 3 → satu menu hamburger** (aksi berbahaya paling bawah); 3 atau kurang tetap ikon.
 - **Sidebar mengingat posisi scroll** antar halaman dan selalu menampilkan item aktif.
 - **Upload selalu memberi kabar**: berkas melebihi batas (PHP/Livewire) ditolak dengan pesan berisi batasnya; unggahan gagal tampil sebagai toast.
+- **Error sistem selalu memberi peringatan + kontak support** (`support@digitalku.com`, bisa diganti `DK_SUPPORT_EMAIL` / `config('dk.support.email')`): request admin gagal (HTTP 5xx atau koneksi putus) → toast merah berisi email support (dari core, otomatis di semua app/modul); halaman error 5xx juga menampilkannya. Jangan menelan exception diam-diam; error yang ditangani sendiri tetap menyebut kontak support lewat `__('dk::ui.error.support', ['email' => config('dk.support.email')])`.
+- **Kartu info (stat-card) berwarna lembut sesuai varian**, bukan putih polos; konten biasa tetap `dk-card` putih.
 - Admin satu tampilan seragam. Yang bisa diubah hanya warna brand, logo, dan dark mode.
 
 ## Theme

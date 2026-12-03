@@ -20,6 +20,10 @@ return [
     'home' => 'Beranda',
     'dismiss' => 'Tutup',
     'copied' => 'Disalin',
+    'error' => [
+        'support' => 'Terjadi kesalahan sistem. Silakan coba lagi; jika masih berulang, hubungi support di :email.',
+        'contact' => 'Hubungi support: :email',
+    ],
     'upload' => [
         'too_big' => 'Berkas :name terlalu besar. Ukuran maksimal :max.',
         'failed' => 'Unggahan gagal. Periksa koneksi dan ukuran berkas (maksimal :max), lalu coba lagi.',
