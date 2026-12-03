@@ -24,7 +24,7 @@ it('groups the sidebar and shows personal pages only to linked students and lect
 
     expect(array_keys($menu))->toContain('main', 'akademik', 'siakad-master', 'keuangan', 'system')
         ->not->toContain('siakad-saya', 'siakad-mengajar')
-        ->and($menu['akademik'])->toBe(['siakad-mahasiswa', 'siakad-dosen', 'siakad-kelas', 'siakad-jadwal', 'siakad-krs'])
+        ->and($menu['akademik'])->toBe(['siakad-mahasiswa', 'siakad-dosen', 'siakad-kelas', 'siakad-jadwal', 'siakad-krs', 'siakad-pengumuman'])
         ->and($menu['siakad-master'])->toBe(['siakad-fakultas', 'siakad-prodi', 'siakad-semester', 'siakad-kurikulum', 'siakad-matakuliah', 'siakad-ruang'])
         ->and($menu['keuangan'])->not->toContain('siakad-tagihan-saya');
 

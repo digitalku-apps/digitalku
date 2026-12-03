@@ -13,6 +13,7 @@ use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Nilai\Akses as NilaiAkses;
 use App\Siakad\Nilai\NilaiController;
 use App\Siakad\Orang\Models\Dosen;
+use App\Siakad\Pengumuman\Penerima;
 use App\Siakad\Perkuliahan\Models\Jadwal;
 use App\Siakad\Perkuliahan\Models\Kelas;
 use App\Siakad\Presensi\Akses as PresensiAkses;
@@ -23,7 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-foreach (['fakultas', 'prodi', 'semester', 'ruang', 'matakuliah', 'kurikulum', 'dosen', 'mahasiswa', 'kelas', 'tarif', 'dispensasi'] as $master) {
+foreach (['fakultas', 'prodi', 'semester', 'ruang', 'matakuliah', 'kurikulum', 'dosen', 'mahasiswa', 'kelas', 'tarif', 'dispensasi', 'pengumuman'] as $master) {
     Route::view($master, 'siakad::admin.master', ['master' => $master])
         ->middleware("can:siakad.{$master}.view")->name($master);
 }
@@ -164,3 +165,8 @@ Route::get('tagihan-saya', function () {
 
     return view('siakad::admin.tagihan-saya', ['tagihan' => $tagihan, 'sisa' => $tagihan->filter->terbuka()->sum(fn (Tagihan $t) => $t->sisa())]);
 })->middleware('can:siakad.tagihan.self')->name('tagihan.saya');
+
+// Announcements for the signed-in user (students, lecturers, staff) — spec 20 §11.
+Route::get('pengumuman/baca', fn () => view('siakad::admin.pengumuman-baca', [
+    'pengumuman' => app(Penerima::class)->untuk(auth()->user())->with('prodi')->paginate(20),
+]))->name('pengumuman.baca');

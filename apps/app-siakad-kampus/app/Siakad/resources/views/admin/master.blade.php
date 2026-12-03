@@ -3,7 +3,7 @@
     $t = fn (string $k) => __("siakad::siakad.{$master}.{$k}");
     $orang = in_array($master, ['dosen', 'mahasiswa'], true);
     $keuangan = in_array($master, ['tarif', 'dispensasi'], true);
-    $crumbs = $keuangan ? [__('siakad::siakad.menu.keuangan') => null, $t('title') => null] : ($orang || $master === 'kelas' ? [__('siakad::siakad.menu.group') => null, $t('title') => null]
+    $crumbs = $keuangan ? [__('siakad::siakad.menu.keuangan') => null, $t('title') => null] : ($orang || in_array($master, ['kelas', 'pengumuman'], true) ? [__('siakad::siakad.menu.group') => null, $t('title') => null]
         : [__('siakad::siakad.menu.group') => null, __('siakad::siakad.menu.master') => null, $t('title') => null]);
 @endphp
 <x-dk::layouts.admin :title="$t('title')" :description="$t('description')"

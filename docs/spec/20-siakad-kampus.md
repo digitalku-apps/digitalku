@@ -191,7 +191,7 @@ Batas waktu input nilai per semester (pengingat ke dosen yang belum mengunci).
 | BAAK | progres KRS & nilai semua prodi, mahasiswa per status, periode berjalan |
 | Keuangan | tagihan vs terbayar semester ini, pembayaran menunggu verifikasi |
 
-Pengumuman: dibuat BAAK/kaprodi, target (semua / prodi / angkatan / peran), tampil di dasbor + notifikasi.
+Pengumuman: dibuat BAAK/kaprodi, target (semua / prodi / angkatan / peran; filter yang diisi harus cocok semua), tampil di dasbor + halaman Pengumuman + notifikasi saat waktu terbit tiba (terjadwal lewat `siakad:pengumuman-kirim`, tiap 5 menit). Kaprodi wajib memilih prodinya. Opsi "tampil di situs publik" untuk theme frontend.
 
 Semua halaman memakai UI kit core (tabel, filter, drawer kanan, ekspor), responsif untuk ponsel
 (mahasiswa banyak memakai ponsel).

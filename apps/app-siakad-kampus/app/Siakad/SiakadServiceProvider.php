@@ -22,6 +22,7 @@ use Digitalku\Modules\Feeder\Contracts\FeederPeriods;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
 use Digitalku\Modules\Installer\Events\DemoAccountCreated;
 use Digitalku\Modules\Installer\InstallerRegistry;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +59,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Presensi\Akses::class);
         $this->app->singleton(Nilai\Akses::class);
         $this->app->singleton(Keuangan\Akses::class);
+        $this->app->singleton(Pengumuman\Penerima::class);
         $this->app->tag([Keuangan\KrsLunas::class], KrsRequirement::TAG);
         // Neo Feeder (module-feeder): what is sent, in order (spec 20 §14).
         $this->app->tag([Feeder\ProdiEntity::class, Feeder\MataKuliahEntity::class, Feeder\DosenEntity::class, Feeder\MahasiswaEntity::class,
@@ -76,6 +78,11 @@ class SiakadServiceProvider extends ModuleServiceProvider
             $installer->add(new Install\TahunAkademikStep, after: 'identity')->demo(Install\DemoSeeder::class);
         });
         Event::listen(DemoAccountCreated::class, Install\DemoAkun::class);
+        if ($this->app->runningInConsole()) {
+            $this->commands([Pengumuman\Console\KirimCommand::class]);
+        }
+        // Scheduled announcements notify their audience once the publish time has come.
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('siakad:pengumuman-kirim')->everyFiveMinutes()->withoutOverlapping());
         // Import lecturers and students from Excel/CSV (module-import-export, spec 20 §3).
         $this->callAfterResolving(ImporterRegistry::class, function (ImporterRegistry $importers) {
             $importers->add(Orang\Import\DosenImporter::class, 'siakad.dosen')->add(Orang\Import\MahasiswaImporter::class, 'siakad.mahasiswa');
@@ -107,6 +114,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'tagihan-detail' => Keuangan\Livewire\TagihanDetail::class,
             'pembayaran-table' => Keuangan\Livewire\PembayaranTable::class,
             'mahasiswa-keuangan' => Keuangan\Livewire\MahasiswaKeuanganForm::class,
+            'pengumuman-table' => Pengumuman\Livewire\PengumumanTable::class, 'pengumuman-form' => Pengumuman\Livewire\PengumumanForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
             Livewire::component('siakad-'.$name, $class);
@@ -133,7 +141,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('nilai', ['view', 'update', 'isi', 'self'], $l('nilai'))
             ->resource('tarif', $crud, $l('tarif'))
             ->resource('tagihan', ['view', 'create', 'update', 'delete', 'verify', 'self', 'export'], $l('tagihan'))
-            ->resource('dispensasi', $crud, $l('dispensasi'));
+            ->resource('dispensasi', $crud, $l('dispensasi'))
+            ->resource('pengumuman', ['view', 'create', 'update', 'delete'], $l('pengumuman'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
@@ -146,7 +155,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'siakad.tagihan.delete', 'siakad.tagihan.verify', 'siakad.dispensasi.create', 'siakad.dispensasi.update', 'siakad.dispensasi.delete'];
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
             ->grant('baak', ['siakad.*', 'feeder.*', 'import-export.imports.create'], [...$personal, ...$finance])
-            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal, ...$finance])
+            ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update', 'siakad.pengumuman.*'], ['siakad.ruang.*', ...$personal, ...$finance])
             ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi'])
             ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*'], ['siakad.tagihan.self']);
@@ -160,6 +169,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $widgets->widget('siakad.mahasiswa')->view('siakad::widgets.mahasiswa')->width(4)->order(4)->can($linked('sia_mahasiswa'));
         $widgets->widget('siakad.mengajar')->view('siakad::widgets.mengajar')->width(4)->order(4)->can($linked('sia_dosen'));
         $widgets->widget('siakad.akademik')->view('siakad::widgets.akademik')->width(4)->order(5)->can('siakad.kelas.view');
+        $widgets->widget('siakad.pengumuman')->view('siakad::widgets.pengumuman')->width(2)->order(7)->can(static fn (?Authorizable $user): bool => $user !== null);
         $widgets->widget('siakad.keuangan')->view('siakad::widgets.keuangan')->width(2)->order(6)->can('siakad.tagihan.view');
     }
 
@@ -211,6 +221,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'kelas' => ['kelas', 'presentation', 'kelas', 'siakad.kelas.view', 'akademik', 30, null],
             'jadwal' => ['jadwal', 'calendar-clock', 'jadwal', 'siakad.kelas.view', 'akademik', 40, null],
             'krs' => ['krs', 'clipboard-list', 'krs', 'siakad.krs.view', 'akademik', 50, null],
+            'pengumuman' => ['pengumuman', 'megaphone', 'pengumuman', 'siakad.pengumuman.view', 'akademik', 60, null],
             'fakultas' => ['fakultas', 'building-2', 'fakultas', 'siakad.fakultas.view', 'siakad-master', 10, null],
             'prodi' => ['prodi', 'graduation-cap', 'prodi', 'siakad.prodi.view', 'siakad-master', 20, null],
             'semester' => ['semester', 'calendar-range', 'semester', 'siakad.semester.view', 'siakad-master', 30, null],
@@ -242,6 +253,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
     {
         $notifications->type('siakad.krs.submitted', 'siakad::siakad.krs.notify.type_submitted')->group('akademik');
         $notifications->type('siakad.krs.decided', 'siakad::siakad.krs.notify.type_decided')->group('akademik');
+        $notifications->type('siakad.pengumuman', 'siakad::siakad.pengumuman.notify_type')->group('akademik');
     }
 
     public function settings(SettingsRegistry $settings): void
