@@ -1,0 +1,89 @@
+/* Theme "modern": plain CSS, no build step. Colours come from the brand variables rendered by core. */
+*, *::before, *::after { box-sizing: border-box; }
+body.modern { margin: 0; font-family: var(--dk-font-body, system-ui), system-ui, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.6; }
+.modern h1, .modern h2, .modern h3 { font-family: var(--dk-font-heading, inherit), system-ui, sans-serif; line-height: 1.15; letter-spacing: -.01em; }
+.modern a { color: var(--dk-primary-600, #2563eb); }
+.modern-wrap { max-inline-size: 76rem; margin-inline: auto; padding-inline: 1.5rem; }
+.modern-narrow { max-inline-size: 50rem; }
+.modern-muted { color: #64748b; }
+
+.modern-header { position: sticky; inset-block-start: 0; z-index: 10; background: var(--dk-primary-900, #1e3a8a); color: #fff; }
+.modern-header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; padding-block: .85rem; }
+.modern-brand { display: flex; align-items: center; gap: .65rem; font-weight: 700; font-size: 1.1rem; color: #fff !important; text-decoration: none; }
+.modern-logo { block-size: 2.25rem; inline-size: auto; }
+.modern-mark { display: inline-grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: .6rem; background: var(--dk-accent-500, #f59e0b); color: #fff; font-weight: 800; }
+.modern-nav { display: flex; flex-wrap: wrap; gap: 1.25rem; flex: 1; }
+.modern-nav a { color: var(--dk-primary-100, #dbeafe); text-decoration: none; font-weight: 500; }
+.modern-nav a[aria-current], .modern-nav a:hover { color: #fff; }
+.modern-locales { display: flex; gap: .65rem; font-size: .8125rem; }
+.modern-locales a { color: var(--dk-primary-200, #bfdbfe); text-decoration: none; }
+.modern-locales a[aria-current] { color: #fff; font-weight: 700; }
+
+.modern-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .75rem 1.5rem; border-radius: 999px; background: var(--dk-accent-500, #f59e0b); color: #fff !important; font-weight: 700; text-decoration: none; border: 2px solid transparent; }
+.modern-btn:hover { background: var(--dk-accent-600, #d97706); }
+.modern-btn-sm { padding: .45rem 1rem; font-size: .875rem; }
+.modern-btn-light { background: #fff; color: var(--dk-primary-800, #1e40af) !important; }
+.modern-btn-light:hover { background: var(--dk-primary-50, #eff6ff); }
+.modern-btn-outline { background: #fff; color: var(--dk-primary-700, #1d4ed8) !important; border-color: var(--dk-primary-200, #bfdbfe); }
+
+.modern-hero { background: linear-gradient(120deg, var(--dk-primary-800, #1e40af), var(--dk-primary-600, #2563eb)); color: #fff; padding-block: 5rem 7rem; }
+.modern-hero-grid { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; }
+.modern-hero h1 { margin: .5rem 0 1rem; font-size: clamp(2.25rem, 5vw, 3.75rem); }
+.modern-eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; color: var(--dk-accent-300, #fcd34d); }
+.modern-lead { font-size: 1.15rem; color: var(--dk-primary-100, #dbeafe); max-inline-size: 38rem; }
+.modern-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: 2rem; }
+.modern-hero-card { background: #fff; color: #0f172a; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 20px 40px rgb(15 23 42 / .25); display: grid; gap: .25rem; }
+.modern-hero-card .modern-eyebrow { color: var(--dk-primary-600, #2563eb); margin-block-end: .5rem; }
+.modern-hero-card a { display: grid; gap: .1rem; padding: .75rem 0; border-block-start: 1px solid #e2e8f0; color: #0f172a; text-decoration: none; font-weight: 600; }
+.modern-hero-card time { font-size: .75rem; color: #64748b; font-weight: 500; }
+
+.modern-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem; margin-block-start: -3.5rem; }
+.modern-stat { border-radius: 1rem; padding: 1.5rem 1.75rem; color: #fff; box-shadow: 0 10px 25px rgb(15 23 42 / .15); }
+.modern-stat strong { display: block; font-size: 2.4rem; line-height: 1.1; }
+.modern-stat span { font-size: .9rem; font-weight: 500; }
+.modern-stat-1 { background: var(--dk-primary-600, #2563eb); }
+.modern-stat-2 { background: var(--dk-info-600, #0891b2); }
+.modern-stat-3 { background: var(--dk-accent-600, #d97706); }
+
+.modern-section { padding-block: 3.5rem; }
+.modern-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-block-end: 1.25rem; }
+.modern-section-head h2 { margin: 0; font-size: 1.75rem; }
+.modern-section-head a { font-weight: 600; text-decoration: none; }
+.modern-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1.25rem; }
+.modern-card { background: #fff; border-radius: 1rem; padding: 1.5rem; border-block-start: 4px solid var(--dk-primary-500, #3b82f6); box-shadow: 0 4px 14px rgb(15 23 42 / .06); display: flex; flex-direction: column; gap: .4rem; }
+.modern-card:nth-child(3n+2) { border-block-start-color: var(--dk-info-500, #06b6d4); }
+.modern-card:nth-child(3n) { border-block-start-color: var(--dk-accent-500, #f59e0b); }
+.modern-card time { font-size: .78rem; color: #64748b; font-weight: 600; }
+.modern-card h3 { margin: 0; font-size: 1.15rem; }
+.modern-card h3 a { color: #0f172a; text-decoration: none; }
+.modern-card p { margin: 0; color: #475569; flex: 1; }
+.modern-more { font-weight: 700; font-size: .875rem; text-decoration: none; }
+
+.modern-band { background: #fff; }
+.modern-programs { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; margin-block-start: 1.5rem; }
+.modern-program { border: 1px solid #e2e8f0; border-radius: .9rem; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .3rem; background: #f8fafc; }
+.modern-badge { align-self: flex-start; font-size: .72rem; font-weight: 800; padding: .15rem .55rem; border-radius: 999px; background: var(--dk-primary-600, #2563eb); color: #fff; }
+.modern-program small { color: #64748b; }
+.modern-program em { font-style: normal; font-size: .75rem; font-weight: 700; color: var(--dk-success-700, #15803d); }
+
+.modern-page-head { background: linear-gradient(120deg, var(--dk-primary-800, #1e40af), var(--dk-primary-600, #2563eb)); color: #fff; padding-block: 3rem; }
+.modern-page-head h1 { margin: .5rem 0; font-size: clamp(1.9rem, 4vw, 2.75rem); }
+.modern-page-head time { color: var(--dk-primary-100, #dbeafe); font-size: .875rem; }
+.modern-back { color: var(--dk-primary-100, #dbeafe) !important; text-decoration: none; font-size: .875rem; }
+.modern-article { white-space: pre-line; font-size: 1.075rem; background: #fff; border-radius: 1rem; margin-block-start: -1.5rem; padding: 2rem; box-shadow: 0 4px 14px rgb(15 23 42 / .06); }
+.modern-pager { display: flex; justify-content: space-between; align-items: center; margin-block-start: 2rem; color: #64748b; font-size: .875rem; }
+
+.modern-footer { background: #0f172a; color: #cbd5e1; font-size: .9rem; margin-block-start: 3rem; }
+.modern-footer a { color: #e2e8f0; }
+.modern-footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem; padding-block: 3rem 2rem; }
+.modern-footer p { margin: .35rem 0 0; }
+.modern-footer-name { font-size: 1.05rem; color: #fff; }
+.modern-footer-nav { display: flex; flex-direction: column; gap: .4rem; }
+.modern-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding-block: 1.25rem; border-block-start: 1px solid #1e293b; font-size: .8125rem; }
+.modern-credit { margin: 0; color: #94a3b8; }
+.modern-credit a { color: inherit; font-weight: 600; }
+
+@media (max-width: 52rem) {
+    .modern-hero-grid { grid-template-columns: 1fr; }
+    .modern-hero { padding-block: 3.5rem 6rem; }
+}

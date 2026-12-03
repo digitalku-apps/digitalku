@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Siakad\Situs\Publik;
 use Digitalku\Core\Localization\Locales;
 use Digitalku\Core\Support\Label;
 use Digitalku\Core\Theme\FrontMenu;
@@ -22,7 +23,8 @@ class AppServiceProvider extends ServiceProvider
             ->location('header', ['id' => 'Menu utama', 'en' => 'Main menu'])
             ->location('footer', ['id' => 'Menu bawah', 'en' => 'Footer menu'])
             ->items('header', fn () => [
-                ['label' => Label::from(['id' => 'Beranda', 'en' => 'Home', 'ar' => 'الرئيسية'])->resolve(), 'url' => Locales::url(app()->getLocale())],
+                ['label' => Label::from(['id' => 'Beranda', 'en' => 'Home', 'ar' => 'الرئيسية'])->resolve(), 'url' => Publik::url('home'), 'active' => request()->routeIs('home', Locales::ROUTE_PREFIX.'home')],
+                ['label' => __('siakad::siakad.situs.announcements'), 'url' => Publik::url('situs.pengumuman'), 'active' => request()->routeIs('situs.pengumuman*', Locales::ROUTE_PREFIX.'situs.pengumuman*')],
             ])
             ->items('footer', fn () => [
                 ['label' => 'Admin', 'url' => route('dk.login')],

@@ -1,37 +1,82 @@
 {
     "name": "classic",
-    "title": { "id": "Klasik", "en": "Classic", "ar": "كلاسيكي" },
-    "description": { "id": "Theme sederhana dan ringan untuk situs kampus.", "en": "A simple, lightweight theme for campus sites.", "ar": "قالب بسيط وخفيف لمواقع الجامعات." },
+    "title": {
+        "id": "Klasik",
+        "en": "Classic",
+        "ar": "كلاسيكي"
+    },
+    "description": {
+        "id": "Theme sederhana dan ringan untuk situs kampus.",
+        "en": "A simple, lightweight theme for campus sites.",
+        "ar": "قالب بسيط وخفيف لمواقع الجامعات."
+    },
     "version": "1.0.0",
     "app": "app-siakad-kampus",
-    "requires": { "core": "*" },
+    "requires": {
+        "core": "*"
+    },
     "author": "Digitalku",
     "rtl": true,
-    "pages": ["home"],
-    "layouts": ["default", "landing"],
+    "pages": [
+        "home",
+        "news",
+        "news-detail"
+    ],
+    "layouts": [
+        "default",
+        "landing"
+    ],
     "options": {
         "hero_title": {
             "type": "text",
-            "label": { "id": "Judul hero", "en": "Hero title", "ar": "عنوان الواجهة" },
-            "help": { "id": "Kosongkan untuk memakai nama institusi.", "en": "Leave empty to use the institution name.", "ar": "اتركه فارغًا لاستخدام اسم المؤسسة." }
+            "label": {
+                "id": "Judul hero",
+                "en": "Hero title",
+                "ar": "عنوان الواجهة"
+            },
+            "help": {
+                "id": "Kosongkan untuk memakai nama institusi.",
+                "en": "Leave empty to use the institution name.",
+                "ar": "اتركه فارغًا لاستخدام اسم المؤسسة."
+            }
         },
         "hero_style": {
             "type": "select",
-            "label": { "id": "Gaya hero", "en": "Hero style", "ar": "نمط الواجهة" },
+            "label": {
+                "id": "Gaya hero",
+                "en": "Hero style",
+                "ar": "نمط الواجهة"
+            },
             "options": {
-                "gradient": { "id": "Gradasi warna brand", "en": "Brand gradient", "ar": "تدرج لون العلامة" },
-                "plain": { "id": "Polos", "en": "Plain", "ar": "سادة" }
+                "gradient": {
+                    "id": "Gradasi warna brand",
+                    "en": "Brand gradient",
+                    "ar": "تدرج لون العلامة"
+                },
+                "plain": {
+                    "id": "Polos",
+                    "en": "Plain",
+                    "ar": "سادة"
+                }
             },
             "default": "gradient"
         },
         "show_announcement_bar": {
             "type": "toggle",
-            "label": { "id": "Tampilkan bar pengumuman", "en": "Show announcement bar", "ar": "إظهار شريط الإعلانات" },
+            "label": {
+                "id": "Tampilkan bar pengumuman",
+                "en": "Show announcement bar",
+                "ar": "إظهار شريط الإعلانات"
+            },
             "default": false
         },
         "announcement": {
             "type": "text",
-            "label": { "id": "Teks pengumuman", "en": "Announcement text", "ar": "نص الإعلان" }
+            "label": {
+                "id": "Teks pengumuman",
+                "en": "Announcement text",
+                "ar": "نص الإعلان"
+            }
         }
     }
 }

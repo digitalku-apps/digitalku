@@ -6,10 +6,25 @@ Satu folder = satu theme. Kontrak theme: `docs/spec/05-branding-theme.md` di mon
 | Theme | Keterangan |
 |---|---|
 | `classic` | Sederhana, ringan, tanpa build step, mendukung RTL |
+| `modern` | Hero besar bergradasi, angka kampus berwarna, pengumuman berbentuk kartu |
+| `minimal` | Tipografis dan lapang (judul serif), pengumuman berbentuk daftar bertanggal |
 
 Aturan singkat: tanpa PHP (hanya Blade, CSS, JS, gambar), tanpa `@php`.
 Helper yang boleh dipakai: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
 dan komponen `<x-dk::...>`. Layout wajib memanggil `<x-dk::theme.head />` di `<head>` dan `<x-dk::theme.body />` sebelum `</body>`.
+
+## Kontrak data halaman (app-siakad-kampus)
+Semua halaman menerima `$tautan` = `['beranda', 'pengumuman', 'masuk']` (URL sudah sesuai bahasa aktif).
+Teks memakai kunci `siakad::siakad.situs.*`.
+
+| Halaman | View | Data |
+|---|---|---|
+| Beranda `/` | `pages/home` | `$pengumuman` (3 terbaru), `$prodi` (`kode, label, jenjang, nama, fakultas, akreditasi`), `$statistik` (`mahasiswa, dosen, prodi`) |
+| Pengumuman `/pengumuman` | `pages/news` | `$items`, `$halaman` (`ke, dari, sebelum, berikut`) |
+| Detail `/pengumuman/{id}` | `pages/news-detail` | `$item`, `$lainnya` (3 lainnya) |
+
+Item pengumuman: `id, judul, ringkas, isi` (teks biasa; tampilkan dengan `white-space: pre-line`), `tanggal, tanggal_iso, url`.
+Hanya pengumuman bertanda "tampil di situs publik" yang sudah terbit dan belum berakhir.
 
 ## Atribusi
 Credit **"Powered by Digitalku"** dirender core lewat `<x-dk::theme.body />` (atau `<x-dk::credit />`).

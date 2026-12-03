@@ -1,0 +1,24 @@
+{
+    "name": "minimal",
+    "title": { "id": "Minimal", "en": "Minimal", "ar": "بسيط" },
+    "description": { "id": "Tipografis dan lapang, fokus pada teks pengumuman; cocok untuk situs resmi yang tenang.", "en": "Typographic and airy, focused on announcement text; suits a calm official site.", "ar": "طباعي وفسيح يركز على نص الإعلانات؛ مناسب لموقع رسمي هادئ." },
+    "version": "1.0.0",
+    "app": "app-siakad-kampus",
+    "requires": { "core": "*" },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": ["home", "news", "news-detail"],
+    "layouts": ["default"],
+    "options": {
+        "hero_title": {
+            "type": "text",
+            "label": { "id": "Judul halaman depan", "en": "Front page title", "ar": "عنوان الصفحة الرئيسية" },
+            "help": { "id": "Kosongkan untuk memakai nama institusi.", "en": "Leave empty to use the institution name.", "ar": "اتركه فارغًا لاستخدام اسم المؤسسة." }
+        },
+        "show_programs": {
+            "type": "toggle",
+            "label": { "id": "Tampilkan program studi", "en": "Show study programs", "ar": "إظهار البرامج الدراسية" },
+            "default": true
+        }
+    }
+}

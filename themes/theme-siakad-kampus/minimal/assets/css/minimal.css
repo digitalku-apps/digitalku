@@ -1,0 +1,51 @@
+/* Theme "minimal": plain CSS, no build step. Colours come from the brand variables rendered by core. */
+*, *::before, *::after { box-sizing: border-box; }
+body.minimal { margin: 0; background: #fdfcfa; color: #1c1917; font-family: var(--dk-font-body, system-ui), system-ui, sans-serif; line-height: 1.7; }
+.minimal h1, .minimal h2, .minimal h3 { font-family: var(--dk-font-heading, Georgia), Georgia, 'Times New Roman', serif; font-weight: 600; line-height: 1.2; }
+.minimal a { color: var(--dk-primary-700, #1d4ed8); }
+.minimal-page { max-inline-size: 46rem; margin-inline: auto; padding: 0 1.5rem; }
+.minimal-muted { color: #78716c; }
+
+.minimal-header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; padding-block: 2rem 1.5rem; border-block-end: 3px solid var(--dk-primary-700, #1d4ed8); }
+.minimal-brand { display: flex; align-items: center; gap: .6rem; color: #1c1917 !important; text-decoration: none; font-family: var(--dk-font-heading, Georgia), Georgia, serif; font-size: 1.25rem; font-weight: 600; flex: 1 1 100%; }
+.minimal-logo { block-size: 2.5rem; inline-size: auto; }
+.minimal-nav { display: flex; flex-wrap: wrap; gap: 1.25rem; flex: 1; font-size: .925rem; }
+.minimal-nav a { color: #44403c; text-decoration: none; }
+.minimal-nav a[aria-current] { color: var(--dk-primary-700, #1d4ed8); text-decoration: underline; text-underline-offset: .3em; }
+.minimal-locales { display: flex; gap: .6rem; font-size: .8125rem; }
+.minimal-locales a { color: #78716c; text-decoration: none; }
+.minimal-locales a[aria-current] { color: #1c1917; font-weight: 700; }
+
+.minimal-intro { padding-block: 4rem 2.5rem; }
+.minimal-intro h1 { margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 3.25rem); }
+.minimal-intro p { margin: 0; font-size: 1.125rem; color: #57534e; }
+.minimal-figures { display: flex; flex-wrap: wrap; gap: 2.5rem; margin: 2.5rem 0 0; }
+.minimal-figures dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: #78716c; }
+.minimal-figures dd { margin: 0; font-family: var(--dk-font-heading, Georgia), Georgia, serif; font-size: 2.25rem; color: var(--dk-primary-700, #1d4ed8); }
+
+.minimal-section { padding-block: 2rem; }
+.minimal-section h2 { font-size: 1.5rem; margin: 0 0 .5rem; }
+.minimal-section > h1 { font-size: 2.25rem; margin: 2rem 0 1rem; }
+.minimal-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.25rem; padding-block: 1.25rem; border-block-end: 1px solid #e7e5e4; }
+.minimal-row time { font-size: .8125rem; color: #78716c; padding-block-start: .3rem; }
+.minimal-row h3 { margin: 0 0 .25rem; font-size: 1.2rem; }
+.minimal-row h3 a { color: #1c1917; text-decoration: none; }
+.minimal-row h3 a:hover { color: var(--dk-primary-700, #1d4ed8); }
+.minimal-row p { margin: 0; color: #57534e; }
+.minimal-link { font-size: .9rem; text-decoration: none; font-weight: 600; }
+
+.minimal-programs { list-style: none; margin: 1rem 0 0; padding: 0; columns: 2 16rem; column-gap: 2rem; }
+.minimal-programs li { break-inside: avoid; padding-block: .5rem; border-block-end: 1px dotted #d6d3d1; display: flex; justify-content: space-between; gap: 1rem; }
+.minimal-programs small { color: var(--dk-success-700, #15803d); font-weight: 600; white-space: nowrap; }
+
+.minimal-article h1 { font-size: clamp(2rem, 5vw, 2.75rem); margin: 1.5rem 0 .5rem; }
+.minimal-article time { color: #78716c; font-size: .875rem; }
+.minimal-body { margin-block-start: 2rem; white-space: pre-line; font-size: 1.1rem; }
+.minimal-pager { display: flex; justify-content: space-between; margin-block-start: 2rem; font-size: .875rem; color: #78716c; }
+
+.minimal-footer { margin-block-start: 4rem; padding-block: 2rem 3rem; border-block-start: 1px solid #e7e5e4; font-size: .875rem; color: #57534e; display: grid; gap: 1rem; }
+.minimal-footer p { margin: 0; }
+.minimal-credit { margin: 0; color: #78716c; }
+.minimal-credit a { color: inherit; font-weight: 600; }
+
+@media (max-width: 36rem) { .minimal-row { grid-template-columns: 1fr; gap: .25rem; } }
