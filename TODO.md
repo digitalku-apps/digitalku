@@ -178,7 +178,7 @@ Legenda: **[spec NN]** = file spesifikasi terkait.
 - [x] Nilai, KHS, transkrip, IPS/IPK
 - [x] Keuangan: tagihan UKT/SPP, pembayaran, syarat KRS lunas
 - [x] `module-feeder`: Neo Feeder PDDikti
-- [ ] Langkah installer Siakad (tahun akademik awal) + data demo
+- [x] Langkah installer Siakad (tahun akademik awal) + data demo
 - [ ] Theme frontend bawaan (2–3) di `themes/theme-siakad-kampus/`
 - [ ] Rilis `app-siakad-kampus-v1.0.0`
 
