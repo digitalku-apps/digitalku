@@ -389,8 +389,45 @@ document.addEventListener('alpine:init', () => {
             set: (mode) => Alpine.store('dkTheme').set(mode),
         },
         media: mediaPicker,
+        upload: uploads,
     });
 });
+
+// Upload limits (meta dk-upload): refuse too-large files before sending, and say why any upload failed.
+const uploads = {
+    meta: () => document.querySelector('meta[name=dk-upload]'),
+    max() {
+        return Number(this.meta()?.content || 0);
+    },
+    /** First file larger than the limit, or null. */
+    tooBig(files) {
+        const max = this.max();
+        return max > 0 ? (Array.from(files ?? []).find((file) => file.size > max) ?? null) : null;
+    },
+    /** True when the files may be sent; otherwise shows the reason. */
+    check(files) {
+        const file = this.tooBig(files);
+        if (file) {
+            window.dk?.toast((this.meta()?.dataset.tooBig ?? '').replace(':name', file.name), 'danger', 8000);
+        }
+        return file === null;
+    },
+    failed() {
+        window.dk?.toast(this.meta()?.dataset.failed ?? 'Upload failed', 'danger', 8000);
+    },
+};
+document.addEventListener(
+    'change',
+    (event) => {
+        const input = event.target;
+        if (input instanceof HTMLInputElement && input.type === 'file' && !uploads.check(input.files)) {
+            event.stopImmediatePropagation(); // capture phase: Livewire never starts the upload
+            input.value = '';
+        }
+    },
+    true,
+);
+window.addEventListener('livewire-upload-error', () => uploads.failed());
 
 // "Choose from media" (only when a module rendered the dk-media-picker drawer).
 const mediaPicker = {

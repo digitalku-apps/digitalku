@@ -20,6 +20,10 @@ return [
     'home' => 'Home',
     'dismiss' => 'Dismiss',
     'copied' => 'Copied',
+    'upload' => [
+        'too_big' => 'The file :name is too large. Maximum size is :max.',
+        'failed' => 'Upload failed. Check your connection and the file size (max :max), then try again.',
+    ],
     'loading' => 'Loading…',
     'no_data' => 'No data yet',
     'dashboard_welcome' => 'Welcome',

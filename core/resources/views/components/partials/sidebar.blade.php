@@ -33,7 +33,18 @@
         </a>
     </div>
 
-    <nav class="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+    {{-- Keeps its scroll position between pages; the current item is always brought into view. --}}
+    <nav class="min-h-0 flex-1 overflow-y-auto px-3 py-4" data-sidebar-nav
+         x-data x-init="
+            const saved = sessionStorage.getItem('dk.sidebar.scroll');
+            if (saved !== null) { $el.scrollTop = Number(saved); }
+            const current = $el.querySelector('[aria-current=page]');
+            if (current) {
+                const box = current.getBoundingClientRect(), view = $el.getBoundingClientRect();
+                if (box.top < view.top || box.bottom > view.bottom) { current.scrollIntoView({ block: 'center' }); }
+            }
+         "
+         @scroll.debounce.100ms="sessionStorage.setItem('dk.sidebar.scroll', $el.scrollTop)">
         @foreach ($tree as $group)
             <div class="mb-5">
                 @if ($group['label'])

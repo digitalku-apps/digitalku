@@ -20,6 +20,10 @@ return [
     'home' => 'Beranda',
     'dismiss' => 'Tutup',
     'copied' => 'Disalin',
+    'upload' => [
+        'too_big' => 'Berkas :name terlalu besar. Ukuran maksimal :max.',
+        'failed' => 'Unggahan gagal. Periksa koneksi dan ukuran berkas (maksimal :max), lalu coba lagi.',
+    ],
     'loading' => 'Memuat…',
     'no_data' => 'Belum ada data',
     'dashboard_welcome' => 'Selamat datang',

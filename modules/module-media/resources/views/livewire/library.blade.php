@@ -7,7 +7,7 @@
      @if ($mode === 'pick') x-init="if ((window.dk?.media?.kind ?? '') !== $wire.kind) $wire.setKind(window.dk?.media?.kind ?? '')" @endif
      @dragover.prevent="dragging = {{ $can['upload'] ? 'true' : 'false' }}"
      @dragleave.prevent="if (! $el.contains($event.relatedTarget)) dragging = false"
-     @drop.prevent="dragging = false; if ({{ $can['upload'] ? 'true' : 'false' }} && $event.dataTransfer.files.length) { progress = 0; $wire.uploadMultiple('uploads', $event.dataTransfer.files, () => progress = null, () => progress = null, (e) => progress = e.detail.progress) }">
+     @drop.prevent="dragging = false; if ({{ $can['upload'] ? 'true' : 'false' }} && $event.dataTransfer.files.length && dk.upload.check($event.dataTransfer.files)) { progress = 0; $wire.uploadMultiple('uploads', $event.dataTransfer.files, () => progress = null, () => { progress = null; dk.upload.failed() }, (e) => progress = e.detail.progress) }">
 
     {{-- Toolbar --}}
     <div class="flex flex-wrap items-center gap-2">
