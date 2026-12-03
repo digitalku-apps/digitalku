@@ -55,7 +55,6 @@ return [
         'change_method' => 'Ganti metode',
         'enabled' => 'Verifikasi dua langkah aktif.',
         'enable' => 'Aktifkan sekarang',
-        'banner' => 'Verifikasi dua langkah belum aktif. Akun Anda lebih mudah dibobol.',
 
         'recovery_title' => 'Simpan kode pemulihan',
         'recovery_intro' => 'Pakai salah satu kode ini jika Anda kehilangan akses ke perangkat atau email. Setiap kode hanya bisa dipakai sekali. Kode ini tidak akan ditampilkan lagi.',

@@ -49,7 +49,10 @@ it('removes demo data from the command line and shows the banner', function () {
     $admin = User::create(['name' => 'A', 'username' => 'boss', 'password' => 'Secret123']);
     $admin->assignRole('super-admin');
     $admin->enableTwoFactor('totp', ['x'], 'JBSWY3DPEHPK3PXP');
-    $this->actingAs($admin)->get(route('dk.admin.dashboard'))->assertSee(__('installer::installer.demo.banner'));
+    $this->actingAs($admin)->get(route('dk.admin.dashboard'))->assertSee(__('installer::installer.demo.banner'))->assertSee(route('dk.banners.hide', 'demo'), false);
+    $this->post(route('dk.banners.hide', 'demo')); // closable for the session
+    $this->get(route('dk.admin.dashboard'))->assertDontSee(__('installer::installer.demo.banner'));
+    session()->forget('dk.banners.hidden');
 
     $this->artisan('dk:demo:remove', ['--force' => true])->assertSuccessful();
     expect(app(Demo::class)->active())->toBeFalse();

@@ -55,7 +55,6 @@ return [
         'change_method' => 'Change method',
         'enabled' => 'Two-step verification is on.',
         'enable' => 'Turn on now',
-        'banner' => 'Two-step verification is off. Your account is easier to break into.',
 
         'recovery_title' => 'Save your recovery codes',
         'recovery_intro' => 'Use one of these codes if you lose access to your device or email. Each code works once. They will not be shown again.',

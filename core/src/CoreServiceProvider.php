@@ -7,7 +7,6 @@ namespace Digitalku\Core;
 use Digitalku\Core\Access\CorePermissions;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\SyncPermissionsOnModuleEnabled;
-use Digitalku\Core\Auth\TwoFactorBanner;
 use Digitalku\Core\Branding\BrandStyles;
 use Digitalku\Core\Dashboard\CoreWidgets;
 use Digitalku\Core\Dashboard\WidgetRegistry;
@@ -89,7 +88,6 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->scoped(Access\AbilityLimit::class);
         $this->app->singleton(UI\Table\TableExporter::class);
         $this->app->singleton(BannerRegistry::class, fn () => tap(new BannerRegistry, function (BannerRegistry $banners) {
-            TwoFactorBanner::register($banners);
             System\MaintenanceBanner::register($banners);
             Attribution\AttributionBanner::register($banners);
             Auth\ImpersonationBanner::register($banners);

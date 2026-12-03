@@ -8,7 +8,8 @@ use Closure;
 
 /**
  * System banners shown above the admin content (impersonation, maintenance,
- * 2FA not enabled, demo mode, ...). Each resolver returns a Banner or null.
+ * demo mode, ...). Each resolver returns a Banner or null. A banner made with
+ * dismissUrl(key) can be hidden by the user for the rest of the session.
  */
 class BannerRegistry
 {
@@ -30,14 +31,25 @@ class BannerRegistry
         return $this;
     }
 
+    /** URL that hides the banner with this key for the current session. */
+    public static function dismissUrl(string $key): string
+    {
+        return route('dk.banners.hide', $key);
+    }
+
     /** @return list<Banner> */
     public function active(): array
     {
         $resolvers = $this->resolvers;
         uasort($resolvers, fn (array $a, array $b) => $a['priority'] <=> $b['priority']);
+        $hidden = (array) session('dk.banners.hidden', []);
 
         $banners = [];
-        foreach ($resolvers as $entry) {
+        foreach ($resolvers as $key => $entry) {
+            if (in_array($key, $hidden, true)) {
+                continue;
+            }
+
             $banner = ($entry['resolver'])();
 
             if ($banner instanceof Banner) {

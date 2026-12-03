@@ -2,6 +2,7 @@
 
 use Digitalku\Core\Auth\Notifications\EmailOtpCode;
 use Digitalku\Core\Auth\PasswordRules;
+use Digitalku\Core\UI\Banner;
 use Digitalku\Core\UI\BannerRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -174,12 +175,19 @@ it('hides email OTP when SMTP is not configured', function () {
         ->assertDontSee(route('dk.2fa.setup', ['method' => 'email']));
 });
 
-it('shows a dismissible banner while optional 2FA is off', function () {
+it('shows no banner while optional 2FA is off', function () {
     $this->actingAs(makeUser());
 
-    expect(app(BannerRegistry::class)->active())->toHaveCount(1);
-    $this->post(route('dk.2fa.banner.hide'));
     expect(app(BannerRegistry::class)->active())->toBeEmpty();
+});
+
+it('hides a dismissible banner for the rest of the session', function () {
+    app(BannerRegistry::class)->add('note', fn () => new Banner('Note', dismissUrl: BannerRegistry::dismissUrl('note')));
+    $this->actingAs(makeUser())->get(route('dk.admin.dashboard'))->assertSee('Note')->assertSee(route('dk.banners.hide', 'note'), false);
+
+    $this->post(route('dk.banners.hide', 'note'))->assertRedirect();
+    expect(app(BannerRegistry::class)->active())->toBeEmpty();
+    $this->get(route('dk.admin.dashboard'))->assertDontSee(route('dk.banners.hide', 'note'), false);
 });
 
 it('requires a recent password confirmation for sensitive routes', function () {

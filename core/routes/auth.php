@@ -6,6 +6,7 @@ use Digitalku\Core\Http\Controllers\Auth\LoginController;
 use Digitalku\Core\Http\Controllers\Auth\PasswordResetController;
 use Digitalku\Core\Http\Controllers\Auth\TwoFactorChallengeController;
 use Digitalku\Core\Http\Controllers\Auth\TwoFactorSetupController;
+use Digitalku\Core\Http\Controllers\BannerController;
 use Digitalku\Core\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,5 +37,5 @@ Route::middleware('auth')->group(function () {
     Route::post('two-factor/setup/email', [TwoFactorSetupController::class, 'sendEmail'])->middleware('throttle:10,1')->name('2fa.setup.email');
     Route::post('two-factor/setup/email/confirm', [TwoFactorSetupController::class, 'confirmEmail'])->middleware('throttle:10,1')->name('2fa.setup.email.confirm');
     Route::get('two-factor/recovery-codes', [TwoFactorSetupController::class, 'recoveryCodes'])->name('2fa.recovery-codes');
-    Route::post('two-factor/banner/hide', [TwoFactorSetupController::class, 'hideBanner'])->name('2fa.banner.hide');
+    Route::post('banners/{key}/hide', [BannerController::class, 'hide'])->where('key', '[a-z0-9_-]+')->name('banners.hide');
 });

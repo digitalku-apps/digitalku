@@ -54,8 +54,7 @@ it('logs in as the user, audits, shows the banner and goes back', function () {
 
     $this->get(route('dk.admin.dashboard'))->assertOk()
         ->assertSee(__('dk::impersonate.banner', ['name' => 'Budi']))
-        ->assertSee(__('dk::impersonate.stop'))
-        ->assertDontSee(__('dk::auth.two_factor.banner'));
+        ->assertSee(__('dk::impersonate.stop'));
 
     app('session')->start(); // as during a request
     $target->forceFill(['name' => 'Budi S'])->save();

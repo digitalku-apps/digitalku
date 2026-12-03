@@ -90,7 +90,7 @@ class InstallerServiceProvider extends ModuleServiceProvider
 
         $this->app->resolving(BannerRegistry::class, function (BannerRegistry $banners) {
             $banners->add('demo', fn () => app(Demo::class)->active() && auth()->user()?->can('core.settings.system')
-                ? new Banner(__('installer::installer.demo.banner'), 'warning', __('installer::installer.demo.manage'), route('dk.admin.settings', ['category' => 'system']))
+                ? new Banner(__('installer::installer.demo.banner'), 'info', __('installer::installer.demo.manage'), route('dk.admin.settings', ['category' => 'system']), BannerRegistry::dismissUrl('demo'))
                 : null, priority: 50);
         });
     }

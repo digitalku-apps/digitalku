@@ -107,13 +107,6 @@ class TwoFactorSetupController
         return $views->make('dk::auth.recovery-codes', ['codes' => $codes]);
     }
 
-    public function hideBanner(Request $request): RedirectResponse
-    {
-        $request->session()->put('dk.2fa.banner_hidden', true);
-
-        return back();
-    }
-
     private function finish(Request $request, Model $user, string $method, RecoveryCodes $recovery, ?string $secret = null): RedirectResponse
     {
         $codes = $recovery->generate();

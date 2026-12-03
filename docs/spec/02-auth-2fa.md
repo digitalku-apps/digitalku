@@ -47,8 +47,7 @@ Lokasi: `core/src/Auth/` · Basis: implementasi sendiri + `pragmarx/google2fa` +
 - User wajib yang belum setup: setelah login langsung diarahkan ke halaman setup 2FA dan tidak bisa membuka halaman lain sampai selesai.
 
 ### Peringatan
-- Banner kuning permanen di semua halaman admin selama 2FA user belum aktif (untuk role yang tidak wajib).
-- Banner tidak bisa ditutup permanen, hanya disembunyikan untuk sesi itu.
+- Tidak ada banner selama 2FA belum aktif (2FA opsional); status dan ajakan mengaktifkan ada di Profil → Keamanan.
 
 ### Reset 2FA
 - Admin bisa me-reset 2FA milik user lain. Butuh konfirmasi password admin dan tercatat di audit log.
