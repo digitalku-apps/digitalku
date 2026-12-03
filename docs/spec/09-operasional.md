@@ -142,6 +142,19 @@ Jika gagal di tengah jalan, kondisi dikembalikan dari backup langkah 5.
 Jika gagal: file dan database dikembalikan dari backup langkah 4, lalu error ditampilkan.
 
 - Modul ikut ter-update karena dibundel di zip app.
+
+### Update modul (disepakati 2026-12-03)
+- Update **per app, bukan per modul**. Rilis modul (mis. `module-payment` 1.2.0) belum sampai ke instalasi mana pun;
+  baru sampai setelah setiap app pemakainya merilis versi baru yang membundel modul itu. Notifikasi tetap "update app tersedia"
+  per instalasi, ke Super Admin instalasi itu.
+- Alasan: tiap rilis app teruji sebagai satu paket (core + modul + app cocok), satu backup, satu rollback; instalasi yang
+  tidak memakai modul tidak terganggu.
+- **Otomasi CI**: rilis `module-*` memicu CI tiap `app-*` yang memakainya → naikkan versi modul di composer → tes →
+  bila hijau, rilis patch app otomatis (perbaikan modul, termasuk keamanan, cepat sampai ke semua app).
+- **Manifest rilis app** mencantumkan versi core, modul, dan theme yang dibundel; halaman Update menampilkan perubahannya
+  (mis. `module-payment 1.1.0 → 1.2.0`) di samping changelog app.
+- Update modul/theme mandiri (tanpa rilis app) baru dipertimbangkan bersama registry resmi (setelah Siakad MVP), karena butuh
+  cek kompatibilitas (`requires` core/modul) dan rollback per paket.
 - Jika server tidak mengizinkan menulis file aplikasi, tampilkan panduan update manual (unggah zip lewat file manager).
 - CLI: `php artisan dk:update:check`, `php artisan dk:update`.
 
