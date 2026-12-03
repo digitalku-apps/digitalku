@@ -50,7 +50,9 @@
             </main>
 
             <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 px-4 py-4 lg:px-6 dark:border-gray-800">
-                <p class="text-xs text-gray-500">&copy; {{ date('Y') }} {{ setting('general.identity.name') }}</p>
+                <p class="text-xs text-gray-500">&copy; {{ date('Y') }} {{ setting('general.identity.name') }}
+                    <span aria-hidden="true">·</span>
+                    <a href="mailto:{{ config('dk.support.email') }}" class="font-medium text-gray-600 hover:text-primary-600 dark:text-gray-300" data-dk-support>{{ __('dk::ui.error.contact', ['email' => config('dk.support.email')]) }}</a></p>
                 <x-dk::credit />
             </footer>
         </div>

@@ -23,7 +23,10 @@
             </div>
         </div>
     </main>
-    <footer class="flex justify-center px-4 py-6"><x-dk::credit /></footer>
+    <footer class="flex flex-col items-center gap-1 px-4 py-6">
+        <a href="mailto:{{ config('dk.support.email') }}" class="text-xs text-gray-500 hover:text-primary-600 dark:text-gray-400" data-dk-support>{{ __('dk::ui.error.contact', ['email' => config('dk.support.email')]) }}</a>
+        <x-dk::credit />
+    </footer>
     <x-dk::partials.confirm-host />
     <x-dk::partials.toast-host />
     @livewireScripts

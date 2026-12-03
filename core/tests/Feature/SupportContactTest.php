@@ -24,6 +24,12 @@ it('gives the admin pages the warning shown when a request fails', function () {
         ->assertSee('<meta name="dk-error" content="'.e(__('dk::ui.error.support', ['email' => 'help@kampus.test'])).'" data-debug="0">', false);
 });
 
+it('always shows the support contact in the admin footer and on the sign-in page', function () {
+    $this->get(route('dk.login'))->assertOk()->assertSee('mailto:help@kampus.test', false);
+    $this->actingAs(makeUser())->get(route('dk.admin.dashboard'))->assertOk()
+        ->assertSee('data-dk-support', false)->assertSee(__('dk::ui.error.contact', ['email' => 'help@kampus.test']));
+});
+
 it('tints info cards by variant instead of plain white', function () {
     expect(Blade::render('<x-dk::stat-card label="A" value="1" variant="warning" />'))->toContain('bg-warning-600')
         ->and(Blade::render('<x-dk::stat-card label="A" value="1" variant="unknown" />'))->toContain('bg-primary-600');
