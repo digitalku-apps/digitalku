@@ -52,6 +52,16 @@ it('shows everything to super admins in group order', function () {
         ->and(menuKeys(userWithRole('super-admin')))->toContain('tools>logs');
 });
 
+it('applies an extra visibility rule, also to super admins', function () {
+    app(MenuRegistry::class)->item('mine')->label('Mine')->url('/mine')->when(fn ($user) => $user->name === 'Owner');
+    $owner = userWithRole('super-admin');
+    $owner->forceFill(['name' => 'Owner'])->save();
+
+    expect(menuKeys(userWithRole('super-admin')))->not->toContain('mine')
+        ->and(menuKeys($owner))->toContain('mine')
+        ->and(menuKeys(null))->not->toContain('mine');
+});
+
 it('resolves labels, urls and active state', function () {
     app()->setLocale('id');
     $item = app(MenuRegistry::class)->item('alpha.items');

@@ -35,6 +35,9 @@ final class MenuItem
 
     private ?string $activePattern = null;
 
+    /** @var (Closure(Authorizable): bool)|null */
+    private ?Closure $condition = null;
+
     public function __construct(public readonly string $key)
     {
         $this->label = Label::from($key);
@@ -105,6 +108,19 @@ final class MenuItem
     }
 
     /** Closure returning an int|string|null badge (e.g. pending count). */
+    /**
+     * Extra visibility rule on top of can(), e.g. "the user is linked to a
+     * student record". Also applies to the Super Admin, who passes every can().
+     *
+     * @param  Closure(Authorizable): bool  $condition
+     */
+    public function when(Closure $condition): self
+    {
+        $this->condition = $condition;
+
+        return $this;
+    }
+
     public function badge(Closure $badge): self
     {
         $this->badge = $badge;
@@ -183,6 +199,10 @@ final class MenuItem
 
     public function isVisibleTo(?Authorizable $user): bool
     {
+        if ($this->condition !== null && ($user === null || ! ($this->condition)($user))) {
+            return false;
+        }
+
         if ($this->permissions === []) {
             return true;
         }

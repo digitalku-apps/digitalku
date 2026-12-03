@@ -36,6 +36,9 @@ return [
         'prodi' => 'Study program',
     ],
     'menu' => [
+        'group_saya' => 'My academics',
+        'group_mengajar' => 'Teaching',
+        'pelaporan' => 'Reporting',
         'group' => 'Academic',
         'master' => 'Master data',
         'fakultas' => 'Faculties',

@@ -12,6 +12,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     UsersTable::$hiddenId = null;
+    UsersTable::$fourthAction = false;
     $this->admin = makeSuperAdmin(['name' => 'Zed Admin', 'username' => 'zed']);
     $this->actingAs($this->admin);
     makeUser(['name' => 'Budi Santoso', 'username' => 'budi'], ['admin']);
@@ -76,6 +77,14 @@ it('runs row actions within the data scope', function () {
 
     UsersTable::$hiddenId = $ani->id;
     Livewire::test(UsersTable::class)->call('runAction', 'deactivate', $ani->id)->assertStatus(404);
+});
+
+it('puts more than three row actions into one menu', function () {
+    Livewire::test(UsersTable::class)->assertDontSeeHtml('data-row-menu');
+
+    UsersTable::$fourthAction = true;
+    Livewire::test(UsersTable::class)->assertSeeHtml('data-row-menu')->assertSeeHtml('role="menuitem"')
+        ->assertSee('Reset sandi')->assertSeeHtml('dk-drawer-open');
 });
 
 it('hides actions the user may not run', function () {

@@ -20,6 +20,7 @@ use Digitalku\Modules\Feeder\Contracts\FeederEntity;
 use Digitalku\Modules\Feeder\Contracts\FeederPeriods;
 use Digitalku\Modules\Installer\Events\DemoAccountCreated;
 use Digitalku\Modules\Installer\InstallerRegistry;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 
@@ -160,49 +161,62 @@ class SiakadServiceProvider extends ModuleServiceProvider
 
     public function menus(MenuRegistry $menu): void
     {
-        $menu->group('akademik', 'siakad::siakad.menu.group', 100);
-        $menu->item('siakad-master')->label('siakad::siakad.menu.master')->icon('database')->group('akademik')->order(90);
+        // Personal pages only for accounts linked to a student / lecturer record (not for every Super Admin).
+        $linked = static function (string $table): \Closure {
+            $cache = new \WeakMap;
 
-        $menu->item('siakad-mahasiswa')->label('siakad::siakad.menu.mahasiswa')->icon('users')->group('akademik')
-            ->route('dk.siakad.admin.mahasiswa')->can('siakad.mahasiswa.view')->order(10);
-        $menu->item('siakad-dosen')->label('siakad::siakad.menu.dosen')->icon('user-round-check')->group('akademik')
-            ->route('dk.siakad.admin.dosen')->can('siakad.dosen.view')->order(20);
-        $menu->item('siakad-kelas')->label('siakad::siakad.menu.kelas')->icon('presentation')->group('akademik')
-            ->route('dk.siakad.admin.kelas')->can('siakad.kelas.view')->order(30);
-        $menu->item('siakad-krs-saya')->label('siakad::siakad.menu.krs_saya')->icon('clipboard-list')->group('akademik')
-            ->route('dk.siakad.admin.krs.saya')->can('siakad.krs.isi')->order(5);
-        $menu->item('siakad-perwalian')->label('siakad::siakad.menu.perwalian')->icon('clipboard-check')->group('akademik')
-            ->route('dk.siakad.admin.perwalian')->can('siakad.krs.approve')->order(6);
-        $menu->item('siakad-presensi-saya')->label('siakad::siakad.menu.presensi_saya')->icon('calendar-check')->group('akademik')
-            ->route('dk.siakad.admin.presensi.saya')->can('siakad.presensi.self')->order(7);
-        $menu->item('siakad-khs')->label('siakad::siakad.menu.khs')->icon('file-text')->group('akademik')
-            ->route('dk.siakad.admin.khs')->can('siakad.nilai.self')->order(7);
-        $menu->item('siakad-transkrip')->label('siakad::siakad.menu.transkrip')->icon('scroll-text')->group('akademik')
-            ->route('dk.siakad.admin.transkrip')->can('siakad.nilai.self')->order(7);
-        $menu->item('siakad-mengajar')->label('siakad::siakad.menu.mengajar')->icon('presentation')->group('akademik')
-            ->route('dk.siakad.admin.mengajar')->can('siakad.presensi.isi')->order(8);
-        $menu->item('siakad-krs')->label('siakad::siakad.menu.krs')->icon('clipboard-list')->group('akademik')
-            ->route('dk.siakad.admin.krs')->can('siakad.krs.view')->order(35);
-        $menu->item('siakad-jadwal')->label('siakad::siakad.menu.jadwal')->icon('calendar-clock')->group('akademik')
-            ->route('dk.siakad.admin.jadwal')->can('siakad.kelas.view')->order(40);
+            return static fn (object $user): bool => $cache[$user] ??= method_exists($user, 'getKey')
+                && DB::table($table)->where('user_id', $user->getKey())->exists();
+        };
+        $student = $linked('sia_mahasiswa');
+        $lecturer = $linked('sia_dosen');
 
-        $menu->group('keuangan', 'siakad::siakad.menu.keuangan', 110);
-        $menu->item('siakad-tagihan')->label('siakad::siakad.menu.tagihan')->icon('receipt')->group('keuangan')
-            ->route('dk.siakad.admin.keuangan.tagihan')->can('siakad.tagihan.view')->order(10);
-        $menu->item('siakad-pembayaran')->label('siakad::siakad.menu.pembayaran')->icon('badge-check')->group('keuangan')
-            ->route('dk.siakad.admin.keuangan.pembayaran')->can('siakad.tagihan.verify')->order(20);
-        $menu->item('siakad-tarif')->label('siakad::siakad.menu.tarif')->icon('tags')->group('keuangan')
-            ->route('dk.siakad.admin.tarif')->can('siakad.tarif.view')->order(30);
-        $menu->item('siakad-dispensasi')->label('siakad::siakad.menu.dispensasi')->icon('calendar-clock')->group('keuangan')
-            ->route('dk.siakad.admin.dispensasi')->can('siakad.dispensasi.view')->order(40);
-        $menu->item('siakad-tagihan-saya')->label('siakad::siakad.menu.tagihan_saya')->icon('wallet')->group('keuangan')
-            ->route('dk.siakad.admin.tagihan.saya')->can('siakad.tagihan.self')->order(50);
+        $menu->group('siakad-saya', 'siakad::siakad.menu.group_saya', 90)
+            ->group('siakad-mengajar', 'siakad::siakad.menu.group_mengajar', 95)
+            ->group('akademik', 'siakad::siakad.menu.group', 100)
+            ->group('siakad-master', 'siakad::siakad.menu.master', 105)
+            ->group('keuangan', 'siakad::siakad.menu.keuangan', 110)
+            ->group('siakad-pelaporan', 'siakad::siakad.menu.pelaporan', 120);
 
-        $order = 0;
-        foreach (['fakultas' => 'building-2', 'prodi' => 'graduation-cap', 'semester' => 'calendar-range', 'kurikulum' => 'list-tree', 'matakuliah' => 'book-open', 'ruang' => 'door-open'] as $key => $icon) {
-            $menu->item('siakad-'.$key)->label("siakad::siakad.menu.{$key}")->icon($icon)
-                ->route("dk.siakad.admin.{$key}")->can("siakad.{$key}.view")->parent('siakad-master')->order($order += 10);
+        $items = [
+            // key => [label, icon, route, permission, group, order, condition]
+            'krs-saya' => ['krs_saya', 'clipboard-list', 'krs.saya', 'siakad.krs.isi', 'siakad-saya', 10, $student],
+            'presensi-saya' => ['presensi_saya', 'calendar-check', 'presensi.saya', 'siakad.presensi.self', 'siakad-saya', 20, $student],
+            'khs' => ['khs', 'file-text', 'khs', 'siakad.nilai.self', 'siakad-saya', 30, $student],
+            'transkrip' => ['transkrip', 'scroll-text', 'transkrip', 'siakad.nilai.self', 'siakad-saya', 40, $student],
+            'tagihan-saya' => ['tagihan_saya', 'wallet', 'tagihan.saya', 'siakad.tagihan.self', 'siakad-saya', 50, $student],
+            'mengajar' => ['mengajar', 'presentation', 'mengajar', 'siakad.presensi.isi', 'siakad-mengajar', 10, $lecturer],
+            'perwalian' => ['perwalian', 'clipboard-check', 'perwalian', 'siakad.krs.approve', 'siakad-mengajar', 20, $lecturer],
+            'mahasiswa' => ['mahasiswa', 'users', 'mahasiswa', 'siakad.mahasiswa.view', 'akademik', 10, null],
+            'dosen' => ['dosen', 'user-round-check', 'dosen', 'siakad.dosen.view', 'akademik', 20, null],
+            'kelas' => ['kelas', 'presentation', 'kelas', 'siakad.kelas.view', 'akademik', 30, null],
+            'jadwal' => ['jadwal', 'calendar-clock', 'jadwal', 'siakad.kelas.view', 'akademik', 40, null],
+            'krs' => ['krs', 'clipboard-list', 'krs', 'siakad.krs.view', 'akademik', 50, null],
+            'fakultas' => ['fakultas', 'building-2', 'fakultas', 'siakad.fakultas.view', 'siakad-master', 10, null],
+            'prodi' => ['prodi', 'graduation-cap', 'prodi', 'siakad.prodi.view', 'siakad-master', 20, null],
+            'semester' => ['semester', 'calendar-range', 'semester', 'siakad.semester.view', 'siakad-master', 30, null],
+            'kurikulum' => ['kurikulum', 'list-tree', 'kurikulum', 'siakad.kurikulum.view', 'siakad-master', 40, null],
+            'matakuliah' => ['matakuliah', 'book-open', 'matakuliah', 'siakad.matakuliah.view', 'siakad-master', 50, null],
+            'ruang' => ['ruang', 'door-open', 'ruang', 'siakad.ruang.view', 'siakad-master', 60, null],
+            'tagihan' => ['tagihan', 'receipt', 'keuangan.tagihan', 'siakad.tagihan.view', 'keuangan', 10, null],
+            'pembayaran' => ['pembayaran', 'badge-check', 'keuangan.pembayaran', 'siakad.tagihan.verify', 'keuangan', 20, null],
+            'tarif' => ['tarif', 'tags', 'tarif', 'siakad.tarif.view', 'keuangan', 30, null],
+            'dispensasi' => ['dispensasi', 'calendar-x', 'dispensasi', 'siakad.dispensasi.view', 'keuangan', 40, null],
+        ];
+        foreach ($items as $key => [$label, $icon, $route, $permission, $group, $order, $condition]) {
+            $item = $menu->item('siakad-'.$key)->label("siakad::siakad.menu.{$label}")->icon($icon)
+                ->route("dk.siakad.admin.{$route}")->can($permission)->group($group)->order($order);
+            if ($condition !== null) {
+                $item->when($condition);
+            }
         }
+
+        // PDDikti reporting (module-feeder) sits with the campus menus once every module has booted.
+        $this->app->booted(function () use ($menu) {
+            if ($menu->has('feeder')) {
+                $menu->item('feeder')->group('siakad-pelaporan')->order(10);
+            }
+        });
     }
 
     public function notifications(NotificationRegistry $notifications): void

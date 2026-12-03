@@ -13,6 +13,8 @@ use Illuminate\Support\Collection;
 
 class UsersTable extends DataTable
 {
+    public static bool $fourthAction = false;
+
     public static ?int $hiddenId = null;
 
     protected function query(): Builder
@@ -56,6 +58,7 @@ class UsersTable extends DataTable
             Action::drawer('edit', 'user-form')->can('core.users.update'),
             Action::make('deactivate')->confirm('Nonaktifkan?')->danger()
                 ->handle(fn (User $u) => $u->forceFill(['is_active' => false])->save()),
+            ...(self::$fourthAction ? [Action::make('reset')->label('Reset sandi')->icon('key-round')->handle(fn () => null)] : []),
         ];
     }
 
