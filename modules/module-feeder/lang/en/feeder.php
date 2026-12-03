@@ -109,4 +109,13 @@ return [
         'same' => 'Same as Feeder.',
         'field' => ':field: app :local, Feeder :feeder',
     ],
+    'help' => [
+        'test' => 'Check that the Neo Feeder address and account in Settings can connect.',
+        'pull' => 'Pull reference data (religion, region, admission route, ...) from Feeder so local data matches.',
+        'period' => 'Choose the term to send.',
+        'entities' => 'The data that is sent, in order; each row shows sent, failed and pending counts.',
+        'dry' => 'Dry run: check all data without actually sending it to Feeder.',
+        'check' => 'Compare local data with Feeder and show the differences.',
+        'start' => 'Start sending the selected data to Feeder; it runs in the background and the log appears below.',
+    ],
 ];

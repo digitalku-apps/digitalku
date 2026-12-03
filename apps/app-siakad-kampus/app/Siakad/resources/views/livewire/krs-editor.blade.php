@@ -4,7 +4,7 @@
     $sem = $krs->semester;
 @endphp
 <div class="space-y-6" data-siakad-krs="{{ $krs->status }}">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-help="{{ $t('help.summary') }}">
         <x-dk::card>
             <p class="text-sm text-gray-500">{{ __('siakad::siakad.status') }}</p>
             <p class="mt-2"><x-dk::badge :variant="$statusVariant">{{ $t('status_list.'.$krs->status) }}</x-dk::badge></p>
@@ -25,7 +25,7 @@
         <x-dk::alert variant="danger" data-siakad-krs-error>{{ $error }}</x-dk::alert>
     @endif
 
-    <x-dk::card :title="$t('chosen')" :padding="false">
+    <x-dk::card :title="$t('chosen')" :padding="false" data-help="{{ $t('help.chosen') }}">
         <x-slot:actions>
             @if ($krs->status === 'disetujui')
                 <x-dk::button size="sm" variant="outline" icon="printer" :href="route('dk.siakad.admin.krs.cetak', $krs->id)" target="_blank">{{ $t('print') }}</x-dk::button>
@@ -67,7 +67,7 @@
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 p-4 dark:border-gray-800">
             @if (($isOwner || $isManager) && $krs->isOpen() && $canEdit)
-                <x-dk::button icon="send" wire:loading.attr="disabled" data-siakad-krs-submit
+                <x-dk::button icon="send" wire:loading.attr="disabled" data-siakad-krs-submit data-help="{{ $t('help.submit') }}"
                               @click="dk.confirm({ message: {{ Js::from($t('submit_confirm')) }} }).then(ok => ok && $wire.submit())">{{ $t('submit') }}</x-dk::button>
             @endif
             @if (($isOwner || $isManager) && $krs->status === 'diajukan')
@@ -80,7 +80,7 @@
     </x-dk::card>
 
     @if ($canDecide)
-        <x-dk::card :title="$t('decide_title')" data-siakad-krs-decide>
+        <x-dk::card :title="$t('decide_title')" data-siakad-krs-decide data-help="{{ $t('help.decide') }}">
             <dl class="mb-4 grid gap-3 text-sm sm:grid-cols-3">
                 <div><dt class="text-gray-500">{{ $t('ipk') }}</dt><dd class="font-medium">{{ $rekap['ipk'] ?? '—' }}</dd></div>
                 <div><dt class="text-gray-500">{{ $t('sks_lulus') }}</dt><dd class="font-medium">{{ $rekap['sks'] }}</dd></div>
@@ -97,7 +97,7 @@
     @endif
 
     @if ($canEdit)
-        <x-dk::card :title="$t('offered')" :padding="false">
+        <x-dk::card :title="$t('offered')" :padding="false" data-help="{{ $t('help.offered') }}">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm" data-siakad-krs-offered>
                     <thead class="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800/50">

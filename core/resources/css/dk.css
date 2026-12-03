@@ -10,6 +10,7 @@
 
 @source '../views';
 @source '../../src';
+@source '../js';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

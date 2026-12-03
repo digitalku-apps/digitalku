@@ -34,7 +34,7 @@
     </div>
 
     {{-- Keeps its scroll position between pages; the current item is always brought into view. --}}
-    <nav class="min-h-0 flex-1 overflow-y-auto px-3 py-4" data-sidebar-nav
+    <nav class="min-h-0 flex-1 overflow-y-auto px-3 py-4" data-sidebar-nav data-help="{{ __('dk::help.menu') }}"
          x-data x-init="
             const saved = sessionStorage.getItem('dk.sidebar.scroll');
             if (saved !== null) { $el.scrollTop = Number(saved); }

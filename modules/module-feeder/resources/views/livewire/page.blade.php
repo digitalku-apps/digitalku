@@ -11,8 +11,8 @@
         <p class="text-sm">{{ $configured ? $t('configured') : $t('not_configured') }}</p>
         @if ($canRun)
             <div class="mt-3 flex flex-wrap gap-2">
-                <x-dk::button variant="outline" icon="plug" wire:click="testConnection" :disabled="! $configured" data-feeder-test>{{ $t('test_connection') }}</x-dk::button>
-                <x-dk::button variant="outline" icon="download" wire:click="pullReferences" wire:loading.attr="disabled" :disabled="! $configured" data-feeder-pull>{{ $t('pull_references') }}</x-dk::button>
+                <x-dk::button variant="outline" icon="plug" wire:click="testConnection" :disabled="! $configured" data-feeder-test data-help="{{ $t('help.test') }}">{{ $t('test_connection') }}</x-dk::button>
+                <x-dk::button variant="outline" icon="download" wire:click="pullReferences" wire:loading.attr="disabled" :disabled="! $configured" data-feeder-pull data-help="{{ $t('help.pull') }}">{{ $t('pull_references') }}</x-dk::button>
             </div>
         @endif
         @if ($references !== [])
@@ -28,7 +28,7 @@
         @if ($periods !== null && $canRun)
             <div class="mb-4 max-w-xs">
                 <label for="dk-feeder-period" class="dk-label">{{ $periods->label() }}</label>
-                <select id="dk-feeder-period" wire:model="period" class="dk-input" data-feeder-period>
+                <select id="dk-feeder-period" wire:model="period" class="dk-input" data-feeder-period data-help="{{ $t('help.period') }}">
                     @foreach ($periods->options() as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
                 </select>
             </div>
@@ -39,7 +39,7 @@
             <ul class="divide-y divide-gray-100 dark:divide-gray-800">
                 @foreach ($entities as $key => $entity)
                     @php $c = $counts[$key] ?? []; @endphp
-                    <li class="flex flex-wrap items-center gap-3 py-2" data-feeder-entity="{{ $key }}">
+                    <li class="flex flex-wrap items-center gap-3 py-2" data-feeder-entity="{{ $key }}" @if ($loop->first) data-help="{{ $t('help.entities') }}" @endif>
                         <label class="flex min-w-0 flex-1 items-center gap-2 text-sm">
                             <input type="checkbox" value="{{ $key }}" wire:model="selected" @disabled(! $canRun) class="rounded border-gray-300">
                             {{ $entity->label() }}
@@ -52,10 +52,10 @@
             </ul>
             @if ($canRun)
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="dryRun" class="rounded border-gray-300" data-feeder-dry> {{ $t('dry_run') }}</label>
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="dryRun" class="rounded border-gray-300" data-feeder-dry data-help="{{ $t('help.dry') }}"> {{ $t('dry_run') }}</label>
                     <div class="flex flex-wrap gap-2">
-                        @if ($checkable !== [])<x-dk::button variant="outline" icon="git-compare" wire:click="check" :disabled="! $configured" data-feeder-check>{{ $t('check_run') }}</x-dk::button>@endif
-                        <x-dk::button icon="cloud-upload" wire:click="start" data-feeder-start>{{ $t('start') }}</x-dk::button>
+                        @if ($checkable !== [])<x-dk::button variant="outline" icon="git-compare" wire:click="check" :disabled="! $configured" data-feeder-check data-help="{{ $t('help.check') }}">{{ $t('check_run') }}</x-dk::button>@endif
+                        <x-dk::button icon="cloud-upload" wire:click="start" data-feeder-start data-help="{{ $t('help.start') }}">{{ $t('start') }}</x-dk::button>
                     </div>
                 </div>
                 <p class="mt-2 text-xs text-gray-500">{{ $t('dry_run_help') }}</p>

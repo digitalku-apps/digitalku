@@ -43,7 +43,8 @@ it('runs the main flow: student fills and submits, advisor approves', function (
     Notification::fake();
     $w = krsDunia();
 
-    $this->actingAs($w['mhsUser'])->get(route('dk.siakad.admin.krs.saya'))->assertOk()->assertSee('IF101');
+    $this->actingAs($w['mhsUser'])->get(route('dk.siakad.admin.krs.saya'))->assertOk()->assertSee('IF101')
+        ->assertSee('data-help="'.__('siakad::siakad.krs.help.offered').'"', false); // help tour marks the features
     $krs = Krs::withoutDataScope()->sole();
     expect($krs->batas_sks)->toBe(20)->and($krs->user_id)->toBe($w['mhsUser']->id);
 

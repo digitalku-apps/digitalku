@@ -109,4 +109,13 @@ return [
         'same' => 'Sama dengan Feeder.',
         'field' => ':field: aplikasi :local, Feeder :feeder',
     ],
+    'help' => [
+        'test' => 'Uji apakah alamat dan akun Neo Feeder di Pengaturan bisa terhubung.',
+        'pull' => 'Tarik data referensi (agama, wilayah, jalur masuk, dll.) dari Feeder agar data lokal cocok.',
+        'period' => 'Pilih semester yang dikirim.',
+        'entities' => 'Daftar data yang dikirim, berurutan; tiap baris menunjukkan jumlah terkirim, galat, dan belum dikirim.',
+        'dry' => 'Uji kering: periksa semua data tanpa benar-benar mengirim ke Feeder.',
+        'check' => 'Bandingkan data lokal dengan data di Feeder dan tampilkan selisihnya.',
+        'start' => 'Mulai kirim data terpilih ke Feeder; prosesnya berjalan di latar dan lognya tampil di bawah.',
+    ],
 ];

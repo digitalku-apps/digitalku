@@ -129,7 +129,8 @@ it('allows only users with the feeder permissions (admin by default)', function 
     $plain = feederUser([]);
     $this->actingAs($plain)->get(route('dk.feeder.admin.index'))->assertForbidden();
     Livewire::actingAs($plain)->test(FeederPage::class)->assertForbidden();
-    $this->actingAs($admin)->get(route('dk.feeder.admin.index'))->assertOk()->assertSee(__('feeder::feeder.real_server_note'));
+    $this->actingAs($admin)->get(route('dk.feeder.admin.index'))->assertOk()->assertSee(__('feeder::feeder.real_server_note'))
+        ->assertSee('data-help="'.__('feeder::feeder.help.start').'"', false);
     FakeEntity::$rows = ['1' => 'Ani'];
     Livewire::actingAs($admin)->test(FeederPage::class)->set('dryRun', true)->call('start')->assertRedirect();
     $run = Run::query()->sole();

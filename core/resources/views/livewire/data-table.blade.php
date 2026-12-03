@@ -13,7 +13,7 @@
         @if ($searchable)
             <div class="relative min-w-48 flex-1 sm:max-w-xs">
                 <x-dk::icon name="search" class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
-                <input type="search" wire:model.live.debounce.300ms="search" data-dk-search
+                <input type="search" wire:model.live.debounce.300ms="search" data-dk-search data-help="{{ __('dk::help.search') }}"
                        placeholder="{{ __('dk::ui.table.search') }}" aria-label="{{ __('dk::ui.table.search') }}" class="dk-input ps-9">
             </div>
         @endif
@@ -24,7 +24,7 @@
             @elseif ($filter->type === 'date')
                 <input type="date" wire:model.live="filters.{{ $filter->key() }}" aria-label="{{ $filter->getLabel() }}" title="{{ $filter->getLabel() }}" class="dk-input w-auto">
             @else
-                <select wire:model.live="filters.{{ $filter->key() }}" aria-label="{{ $filter->getLabel() }}" class="dk-input w-auto">
+                <select wire:model.live="filters.{{ $filter->key() }}" aria-label="{{ $filter->getLabel() }}" class="dk-input w-auto" @if ($loop->first) data-help="{{ __('dk::help.quick_filters') }}" @endif>
                     <option value="">{{ $filter->getLabel() }}: {{ __('dk::ui.table.all') }}</option>
                     @foreach ($filter->getOptions() as $value => $label)
                         <option value="{{ $value }}">{{ $label }}</option>
@@ -36,14 +36,14 @@
         <div class="ms-auto flex items-center gap-2">
             @if ($toolbarView)@include($toolbarView)@endif
             @if ($advancedFilters !== [])
-                <x-dk::button variant="outline" size="sm" icon="sliders-horizontal" @click="dk.drawer.open('{{ $filterDrawer }}')">
+                <x-dk::button variant="outline" size="sm" icon="sliders-horizontal" @click="dk.drawer.open('{{ $filterDrawer }}')" data-help="{{ __('dk::help.filters') }}">
                     {{ __('dk::ui.table.filters') }}
                     @if ($advancedActive)<x-dk::badge variant="primary">{{ $advancedActive }}</x-dk::badge>@endif
                 </x-dk::button>
             @endif
 
             @if ($exportFormats !== [])
-                <x-dk::dropdown width="w-44">
+                <x-dk::dropdown width="w-44" data-help="{{ __('dk::help.export') }}">
                     <x-slot:trigger>
                         <x-dk::button variant="outline" size="sm" icon="download" :aria-label="__('dk::ui.table.export')"><span class="hidden sm:inline">{{ __('dk::ui.table.export') }}</span></x-dk::button>
                     </x-slot:trigger>
@@ -55,7 +55,7 @@
                 </x-dk::dropdown>
             @endif
 
-            <x-dk::dropdown width="w-56">
+            <x-dk::dropdown width="w-56" data-help="{{ __('dk::help.columns') }}">
                 <x-slot:trigger>
                     <x-dk::button variant="outline" size="sm" icon="columns-3" :aria-label="__('dk::ui.table.columns')"><span class="hidden sm:inline">{{ __('dk::ui.table.columns') }}</span></x-dk::button>
                 </x-slot:trigger>
@@ -123,7 +123,7 @@
                         <tr>
                             @if ($hasBulk)
                                 <th class="w-10 px-3 py-3">
-                                    <input type="checkbox" class="size-4 accent-primary-600" aria-label="{{ __('dk::ui.table.select_page') }}"
+                                    <input type="checkbox" class="size-4 accent-primary-600" aria-label="{{ __('dk::ui.table.select_page') }}" data-help="{{ __('dk::help.bulk') }}"
                                            :checked="@js($pageIds).length > 0 && @js($pageIds).every(id => $wire.selected.includes(id))"
                                            @change="$wire.set('selected', $event.target.checked ? @js($pageIds) : [])">
                                 </th>
@@ -157,7 +157,7 @@
                                     </td>
                                 @endforeach
                                 @if ($hasActions)
-                                    <td class="px-4 py-2 text-end whitespace-nowrap">@include('dk::livewire.partials.table-actions', ['row' => $row, 'id' => $id])</td>
+                                    <td class="px-4 py-2 text-end whitespace-nowrap" @if ($loop->first) data-help="{{ __('dk::help.row_actions') }}" @endif>@include('dk::livewire.partials.table-actions', ['row' => $row, 'id' => $id])</td>
                                 @endif
                             </tr>
                         @endforeach
@@ -199,7 +199,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 px-3 py-2 text-sm text-gray-500 dark:border-gray-800">
         <div class="flex items-center gap-2">
             <span>{{ __('dk::ui.table.showing', ['from' => $rows->firstItem() ?? 0, 'to' => $rows->lastItem() ?? 0, 'total' => $rows->total()]) }}</span>
-            <select wire:model.live="perPage" class="dk-input h-8 w-auto py-0 text-xs" aria-label="{{ __('dk::ui.table.per_page') }}">
+            <select wire:model.live="perPage" class="dk-input h-8 w-auto py-0 text-xs" data-help="{{ __('dk::help.pagination') }}" aria-label="{{ __('dk::ui.table.per_page') }}">
                 @foreach ($perPageOptions as $option)<option value="{{ $option }}">{{ $option }}</option>@endforeach
             </select>
         </div>

@@ -8,7 +8,7 @@
     @else
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             @foreach ($widgets as $widget)
-                <div @class([$spans[$widget->getWidth()], 'md:col-span-2' => $widget->getWidth() >= 2]) data-widget="{{ $widget->key }}">
+                <div @class([$spans[$widget->getWidth()], 'md:col-span-2' => $widget->getWidth() >= 2]) data-widget="{{ $widget->key }}" data-help="{{ __('dk::help.widget') }}">
                     @if ($widget->getLivewire())
                         @livewire($widget->getLivewire(), $widget->getData(), key('widget-'.$widget->key))
                     @elseif ($widget->getView())

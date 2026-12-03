@@ -75,6 +75,10 @@ Aturan: **modular selalu**. Modul hanya bergantung pada `core` atau modul lain, 
 ## UI
 - Admin: UI kit sendiri (Blade + Livewire + Alpine + Tailwind v4). **Tanpa Filament.**
 - **Semua modal = drawer kanan**, kecuali dialog konfirmasi (modal tengah).
+- **Tombol Bantuan di setiap halaman admin** (topbar). Diklik → tur yang menyorot fitur satu per satu. Elemen fitur diberi `data-help="…"` (opsional `data-help-title`); komponen core (header, toolbar tabel, aksi baris, topbar, menu) sudah diberi, halaman baru wajib menambah `data-help` untuk fitur khususnya, teks lewat `__()` di id/en/ar.
+- **Aksi baris tabel lebih dari 3 → satu menu hamburger** (aksi berbahaya paling bawah); 3 atau kurang tetap ikon.
+- **Sidebar mengingat posisi scroll** antar halaman dan selalu menampilkan item aktif.
+- **Upload selalu memberi kabar**: berkas melebihi batas (PHP/Livewire) ditolak dengan pesan berisi batasnya; unggahan gagal tampil sebagai toast.
 - Admin satu tampilan seragam. Yang bisa diubah hanya warna brand, logo, dan dark mode.
 
 ## Theme

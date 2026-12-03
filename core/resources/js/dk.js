@@ -390,8 +390,116 @@ document.addEventListener('alpine:init', () => {
         },
         media: mediaPicker,
         upload: uploads,
+        help: helpTour,
     });
 });
+
+// Page help (Help button): highlights every visible [data-help] element in turn —
+// page content first, then the top bar and the menu. data-help-title is optional.
+const helpTour = {
+    steps: [],
+    index: 0,
+    layer: null,
+    labels() {
+        try {
+            return JSON.parse(document.querySelector('[data-help-start]')?.dataset.helpLabels ?? '{}');
+        } catch {
+            return {};
+        }
+    },
+    collect() {
+        const visible = (el) => {
+            const box = el.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        };
+        const target = (el) => (getComputedStyle(el).display === 'contents' ? el.firstElementChild : el);
+        const zones = ['main', 'header', 'aside'];
+        return zones
+            .flatMap((zone) => Array.from(document.querySelectorAll(`${zone} [data-help]`)))
+            .map((el) => ({ el: target(el), title: el.dataset.helpTitle ?? '', text: el.dataset.help }))
+            .filter((step) => step.el && step.text && visible(step.el));
+    },
+    start() {
+        this.stop();
+        this.steps = this.collect();
+        if (this.steps.length === 0) {
+            window.dk?.toast(this.labels().empty ?? '', 'info');
+            return;
+        }
+        this.layer = document.createElement('div');
+        this.layer.setAttribute('data-help-tour', '');
+        this.layer.innerHTML = `
+            <div class="fixed inset-0 z-[300]" data-help-backdrop></div>
+            <div class="pointer-events-none fixed z-[301] rounded-lg ring-2 ring-primary-500 transition-all duration-200" style="box-shadow: 0 0 0 9999px rgb(3 7 18 / 0.55)" data-help-spot></div>
+            <div role="dialog" aria-live="polite" class="fixed z-[302] w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-gray-200 bg-white p-4 text-sm shadow-xl dark:border-gray-700 dark:bg-gray-900" data-help-card>
+                <p class="mb-1 font-semibold text-gray-900 dark:text-gray-100" data-help-card-title></p>
+                <p class="text-gray-600 dark:text-gray-300" data-help-card-text></p>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                    <span class="text-xs text-gray-400" data-help-card-step></span>
+                    <div class="flex gap-2">
+                        <button type="button" class="rounded-md px-2.5 py-1.5 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" data-help-close></button>
+                        <button type="button" class="rounded-md px-2.5 py-1.5 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" data-help-prev></button>
+                        <button type="button" class="rounded-md bg-primary-600 px-3 py-1.5 font-medium text-primary-fg hover:bg-primary-700" data-help-next></button>
+                    </div>
+                </div>
+            </div>`;
+        document.body.appendChild(this.layer);
+        const labels = this.labels();
+        this.layer.querySelector('[data-help-close]').textContent = labels.close ?? '×';
+        this.layer.querySelector('[data-help-prev]').textContent = labels.prev ?? '‹';
+        this.layer.querySelector('[data-help-close]').addEventListener('click', () => this.stop());
+        this.layer.querySelector('[data-help-backdrop]').addEventListener('click', () => this.stop());
+        this.layer.querySelector('[data-help-prev]').addEventListener('click', () => this.go(this.index - 1));
+        this.layer.querySelector('[data-help-next]').addEventListener('click', () => (this.index >= this.steps.length - 1 ? this.stop() : this.go(this.index + 1)));
+        this.onKey = (event) => {
+            if (event.key === 'Escape') this.stop();
+            if (event.key === 'ArrowRight') this.go(Math.min(this.index + 1, this.steps.length - 1));
+            if (event.key === 'ArrowLeft') this.go(Math.max(this.index - 1, 0));
+        };
+        this.onMove = () => this.place();
+        document.addEventListener('keydown', this.onKey, true);
+        window.addEventListener('resize', this.onMove);
+        window.addEventListener('scroll', this.onMove, true);
+        this.go(0);
+    },
+    go(index) {
+        if (!this.layer || index < 0 || index >= this.steps.length) return;
+        this.index = index;
+        const step = this.steps[index];
+        const labels = this.labels();
+        step.el.scrollIntoView({ block: 'center', inline: 'nearest' });
+        this.layer.querySelector('[data-help-card-title]').textContent = step.title;
+        this.layer.querySelector('[data-help-card-title]').hidden = step.title === '';
+        this.layer.querySelector('[data-help-card-text]').textContent = step.text;
+        this.layer.querySelector('[data-help-card-step]').textContent = (labels.step ?? ':current / :total').replace(':current', index + 1).replace(':total', this.steps.length);
+        this.layer.querySelector('[data-help-prev]').hidden = index === 0;
+        this.layer.querySelector('[data-help-next]').textContent = index === this.steps.length - 1 ? (labels.done ?? '✓') : (labels.next ?? '›');
+        this.place();
+        this.layer.querySelector('[data-help-next]').focus({ preventScroll: true });
+    },
+    place() {
+        if (!this.layer) return;
+        const box = this.steps[this.index].el.getBoundingClientRect();
+        const pad = 6;
+        Object.assign(this.layer.querySelector('[data-help-spot]').style, {
+            top: `${box.top - pad}px`, left: `${box.left - pad}px`, width: `${box.width + pad * 2}px`, height: `${box.height + pad * 2}px`,
+        });
+        const card = this.layer.querySelector('[data-help-card]');
+        const below = box.bottom + pad + 12 + card.offsetHeight < window.innerHeight;
+        const top = below ? box.bottom + pad + 12 : Math.max(12, box.top - pad - 12 - card.offsetHeight);
+        const left = Math.min(Math.max(12, box.left), window.innerWidth - card.offsetWidth - 12);
+        Object.assign(card.style, { top: `${top}px`, left: `${left}px` });
+    },
+    stop() {
+        this.layer?.remove();
+        this.layer = null;
+        if (this.onKey) document.removeEventListener('keydown', this.onKey, true);
+        if (this.onMove) {
+            window.removeEventListener('resize', this.onMove);
+            window.removeEventListener('scroll', this.onMove, true);
+        }
+    },
+};
 
 // Upload limits (meta dk-upload): refuse too-large files before sending, and say why any upload failed.
 const uploads = {

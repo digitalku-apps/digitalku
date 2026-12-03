@@ -158,6 +158,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - UI admin: Blade + Livewire + komponen `x-dk::*` dari core (bukan Filament). Tailwind v4 dengan kelas logis (`ms-`, `pe-`, `text-start`) agar RTL (ar) benar. Form tambah/ubah memakai drawer kanan.
 - Bahasa: setiap teks lewat `__()`; kunci di `app/Siakad/lang/{id,en,ar}/siakad.php` harus sama persis di ketiga bahasa.
 - Hak akses: permission `siakad.{resource}.{action}`, didaftarkan di `SiakadServiceProvider`. Otorisasi data lewat kelas Akses per area dan `HasDataScope`; selalu uji akses lintas (mahasiswa/dosen/prodi lain ditolak).
+- Setiap halaman baru: beri `data-help="{{ __('…') }}"` pada fitur khususnya (tombol Bantuan di topbar menyorotnya); kunci teks di ketiga bahasa. Aksi baris tabel > 3 otomatis jadi menu hamburger (dari core).
 - Pengaturan lewat `setting('akademik.…')`, didefinisikan sebagai settings card di provider.
 - Tidak menambah dependency tanpa alasan kuat dan persetujuan.
 - Sebelum selesai: `vendor/bin/pest`, `vendor/bin/phpstan analyse` (Larastan level 6, tanpa ignore/baseline baru), `vendor/bin/pint`, cek paritas bahasa, dan cek alur utama di browser. File di `core/` diformat dengan pint milik core.

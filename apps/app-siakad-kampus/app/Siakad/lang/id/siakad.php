@@ -510,6 +510,13 @@ Kata sandi: :password',
             'note' => 'Catatan: :catatan',
         ],
         'submitted_col' => 'Tanggal diajukan',
+        'help' => [
+            'summary' => 'Status KRS, SKS yang diambil dibanding batas, IPS semester lalu, dan dosen wali.',
+            'chosen' => 'Kelas yang sudah Anda pilih semester ini; hapus kelas dari sini, atau cetak KRS.',
+            'submit' => 'Ajukan KRS ke dosen wali untuk disetujui. Setelah diajukan, KRS tidak bisa diubah kecuali ditarik kembali.',
+            'decide' => 'Untuk dosen wali: setujui KRS atau kembalikan dengan catatan.',
+            'offered' => 'Kelas yang ditawarkan semester ini; klik Ambil untuk menambahkan ke KRS.',
+        ],
     ],
     'presensi' => [
         'title' => 'Presensi',

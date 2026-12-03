@@ -510,6 +510,13 @@ Password: :password',
             'note' => 'Note: :catatan',
         ],
         'submitted_col' => 'Submitted on',
+        'help' => [
+            'summary' => 'Study plan status, credits taken against the limit, last term GPA and academic advisor.',
+            'chosen' => 'Classes you have chosen this term; remove a class here, or print the study plan.',
+            'submit' => 'Send the study plan to your advisor for approval. Once submitted it cannot be changed unless you withdraw it.',
+            'decide' => 'For the advisor: approve the study plan or return it with a note.',
+            'offered' => 'Classes offered this term; click Take to add one to your study plan.',
+        ],
     ],
     'presensi' => [
         'title' => 'Attendance',

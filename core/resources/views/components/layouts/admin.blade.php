@@ -38,11 +38,11 @@
 
                 @if ($title || isset($actions))
                     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-                        <div class="min-w-0">
+                        <div class="min-w-0" data-help="{{ $description ?: __('dk::help.page') }}" @if ($title) data-help-title="{{ $title }}" @endif>
                             @if ($title)<h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">{{ $title }}</h1>@endif
                             @if ($description)<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $description }}</p>@endif
                         </div>
-                        @isset($actions)<div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>@endisset
+                        @isset($actions)<div class="flex flex-wrap items-center gap-2" data-help="{{ __('dk::help.actions') }}">{{ $actions }}</div>@endisset
                     </div>
                 @endif
 
