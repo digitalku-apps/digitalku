@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Siakad\Orang\Livewire\MahasiswaTable;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use Digitalku\Core\Access\Scopes\DataScopes;
@@ -129,4 +130,33 @@ it('offers ready-to-fill templates with real program codes and the lists to choo
         @unlink($download->baseResponse->getFile()->getPathname()); // deleted after sending in a real request
     }
     expect(implode(' ', app(ImporterRegistry::class)->get('siakad.mahasiswa')->instructions()))->toContain('0011223344 = Wali Satu');
+});
+
+it('hands out new first passwords for the selected students as a one-time CSV', function () {
+    $baak = siakadUser('baak');
+    $p = prodi('55201');
+    $ani = mahasiswa('2501', $p->id, ['nama' => 'Ani']);
+    $user = akunUntuk($ani);
+    $old = $user->password;
+    $budi = mahasiswa('2502', $p->id, ['nama' => 'Budi']); // no account yet
+    $keluar = mahasiswa('2503', $p->id, ['nama' => 'Keluar']);
+    $keluar->forceFill(['status' => 'dikeluarkan'])->save();
+
+    $response = Livewire\Livewire::actingAs($baak)->test(MahasiswaTable::class)
+        ->set('selected', [(string) $ani->id, (string) $budi->id, (string) $keluar->id])->call('runBulkAction', 'credentials')->assertFileDownloaded();
+    $csv = base64_decode((string) data_get($response->effects, 'download.content'));
+    $line = collect(explode("\n", $csv))->first(fn ($l) => str_starts_with($l, '2501,'));
+    [, $nama, $username, $password] = str_getcsv((string) $line, ',', '"', '');
+
+    $user->refresh();
+    expect([$nama, $username])->toBe(['Ani', '2501'])
+        ->and($user->password)->not->toBe($old)
+        ->and(Hash::check($password, $user->password))->toBeTrue()
+        ->and($user->password_change_required)->toBeTruthy()
+        ->and($budi->refresh()->user?->username)->toBe('2502')
+        ->and($csv)->toContain(__('siakad::siakad.akun.note_created'))->toContain(__('siakad::siakad.akun.note_inactive'))
+        ->and($keluar->refresh()->user_id)->toBeNull();
+
+    Livewire\Livewire::actingAs(siakadUser('keuangan'))->test(MahasiswaTable::class)
+        ->set('selected', [(string) $ani->id])->call('runBulkAction', 'credentials')->assertForbidden();
 });

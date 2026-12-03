@@ -6,12 +6,15 @@ namespace App\Siakad\Orang\Livewire;
 
 use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Orang\Akun;
+use App\Siakad\Orang\DaftarAkun;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Support\MasterTable;
 use Digitalku\Core\UI\Table\Action;
+use Digitalku\Core\UI\Table\BulkAction;
 use Digitalku\Core\UI\Table\Column;
 use Digitalku\Core\UI\Table\Filter;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class DosenTable extends MasterTable
@@ -63,6 +66,15 @@ class DosenTable extends MasterTable
         return [
             Filter::select('prodi_id')->label($t('homebase'))->options(fn () => Prodi::options()),
             Filter::select('status')->label(__('siakad::siakad.status'))->options(collect(Dosen::STATUS)->mapWithKeys(fn ($s) => [$s => $t('status_list.'.$s)])->all()),
+        ];
+    }
+
+    protected function bulkActions(): array
+    {
+        return [
+            BulkAction::make('credentials')->label(__('siakad::siakad.akun.bulk'))->icon('key-round')
+                ->confirm(__('siakad::siakad.akun.bulk_confirm'))->can('siakad.dosen.update')
+                ->handle(fn (Collection $records) => app(DaftarAkun::class)->unduh($records->load('user'), 'dosen')),
         ];
     }
 
