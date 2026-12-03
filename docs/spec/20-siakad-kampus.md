@@ -88,7 +88,7 @@ jabatan fungsional, status (aktif, tugas belajar, cuti, keluar, pensiun), kontak
   saat nilai dikunci, bisa dikoreksi BAAK.
 - Format NIM: input bebas (unik) dengan validasi pola opsional di settings.
 
-Impor dosen & mahasiswa memakai `module-import-export` (template Excel).
+Impor dosen & mahasiswa memakai `module-import-export` (template Excel/CSV, tombol Impor di halaman Mahasiswa/Dosen): kunci NIM / NIDN-NIDK-NUPTK-NIP, prodi lewat kode atau nama dalam cakupan, akun login dibuat otomatis (kata sandi dari berkas atau acak, wajib diganti). Mode tambah + perbarui hanya bagi yang punya izin ubah.
 
 ## 6. Kelas kuliah & jadwal
 

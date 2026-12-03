@@ -11,6 +11,7 @@ use App\Siakad\Akademik\Skala;
 use App\Siakad\Krs\Contracts\KrsRequirement;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Access\Scopes\ScopeRegistry;
+use Digitalku\Core\Dashboard\WidgetRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
@@ -18,8 +19,11 @@ use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Modules\Feeder\Contracts\FeederEntity;
 use Digitalku\Modules\Feeder\Contracts\FeederPeriods;
+use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
 use Digitalku\Modules\Installer\Events\DemoAccountCreated;
 use Digitalku\Modules\Installer\InstallerRegistry;
+use Illuminate\Contracts\Auth\Access\Authorizable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
@@ -72,6 +76,10 @@ class SiakadServiceProvider extends ModuleServiceProvider
             $installer->add(new Install\TahunAkademikStep, after: 'identity')->demo(Install\DemoSeeder::class);
         });
         Event::listen(DemoAccountCreated::class, Install\DemoAkun::class);
+        // Import lecturers and students from Excel/CSV (module-import-export, spec 20 §3).
+        $this->callAfterResolving(ImporterRegistry::class, function (ImporterRegistry $importers) {
+            $importers->add(Orang\Import\DosenImporter::class, 'siakad.dosen')->add(Orang\Import\MahasiswaImporter::class, 'siakad.mahasiswa');
+        });
 
         foreach ([
             'fakultas-table' => Akademik\FakultasTable::class, 'fakultas-form' => Akademik\FakultasForm::class,
@@ -137,11 +145,22 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $finance = ['siakad.tarif.create', 'siakad.tarif.update', 'siakad.tarif.delete', 'siakad.tagihan.create', 'siakad.tagihan.update',
             'siakad.tagihan.delete', 'siakad.tagihan.verify', 'siakad.dispensasi.create', 'siakad.dispensasi.update', 'siakad.dispensasi.delete'];
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
-            ->grant('baak', ['siakad.*', 'feeder.*'], [...$personal, ...$finance])
+            ->grant('baak', ['siakad.*', 'feeder.*', 'import-export.imports.create'], [...$personal, ...$finance])
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update'], ['siakad.ruang.*', ...$personal, ...$finance])
             ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi'])
             ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*'], ['siakad.tagihan.self']);
+    }
+
+    public function widgets(WidgetRegistry $widgets): void
+    {
+        // Staff see their scope's figures; students and lecturers see their own day.
+        $linked = static fn (string $table): \Closure => static fn (?Authorizable $user): bool => $user instanceof Model
+            && DB::table($table)->where('user_id', $user->getKey())->exists();
+        $widgets->widget('siakad.mahasiswa')->view('siakad::widgets.mahasiswa')->width(4)->order(4)->can($linked('sia_mahasiswa'));
+        $widgets->widget('siakad.mengajar')->view('siakad::widgets.mengajar')->width(4)->order(4)->can($linked('sia_dosen'));
+        $widgets->widget('siakad.akademik')->view('siakad::widgets.akademik')->width(4)->order(5)->can('siakad.kelas.view');
+        $widgets->widget('siakad.keuangan')->view('siakad::widgets.keuangan')->width(2)->order(6)->can('siakad.tagihan.view');
     }
 
     public function scopes(ScopeRegistry $scopes): void

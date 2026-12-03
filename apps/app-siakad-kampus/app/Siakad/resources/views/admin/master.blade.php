@@ -14,6 +14,10 @@
                 <x-dk::button variant="outline" icon="copy" data-help="{{ __('siakad::siakad.kelas.help.copy') }}"
                               @click="dk.confirm({ message: {{ Js::from(__('siakad::siakad.kelas.copy_confirm')) }} }).then(ok => ok && Livewire.dispatch('siakad-kelas-copy'))">{{ __('siakad::siakad.kelas.copy') }}</x-dk::button>
             @endif
+            @if ($orang && Route::has('dk.import-export.admin.import') && auth()->user()?->can('import-export.imports.create'))
+                <x-dk::button variant="outline" icon="upload" :href="route('dk.import-export.admin.import', 'siakad.'.$master)" data-siakad-import
+                              data-help="{{ __('siakad::siakad.import.help') }}">{{ __('siakad::siakad.import.button') }}</x-dk::button>
+            @endif
             <x-dk::button icon="plus" @click="dk.drawer.open('siakad-{{ $master }}-form')">{{ $t('create') }}</x-dk::button>
         </x-slot:actions>
     @endcan
