@@ -46,6 +46,8 @@ it('keeps the language prefix in the links of a non-default language', function 
 
     $this->get('/en/pengumuman')->assertOk()->assertSee('Announcements')
         ->assertSee(url('/en/pengumuman/'.$p->id), false);
+    $this->get('/id')->assertStatus(301)->assertRedirect('/'); // the default language has no prefix
+    $this->get('/id/pengumuman/'.$p->id)->assertStatus(301)->assertRedirect('/pengumuman/'.$p->id);
 });
 
 it('pages the announcement list', function () {

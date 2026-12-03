@@ -69,6 +69,7 @@ Semua ubahan dimuat ke cache per bahasa.
   - `en`: `/en/news/graduation-2026`
   - `ar`: `/ar/...`
 - Mengganti bahasa default di settings ikut mengubah bahasa mana yang tanpa awalan. Ini mengubah URL, jadi ada peringatan sebelum disimpan.
+- Alamat dengan awalan bahasa default (mis. `/id/berita/...` saat default `id`) dialihkan permanen (301) ke alamat tanpa awalan; awalan bahasa yang tidak aktif → 404.
 - Tag `hreflang` dan `<link rel="alternate">` di setiap halaman.
 - Sitemap per bahasa (oleh `module-seo`).
 - URL admin **tidak** memakai awalan bahasa.

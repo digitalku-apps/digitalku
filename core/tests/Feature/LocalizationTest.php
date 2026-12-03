@@ -59,7 +59,7 @@ it('prefixes frontend URLs for non-default languages only', function () {
 
     $this->get('/news/wisuda')->assertOk()->assertSee('id:wisuda|http://localhost/en/news/wisuda|http://localhost/news/wisuda', false);
     $this->get('/en/news/wisuda')->assertOk()->assertSee('en:wisuda', false);
-    $this->get('/id/news/wisuda')->assertNotFound();   // default has no prefix
+    $this->get('/id/news/wisuda?page=2')->assertRedirect('/news/wisuda?page=2')->assertStatus(301); // default has no prefix
     $this->get('/fr/news/wisuda')->assertNotFound();   // not active
 });
 
