@@ -25,7 +25,7 @@ final class Publik
         return Pengumuman::withoutDataScope()->where('publik', true)->tayang()->latest('terbit_at')->latest('id');
     }
 
-    /** @return array{id: int, judul: string, ringkas: string, isi: string, tanggal: string, tanggal_iso: string, url: string} */
+    /** @return array{id: int, judul: string, ringkas: string, isi: string, tanggal: string, tanggal_iso: string, url: string, gambar: string|null, lampiran: array{url: string, nama: string}|null} */
     public static function item(Pengumuman $p): array
     {
         $terbit = $p->terbit_at->copy()->timezone((string) setting('general.regional.timezone', config('app.timezone')));
@@ -38,10 +38,12 @@ final class Publik
             'tanggal' => $terbit->translatedFormat('j F Y'),
             'tanggal_iso' => $terbit->toIso8601String(),
             'url' => self::url('situs.pengumuman.baca', ['pengumuman' => $p->id]),
+            'gambar' => $p->gambarUrl(),
+            'lampiran' => $p->punyaLampiran() ? ['url' => route('situs.pengumuman.lampiran', $p->id), 'nama' => $p->namaLampiran()] : null,
         ];
     }
 
-    /** @return list<array{id: int, judul: string, ringkas: string, isi: string, tanggal: string, tanggal_iso: string, url: string}> */
+    /** @return list<array{id: int, judul: string, ringkas: string, isi: string, tanggal: string, tanggal_iso: string, url: string, gambar: string|null, lampiran: array{url: string, nama: string}|null}> */
     public static function terbaru(int $limit = 3, ?int $kecuali = null): array
     {
         return self::pengumuman()->when($kecuali, fn (Builder $q) => $q->whereKeyNot($kecuali))->limit($limit)->get()

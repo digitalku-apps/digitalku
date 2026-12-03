@@ -7,7 +7,9 @@ use App\Siakad\Pengumuman\Models\Pengumuman;
 use App\Siakad\Pengumuman\Notifications\PengumumanBaru;
 use Digitalku\Core\Access\Scopes\DataScopes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -75,4 +77,51 @@ it('makes a kaprodi address their own program and keeps other programs\' announc
 
     Livewire::actingAs($kaprodi)->test(PengumumanTable::class)->assertSee('Semua')->assertDontSee('Untuk SI');
     $this->actingAs($kaprodi)->get(route('dk.siakad.admin.pengumuman'))->assertOk();
+});
+
+it('attaches a picture and a file that only the audience can download, and cleans them up', function () {
+    Notification::fake();
+    Storage::fake('public');
+    Storage::fake('local');
+    $p1 = prodi('55201');
+    $p2 = prodi('57201');
+    $tepat = akunUntuk(mahasiswa('2501', $p1->id));
+    $lain = akunUntuk(mahasiswa('2502', $p2->id));
+    $baak = siakadUser('baak');
+
+    Livewire::actingAs($baak)->test(PengumumanForm::class)
+        ->set('data.judul', 'Beasiswa')->set('data.isi', 'Lihat syarat.')->set('data.prodi_id', (string) $p1->id)
+        ->set('uploads.gambar', UploadedFile::fake()->image('poster.png'))
+        ->set('uploads.lampiran', UploadedFile::fake()->create('Syarat Beasiswa.pdf', 100, 'application/pdf'))
+        ->call('submit')->assertHasNoErrors();
+
+    $p = Pengumuman::withoutDataScope()->firstOrFail();
+    $lampiran = (string) $p->lampiran;
+    expect($p->lampiran_nama)->toBe('Syarat Beasiswa.pdf')->and($p->gambarUrl())->toContain('/storage/pengumuman/');
+    Storage::disk('public')->assertExists((string) $p->gambar);
+    Storage::disk('local')->assertExists($lampiran);
+
+    $url = route('situs.pengumuman.lampiran', $p->id);
+    $this->actingAs($tepat)->get(route('dk.siakad.admin.pengumuman.baca'))->assertSee($url, false)->assertSee('data-siakad-announcement-image', false);
+    $this->actingAs($tepat)->get($url)->assertOk()->assertDownload('Syarat Beasiswa.pdf');
+    $this->actingAs($baak)->get($url)->assertOk();
+    $this->actingAs($lain)->get($url)->assertForbidden();
+    auth()->logout();
+    $this->get($url)->assertNotFound(); // not public
+
+    $p->forceFill(['publik' => true])->save();
+    $this->get($url)->assertOk();
+
+    // Removing the picture and replacing the attachment deletes the old files.
+    $gambar = (string) $p->gambar;
+    Livewire::actingAs($baak)->test(PengumumanForm::class)->call('open', ['id' => $p->id])
+        ->set('data.hapus_gambar', true)->set('uploads.lampiran', UploadedFile::fake()->create('baru.pdf', 10, 'application/pdf'))
+        ->call('submit')->assertHasNoErrors();
+    $p->refresh();
+    expect([$p->gambar, $p->lampiran_nama])->toBe([null, 'baru.pdf']);
+    Storage::disk('public')->assertMissing($gambar);
+    Storage::disk('local')->assertMissing($lampiran);
+
+    $p->delete();
+    Storage::disk('local')->assertMissing((string) $p->lampiran);
 });
