@@ -98,6 +98,13 @@ themes/theme-siakad-kampus/
 - Tombol **Aktifkan** dengan konfirmasi.
 - Opsi theme disimpan per theme, jadi saat kembali ke theme lama pengaturannya tetap ada.
 
+### Theme buatan sendiri (`themes-custom/`) — direncanakan, belum dikerjakan
+Disepakati 2026-12-03, dikerjakan nanti:
+- Folder `themes-custom/` di root app dipindai otomatis (bawaan `dk.themes.paths`); tiap subfolder dengan `theme.json` muncul di Tampilan → Theme tanpa update app.
+- Folder itu **dipertahankan saat self-update** (ditambahkan ke daftar preserve updater, spec 09 §5) dan ikut backup.
+- Aturan validasi sama dengan theme resmi (tanpa PHP mentah, `app` cocok, versi core); dokumentasi singkat cara membuat theme di README theme.
+- Unggah zip / unduh dari registry tetap menunggu registry resmi.
+
 ### Situs publik aktif/nonaktif
 **Tampilan → Situs publik** (`appearance.frontend.mode`), berlaku untuk semua route `Route::dkLocalized()` (middleware `dk.frontend`):
 - `theme` (bawaan): situs publik memakai theme aktif.
