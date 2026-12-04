@@ -198,3 +198,11 @@ Route::get('wisuda/{periode}/cetak', fn (int $periode) => view('siakad::print.wi
     'peserta' => WisudaPeserta::query()->with(['mahasiswa', 'prodi'])->where('periode_id', $p->id)->where('status', WisudaPeserta::DISETUJUI)
         ->get()->sortBy(fn (WisudaPeserta $x) => [(string) $x->prodi?->kode, (string) $x->mahasiswa?->nim])->values(),
 ]))->whereNumber('periode')->middleware('can:siakad.wisuda.view')->name('wisuda.cetak');
+// Diplomas: one graduate, or every graduate of a period (yudisium done).
+Route::get('wisuda/ijazah/{peserta}', fn (int $peserta) => view('siakad::print.ijazah', [
+    'lulusan' => WisudaPeserta::query()->with(['mahasiswa', 'prodi.fakultas'])->whereNotNull('tanggal_yudisium')->whereKey($peserta)->get()->all() ?: abort(404),
+]))->whereNumber('peserta')->middleware('can:siakad.wisuda.view')->name('wisuda.ijazah');
+Route::get('wisuda/{periode}/ijazah', fn (int $periode) => view('siakad::print.ijazah', [
+    'lulusan' => WisudaPeserta::query()->with(['mahasiswa', 'prodi.fakultas'])->where('periode_id', WisudaPeriode::query()->findOrFail($periode)->id)
+        ->whereNotNull('tanggal_yudisium')->get()->sortBy(fn (WisudaPeserta $x) => [(string) $x->prodi?->kode, (string) $x->mahasiswa?->nim])->values()->all(),
+]))->whereNumber('periode')->middleware('can:siakad.wisuda.view')->name('wisuda.ijazah.periode');

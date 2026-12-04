@@ -22,10 +22,11 @@
         <x-slot:actions>
             @php $periodes = \App\Siakad\Wisuda\Models\Periode::options(); @endphp
             @if ($periodes !== [])
-                <x-dk::dropdown width="w-64" data-help="{{ $t('help.print') }}">
+                <x-dk::dropdown width="w-80" data-help="{{ $t('help.print') }}">
                     <x-slot:trigger><x-dk::button variant="outline" icon="printer">{{ $t('print') }}</x-dk::button></x-slot:trigger>
                     @foreach ($periodes as $id => $nama)
-                        <x-dk::dropdown.item icon="printer" :href="route('dk.siakad.admin.wisuda.cetak', $id)" target="_blank">{{ $nama }}</x-dk::dropdown.item>
+                        <x-dk::dropdown.item icon="printer" :href="route('dk.siakad.admin.wisuda.cetak', $id)" target="_blank">{{ $t('print_title') }} · {{ $nama }}</x-dk::dropdown.item>
+                        <x-dk::dropdown.item icon="file-badge" :href="route('dk.siakad.admin.wisuda.ijazah.periode', $id)" target="_blank" data-siakad-ijazah-periode>{{ $t('print_ijazah_all') }} · {{ $nama }}</x-dk::dropdown.item>
                     @endforeach
                 </x-dk::dropdown>
             @endif
@@ -39,6 +40,7 @@
             @can('siakad.wisuda.update')
                 @livewire('siakad-wisuda-keputusan')
                 @livewire('siakad-wisuda-yudisium')
+                @livewire('siakad-wisuda-ijazah')
             @endcan
         </x-slot:drawers>
     @endif

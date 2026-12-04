@@ -6,6 +6,7 @@ use App\Siakad\Akademik\Skala;
 use App\Siakad\Keuangan\Models\Tagihan;
 use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Orang\Models\Mahasiswa;
+use App\Siakad\Wisuda\Livewire\IjazahForm;
 use App\Siakad\Wisuda\Livewire\KeputusanForm;
 use App\Siakad\Wisuda\Livewire\PeriodeForm;
 use App\Siakad\Wisuda\Livewire\PesertaTable;
@@ -16,6 +17,7 @@ use App\Siakad\Wisuda\Models\Peserta;
 use App\Siakad\Wisuda\Wisuda;
 use Digitalku\Core\Access\Scopes\DataScopes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
@@ -151,4 +153,35 @@ it('keeps participants within the program scope and manages periods', function (
     Livewire::actingAs($baak)->test(PeriodeForm::class)->set('data.nama', 'Wisuda II')->set('data.daftar_mulai', '2027-06-01')
         ->set('data.daftar_selesai', '2027-07-01')->call('submit')->assertHasNoErrors();
     expect(Periode::query()->where('nama', 'Wisuda II')->sole()->deletionBlocker())->toBeNull()->and($periode->deletionBlocker())->not->toBeNull();
+});
+
+it('records diploma numbers for graduates and prints diplomas', function () {
+    $a = lulusan('2501', ['A', 'A']);
+    $b = lulusan('2502', ['B', 'B'], $a->prodi_id);
+    $periode = periodeBuka();
+    $w = app(Wisuda::class);
+    $pa = $w->daftar($a, $periode, 'Judul A yang cukup panjang');
+    $pb = $w->daftar($b, $periode, 'Judul B yang cukup panjang');
+    $baak = siakadUser('baak');
+
+    Livewire::actingAs($baak)->test(IjazahForm::class)->call('open', ['id' => $pa->id])->assertNotFound(); // not graduated yet
+    $this->actingAs($baak)->get(route('dk.siakad.admin.wisuda.ijazah', $pa->id))->assertNotFound();
+
+    $w->putuskan($pa, Peserta::DISETUJUI);
+    $w->putuskan($pb, Peserta::DISETUJUI);
+    $w->yudisium($periode, 'SK/9/2027', Carbon::parse('2027-01-20'));
+    settings()->set('kampus.ijazah.kota', 'Bandung');
+    settings()->set('kampus.ijazah.ttd1_nama', 'Prof. Rektor');
+
+    Livewire::actingAs($baak)->test(IjazahForm::class)->call('open', ['id' => $pa->id])
+        ->set('data.nomor_ijazah', '552012027000001')->call('submit')->assertHasNoErrors();
+    Livewire::actingAs($baak)->test(IjazahForm::class)->call('open', ['id' => $pb->id])
+        ->set('data.nomor_ijazah', '552012027000001')->call('submit')->assertHasErrors('data.nomor_ijazah'); // unique
+    expect($a->fresh()->nomor_ijazah)->toBe('552012027000001');
+
+    $this->actingAs($baak)->get(route('dk.siakad.admin.wisuda.ijazah', $pa->id))->assertOk()
+        ->assertSee('552012027000001')->assertSee($a->nama)->assertSee('Bandung, 20 Januari 2027')->assertSee('Prof. Rektor')->assertSee('Dengan pujian');
+    $this->actingAs($baak)->get(route('dk.siakad.admin.wisuda.ijazah.periode', $periode->id))->assertOk()
+        ->assertSee('data-siakad-ijazah="2501"', false)->assertSee('data-siakad-ijazah="2502"', false);
+    $this->actingAs(siakadUser('mahasiswa'))->get(route('dk.siakad.admin.wisuda.ijazah', $pa->id))->assertForbidden();
 });

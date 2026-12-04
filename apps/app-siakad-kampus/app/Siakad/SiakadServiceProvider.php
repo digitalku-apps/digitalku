@@ -125,7 +125,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'pmb-pendaftar-table' => Pmb\Livewire\PendaftarTable::class, 'pmb-detail' => Pmb\Livewire\PendaftarDetail::class,
             'pmb-gelombang-table' => Pmb\Livewire\GelombangTable::class, 'pmb-gelombang-form' => Pmb\Livewire\GelombangForm::class,
             'wisuda-saya' => Wisuda\Livewire\WisudaSaya::class, 'wisuda-peserta-table' => Wisuda\Livewire\PesertaTable::class,
-            'wisuda-keputusan' => Wisuda\Livewire\KeputusanForm::class, 'wisuda-yudisium' => Wisuda\Livewire\YudisiumForm::class,
+            'wisuda-keputusan' => Wisuda\Livewire\KeputusanForm::class, 'wisuda-ijazah' => Wisuda\Livewire\IjazahForm::class, 'wisuda-yudisium' => Wisuda\Livewire\YudisiumForm::class,
             'wisuda-periode-table' => Wisuda\Livewire\PeriodeTable::class, 'wisuda-periode-form' => Wisuda\Livewire\PeriodeForm::class,
             'halaman-table' => Situs\Livewire\HalamanTable::class, 'halaman-form' => Situs\Livewire\HalamanForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
@@ -303,6 +303,16 @@ class SiakadServiceProvider extends ModuleServiceProvider
                 $c->text('whatsapp')->label($l('kontak.whatsapp'))->help($l('kontak.whatsapp_help'))->rules(['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/']);
                 $c->url('peta')->label($l('kontak.peta'))->help($l('kontak.peta_help'))->rules(['nullable', 'url:https', 'max:2000', 'regex:'.Situs\Publik::PETA_PATTERN]);
                 $c->keywords(['kontak', 'contact', 'peta', 'map', 'whatsapp', 'jam layanan']);
+            })
+            ->card('ijazah', $l('ijazah.label'), function (Card $c) use ($l) {
+                $c->description($l('ijazah.description'));
+                $c->text('kota')->label($l('ijazah.kota'))->help($l('ijazah.kota_help'))->rules('nullable|string|max:60');
+                foreach ([1, 2] as $n) {
+                    $c->text("ttd{$n}_jabatan")->label($l("ijazah.ttd{$n}_jabatan"))->default($n === 1 ? 'Rektor' : '')->rules('nullable|string|max:80');
+                    $c->text("ttd{$n}_nama")->label($l("ijazah.ttd{$n}_nama"))->rules('nullable|string|max:120');
+                    $c->text("ttd{$n}_nip")->label($l("ijazah.ttd{$n}_nip"))->rules('nullable|string|max:40');
+                }
+                $c->keywords(['ijazah', 'diploma', 'rektor', 'dekan', 'tanda tangan']);
             });
 
         $settings->category('akademik', $l('akademik.label'))->icon('graduation-cap')->order(16)->permission('siakad.mahasiswa.update')

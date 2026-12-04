@@ -43,3 +43,11 @@ Melengkapi spec 20. Kode tetap di `app/Siakad/...`, tabel `sia_*`, permission `s
 - Pengaturan **Akademik → Wisuda**: IPK minimal, wajib lunas. Cakupan data: prodi mahasiswa; mahasiswa hanya miliknya.
 - Permission `siakad.wisuda.{view,create,update,delete,daftar}`: BAAK/admin penuh, kaprodi lihat, mahasiswa daftar.
 - Di luar cakupan: nomor ijazah/cetak ijazah & SKPI, biaya wisuda otomatis, undangan.
+
+### 3a. Cetak ijazah
+
+- Peserta yang sudah yudisium: staf mengisi **nomor ijazah** (PIN PDDikti, unik; disimpan di mahasiswa, ikut Feeder lulus/keluar), lalu **cetak ijazah** satuan atau semua lulusan per periode
+  (A4 lanskap, satu lembar per lulusan, "Simpan sebagai PDF" dari browser).
+- Isi: nama PT, kode PT, nomor ijazah, nama, NIM, tempat/tanggal lahir, fakultas, prodi, tanggal lulus + nomor SK yudisium, IPK & predikat, gelar (`prodi.gelar`).
+- Pengaturan **Kampus → Ijazah**: kota penerbitan, hingga 2 penanda tangan (jabatan, nama, NIP/NIDN; bawaan "Rektor"). Penanda tangan per fakultas belum didukung.
+- Di luar cakupan: blanko berpengaman/hologram, SKPI, tanda tangan elektronik.

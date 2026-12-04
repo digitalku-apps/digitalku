@@ -58,6 +58,7 @@ class PesertaTable extends DataTable
             Column::make('judul_ta')->label($t('judul_ta'))->searchable()->priority(3),
             Column::make('ipk')->label('IPK')->alignEnd()->sortable(),
             Column::make('sks')->label('SKS')->alignEnd()->priority(2),
+            Column::make('mahasiswa.nomor_ijazah')->label(__('siakad::siakad.mahasiswa.nomor_ijazah'))->priority(3),
             Column::make('predikat')->label($t('predikat'))->priority(2)->format(fn ($v) => $v ? $t('predikat_list.'.$v) : '—'),
             Column::make('status')->label(__('siakad::siakad.status'))->badge(self::badges())
                 ->format(fn ($v, Model $r) => [$t('status_list.'.($p($r)?->tahap() ?? $v))]),
@@ -81,6 +82,11 @@ class PesertaTable extends DataTable
         return [
             Action::drawer('decide', 'siakad-wisuda-keputusan')->label(__('siakad::siakad.wisuda.decide'))->icon('gavel')
                 ->can('siakad.wisuda.update')->visible(fn (Model $r) => $r instanceof Peserta && ! $r->sudahYudisium()),
+            Action::drawer('ijazah', 'siakad-wisuda-ijazah')->label(__('siakad::siakad.wisuda.ijazah'))->icon('file-badge')
+                ->can('siakad.wisuda.update')->visible(fn (Model $r) => $r instanceof Peserta && $r->sudahYudisium()),
+            Action::make('print-ijazah')->label(__('siakad::siakad.wisuda.print_ijazah'))->icon('printer')
+                ->can('siakad.wisuda.view')->visible(fn (Model $r) => $r instanceof Peserta && $r->sudahYudisium())
+                ->url(fn (Model $r) => route('dk.siakad.admin.wisuda.ijazah', $r->getKey())),
             Action::make('delete')->label(__('siakad::siakad.delete'))->icon('trash-2')->danger()->confirm(__('siakad::siakad.delete_confirm'))
                 ->can('siakad.wisuda.delete')->visible(fn (Model $r) => $r instanceof Peserta && ! $r->sudahYudisium())
                 ->handle(function (Model $r) {
