@@ -1,6 +1,6 @@
 {
     "name": "app-siakad-kampus",
     "title": { "id": "Siakad Kampus", "en": "Campus Academic System" },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "requires": { "core": "^0.1" }
 }
