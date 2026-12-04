@@ -1,16 +1,16 @@
 {
     "name": "classic",
     "title": {
-        "id": "Klasik",
-        "en": "Classic",
-        "ar": "كلاسيكي"
+        "id": "Klasik Akademik",
+        "en": "Classic Academic",
+        "ar": "الأكاديمي الكلاسيكي"
     },
     "description": {
-        "id": "Theme sederhana dan ringan untuk situs kampus.",
-        "en": "A simple, lightweight theme for campus sites.",
-        "ar": "قالب بسيط وخفيف لمواقع الجامعات."
+        "id": "Tampilan akademik formal: biru tua dan emas, judul serif, bar utilitas atas, pengumuman bertanggal, breadcrumb dan sidebar di halaman dalam.",
+        "en": "A formal academic look: deep navy and gold, serif headings, top utility bar, dated announcements, breadcrumbs and a sidebar on inner pages.",
+        "ar": "مظهر أكاديمي رسمي: أزرق داكن وذهبي، عناوين بخط مذيّل، شريط علوي، إعلانات مؤرخة، ومسار تنقل وشريط جانبي في الصفحات الداخلية."
     },
-    "version": "1.0.0",
+    "version": "2.0.0",
     "app": "app-siakad-kampus",
     "requires": {
         "core": "*"
@@ -20,7 +20,9 @@
     "pages": [
         "home",
         "news",
-        "news-detail"
+        "news-detail",
+        "page",
+        "contact"
     ],
     "layouts": [
         "default",
@@ -40,6 +42,19 @@
                 "ar": "اتركه فارغًا لاستخدام اسم المؤسسة."
             }
         },
+        "hero_tagline": {
+            "type": "textarea",
+            "label": {
+                "id": "Slogan hero",
+                "en": "Hero tagline",
+                "ar": "شعار الواجهة"
+            },
+            "help": {
+                "id": "Kalimat resmi di bawah nama institusi. Kosongkan untuk teks bawaan.",
+                "en": "Formal line under the institution name. Leave empty for the default text.",
+                "ar": "عبارة رسمية تحت اسم المؤسسة. اتركه فارغًا للنص الافتراضي."
+            }
+        },
         "hero_style": {
             "type": "select",
             "label": {
@@ -49,17 +64,26 @@
             },
             "options": {
                 "gradient": {
-                    "id": "Gradasi warna brand",
-                    "en": "Brand gradient",
-                    "ar": "تدرج لون العلامة"
+                    "id": "Biru tua (warna brand)",
+                    "en": "Deep navy (brand colour)",
+                    "ar": "أزرق داكن (لون العلامة)"
                 },
                 "plain": {
-                    "id": "Polos",
-                    "en": "Plain",
-                    "ar": "سادة"
+                    "id": "Terang (kertas)",
+                    "en": "Light (paper)",
+                    "ar": "فاتح (ورقي)"
                 }
             },
             "default": "gradient"
+        },
+        "show_figures": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan angka kampus",
+                "en": "Show campus figures",
+                "ar": "إظهار أرقام الجامعة"
+            },
+            "default": true
         },
         "show_announcement_bar": {
             "type": "toggle",
