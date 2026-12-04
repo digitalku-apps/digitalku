@@ -24,6 +24,8 @@ Teks memakai kunci `siakad::siakad.situs.*`.
 | Detail `/pengumuman/{id}` | `pages/news-detail` | `$item`, `$lainnya` (3 lainnya) |
 | Halaman `/halaman/{slug}` | `pages/page` | `$halaman` (`judul, isi, gambar, url, diperbarui`) |
 | Kontak `/kontak` | `pages/contact` | `$kontak` (`nama, alamat, telepon, email, website, whatsapp, whatsapp_url, jam, peta`; selain `nama` bisa `null`) |
+| PMB `/pmb` | `pages/pmb` | `$gelombang` (`nama, angkatan, mulai, selesai, biaya, keterangan`; `null` bila pendaftaran ditutup; `biaya`/`keterangan` bisa `null`), `$pilihan` (id prodi => label), `$kelasProgram` (kode => label), `$aksi` (URL POST), `$cekStatus` (URL cek status) |
+| Status PMB `/pmb/status` | `pages/pmb-status` | `$nomor`, `$tanggalLahir`, `$dicari` (bool), `$hasil` (`nomor, nama, status, status_label, gelombang, pilihan` (list), `prodi_diterima, catatan, langkah`; atau `null`), `$terdaftar` (nomor baru setelah mendaftar atau `null`), `$aksi` (URL GET), `$formulir` (URL formulir) |
 
 Item pengumuman: `id, judul, ringkas, isi` (teks biasa; tampilkan dengan `white-space: pre-line`), `tanggal, tanggal_iso, url`,
 `gambar` (URL atau `null`), `lampiran` (`['url', 'nama']` atau `null`).
@@ -31,6 +33,13 @@ Item pengumuman: `id, judul, ringkas, isi` (teks biasa; tampilkan dengan `white-
 `$kontak['peta']` hanya berisi URL sematan Google Maps/OpenStreetMap yang lolos pemeriksaan; tampilkan dalam `<iframe>`.
 Menu `menu('header')` berisi Beranda, halaman yang tampil di menu, Pengumuman, Kontak. Halaman tanpa view di theme memakai view bawaan app.
 Hanya pengumuman bertanda "tampil di situs publik" yang sudah terbit dan belum berakhir.
+
+Halaman PMB memakai kunci teks `siakad::siakad.pmb.*`. Formulir `pages/pmb` wajib: `method="post"`, `enctype="multipart/form-data"`,
+`@csrf`, semua nama field seperti view bawaan app (`nama, nik, jenis_kelamin, tempat_lahir, tanggal_lahir, nama_ibu, email, telepon, alamat,
+asal_sekolah, tahun_lulus, prodi1_id, prodi2_id, kelas_program, foto, ijazah, setuju`), nilai `old()`, pesan `$errors` (ringkasan dan per field),
+serta input jebakan `situs_web` yang digeser ke luar layar (`aria-hidden`, `tabindex="-1"`) seperti view bawaan.
+`$hasil['status']` salah satu dari `baru, diverifikasi, diterima, ditolak`; `catatan` tampilkan dengan `white-space: pre-line`.
+Pertahankan atribut `data-pmb-*` (`form, closed, wave, errors, status-form, registered, not-found, result`) agar pengujian tetap berjalan.
 
 ## Atribusi
 Credit **"Powered by Digitalku"** dirender core lewat `<x-dk::theme.body />` (atau `<x-dk::credit />`).

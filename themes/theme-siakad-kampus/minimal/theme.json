@@ -6,12 +6,12 @@
         "en": "A calm editorial style: large serif headlines, off-white paper, hairline rules and generous whitespace; announcements laid out like a magazine list with dates in the margin.",
         "ar": "أسلوب تحريري هادئ: عناوين كبيرة بخط مذيّل، وخلفية بلون الورق، وخطوط رفيعة ومساحات واسعة؛ تُعرض الإعلانات كقائمة مجلة مع التاريخ في الهامش."
     },
-    "version": "2.0.0",
+    "version": "2.1.0",
     "app": "app-siakad-kampus",
     "requires": { "core": "*" },
     "author": "Digitalku",
     "rtl": true,
-    "pages": ["home", "news", "news-detail", "page", "contact"],
+    "pages": ["home", "news", "news-detail", "page", "contact", "pmb", "pmb-status"],
     "layouts": ["default"],
     "options": {
         "hero_title": {

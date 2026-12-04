@@ -10,7 +10,7 @@
         "en": "Modern startup style: gradient hero with soft shapes, translucent header, bento-style campus figures, picture announcement cards, study program cards and a sign-in call to action.",
         "ar": "نمط الشركات الناشئة الحديث: واجهة متدرجة بأشكال ناعمة، ترويسة شفافة، أرقام الجامعة بأسلوب بينتو، بطاقات إعلانات مصورة، بطاقات البرامج الدراسية ودعوة لتسجيل الدخول."
     },
-    "version": "2.0.0",
+    "version": "2.1.0",
     "app": "app-siakad-kampus",
     "requires": {
         "core": "*"
@@ -22,7 +22,9 @@
         "news",
         "news-detail",
         "page",
-        "contact"
+        "contact",
+        "pmb",
+        "pmb-status"
     ],
     "layouts": [
         "default"

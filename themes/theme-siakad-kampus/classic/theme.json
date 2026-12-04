@@ -10,7 +10,7 @@
         "en": "A formal academic look: deep navy and gold, serif headings, top utility bar, dated announcements, breadcrumbs and a sidebar on inner pages.",
         "ar": "مظهر أكاديمي رسمي: أزرق داكن وذهبي، عناوين بخط مذيّل، شريط علوي، إعلانات مؤرخة، ومسار تنقل وشريط جانبي في الصفحات الداخلية."
     },
-    "version": "2.0.0",
+    "version": "2.1.0",
     "app": "app-siakad-kampus",
     "requires": {
         "core": "*"
@@ -22,7 +22,9 @@
         "news",
         "news-detail",
         "page",
-        "contact"
+        "contact",
+        "pmb",
+        "pmb-status"
     ],
     "layouts": [
         "default",
