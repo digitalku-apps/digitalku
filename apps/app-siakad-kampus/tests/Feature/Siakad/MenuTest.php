@@ -24,13 +24,13 @@ it('groups the sidebar and shows personal pages only to linked students and lect
 
     expect(array_keys($menu))->toContain('main', 'akademik', 'siakad-master', 'keuangan', 'system')
         ->not->toContain('siakad-saya', 'siakad-mengajar')
-        ->and($menu['akademik'])->toBe(['siakad-mahasiswa', 'siakad-pmb', 'siakad-dosen', 'siakad-kelas', 'siakad-jadwal', 'siakad-krs', 'siakad-pengumuman', 'siakad-edom-rekap'])
-        ->and($menu['siakad-master'])->toBe(['siakad-fakultas', 'siakad-prodi', 'siakad-semester', 'siakad-kurikulum', 'siakad-matakuliah', 'siakad-ruang', 'siakad-edom-pertanyaan', 'siakad-pmb-gelombang'])
+        ->and($menu['akademik'])->toBe(['siakad-mahasiswa', 'siakad-pmb', 'siakad-dosen', 'siakad-kelas', 'siakad-jadwal', 'siakad-krs', 'siakad-pengumuman', 'siakad-edom-rekap', 'siakad-wisuda'])
+        ->and($menu['siakad-master'])->toBe(['siakad-fakultas', 'siakad-prodi', 'siakad-semester', 'siakad-kurikulum', 'siakad-matakuliah', 'siakad-ruang', 'siakad-edom-pertanyaan', 'siakad-pmb-gelombang', 'siakad-wisuda-periode'])
         ->and($menu['keuangan'])->not->toContain('siakad-tagihan-saya');
 
     $p = prodi('55201');
     $student = siakadMenu(akunUntuk(mahasiswa('2501', $p->id)));
-    expect($student['siakad-saya'])->toBe(['siakad-krs-saya', 'siakad-presensi-saya', 'siakad-khs', 'siakad-transkrip', 'siakad-tagihan-saya', 'siakad-edom-isi'])
+    expect($student['siakad-saya'])->toBe(['siakad-krs-saya', 'siakad-presensi-saya', 'siakad-khs', 'siakad-transkrip', 'siakad-tagihan-saya', 'siakad-edom-isi', 'siakad-wisuda-saya'])
         ->and($student)->not->toHaveKeys(['akademik', 'siakad-mengajar']);
 
     $lecturer = siakadMenu(akunUntuk(Dosen::create(['nidn' => '0011223344', 'nama' => 'Dosen A', 'prodi_id' => $p->id])));

@@ -28,3 +28,18 @@ Melengkapi spec 20. Kode tetap di `app/Siakad/...`, tabel `sia_*`, permission `s
 - Cakupan data: pendaftar mengikuti **prodi pilihan 1** (kaprodi hanya prodinya). Berkas hanya dibuka staf yang boleh melihat pendaftar.
 - Permission `siakad.pmb.{view,create,update,delete}`: BAAK/admin penuh, kaprodi lihat.
 - Di luar cakupan: pembayaran online biaya pendaftaran (menunggu `module-payment`), tes/ujian online, kuota per prodi.
+
+## 3. Wisuda & yudisium
+
+- **Periode wisuda** (`sia_wisuda_periode`, Data master → Periode wisuda): nama, tanggal & tempat wisuda, masa pendaftaran (inklusif), keterangan, aktif. Periode berpeserta tidak bisa dihapus.
+- **Mahasiswa** (Akademik saya → Wisuda, `siakad.wisuda.daftar`): melihat syarat — status aktif, SKS lulus ≥ `prodi.sks_lulus`, IPK ≥ minimal (bawaan 2,00),
+  tidak ada tagihan belum lunas (bisa dimatikan) — lalu mendaftar dengan judul tugas akhir pada periode terbuka. Satu pendaftaran berjalan; yang ditolak boleh mengajukan ulang.
+  IPK/SKS/predikat dicatat saat mendaftar.
+- **Staf** (Akademik → Wisuda & yudisium, `siakad.wisuda.update`): setujui/tolak dengan catatan (tampil ke mahasiswa); hapus pengajuan (`delete`).
+  **Yudisium** per periode: nomor SK + tanggal → semua peserta disetujui (dalam cakupan) yang belum yudisium mendapat IPK/SKS/predikat final, SK di peserta & mahasiswa
+  (`nomor_sk_yudisium`, `tanggal_sk_yudisium`), status mahasiswa **lulus** (riwayat status, akun mengikuti aturan status). Peserta yang sudah yudisium tidak bisa diubah.
+- **Predikat** (SN-Dikti sarjana): > 3,50 dengan pujian, 3,01–3,50 sangat memuaskan, 2,76–3,00 memuaskan; di bawahnya tanpa predikat. Syarat masa studi untuk "dengan pujian" belum dihitung.
+- **Cetak** daftar peserta disetujui per periode (urut prodi, NIM).
+- Pengaturan **Akademik → Wisuda**: IPK minimal, wajib lunas. Cakupan data: prodi mahasiswa; mahasiswa hanya miliknya.
+- Permission `siakad.wisuda.{view,create,update,delete,daftar}`: BAAK/admin penuh, kaprodi lihat, mahasiswa daftar.
+- Di luar cakupan: nomor ijazah/cetak ijazah & SKPI, biaya wisuda otomatis, undangan.

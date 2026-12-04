@@ -22,6 +22,8 @@ use App\Siakad\Presensi\Akses as PresensiAkses;
 use App\Siakad\Presensi\Kehadiran;
 use App\Siakad\Presensi\Models\Pertemuan;
 use App\Siakad\Presensi\Models\Presensi;
+use App\Siakad\Wisuda\Models\Periode as WisudaPeriode;
+use App\Siakad\Wisuda\Models\Peserta as WisudaPeserta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -186,3 +188,13 @@ Route::get('pmb/{pendaftar}', fn (int $pendaftar) => view('siakad::admin.pmb', [
     ->whereNumber('pendaftar')->middleware('can:siakad.pmb.view')->name('pmb.show');
 Route::get('pmb/{pendaftar}/berkas/{jenis}', PmbBerkas::class)->whereNumber('pendaftar')->whereIn('jenis', ['foto', 'ijazah'])
     ->middleware('can:siakad.pmb.view')->name('pmb.berkas');
+
+// Graduation & yudisium (spec 22 §3).
+Route::view('wisuda-saya', 'siakad::admin.wisuda', ['page' => 'saya'])->middleware('can:siakad.wisuda.daftar')->name('wisuda.saya');
+Route::view('wisuda', 'siakad::admin.wisuda', ['page' => 'peserta'])->middleware('can:siakad.wisuda.view')->name('wisuda');
+Route::view('wisuda/periode', 'siakad::admin.wisuda', ['page' => 'periode'])->middleware('can:siakad.wisuda.view')->name('wisuda.periode');
+Route::get('wisuda/{periode}/cetak', fn (int $periode) => view('siakad::print.wisuda', [
+    'periode' => $p = WisudaPeriode::query()->findOrFail($periode),
+    'peserta' => WisudaPeserta::query()->with(['mahasiswa', 'prodi'])->where('periode_id', $p->id)->where('status', WisudaPeserta::DISETUJUI)
+        ->get()->sortBy(fn (WisudaPeserta $x) => [(string) $x->prodi?->kode, (string) $x->mahasiswa?->nim])->values(),
+]))->whereNumber('periode')->middleware('can:siakad.wisuda.view')->name('wisuda.cetak');

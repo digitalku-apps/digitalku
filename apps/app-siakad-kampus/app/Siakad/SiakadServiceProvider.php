@@ -124,6 +124,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'edom-pertanyaan-table' => Edom\Livewire\PertanyaanTable::class, 'edom-pertanyaan-form' => Edom\Livewire\PertanyaanForm::class,
             'pmb-pendaftar-table' => Pmb\Livewire\PendaftarTable::class, 'pmb-detail' => Pmb\Livewire\PendaftarDetail::class,
             'pmb-gelombang-table' => Pmb\Livewire\GelombangTable::class, 'pmb-gelombang-form' => Pmb\Livewire\GelombangForm::class,
+            'wisuda-saya' => Wisuda\Livewire\WisudaSaya::class, 'wisuda-peserta-table' => Wisuda\Livewire\PesertaTable::class,
+            'wisuda-keputusan' => Wisuda\Livewire\KeputusanForm::class, 'wisuda-yudisium' => Wisuda\Livewire\YudisiumForm::class,
+            'wisuda-periode-table' => Wisuda\Livewire\PeriodeTable::class, 'wisuda-periode-form' => Wisuda\Livewire\PeriodeForm::class,
             'halaman-table' => Situs\Livewire\HalamanTable::class, 'halaman-form' => Situs\Livewire\HalamanForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
@@ -155,14 +158,15 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('pengumuman', ['view', 'create', 'update', 'delete'], $l('pengumuman'))
             ->resource('halaman', ['view', 'create', 'update', 'delete'], $l('halaman'))
             ->resource('edom', ['view', 'create', 'update', 'delete', 'isi', 'hasil'], $l('edom'))
-            ->resource('pmb', ['view', 'create', 'update', 'delete'], $l('pmb'));
+            ->resource('pmb', ['view', 'create', 'update', 'delete'], $l('pmb'))
+            ->resource('wisuda', ['view', 'create', 'update', 'delete', 'daftar'], $l('wisuda'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
         }
 
         // Filling (isi) is for students, approving for advisors; staff change KRS with siakad.krs.update.
-        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self', 'siakad.nilai.isi', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.edom.hasil'];
+        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self', 'siakad.nilai.isi', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.edom.hasil', 'siakad.wisuda.daftar'];
         // Money is handled by the finance role (and admin); academic staff only look.
         $finance = ['siakad.tarif.create', 'siakad.tarif.update', 'siakad.tarif.delete', 'siakad.tagihan.create', 'siakad.tagihan.update',
             'siakad.tagihan.delete', 'siakad.tagihan.verify', 'siakad.dispensasi.create', 'siakad.dispensasi.update', 'siakad.dispensasi.delete'];
@@ -170,7 +174,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->grant('baak', ['siakad.*', 'feeder.*', 'import-export.imports.create'], [...$personal, ...$finance])
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update', 'siakad.pengumuman.*'], ['siakad.ruang.*', ...$personal, ...$finance])
             ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi', 'siakad.edom.hasil'])
-            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi'])
+            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.wisuda.daftar'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*'], ['siakad.tagihan.self']);
     }
 
@@ -232,6 +236,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'edom-saya' => ['edom_saya', 'chart-bar', 'edom.hasil', 'siakad.edom.hasil', 'siakad-mengajar', 30, $lecturer],
             'edom-rekap' => ['edom_rekap', 'chart-bar', 'edom.hasil', 'siakad.edom.view', 'akademik', 70, null],
             'edom-pertanyaan' => ['edom_pertanyaan', 'list-checks', 'edom.pertanyaan', 'siakad.edom.view', 'siakad-master', 70, null],
+            'wisuda-saya' => ['wisuda_saya', 'graduation-cap', 'wisuda.saya', 'siakad.wisuda.daftar', 'siakad-saya', 70, $student],
+            'wisuda' => ['wisuda', 'award', 'wisuda', 'siakad.wisuda.view', 'akademik', 75, null],
+            'wisuda-periode' => ['wisuda_periode', 'calendar-range', 'wisuda.periode', 'siakad.wisuda.view', 'siakad-master', 90, null],
             'mengajar' => ['mengajar', 'presentation', 'mengajar', 'siakad.presensi.isi', 'siakad-mengajar', 10, $lecturer],
             'perwalian' => ['perwalian', 'clipboard-check', 'perwalian', 'siakad.krs.approve', 'siakad-mengajar', 20, $lecturer],
             'pmb' => ['pmb', 'user-plus', 'pmb', 'siakad.pmb.view', 'akademik', 15, null],
@@ -321,6 +328,13 @@ class SiakadServiceProvider extends ModuleServiceProvider
                     ->default('terbaik')->rules('required|in:terbaik,terakhir');
                 $c->toggle('ipk_hanya_lulus')->label($l('akademik.nilai.ipk_hanya_lulus'))->help($l('akademik.nilai.ipk_hanya_lulus_help'))->default(false);
                 $c->keywords(['nilai', 'skala', 'ipk', 'ips', 'khs', 'transkrip', 'bobot']);
+            })
+            ->card('wisuda', $l('akademik.wisuda.label'), function (Card $c) use ($l) {
+                $c->description($l('akademik.wisuda.description'));
+                $c->number('ipk_minimal')->label($l('akademik.wisuda.ipk_minimal'))->help($l('akademik.wisuda.ipk_minimal_help'))
+                    ->default(2)->rules('required|numeric|min:0|max:4');
+                $c->toggle('wajib_lunas')->label($l('akademik.wisuda.wajib_lunas'))->help($l('akademik.wisuda.wajib_lunas_help'))->default(true);
+                $c->keywords(['wisuda', 'yudisium', 'kelulusan', 'graduation']);
             })
             ->card('edom', $l('akademik.edom.label'), function (Card $c) use ($l) {
                 $c->description($l('akademik.edom.description'));
