@@ -20,9 +20,12 @@ use App\Siakad\Krs\KrsService;
 use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Orang\Models\Mahasiswa;
 use Digitalku\Core\Access\Scopes\DataScopes;
+use Digitalku\Modules\Payment\Models\Transaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -321,4 +324,51 @@ it('creates bills from the UI: bulk preview then create, manual items', function
     Livewire::actingAs($k1)->test(TagihanManual::class)->set('data.mahasiswa_id', (string) $w['a']->id)->set('data.jenis', 'praktikum')
         ->set('data.items', "Lab jaringan=250.000\nModul=50000")->call('submit')->assertHasNoErrors();
     expect((float) Tagihan::withoutDataScope()->where('jenis', 'praktikum')->sole()->total)->toBe(300000.0);
+});
+
+it('lets students pay a bill online through Midtrans and records an accepted payment once', function () {
+    $prodi = prodi('55201');
+    $m = mahasiswa('2025000901', $prodi->id);
+    $user = akunUntuk($m);
+    $m->refresh();
+    $t = tagihanUntuk($m, 3000000);
+    settings()->set('payment.midtrans.enabled', true);
+    settings()->set('payment.midtrans.mode', 'sandbox');
+    settings()->set('payment.midtrans.server_key', 'SB-Mid-server-test');
+    $status = [];
+    Http::fake(function (Request $r) use (&$status) {
+        if (str_contains($r->url(), '/snap/v1/transactions')) {
+            return Http::response(['token' => 'tok', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/tok'], 201);
+        }
+
+        return Http::response($status);
+    });
+
+    Livewire::actingAs($user)->test(TagihanDetail::class, ['tagihanId' => $t->id])
+        ->assertSeeHtml('data-siakad-pay-online')->assertSee('Rp 3.000.000');
+    // Someone else's bill is refused.
+    $lain = akunUntuk(mahasiswa('2025000902', $prodi->id));
+    $this->actingAs($lain)->post(route('dk.payment.start'), ['type' => 'siakad.tagihan', 'id' => (string) $t->id])->assertForbidden();
+
+    $this->actingAs($user)->post(route('dk.payment.start'), ['type' => 'siakad.tagihan', 'id' => (string) $t->id])
+        ->assertRedirect('https://app.sandbox.midtrans.com/snap/v4/redirection/tok');
+    $trx = Transaction::query()->sole();
+    expect($trx->amount)->toBe(3000000);
+
+    $status = ['status_code' => '200', 'order_id' => $trx->order_id, 'gross_amount' => '3000000.00', 'currency' => 'IDR',
+        'transaction_status' => 'settlement', 'fraud_status' => 'accept', 'payment_type' => 'qris', 'transaction_id' => 'mt-1'];
+    $payload = $status + ['signature_key' => hash('sha512', $trx->order_id.'200'.'3000000.00'.'SB-Mid-server-test')];
+    $this->postJson(route('dk.payment.midtrans.notification'), $payload)->assertOk();
+    $this->postJson(route('dk.payment.midtrans.notification'), $payload)->assertOk(); // repeated notification
+
+    $t->refresh();
+    $p = Pembayaran::withoutDataScope()->where('tagihan_id', $t->id)->sole();
+    expect($t->status)->toBe(Tagihan::LUNAS)->and($p->metode)->toBe(Pembayaran::ONLINE)->and($p->status)->toBe(Pembayaran::DITERIMA)
+        ->and((float) $p->jumlah)->toBe(3000000.0)->and($p->nomor)->not->toBeNull()->and($p->catatan)->toContain($trx->order_id);
+
+    // Paid bills cannot be paid again; disabled gateway hides the button.
+    $this->actingAs($user)->post(route('dk.payment.start'), ['type' => 'siakad.tagihan', 'id' => (string) $t->id])->assertForbidden();
+    settings()->set('payment.midtrans.enabled', false);
+    $t2 = tagihanUntuk($m, 100000);
+    Livewire::actingAs($user)->test(TagihanDetail::class, ['tagihanId' => $t2->id])->assertDontSeeHtml('data-siakad-pay-online');
 });

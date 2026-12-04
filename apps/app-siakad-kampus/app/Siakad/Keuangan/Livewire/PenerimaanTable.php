@@ -89,7 +89,7 @@ class PenerimaanTable extends DataTable
             Filter::date('sampai')->label($t('report.to'))->query($none),
             Filter::select('prodi')->label(__('siakad::siakad.prodi.title'))->options(fn () => Prodi::options())->query($none),
             Filter::select('jenis')->label($t('jenis'))->options(collect(Tarif::JENIS)->mapWithKeys(fn ($j) => [$j => $t('jenis_'.$j)])->all())->query($none),
-            Filter::select('metode')->label($t('method'))->options([Pembayaran::TRANSFER => $t('method_transfer'), Pembayaran::TUNAI => $t('method_tunai')])->query($none),
+            Filter::select('metode')->label($t('method'))->options([Pembayaran::TRANSFER => $t('method_transfer'), Pembayaran::TUNAI => $t('method_tunai'), Pembayaran::ONLINE => $t('method_online')])->query($none),
         ];
     }
 

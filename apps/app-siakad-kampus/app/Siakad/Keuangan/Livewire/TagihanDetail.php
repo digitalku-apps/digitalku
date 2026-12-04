@@ -9,6 +9,7 @@ use App\Siakad\Keuangan\Kasir;
 use App\Siakad\Keuangan\KeuanganException;
 use App\Siakad\Keuangan\Models\Pembayaran;
 use App\Siakad\Keuangan\Models\Tagihan;
+use App\Siakad\Keuangan\Online\TagihanPayable;
 use App\Siakad\Keuangan\Penagihan;
 use Closure;
 use Illuminate\Contracts\View\View;
@@ -145,6 +146,7 @@ class TagihanDetail extends Component
             'tagihan' => $t,
             'payments' => $t->pembayaran()->latest('id')->get(),
             'canUpload' => $this->akses()->canUpload($user, $t),
+            'online' => TagihanPayable::jumlah($t),
             'canRecord' => $this->akses()->canRecord($user, $t),
             'canManage' => $this->akses()->canManageTagihan($user, $t) && $t->status !== Tagihan::BATAL,
             'canVerify' => fn (Pembayaran $p) => $this->akses()->canVerify($user, $p),

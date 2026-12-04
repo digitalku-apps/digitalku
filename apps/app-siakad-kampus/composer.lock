@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8a1dd12191ca35e9c6bd09f839c96ca6",
+    "content-hash": "f7824686d7a32d936d685945fde627fc",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1113,6 +1113,52 @@
                 "digitalku",
                 "laravel",
                 "media"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-payment",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-payment",
+                "reference": "bb2d457c2ab256a0573c0ba48d8d0ea83f6bcbfb"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Payment\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Payment\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku Payment: online payment gateway (Midtrans Snap) with verified notifications, status checks and a transaction history.",
+            "homepage": "https://www.digitalku.com",
+            "keywords": [
+                "digitalku",
+                "laravel",
+                "midtrans",
+                "payment",
+                "payment-gateway"
             ],
             "transport-options": {
                 "relative": true
@@ -13267,6 +13313,7 @@
         "digitalku-apps/module-import-export": 20,
         "digitalku-apps/module-installer": 20,
         "digitalku-apps/module-media": 20,
+        "digitalku-apps/module-payment": 20,
         "digitalku-apps/module-seo": 20,
         "digitalku-apps/module-updater": 20,
         "digitalku-apps/theme-siakad-kampus": 20

@@ -24,6 +24,7 @@ use Digitalku\Modules\Feeder\Contracts\FeederPeriods;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
 use Digitalku\Modules\Installer\Events\DemoAccountCreated;
 use Digitalku\Modules\Installer\InstallerRegistry;
+use Digitalku\Modules\Payment\PaymentRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Database\Eloquent\Model;
@@ -80,6 +81,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
             $installer->add(new Install\TahunAkademikStep, after: 'identity')->demo(Install\DemoSeeder::class);
         });
         Event::listen(DemoAccountCreated::class, Install\DemoAkun::class);
+        // Online payment of bills (module-payment, Midtrans); the button only shows while it is enabled.
+        $this->callAfterResolving(PaymentRegistry::class, fn (PaymentRegistry $payments) => $payments
+            ->payable(Keuangan\Online\TagihanPayable::TYPE, Keuangan\Online\TagihanPayable::class, 'siakad::siakad.keuangan.bill'));
         // Self check-in for class meetings (module-attendance); the menu item only for linked students.
         $this->callAfterResolving(AttendanceRegistry::class, fn (AttendanceRegistry $attendance) => $attendance
             ->source('siakad.pertemuan', Presensi\PertemuanSource::class)
@@ -184,7 +188,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update', 'siakad.pengumuman.*'], ['siakad.ruang.*', ...$personal, ...$finance])
             ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi', 'siakad.edom.hasil', 'attendance.sessions.host'])
             ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.wisuda.daftar', 'siakad.tracer.isi', 'attendance.sessions.checkin'])
-            ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*'], ['siakad.tagihan.self']);
+            ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*', 'payment.transactions.view'], ['siakad.tagihan.self']);
     }
 
     public function widgets(WidgetRegistry $widgets): void

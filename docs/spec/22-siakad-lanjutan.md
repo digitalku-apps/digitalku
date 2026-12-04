@@ -69,3 +69,13 @@ Melengkapi spec 20. Kode tetap di `app/Siakad/...`, tabel `sia_*`, permission `s
 - Mahasiswa peserta (KRS disetujui, status aktif) presensi lewat menu **Presensi mandiri** atau memindai QR → status **hadir** (keterangan "Presensi mandiri").
 - Saat sesi ditutup (manual/kedaluwarsa): peserta yang belum presensi dan masih "hadir" bawaan tanpa keterangan menjadi **alpa**; izin/sakit/berketerangan tidak diubah. Dosen tetap bisa mengoreksi.
 - Permission: `attendance.sessions.host` (dosen, BAAK), `attendance.sessions.checkin` (mahasiswa), `attendance.sessions.settings` (BAAK). Pengaturan di kategori Presensi mandiri.
+
+## 6. Pembayaran online (`module-payment`, Midtrans)
+
+- Modul generik: app mendaftarkan resolver per jenis tagihan (`PayableResolver`); Siakad Kampus memakai `siakad.tagihan` (`App\Siakad\Keuangan\Online\TagihanPayable`).
+- Mahasiswa pemilik tagihan terbuka melihat kartu **Bayar online** di detail tagihan (hanya bila Midtrans aktif & server key diisi): jumlah = sisa tagihan dikurangi bukti transfer yang masih menunggu,
+  dibulatkan ke rupiah. Diarahkan ke halaman Snap (VA, e-wallet/QRIS, kartu — sesuai akun Midtrans).
+- Konfirmasi hanya dari Midtrans (notifikasi bertanda tangan + cek status API, jumlah dicocokkan): dicatat sebagai pembayaran **diterima** metode `online` dengan nomor kuitansi,
+  tagihan dihitung ulang; sekali saja walau notifikasi berulang. Bila tagihan sudah lunas lebih dulu, dana tidak diterapkan dan dicatat di audit (refund oleh keuangan).
+- Pengaturan **Pembayaran → Midtrans** (sandbox/production, server key terenkripsi, batas waktu, metode); URL notifikasi ditampilkan untuk ditempel di dashboard Midtrans. Role keuangan melihat **Transaksi pembayaran**.
+- Di luar cakupan: biaya pendaftaran PMB online, cicilan terjadwal, refund otomatis.

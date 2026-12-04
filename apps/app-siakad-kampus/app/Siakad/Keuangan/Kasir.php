@@ -60,6 +60,31 @@ class Kasir
         });
     }
 
+    /**
+     * Payment confirmed by the online gateway (module-payment): accepted at once, capped at what is still owed.
+     * Returns null when the bill was already settled meanwhile (the gateway amount is then kept for refund by finance).
+     */
+    public function catatOnline(Tagihan $tagihan, int $amount, string $reference): ?Pembayaran
+    {
+        $tagihan->refresh();
+        $jumlah = min((float) $amount, $tagihan->sisa());
+        if (! $tagihan->terbuka() || $jumlah <= 0) {
+            Audit::record('siakad.pembayaran.online_unapplied', log: 'siakad', subject: $tagihan, properties: ['reference' => $reference, 'jumlah' => $amount]);
+
+            return null;
+        }
+        $p = Pembayaran::withoutDataScope()->create([
+            'tagihan_id' => $tagihan->id, 'prodi_id' => $tagihan->prodi_id, 'user_id' => $tagihan->user_id,
+            'jumlah' => $jumlah, 'metode' => Pembayaran::ONLINE, 'tanggal' => today(), 'catatan' => mb_substr($reference, 0, 191),
+            'status' => Pembayaran::DITERIMA, 'diverifikasi_at' => now(),
+        ]);
+        $this->kuitansi($p);
+        $tagihan->hitungUlang();
+        Audit::record('siakad.pembayaran.online', log: 'siakad', subject: $p, properties: ['tagihan' => $tagihan->nomor, 'jumlah' => $jumlah, 'reference' => $reference]);
+
+        return $p;
+    }
+
     public function terima(Pembayaran $pembayaran, ?Model $user): void
     {
         abort_unless($this->akses->canVerify($user, $pembayaran), 403);

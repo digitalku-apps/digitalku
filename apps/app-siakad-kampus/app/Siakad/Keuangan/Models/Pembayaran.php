@@ -45,6 +45,9 @@ class Pembayaran extends Model
 
     public const TUNAI = 'tunai';
 
+    /** Paid through the online payment gateway (module-payment). */
+    public const ONLINE = 'online';
+
     protected $table = 'sia_pembayaran';
 
     protected $guarded = ['id'];

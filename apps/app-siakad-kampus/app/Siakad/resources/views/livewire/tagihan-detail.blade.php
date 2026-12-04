@@ -71,6 +71,17 @@
         @endif
     </x-dk::card>
 
+    @if ($canUpload && $online > 0)
+        @if (app(\Digitalku\Modules\Payment\Payment::class)->enabled())
+            <x-dk::card :title="$t('online_title')" data-siakad-pay-online data-help="{{ $t('help.online') }}">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('online_help', ['jumlah' => $rp($online)]) }}</p>
+                    <x-payment::pay-button type="siakad.tagihan" :id="$tagihan->id" :label="$t('pay_online')" />
+                </div>
+            </x-dk::card>
+        @endif
+    @endif
+
     @if ($canUpload)
         <x-dk::card :title="$t('upload_title')" data-siakad-upload data-help="{{ $t('help.upload') }}">
             @if ($rekening !== '')<x-dk::alert variant="info" class="mb-4" :title="$t('transfer_to')"><span class="whitespace-pre-line">{{ $rekening }}</span></x-dk::alert>@endif
