@@ -5,16 +5,13 @@ name: Split
 #  - tag "<repo>-v<versi>" → hanya paket itu, dengan tag "v<versi>"
 #    contoh: core-v1.0.0, app-siakad-kampus-v1.2.0
 #
-# Butuh secret SPLIT_TOKEN: personal access token (fine-grained) dengan akses
-# "Contents: read & write" ke semua repo tujuan di org digitalku-apps.
+# Butuh secret SPLIT_TOKEN: token classic (scope "repo") milik akun berakses tulis, atau fine-grained
+# (disetujui owner org) dengan "Contents: read & write" ke semua repo tujuan di org digitalku-apps.
 
-# SEMENTARA DINONAKTIFKAN: hanya bisa dijalankan manual sampai secret SPLIT_TOKEN dibuat.
-# Untuk mengaktifkan, ganti blok "on:" di bawah dengan:
-#   on:
-#     push:
-#       branches: [main]
-#       tags: ['*-v*']
 on:
+  push:
+    branches: [main]
+    tags: ['*-v*']
   workflow_dispatch:
 
 concurrency:
