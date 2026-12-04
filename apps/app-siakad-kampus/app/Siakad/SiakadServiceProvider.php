@@ -127,6 +127,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'wisuda-saya' => Wisuda\Livewire\WisudaSaya::class, 'wisuda-peserta-table' => Wisuda\Livewire\PesertaTable::class,
             'wisuda-keputusan' => Wisuda\Livewire\KeputusanForm::class, 'wisuda-ijazah' => Wisuda\Livewire\IjazahForm::class, 'wisuda-yudisium' => Wisuda\Livewire\YudisiumForm::class,
             'wisuda-periode-table' => Wisuda\Livewire\PeriodeTable::class, 'wisuda-periode-form' => Wisuda\Livewire\PeriodeForm::class,
+            'tracer-isi' => Tracer\Livewire\TracerIsi::class, 'tracer-rekap' => Tracer\Livewire\TracerRekap::class,
+            'tracer-alumni-table' => Tracer\Livewire\AlumniTable::class,
             'halaman-table' => Situs\Livewire\HalamanTable::class, 'halaman-form' => Situs\Livewire\HalamanForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
@@ -159,14 +161,15 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('halaman', ['view', 'create', 'update', 'delete'], $l('halaman'))
             ->resource('edom', ['view', 'create', 'update', 'delete', 'isi', 'hasil'], $l('edom'))
             ->resource('pmb', ['view', 'create', 'update', 'delete'], $l('pmb'))
-            ->resource('wisuda', ['view', 'create', 'update', 'delete', 'daftar'], $l('wisuda'));
+            ->resource('wisuda', ['view', 'create', 'update', 'delete', 'daftar'], $l('wisuda'))
+            ->resource('tracer', ['view', 'isi'], $l('tracer'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
         }
 
         // Filling (isi) is for students, approving for advisors; staff change KRS with siakad.krs.update.
-        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self', 'siakad.nilai.isi', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.edom.hasil', 'siakad.wisuda.daftar'];
+        $personal = ['siakad.krs.isi', 'siakad.krs.approve', 'siakad.presensi.isi', 'siakad.presensi.self', 'siakad.nilai.isi', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.edom.hasil', 'siakad.wisuda.daftar', 'siakad.tracer.isi'];
         // Money is handled by the finance role (and admin); academic staff only look.
         $finance = ['siakad.tarif.create', 'siakad.tarif.update', 'siakad.tarif.delete', 'siakad.tagihan.create', 'siakad.tagihan.update',
             'siakad.tagihan.delete', 'siakad.tagihan.verify', 'siakad.dispensasi.create', 'siakad.dispensasi.update', 'siakad.dispensasi.delete'];
@@ -174,7 +177,7 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->grant('baak', ['siakad.*', 'feeder.*', 'import-export.imports.create'], [...$personal, ...$finance])
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update', 'siakad.pengumuman.*'], ['siakad.ruang.*', ...$personal, ...$finance])
             ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi', 'siakad.edom.hasil'])
-            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.wisuda.daftar'])
+            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.wisuda.daftar', 'siakad.tracer.isi'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*'], ['siakad.tagihan.self']);
     }
 
@@ -216,6 +219,9 @@ class SiakadServiceProvider extends ModuleServiceProvider
         };
         $student = $linked('sia_mahasiswa');
         $lecturer = $linked('sia_dosen');
+        $graduates = new \WeakMap;
+        $graduate = static fn (object $user): bool => $graduates[$user] ??= method_exists($user, 'getKey')
+            && DB::table('sia_mahasiswa')->where('user_id', $user->getKey())->where('status', 'lulus')->exists();
 
         $menu->group('siakad-saya', 'siakad::siakad.menu.group_saya', 90)
             ->group('siakad-mengajar', 'siakad::siakad.menu.group_mengajar', 95)
@@ -239,6 +245,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'wisuda-saya' => ['wisuda_saya', 'graduation-cap', 'wisuda.saya', 'siakad.wisuda.daftar', 'siakad-saya', 70, $student],
             'wisuda' => ['wisuda', 'award', 'wisuda', 'siakad.wisuda.view', 'akademik', 75, null],
             'wisuda-periode' => ['wisuda_periode', 'calendar-range', 'wisuda.periode', 'siakad.wisuda.view', 'siakad-master', 90, null],
+            'tracer-isi' => ['tracer_isi', 'route', 'tracer.isi', 'siakad.tracer.isi', 'siakad-saya', 80, $graduate],
+            'alumni' => ['alumni', 'contact-round', 'tracer.alumni', 'siakad.tracer.view', 'akademik', 80, null],
             'mengajar' => ['mengajar', 'presentation', 'mengajar', 'siakad.presensi.isi', 'siakad-mengajar', 10, $lecturer],
             'perwalian' => ['perwalian', 'clipboard-check', 'perwalian', 'siakad.krs.approve', 'siakad-mengajar', 20, $lecturer],
             'pmb' => ['pmb', 'user-plus', 'pmb', 'siakad.pmb.view', 'akademik', 15, null],

@@ -51,3 +51,13 @@ Melengkapi spec 20. Kode tetap di `app/Siakad/...`, tabel `sia_*`, permission `s
 - Isi: nama PT, kode PT, nomor ijazah, nama, NIM, tempat/tanggal lahir, fakultas, prodi, tanggal lulus + nomor SK yudisium, IPK & predikat, gelar (`prodi.gelar`).
 - Pengaturan **Kampus → Ijazah**: kota penerbitan, hingga 2 penanda tangan (jabatan, nama, NIP/NIDN; bawaan "Rektor"). Penanda tangan per fakultas belum didukung.
 - Di luar cakupan: blanko berpengaman/hologram, SKPI, tanda tangan elektronik.
+
+## 4. Alumni & tracer study
+
+- Lulusan (status **lulus**, akun tetap aktif) mengisi **Tracer study** (menu Akademik saya, hanya tampil untuk lulusan; `siakad.tracer.isi`) dan boleh memperbarui kapan saja (satu isian per lulusan, `sia_tracer`).
+- Pertanyaan inti tracer study nasional: status (bekerja, wiraswasta, studi lanjut, mencari kerja, belum memungkinkan bekerja); bila bekerja/wiraswasta: waktu tunggu (bulan),
+  instansi, jenis & tingkat instansi, jabatan, kota, kesesuaian bidang (5 skala), pendapatan (rentang, opsional); bila studi lanjut: perguruan tinggi; kontak & saran.
+  Jawaban yang tidak relevan dikosongkan saat status berubah.
+- **Akademik → Alumni & tracer study** (`siakad.tracer.view`, cakupan prodi): indikator per prodi/tahun lulus — tingkat respons, terserap (bekerja/wiraswasta/studi lanjut),
+  rata-rata waktu tunggu & % ≤ 6 bulan, % bidang sesuai (erat/sangat erat) — plus distribusi status & kesesuaian, dan tabel lulusan (filter belum mengisi, ekspor).
+- Di luar cakupan: kuesioner pengguna lulusan (employer), pengingat otomatis, pelaporan ke portal tracer Kemdikbud.

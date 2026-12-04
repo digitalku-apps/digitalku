@@ -206,3 +206,7 @@ Route::get('wisuda/{periode}/ijazah', fn (int $periode) => view('siakad::print.i
     'lulusan' => WisudaPeserta::query()->with(['mahasiswa', 'prodi.fakultas'])->where('periode_id', WisudaPeriode::query()->findOrFail($periode)->id)
         ->whereNotNull('tanggal_yudisium')->get()->sortBy(fn (WisudaPeserta $x) => [(string) $x->prodi?->kode, (string) $x->mahasiswa?->nim])->values()->all(),
 ]))->whereNumber('periode')->middleware('can:siakad.wisuda.view')->name('wisuda.ijazah.periode');
+
+// Alumni & tracer study (spec 22 §4).
+Route::view('tracer-study', 'siakad::admin.tracer', ['page' => 'isi'])->middleware('can:siakad.tracer.isi')->name('tracer.isi');
+Route::view('alumni', 'siakad::admin.tracer', ['page' => 'alumni'])->middleware('can:siakad.tracer.view')->name('tracer.alumni');

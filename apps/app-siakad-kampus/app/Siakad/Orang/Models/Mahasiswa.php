@@ -9,12 +9,14 @@ use App\Siakad\Akademik\Models\Prodi;
 use App\Siakad\Akademik\Models\Semester;
 use App\Siakad\Krs\Models\Krs;
 use App\Siakad\Support\BlocksDeletion;
+use App\Siakad\Tracer\Models\Tracer;
 use Digitalku\Core\Access\Scopes\HasDataScope;
 use Digitalku\Core\Audit\Auditable;
 use Digitalku\Core\Auth\Users;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -110,6 +112,12 @@ class Mahasiswa extends Model implements BlocksDeletion
     public function user(): BelongsTo
     {
         return $this->belongsTo(Users::model());
+    }
+
+    /** @return HasOne<Tracer, $this> */
+    public function tracer(): HasOne
+    {
+        return $this->hasOne(Tracer::class)->withoutGlobalScopes();
     }
 
     /** @return HasMany<MahasiswaStatus, $this> */
