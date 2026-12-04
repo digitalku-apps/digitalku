@@ -18,9 +18,9 @@
                         @endif
                         <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-sm">
                             <span class="inline-flex items-center gap-1.5" wire:key="countdown-{{ $session->ulid }}-{{ $secondsLeft }}"
-                                  x-data="{ left: {{ $secondsLeft }} }" x-init="const t = setInterval(() => { left > 0 ? left-- : clearInterval(t) }, 1000)">
+                                  x-data="{ remaining: {{ $secondsLeft }} }" x-init="const t = setInterval(() => { remaining > 0 ? remaining-- : clearInterval(t) }, 1000)">
                                 <x-dk::icon name="timer" class="size-4" />
-                                <span class="font-mono tabular-nums" dir="ltr" x-text="String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0')">{{ sprintf('%02d:%02d', intdiv($secondsLeft, 60), $secondsLeft % 60) }}</span>
+                                <span class="font-mono tabular-nums" dir="ltr" x-text="String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0')">{{ sprintf('%02d:%02d', intdiv($secondsLeft, 60), $secondsLeft % 60) }}</span>
                             </span>
                             <span class="inline-flex items-center gap-1.5" data-attendance-count>
                                 <x-dk::icon name="users" class="size-4" />
