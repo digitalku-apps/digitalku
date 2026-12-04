@@ -35,18 +35,32 @@ class TranslationOverrides
     /** @return array<string, array<string, array<string, string>>> */
     public function forLocale(string $locale): array
     {
-        return $this->loaded[$locale] ??= $this->cache->rememberForever(self::cacheKey($locale), function () use ($locale) {
-            $map = [];
-            try {
-                foreach ($this->query()->where('locale', $locale)->get(['namespace', 'group', 'key', 'value']) as $row) {
-                    $map[(string) $row->namespace][(string) $row->group][(string) $row->key] = (string) $row->value;
-                }
-            } catch (Throwable) {
-                return []; // not installed yet
-            }
+        if (isset($this->loaded[$locale])) {
+            return $this->loaded[$locale];
+        }
 
-            return $map;
-        });
+        try {
+            $map = $this->cache->rememberForever(self::cacheKey($locale), fn () => $this->fromDatabase($locale));
+        } catch (Throwable) {
+            $map = $this->fromDatabase($locale); // cache store not ready yet (fresh install)
+        }
+
+        return $this->loaded[$locale] = $map;
+    }
+
+    /** @return array<string, array<string, array<string, string>>> */
+    private function fromDatabase(string $locale): array
+    {
+        $map = [];
+        try {
+            foreach ($this->query()->where('locale', $locale)->get(['namespace', 'group', 'key', 'value']) as $row) {
+                $map[(string) $row->namespace][(string) $row->group][(string) $row->key] = (string) $row->value;
+            }
+        } catch (Throwable) {
+            return []; // not installed yet
+        }
+
+        return $map;
     }
 
     /** Set an override, or remove it with null (back to the file text). */

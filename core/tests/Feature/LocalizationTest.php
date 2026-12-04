@@ -7,6 +7,7 @@ use Digitalku\Core\Localization\TranslationOverrides;
 use Digitalku\Core\Localization\TranslationsEditor;
 use Digitalku\Core\Settings\Preferences;
 use Digitalku\Core\Tests\Fixtures\Course;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
@@ -72,6 +73,16 @@ it('applies text changes from the database over the files', function () {
 
     app(TranslationOverrides::class)->set('en', 'dk', 'menu', 'users', null);
     expect(__('dk::menu.users'))->toBe($original);
+});
+
+it('still reads text changes when the cache store is not ready (fresh install)', function () {
+    app(TranslationOverrides::class)->set('en', 'dk', 'menu', 'users', 'People');
+
+    $cache = Mockery::mock(Repository::class);
+    $cache->shouldReceive('rememberForever')->andThrow(new RuntimeException('no cache table'));
+    $overrides = new TranslationOverrides(app('db'), $cache);
+
+    expect($overrides->group('en', 'dk', 'menu'))->toBe(['users' => 'People']);
 });
 
 it('edits, filters and reverts texts on the Translations page', function () {

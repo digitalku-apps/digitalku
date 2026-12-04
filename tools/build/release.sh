@@ -35,7 +35,7 @@ cd "$WORK/apps/$APP"
 
 echo "▶ composer install (produksi, path repo disalin)"
 COMPOSER_MIRROR_PATH_REPOS=1 composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-scripts
-php artisan package:discover --ansi
+CACHE_STORE=array php artisan package:discover --ansi  # belum ada database saat build
 
 echo "▶ Build aset"
 npm ci --include=dev --no-audit --no-fund
@@ -43,7 +43,7 @@ npm run build
 rm -rf node_modules
 
 echo "▶ Membersihkan file development"
-rm -rf tests phpunit.xml .phpunit.cache AGENTS.md CLAUDE.md
+rm -rf tests phpunit.xml .phpunit.cache AGENTS.md CLAUDE.md .claude .ai .mcp.json boost.json phpstan.neon.dist
 find storage -type f ! -name .gitignore -delete
 
 echo "▶ Membuat zip"
