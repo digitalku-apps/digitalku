@@ -18,6 +18,7 @@ use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Modules\Attendance\AttendanceRegistry;
 use Digitalku\Modules\Feeder\Contracts\FeederEntity;
 use Digitalku\Modules\Feeder\Contracts\FeederPeriods;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
@@ -79,6 +80,11 @@ class SiakadServiceProvider extends ModuleServiceProvider
             $installer->add(new Install\TahunAkademikStep, after: 'identity')->demo(Install\DemoSeeder::class);
         });
         Event::listen(DemoAccountCreated::class, Install\DemoAkun::class);
+        // Self check-in for class meetings (module-attendance); the menu item only for linked students.
+        $this->callAfterResolving(AttendanceRegistry::class, fn (AttendanceRegistry $attendance) => $attendance
+            ->source('siakad.pertemuan', Presensi\PertemuanSource::class)
+            ->menu(group: 'siakad-saya', order: 25, when: static fn (object $user): bool => method_exists($user, 'getKey')
+                && DB::table('sia_mahasiswa')->where('user_id', $user->getKey())->exists()));
         if ($this->app->runningInConsole()) {
             $this->commands([Pengumuman\Console\KirimCommand::class]);
         }
@@ -174,10 +180,10 @@ class SiakadServiceProvider extends ModuleServiceProvider
         $finance = ['siakad.tarif.create', 'siakad.tarif.update', 'siakad.tarif.delete', 'siakad.tagihan.create', 'siakad.tagihan.update',
             'siakad.tagihan.delete', 'siakad.tagihan.verify', 'siakad.dispensasi.create', 'siakad.dispensasi.update', 'siakad.dispensasi.delete'];
         $permissions->grant(PermissionRegistry::ADMIN, 'siakad.*', $personal)
-            ->grant('baak', ['siakad.*', 'feeder.*', 'import-export.imports.create'], [...$personal, ...$finance])
+            ->grant('baak', ['siakad.*', 'feeder.*', 'import-export.imports.create', 'attendance.sessions.host', 'attendance.sessions.settings'], [...$personal, ...$finance])
             ->grant('kaprodi', ['siakad.*.view', 'siakad.prodi.update', 'siakad.matakuliah.*', 'siakad.kurikulum.*', 'siakad.kelas.*', 'siakad.mahasiswa.update', 'siakad.pengumuman.*'], ['siakad.ruang.*', ...$personal, ...$finance])
-            ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi', 'siakad.edom.hasil'])
-            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.wisuda.daftar', 'siakad.tracer.isi'])
+            ->grant('dosen', ['siakad.krs.approve', 'siakad.presensi.isi', 'siakad.nilai.isi', 'siakad.edom.hasil', 'attendance.sessions.host'])
+            ->grant('mahasiswa', ['siakad.krs.isi', 'siakad.presensi.self', 'siakad.nilai.self', 'siakad.tagihan.self', 'siakad.edom.isi', 'siakad.wisuda.daftar', 'siakad.tracer.isi', 'attendance.sessions.checkin'])
             ->grant('keuangan', ['siakad.prodi.view', 'siakad.semester.view', 'siakad.mahasiswa.view', 'siakad.tarif.*', 'siakad.tagihan.*', 'siakad.dispensasi.*'], ['siakad.tagihan.self']);
     }
 

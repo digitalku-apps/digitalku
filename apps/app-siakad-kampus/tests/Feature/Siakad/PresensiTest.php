@@ -10,6 +10,8 @@ use App\Siakad\Presensi\Livewire\PresensiKelas;
 use App\Siakad\Presensi\Models\Pertemuan;
 use App\Siakad\Presensi\Models\Presensi;
 use Digitalku\Core\Access\Scopes\DataScopes;
+use Digitalku\Modules\Attendance\Attendance;
+use Digitalku\Modules\Attendance\CheckInException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
@@ -135,4 +137,33 @@ it('denies lecturers who do not teach the class and staff outside their program'
     $baakLain = siakadUser('baak');
     app(DataScopes::class)->set($baakLain, 'baak', ['prodi' => [prodi('55203')->id]]);
     Livewire::actingAs($baakLain)->test(PresensiKelas::class, ['kelasId' => $w['kelas']->id])->assertForbidden();
+});
+
+it('lets students check in themselves with the code the lecturer opens; the rest become absent on close', function () {
+    $w = presensiDunia();
+    $c = Livewire::actingAs($w['dosenUser'])->test(PresensiKelas::class, ['kelasId' => $w['kelas']->id]);
+    bukaPertemuan($c);
+    $pertemuan = Pertemuan::query()->sole();
+    $c->assertSeeHtml('data-siakad-self-checkin');
+    Presensi::query()->where('pertemuan_id', $pertemuan->id)->where('mahasiswa_id', $w['m2']->id)->update(['status' => 'izin']);
+
+    $att = app(Attendance::class);
+    $draf = akunUntuk($w['draf']);
+    expect(fn () => $att->open($w['m1User'], 'siakad.pertemuan', (string) $pertemuan->id))->toThrow(Exception::class); // students cannot host
+    $session = $att->open($w['dosenUser'], 'siakad.pertemuan', (string) $pertemuan->id);
+    $code = $att->codeFor($session);
+
+    $att->checkIn($w['m1User'], $code);
+    expect(Presensi::query()->where('pertemuan_id', $pertemuan->id)->where('mahasiswa_id', $w['m1']->id)->value('status'))->toBe('hadir');
+    expect(fn () => $att->checkIn($draf, $code))->toThrow(CheckInException::class); // KRS not approved
+
+    // A third enrolled student who did not check in becomes absent; izin stays.
+    $m3 = mahasiswa('2025000004', $w['prodi']->id);
+    ambilKelas($m3, $w['kelas']);
+    Presensi::query()->create(['pertemuan_id' => $pertemuan->id, 'mahasiswa_id' => $m3->id, 'status' => 'hadir']);
+    $att->close($session);
+    $status = Presensi::query()->where('pertemuan_id', $pertemuan->id)->pluck('status', 'mahasiswa_id');
+    expect($status[$w['m1']->id])->toBe('hadir')->and($status[$w['m2']->id])->toBe('izin')->and($status[$m3->id])->toBe('alpa');
+
+    $this->actingAs($w['m1User'])->get(route('dk.attendance.admin.index'))->assertOk();
 });

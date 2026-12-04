@@ -84,6 +84,11 @@
                         <p class="font-medium text-gray-900 dark:text-gray-100">{{ $selected->topik }}</p>
                         @if ($selected->catatan)<p class="mt-1 text-gray-600 dark:text-gray-400">{{ $selected->catatan }}</p>@endif
                     </div>
+                    @if ($canEdit && $selfCheckIn)
+                        <div class="border-b border-gray-100 px-5 py-4 dark:border-gray-800" data-siakad-self-checkin data-help="{{ $t('help.self_checkin') }}">
+                            <livewire:dk-attendance-host source="siakad.pertemuan" :subject="$selected->id" wire:key="att-{{ $selected->id }}" />
+                        </div>
+                    @endif
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 text-xs text-gray-500 uppercase dark:bg-gray-800/50">

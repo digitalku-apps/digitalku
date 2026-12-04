@@ -30,7 +30,7 @@ it('groups the sidebar and shows personal pages only to linked students and lect
 
     $p = prodi('55201');
     $student = siakadMenu(akunUntuk(mahasiswa('2501', $p->id)));
-    expect($student['siakad-saya'])->toBe(['siakad-krs-saya', 'siakad-presensi-saya', 'siakad-khs', 'siakad-transkrip', 'siakad-tagihan-saya', 'siakad-edom-isi', 'siakad-wisuda-saya'])
+    expect($student['siakad-saya'])->toBe(['siakad-krs-saya', 'siakad-presensi-saya', 'attendance', 'siakad-khs', 'siakad-transkrip', 'siakad-tagihan-saya', 'siakad-edom-isi', 'siakad-wisuda-saya'])
         ->and($student)->not->toHaveKeys(['akademik', 'siakad-mengajar']);
 
     $lecturer = siakadMenu(akunUntuk(Dosen::create(['nidn' => '0011223344', 'nama' => 'Dosen A', 'prodi_id' => $p->id])));

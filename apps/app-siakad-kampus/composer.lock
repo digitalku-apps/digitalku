@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "953ba7b160e19a334ec6bc0660f610df",
+    "content-hash": "8a1dd12191ca35e9c6bd09f839c96ca6",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -833,6 +833,51 @@
                 "laravel",
                 "openapi",
                 "sanctum"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-attendance",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-attendance",
+                "reference": "615ba2cd77574b21889d4029189560705fb7a4d2"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Attendance\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Attendance\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku Attendance: self check-in by code or QR that a host opens, for any app that registers an attendance source.",
+            "homepage": "https://www.digitalku.com",
+            "keywords": [
+                "attendance",
+                "digitalku",
+                "laravel",
+                "qr"
             ],
             "transport-options": {
                 "relative": true
@@ -13216,6 +13261,7 @@
     "stability-flags": {
         "digitalku-apps/core": 20,
         "digitalku-apps/module-api": 20,
+        "digitalku-apps/module-attendance": 20,
         "digitalku-apps/module-backup": 20,
         "digitalku-apps/module-feeder": 20,
         "digitalku-apps/module-import-export": 20,

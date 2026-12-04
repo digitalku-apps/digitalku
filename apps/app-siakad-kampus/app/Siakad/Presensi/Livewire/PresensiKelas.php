@@ -14,6 +14,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -103,6 +104,15 @@ class PresensiKelas extends Component
         }
     }
 
+    /** The self check-in session closed (module-attendance): reload the statuses it changed. */
+    #[On('dk-attendance-closed')]
+    public function refreshAfterCheckIn(): void
+    {
+        if ($this->pertemuanId !== null) {
+            $this->select($this->pertemuanId);
+        }
+    }
+
     public function allPresent(): void
     {
         $this->authorizeEdit();
@@ -155,6 +165,7 @@ class PresensiKelas extends Component
         return view('siakad::livewire.presensi-kelas', [
             'kelas' => $kelas,
             'canEdit' => app(Akses::class)->canEdit(auth()->user(), $kelas),
+            'selfCheckIn' => auth()->user()?->can('attendance.sessions.host') ?? false,
             'pertemuan' => $pertemuan,
             'selected' => $this->pertemuanId !== null ? $pertemuan->firstWhere('id', $this->pertemuanId) : null,
             'rekap' => $rekap,

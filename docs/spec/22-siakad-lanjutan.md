@@ -61,3 +61,11 @@ Melengkapi spec 20. Kode tetap di `app/Siakad/...`, tabel `sia_*`, permission `s
 - **Akademik → Alumni & tracer study** (`siakad.tracer.view`, cakupan prodi): indikator per prodi/tahun lulus — tingkat respons, terserap (bekerja/wiraswasta/studi lanjut),
   rata-rata waktu tunggu & % ≤ 6 bulan, % bidang sesuai (erat/sangat erat) — plus distribusi status & kesesuaian, dan tabel lulusan (filter belum mengisi, ekspor).
 - Di luar cakupan: kuesioner pengguna lulusan (employer), pengingat otomatis, pelaporan ke portal tracer Kemdikbud.
+
+## 5. Presensi mandiri (`module-attendance`)
+
+- Modul generik (dipakai juga Siakad Sekolah nanti): app mendaftarkan sumber `AttendanceSource`; Siakad Kampus memakai `siakad.pertemuan` (`App\Siakad\Presensi\PertemuanSource`).
+- Dosen pengampu (atau staf yang boleh mengubah presensi) membuka **presensi mandiri** di halaman pertemuan: kode 6 karakter + QR, lama sesi, opsi kode berganti berkala & batas lokasi.
+- Mahasiswa peserta (KRS disetujui, status aktif) presensi lewat menu **Presensi mandiri** atau memindai QR → status **hadir** (keterangan "Presensi mandiri").
+- Saat sesi ditutup (manual/kedaluwarsa): peserta yang belum presensi dan masih "hadir" bawaan tanpa keterangan menjadi **alpa**; izin/sakit/berketerangan tidak diubah. Dosen tetap bisa mengoreksi.
+- Permission: `attendance.sessions.host` (dosen, BAAK), `attendance.sessions.checkin` (mahasiswa), `attendance.sessions.settings` (BAAK). Pengaturan di kategori Presensi mandiri.
