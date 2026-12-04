@@ -16,6 +16,8 @@ use App\Siakad\Orang\Models\Dosen;
 use App\Siakad\Pengumuman\Penerima;
 use App\Siakad\Perkuliahan\Models\Jadwal;
 use App\Siakad\Perkuliahan\Models\Kelas;
+use App\Siakad\Pmb\BerkasController as PmbBerkas;
+use App\Siakad\Pmb\Models\Pendaftar;
 use App\Siakad\Presensi\Akses as PresensiAkses;
 use App\Siakad\Presensi\Kehadiran;
 use App\Siakad\Presensi\Models\Pertemuan;
@@ -176,3 +178,11 @@ Route::get('pengumuman/baca', fn () => view('siakad::admin.pengumuman-baca', [
 Route::view('edom', 'siakad::admin.edom', ['page' => 'isi'])->middleware('can:siakad.edom.isi')->name('edom.isi');
 Route::view('edom/hasil', 'siakad::admin.edom', ['page' => 'hasil'])->name('edom.hasil'); // lecturers (own) or staff (scope): checked by the component
 Route::view('edom/pertanyaan', 'siakad::admin.edom', ['page' => 'pertanyaan'])->middleware('can:siakad.edom.view')->name('edom.pertanyaan');
+
+// PMB (spec 22 §2): applicants (scoped by first-choice program) and admission waves.
+Route::view('pmb', 'siakad::admin.pmb', ['page' => 'pendaftar'])->middleware('can:siakad.pmb.view')->name('pmb');
+Route::view('pmb/gelombang', 'siakad::admin.pmb', ['page' => 'gelombang'])->middleware('can:siakad.pmb.view')->name('pmb.gelombang');
+Route::get('pmb/{pendaftar}', fn (int $pendaftar) => view('siakad::admin.pmb', ['page' => 'detail', 'pendaftar' => Pendaftar::query()->findOrFail($pendaftar)]))
+    ->whereNumber('pendaftar')->middleware('can:siakad.pmb.view')->name('pmb.show');
+Route::get('pmb/{pendaftar}/berkas/{jenis}', PmbBerkas::class)->whereNumber('pendaftar')->whereIn('jenis', ['foto', 'ijazah'])
+    ->middleware('can:siakad.pmb.view')->name('pmb.berkas');

@@ -122,6 +122,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'pengumuman-table' => Pengumuman\Livewire\PengumumanTable::class, 'pengumuman-form' => Pengumuman\Livewire\PengumumanForm::class,
             'edom-isi' => Edom\Livewire\EdomIsi::class, 'edom-hasil' => Edom\Livewire\EdomHasil::class,
             'edom-pertanyaan-table' => Edom\Livewire\PertanyaanTable::class, 'edom-pertanyaan-form' => Edom\Livewire\PertanyaanForm::class,
+            'pmb-pendaftar-table' => Pmb\Livewire\PendaftarTable::class, 'pmb-detail' => Pmb\Livewire\PendaftarDetail::class,
+            'pmb-gelombang-table' => Pmb\Livewire\GelombangTable::class, 'pmb-gelombang-form' => Pmb\Livewire\GelombangForm::class,
             'halaman-table' => Situs\Livewire\HalamanTable::class, 'halaman-form' => Situs\Livewire\HalamanForm::class,
             'krs-editor' => Krs\Livewire\KrsEditor::class, 'krs-table' => Krs\Livewire\KrsTable::class, 'perwalian' => Krs\Livewire\Perwalian::class,
         ] as $name => $class) {
@@ -152,7 +154,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             ->resource('dispensasi', $crud, $l('dispensasi'))
             ->resource('pengumuman', ['view', 'create', 'update', 'delete'], $l('pengumuman'))
             ->resource('halaman', ['view', 'create', 'update', 'delete'], $l('halaman'))
-            ->resource('edom', ['view', 'create', 'update', 'delete', 'isi', 'hasil'], $l('edom'));
+            ->resource('edom', ['view', 'create', 'update', 'delete', 'isi', 'hasil'], $l('edom'))
+            ->resource('pmb', ['view', 'create', 'update', 'delete'], $l('pmb'));
 
         foreach (self::ROLES as $role) {
             $permissions->role($role, "siakad::siakad.roles.{$role}");
@@ -231,6 +234,8 @@ class SiakadServiceProvider extends ModuleServiceProvider
             'edom-pertanyaan' => ['edom_pertanyaan', 'list-checks', 'edom.pertanyaan', 'siakad.edom.view', 'siakad-master', 70, null],
             'mengajar' => ['mengajar', 'presentation', 'mengajar', 'siakad.presensi.isi', 'siakad-mengajar', 10, $lecturer],
             'perwalian' => ['perwalian', 'clipboard-check', 'perwalian', 'siakad.krs.approve', 'siakad-mengajar', 20, $lecturer],
+            'pmb' => ['pmb', 'user-plus', 'pmb', 'siakad.pmb.view', 'akademik', 15, null],
+            'pmb-gelombang' => ['pmb_gelombang', 'calendar-plus', 'pmb.gelombang', 'siakad.pmb.view', 'siakad-master', 80, null],
             'mahasiswa' => ['mahasiswa', 'users', 'mahasiswa', 'siakad.mahasiswa.view', 'akademik', 10, null],
             'dosen' => ['dosen', 'user-round-check', 'dosen', 'siakad.dosen.view', 'akademik', 20, null],
             'kelas' => ['kelas', 'presentation', 'kelas', 'siakad.kelas.view', 'akademik', 30, null],
