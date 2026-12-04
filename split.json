@@ -11,6 +11,8 @@
         {"path": "modules/module-seo", "repo": "module-seo"},
         {"path": "modules/module-api", "repo": "module-api"},
         {"path": "modules/module-feeder", "repo": "module-feeder"},
+        {"path": "modules/module-attendance", "repo": "module-attendance"},
+        {"path": "modules/module-payment", "repo": "module-payment"},
         {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"}
     ]
 }
