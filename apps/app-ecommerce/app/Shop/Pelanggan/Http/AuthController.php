@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shop\Pelanggan\Http;
 
+use App\Shop\Keranjang\Keranjang;
 use App\Shop\Pelanggan\Models\Customer;
 use App\Shop\Support\Url;
 use Illuminate\Auth\Events\PasswordReset;
@@ -66,7 +67,10 @@ final class AuthController
         RateLimiter::clear($key);
         $request->session()->regenerate();
         $customer = Pelanggan::current();
-        $customer?->forceFill(['login_terakhir_at' => now()])->saveQuietly();
+        if ($customer !== null) {
+            $customer->forceFill(['login_terakhir_at' => now()])->saveQuietly();
+            app(Keranjang::class)->gabung($customer);
+        }
 
         return redirect()->to((string) $request->session()->pull(Pelanggan::INTENDED, Url::to('akun')));
     }
@@ -120,6 +124,7 @@ final class AuthController
         ]);
         Auth::guard('customer')->login($customer);
         $request->session()->regenerate();
+        app(Keranjang::class)->gabung($customer);
         self::kirimVerifikasi($customer);
 
         return redirect()->to(Url::to('akun.verifikasi'));

@@ -7,8 +7,10 @@ namespace App\Shop;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
+use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
 use Livewire\Livewire;
 
@@ -36,12 +38,23 @@ class ShopServiceProvider extends ModuleServiceProvider
         parent::register();
         $this->app->singleton(Stok\Stok::class);
         $this->app->singleton(Katalog\Katalog::class);
+        $this->app->singleton(Keranjang\Keranjang::class);
+        $this->app->singleton(Pesanan\Pesanan::class);
+        $this->app->singleton(Pesanan\Transfer::class);
+        // module-shipping (spec 30 §9) rebinds this with its drivers.
+        $this->app->bindIf(Pesanan\Pengiriman\PenyediaOngkir::class, Pesanan\Pengiriman\OngkirSederhana::class, true);
     }
 
     public function boot(): void
     {
         parent::boot();
         $this->app->make(Router::class)->aliasMiddleware('shop.pelanggan', Pelanggan\Http\Pelanggan::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([Pesanan\Console\KedaluwarsaCommand::class]);
+        }
+        // Unpaid orders past the deadline release their stock.
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('shop:pesanan-kedaluwarsa')->everyFiveMinutes()->withoutOverlapping());
 
         foreach ([
             'kategori-table' => Katalog\Livewire\KategoriTable::class, 'kategori-form' => Katalog\Livewire\KategoriForm::class,
@@ -52,6 +65,8 @@ class ShopServiceProvider extends ModuleServiceProvider
             'stok-table' => Stok\Livewire\StokTable::class, 'stok-form' => Stok\Livewire\StokForm::class,
             'mutasi-table' => Stok\Livewire\MutasiTable::class,
             'pelanggan-table' => Pelanggan\Livewire\PelangganTable::class,
+            'pesanan-table' => Pesanan\Livewire\PesananTable::class,
+            'pesanan-detail' => Pesanan\Livewire\PesananDetail::class,
         ] as $name => $class) {
             Livewire::component('shop-'.$name, $class);
         }
@@ -69,6 +84,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             ->resource('atribut', $crud, $l('atribut'))
             ->resource('stok', ['view', 'update', 'export'], $l('stok'))
             ->resource('pelanggan', ['view', 'update', 'export'], $l('pelanggan'))
+            ->resource('pesanan', ['view', 'update', 'cancel', 'export'], $l('pesanan'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -77,9 +93,9 @@ class ShopServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'shop.*')
             ->grant('manajer-toko', ['shop.*'])
-            ->grant('staf-gudang', ['shop.produk.view', 'shop.kategori.view', 'shop.stok.*'])
-            ->grant('kasir', ['shop.produk.view', 'shop.stok.view'])
-            ->grant('cs', ['shop.produk.view', 'shop.stok.view', 'shop.pelanggan.view']);
+            ->grant('staf-gudang', ['shop.produk.view', 'shop.kategori.view', 'shop.stok.*', 'shop.pesanan.view', 'shop.pesanan.update'])
+            ->grant('kasir', ['shop.produk.view', 'shop.stok.view', 'shop.pesanan.view'])
+            ->grant('cs', ['shop.produk.view', 'shop.stok.view', 'shop.pelanggan.view', 'shop.pesanan.view', 'shop.pesanan.update']);
     }
 
     public function menus(MenuRegistry $menu): void
@@ -90,6 +106,7 @@ class ShopServiceProvider extends ModuleServiceProvider
 
         $items = [
             // key => [icon, route, permission, group, order]
+            'pesanan' => ['shopping-bag', 'pesanan', 'shop.pesanan.view', 'toko', 10],
             'pelanggan' => ['users', 'pelanggan', 'shop.pelanggan.view', 'toko', 50],
             'produk' => ['package', 'produk', 'shop.produk.view', 'katalog', 10],
             'kategori' => ['folder-tree', 'kategori', 'shop.kategori.view', 'katalog', 20],
@@ -102,6 +119,12 @@ class ShopServiceProvider extends ModuleServiceProvider
             $menu->item('shop-'.$key)->label("shop::shop.menu.{$key}")->icon($icon)
                 ->route("dk.shop.admin.{$route}")->can($permission)->group($group)->order($order);
         }
+    }
+
+    public function notifications(NotificationRegistry $notifications): void
+    {
+        $notifications->type('shop.pesanan.baru', 'shop::shop.pesanan.notify.type_baru')->group('toko');
+        $notifications->type('shop.pesanan.bukti', 'shop::shop.pesanan.notify.type_bukti')->group('toko');
     }
 
     public function settings(SettingsRegistry $settings): void
@@ -124,6 +147,20 @@ class ShopServiceProvider extends ModuleServiceProvider
                 $c->text('format_nomor')->label($l('pesanan.format_nomor'))->help($l('pesanan.format_nomor_help'))
                     ->default('INV/{Ymd}/{urut}')->rules(['required', 'string', 'max:40', 'regex:/\{urut\}/']);
                 $c->keywords(['pesanan', 'order', 'checkout', 'tamu', 'guest', 'invoice']);
+            })
+            ->card('pembayaran', $l('pembayaran.label'), function (Card $c) use ($l) {
+                $c->description($l('pembayaran.description'));
+                $c->textarea('rekening')->label($l('pembayaran.rekening'))->help($l('pembayaran.rekening_help'))->rules('nullable|string|max:2000');
+                $c->toggle('cod')->label($l('pembayaran.cod'))->help($l('pembayaran.cod_help'))->default(false);
+                $c->keywords(['pembayaran', 'payment', 'rekening', 'bank', 'transfer', 'cod']);
+            })
+            ->card('pengiriman', $l('pengiriman.label'), function (Card $c) use ($l) {
+                $c->description($l('pengiriman.description'));
+                $c->toggle('kirim')->label($l('pengiriman.kirim'))->default(true);
+                $c->number('tarif_flat')->label($l('pengiriman.tarif_flat'))->help($l('pengiriman.tarif_flat_help'))->default(15000)->rules('required|integer|min:0|max:100000000');
+                $c->number('gratis_di_atas')->label($l('pengiriman.gratis_di_atas'))->help($l('pengiriman.gratis_di_atas_help'))->default(0)->rules('required|integer|min:0|max:1000000000');
+                $c->toggle('ambil_di_toko')->label($l('pengiriman.ambil_di_toko'))->help($l('pengiriman.ambil_di_toko_help'))->default(false);
+                $c->keywords(['pengiriman', 'shipping', 'ongkir', 'kurir', 'ambil di toko', 'pickup']);
             })
             ->card('stok', $l('stok.label'), function (Card $c) use ($l) {
                 $c->description($l('stok.description'));

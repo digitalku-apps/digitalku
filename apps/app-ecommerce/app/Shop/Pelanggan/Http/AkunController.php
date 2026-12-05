@@ -6,6 +6,7 @@ namespace App\Shop\Pelanggan\Http;
 
 use App\Shop\Pelanggan\Models\Address;
 use App\Shop\Pelanggan\Models\Customer;
+use App\Shop\Pesanan\Models\Order;
 use App\Shop\Support\Url;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ final class AkunController
     /** @return list<array{label: string, url: string, aktif: bool}> */
     public static function menu(string $aktif): array
     {
-        return collect(['akun' => 'ringkasan', 'akun.alamat' => 'alamat'])
+        return collect(['akun' => 'ringkasan', 'akun.pesanan' => 'pesanan', 'akun.alamat' => 'alamat'])
             ->map(fn (string $label, string $route) => [
                 'label' => __('shop::shop.akun.menu.'.$label),
                 'url' => Url::to($route),
@@ -106,6 +107,26 @@ final class AkunController
         $request->session()->regenerateToken();
 
         return redirect()->to(Url::to('home'))->with('status', __('shop::shop.akun.terhapus'));
+    }
+
+    public function pesanan(): View
+    {
+        $c = $this->customer();
+        $orders = Order::query()->where('customer_id', $c->id)->latest('id')->paginate(20);
+
+        return view('theme::pages.account-orders', [
+            'title' => __('shop::shop.akun.menu.pesanan'),
+            'menuAkun' => self::menu('akun.pesanan'),
+            'pesanan' => $orders->getCollection()->map(fn (Order $o) => [
+                'nomor' => $o->nomor,
+                'tanggal' => $o->created_at->copy()->timezone((string) setting('general.regional.timezone', config('app.timezone')))->translatedFormat('j F Y'),
+                'status' => $o->status,
+                'status_label' => $o->statusLabel(),
+                'total' => $o->totalLabel(),
+                'url' => $o->url(),
+            ])->values()->all(),
+            'paginator' => $orders,
+        ]);
     }
 
     public function alamatIndex(): View

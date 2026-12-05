@@ -1,6 +1,8 @@
 <?php
 
 use App\Shop\Katalog\Models\Product;
+use App\Shop\Pesanan\Http\PesananController;
+use App\Shop\Pesanan\Models\Order;
 use Illuminate\Support\Facades\Route;
 
 foreach (['produk', 'kategori', 'merek', 'atribut'] as $master) {
@@ -15,3 +17,9 @@ Route::view('stok', 'shop::admin.stok')->middleware('can:shop.stok.view')->name(
 Route::view('stok/riwayat', 'shop::admin.mutasi')->middleware('can:shop.stok.view')->name('stok.riwayat');
 
 Route::view('pelanggan', 'shop::admin.pelanggan')->middleware('can:shop.pelanggan.view')->name('pelanggan');
+
+Route::view('pesanan', 'shop::admin.pesanan')->middleware('can:shop.pesanan.view')->name('pesanan');
+Route::get('pesanan/{pesanan}', fn (int $pesanan) => view('shop::admin.pesanan-detail', ['order' => Order::query()->findOrFail($pesanan)]))
+    ->whereNumber('pesanan')->middleware('can:shop.pesanan.view')->name('pesanan.show');
+Route::get('pesanan/{pesanan}/invoice', fn (int $pesanan) => PesananController::pdf(Order::query()->findOrFail($pesanan)))
+    ->whereNumber('pesanan')->middleware('can:shop.pesanan.view')->name('pesanan.invoice');

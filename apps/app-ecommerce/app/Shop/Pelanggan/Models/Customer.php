@@ -6,6 +6,7 @@ namespace App\Shop\Pelanggan\Models;
 
 use App\Shop\Pelanggan\Notifications\ResetPasswordPelanggan;
 use App\Shop\Pelanggan\Notifications\VerifikasiEmailPelanggan;
+use App\Shop\Pesanan\Pesanan;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -70,6 +71,15 @@ class Customer extends Authenticatable implements MustVerifyEmail
     public function alamatUtama(): ?Address
     {
         return $this->addresses()->first();
+    }
+
+    /** A verified address proves ownership: guest orders with it become this customer's. */
+    public function markEmailAsVerified(): bool
+    {
+        $saved = $this->forceFill(['email_verified_at' => $this->freshTimestamp()])->save();
+        Pesanan::tautkan($this);
+
+        return $saved;
     }
 
     public function sendEmailVerificationNotification(): void

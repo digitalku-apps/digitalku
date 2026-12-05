@@ -49,7 +49,7 @@ class Stok
                 'referensi_type' => $referensi?->getMorphClass(),
                 'referensi_id' => $referensi?->getKey(),
                 'catatan' => $catatan !== null ? mb_substr($catatan, 0, 255) : null,
-                'user_id' => $user?->getAuthIdentifier() ?? auth()->id(),
+                'user_id' => $user?->getAuthIdentifier() ?? auth('web')->id(), // staff only, never a customer
             ]);
         });
     }

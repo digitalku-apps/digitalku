@@ -1,12 +1,37 @@
 <?php
 
+use App\Shop\Keranjang\Http\KeranjangController;
 use App\Shop\Pelanggan\Http\AkunController;
 use App\Shop\Pelanggan\Http\AuthController;
+use App\Shop\Pesanan\Http\CheckoutController;
+use App\Shop\Pesanan\Http\PesananController;
+use App\Shop\Situs\KatalogController;
 use App\Shop\Situs\TokoController;
 use Illuminate\Support\Facades\Route;
 
 Route::dkLocalized(function () {
     Route::get('/', [TokoController::class, 'beranda'])->name('home');
+
+    Route::get('produk', [KatalogController::class, 'index'])->name('produk');
+    Route::get('produk/{slug}', [KatalogController::class, 'show'])->where('slug', '[A-Za-z0-9-]+')->name('produk.lihat');
+
+    Route::get('keranjang', [KeranjangController::class, 'index'])->name('keranjang');
+    Route::post('keranjang', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');
+    Route::put('keranjang', [KeranjangController::class, 'ubah'])->name('keranjang.ubah');
+    Route::delete('keranjang/{variant}', [KeranjangController::class, 'hapus'])->whereNumber('variant')->name('keranjang.hapus');
+
+    Route::get('checkout', [CheckoutController::class, 'form'])->name('checkout');
+    Route::post('checkout', [CheckoutController::class, 'kirim'])->name('checkout.kirim');
+
+    // Order pages by secret link (guests and customers alike).
+    Route::get('cek-pesanan', [PesananController::class, 'cek'])->name('pesanan.cek');
+    Route::post('cek-pesanan', [PesananController::class, 'cekKirim'])->name('pesanan.cek.kirim');
+    Route::prefix('pesanan/{token}')->where(['token' => '[A-Za-z0-9]{40,64}'])->name('pesanan.')->group(function () {
+        Route::get('/', [PesananController::class, 'lihat'])->name('lihat');
+        Route::post('bukti', [PesananController::class, 'bukti'])->middleware('throttle:10,1')->name('bukti');
+        Route::post('batal', [PesananController::class, 'batal'])->name('batal');
+        Route::get('invoice', [PesananController::class, 'invoice'])->name('invoice');
+    });
 
     // Customer accounts (spec 30 §6): guard "customer", separate from admin users.
     Route::prefix('akun')->name('akun.')->group(function () {
@@ -34,6 +59,7 @@ Route::dkLocalized(function () {
             Route::put('profil', [AkunController::class, 'profil'])->name('profil');
             Route::put('password', [AkunController::class, 'password'])->name('password');
             Route::delete('/', [AkunController::class, 'hapus'])->name('hapus');
+            Route::get('pesanan', [AkunController::class, 'pesanan'])->name('pesanan');
             Route::get('alamat', [AkunController::class, 'alamatIndex'])->name('alamat');
             Route::post('alamat', [AkunController::class, 'alamatSimpan'])->name('alamat.simpan');
             Route::put('alamat/{alamat}', [AkunController::class, 'alamatUbah'])->whereNumber('alamat')->name('alamat.ubah');
