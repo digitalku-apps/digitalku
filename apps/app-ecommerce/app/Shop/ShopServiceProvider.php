@@ -9,6 +9,7 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Livewire\Livewire;
 
 /**
  * E-commerce domain (spec 30). Lives in the app, but plugs into core like a
@@ -29,11 +30,41 @@ class ShopServiceProvider extends ModuleServiceProvider
         return __DIR__;
     }
 
+    public function register(): void
+    {
+        parent::register();
+        $this->app->singleton(Stok\Stok::class);
+        $this->app->singleton(Katalog\Katalog::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        foreach ([
+            'kategori-table' => Katalog\Livewire\KategoriTable::class, 'kategori-form' => Katalog\Livewire\KategoriForm::class,
+            'merek-table' => Katalog\Livewire\MerekTable::class, 'merek-form' => Katalog\Livewire\MerekForm::class,
+            'atribut-table' => Katalog\Livewire\AtributTable::class, 'atribut-form' => Katalog\Livewire\AtributForm::class,
+            'produk-table' => Katalog\Livewire\ProdukTable::class, 'produk-form' => Katalog\Livewire\ProdukForm::class,
+            'produk-detail' => Katalog\Livewire\ProdukDetail::class, 'varian-form' => Katalog\Livewire\VarianForm::class,
+            'stok-table' => Stok\Livewire\StokTable::class, 'stok-form' => Stok\Livewire\StokForm::class,
+            'mutasi-table' => Stok\Livewire\MutasiTable::class,
+        ] as $name => $class) {
+            Livewire::component('shop-'.$name, $class);
+        }
+    }
+
     public function permissions(PermissionRegistry $permissions): void
     {
         $l = fn (string $k) => "shop::shop.permissions.{$k}";
+        $crud = ['view', 'create', 'update', 'delete', 'export'];
 
         $permissions->group('shop', $l('group'))
+            ->resource('produk', $crud, $l('produk'))
+            ->resource('kategori', $crud, $l('kategori'))
+            ->resource('merek', $crud, $l('merek'))
+            ->resource('atribut', $crud, $l('atribut'))
+            ->resource('stok', ['view', 'update', 'export'], $l('stok'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -41,7 +72,10 @@ class ShopServiceProvider extends ModuleServiceProvider
         }
 
         $permissions->grant(PermissionRegistry::ADMIN, 'shop.*')
-            ->grant('manajer-toko', ['shop.*']);
+            ->grant('manajer-toko', ['shop.*'])
+            ->grant('staf-gudang', ['shop.produk.view', 'shop.kategori.view', 'shop.stok.*'])
+            ->grant('kasir', ['shop.produk.view', 'shop.stok.view'])
+            ->grant('cs', ['shop.produk.view', 'shop.stok.view']);
     }
 
     public function menus(MenuRegistry $menu): void
@@ -49,6 +83,20 @@ class ShopServiceProvider extends ModuleServiceProvider
         $menu->group('toko', 'shop::shop.menu.group_toko', 90)
             ->group('katalog', 'shop::shop.menu.group_katalog', 100)
             ->group('toko-laporan', 'shop::shop.menu.group_laporan', 120);
+
+        $items = [
+            // key => [icon, route, permission, group, order]
+            'produk' => ['package', 'produk', 'shop.produk.view', 'katalog', 10],
+            'kategori' => ['folder-tree', 'kategori', 'shop.kategori.view', 'katalog', 20],
+            'merek' => ['badge', 'merek', 'shop.merek.view', 'katalog', 30],
+            'atribut' => ['sliders-horizontal', 'atribut', 'shop.atribut.view', 'katalog', 40],
+            'stok' => ['warehouse', 'stok', 'shop.stok.view', 'katalog', 50],
+            'mutasi' => ['history', 'stok.riwayat', 'shop.stok.view', 'katalog', 60],
+        ];
+        foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
+            $menu->item('shop-'.$key)->label("shop::shop.menu.{$key}")->icon($icon)
+                ->route("dk.shop.admin.{$route}")->can($permission)->group($group)->order($order);
+        }
     }
 
     public function settings(SettingsRegistry $settings): void
@@ -71,6 +119,11 @@ class ShopServiceProvider extends ModuleServiceProvider
                 $c->text('format_nomor')->label($l('pesanan.format_nomor'))->help($l('pesanan.format_nomor_help'))
                     ->default('INV/{Ymd}/{urut}')->rules(['required', 'string', 'max:40', 'regex:/\{urut\}/']);
                 $c->keywords(['pesanan', 'order', 'checkout', 'tamu', 'guest', 'invoice']);
+            })
+            ->card('stok', $l('stok.label'), function (Card $c) use ($l) {
+                $c->description($l('stok.description'));
+                $c->number('menipis')->label($l('stok.menipis'))->help($l('stok.menipis_help'))->default(5)->rules('required|integer|min:0|max:100000');
+                $c->keywords(['stok', 'stock', 'menipis', 'low stock', 'gudang']);
             });
     }
 }
