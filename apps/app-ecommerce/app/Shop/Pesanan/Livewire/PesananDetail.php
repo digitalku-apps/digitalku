@@ -122,7 +122,7 @@ class PesananDetail extends Component
 
     public function render(): View
     {
-        $o = $this->order()->load(['items', 'histories.user', 'proofs.pemeriksa', 'customer']);
+        $o = $this->order()->load(['items', 'histories.user', 'proofs.pemeriksa', 'customer', 'payments', 'returns', 'user']);
 
         return view('shop::livewire.pesanan-detail', [
             'o' => $o,

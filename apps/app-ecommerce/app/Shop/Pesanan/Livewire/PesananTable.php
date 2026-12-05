@@ -63,7 +63,9 @@ class PesananTable extends DataTable
 
         return [
             Filter::select('status')->label($t('status_kolom'))->options(collect(Order::STATUS)->mapWithKeys(fn ($s) => [$s => __('shop::shop.pesanan.status.'.$s)])->all()),
-            Filter::select('metode_bayar')->label(__('shop::shop.checkout.pembayaran'))->options([Order::TRANSFER => __('shop::shop.checkout.metode.transfer'), Order::COD => __('shop::shop.checkout.metode.cod')]),
+            Filter::select('kanal')->label($t('kanal'))->options(['online' => $t('kanal_online'), Order::KASIR => $t('kanal_kasir')]),
+            Filter::select('metode_bayar')->label(__('shop::shop.checkout.pembayaran'))->options(collect([Order::TRANSFER, Order::COD, Order::ONLINE, 'tunai', 'qris', 'kartu', Order::CAMPURAN])
+                ->mapWithKeys(fn (string $m) => [$m => __('shop::shop.checkout.metode.'.$m)])->all()),
             Filter::toggle('bukti')->label($t('ada_bukti'))->query(fn (Builder $q) => $q->whereHas('proofs', fn ($p) => $p->where('status', 'menunggu'))),
             Filter::date('created_at')->label($t('tanggal'))->advanced(),
         ];

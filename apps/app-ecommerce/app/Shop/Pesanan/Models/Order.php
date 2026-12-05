@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Shop\Pesanan\Models;
 
+use App\Models\User;
+use App\Shop\Kasir\Models\OrderReturn;
+use App\Shop\Kasir\Models\PosPayment;
 use App\Shop\Pelanggan\Models\Customer;
 use App\Shop\Pesanan\Pajak;
 use App\Shop\Support\Rupiah;
@@ -22,6 +25,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $nomor
  * @property string $token
  * @property int|null $customer_id
+ * @property int|null $shift_id
+ * @property int|null $user_id
  * @property string $kanal
  * @property string $status
  * @property string $nama
@@ -42,6 +47,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property bool $pajak_termasuk
  * @property int $total
  * @property int $dibayar
+ * @property int $kembalian
  * @property string $metode_bayar
  * @property string|null $kupon_kode
  * @property string|null $catatan
@@ -98,6 +104,11 @@ class Order extends Model
 
     public const COD = 'cod';
 
+    /** Cashier sale paid with several methods. */
+    public const CAMPURAN = 'campuran';
+
+    public const KASIR = 'kasir';
+
     /** Paid online through module-payment (Midtrans). */
     public const ONLINE = 'online';
 
@@ -143,6 +154,24 @@ class Order extends Model
     public function proofs(): HasMany
     {
         return $this->hasMany(PaymentProof::class)->latest('id');
+    }
+
+    /** @return BelongsTo<User, $this> cashier of a POS sale */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** @return HasMany<PosPayment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(PosPayment::class);
+    }
+
+    /** @return HasMany<OrderReturn, $this> */
+    public function returns(): HasMany
+    {
+        return $this->hasMany(OrderReturn::class);
     }
 
     public function bisaKe(string $status): bool

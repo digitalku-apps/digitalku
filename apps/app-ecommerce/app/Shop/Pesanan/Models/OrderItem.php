@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $sku
  * @property int $harga
  * @property int $qty
+ * @property int $diskon
+ * @property int $qty_retur
  * @property int $subtotal
  * @property int $berat
  * @property bool $digital

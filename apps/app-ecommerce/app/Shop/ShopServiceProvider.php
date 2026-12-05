@@ -43,6 +43,7 @@ class ShopServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Pesanan\Pesanan::class);
         $this->app->singleton(Pesanan\Transfer::class);
         $this->app->singleton(Promo\Kupon::class);
+        $this->app->singleton(Kasir\Kasir::class);
         // module-shipping (spec 30 §9) when enabled, else the simple rates from Settings → Toko → Pengiriman.
         $this->app->bindIf(Pesanan\Pengiriman\PenyediaOngkir::class, fn ($app) => Pesanan\Pengiriman\Resi::modulAktif()
             ? $app->make(Pesanan\Pengiriman\OngkirModul::class)
@@ -74,6 +75,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             'stok-table' => Stok\Livewire\StokTable::class, 'stok-form' => Stok\Livewire\StokForm::class,
             'mutasi-table' => Stok\Livewire\MutasiTable::class,
             'pelanggan-table' => Pelanggan\Livewire\PelangganTable::class,
+            'kasir' => Kasir\Livewire\Kasir::class,
             'kupon-table' => Promo\Livewire\KuponTable::class, 'kupon-form' => Promo\Livewire\KuponForm::class,
             'pesanan-table' => Pesanan\Livewire\PesananTable::class,
             'pesanan-detail' => Pesanan\Livewire\PesananDetail::class,
@@ -96,6 +98,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             ->resource('pelanggan', ['view', 'update', 'export'], $l('pelanggan'))
             ->resource('pesanan', ['view', 'update', 'cancel', 'export'], $l('pesanan'))
             ->resource('kupon', $crud, $l('kupon'))
+            ->resource('pos', ['use', 'discount', 'refund'], $l('pos'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -105,7 +108,7 @@ class ShopServiceProvider extends ModuleServiceProvider
         $permissions->grant(PermissionRegistry::ADMIN, 'shop.*')
             ->grant('manajer-toko', ['shop.*'])
             ->grant('staf-gudang', ['shop.produk.view', 'shop.kategori.view', 'shop.stok.*', 'shop.pesanan.view', 'shop.pesanan.update'])
-            ->grant('kasir', ['shop.produk.view', 'shop.stok.view', 'shop.pesanan.view'])
+            ->grant('kasir', ['shop.produk.view', 'shop.stok.view', 'shop.pesanan.view', 'shop.pos.use'])
             ->grant('cs', ['shop.produk.view', 'shop.stok.view', 'shop.pelanggan.view', 'shop.pesanan.view', 'shop.pesanan.update']);
     }
 
@@ -117,6 +120,7 @@ class ShopServiceProvider extends ModuleServiceProvider
 
         $items = [
             // key => [icon, route, permission, group, order]
+            'kasir' => ['scan-barcode', 'kasir', 'shop.pos.use', 'toko', 5],
             'pesanan' => ['shopping-bag', 'pesanan', 'shop.pesanan.view', 'toko', 10],
             'kupon' => ['ticket-percent', 'kupon', 'shop.kupon.view', 'toko', 30],
             'pelanggan' => ['users', 'pelanggan', 'shop.pelanggan.view', 'toko', 50],
@@ -176,6 +180,17 @@ class ShopServiceProvider extends ModuleServiceProvider
                 $c->toggle('termasuk')->label($l('pajak.termasuk'))->help($l('pajak.termasuk_help'))->default(true);
                 $c->toggle('ongkir')->label($l('pajak.ongkir'))->help($l('pajak.ongkir_help'))->default(false);
                 $c->keywords(['pajak', 'tax', 'ppn', 'vat']);
+            })
+            ->card('kasir', $l('kasir.label'), function (Card $c) use ($l) {
+                $c->description($l('kasir.description'));
+                $c->text('format_nomor')->label($l('kasir.format_nomor'))->help($l('pesanan.format_nomor_help'))
+                    ->default('POS/{Ymd}/{urut}')->rules(['required', 'string', 'max:40', 'regex:/\{urut\}/']);
+                $c->number('batas_diskon')->label($l('kasir.batas_diskon'))->help($l('kasir.batas_diskon_help'))->default(10)->rules('required|numeric|min:0|max:100');
+                $c->select('struk_lebar')->label($l('kasir.struk_lebar'))->options(['58' => '58 mm', '80' => '80 mm'])->default('58')->rules('required|in:58,80');
+                $c->toggle('struk_logo')->label($l('kasir.struk_logo'))->help($l('kasir.struk_logo_help'))->default(true);
+                $c->textarea('struk_header')->label($l('kasir.struk_header'))->rules('nullable|string|max:300');
+                $c->textarea('struk_footer')->label($l('kasir.struk_footer'))->help($l('kasir.struk_footer_help'))->rules('nullable|string|max:300');
+                $c->keywords(['kasir', 'pos', 'struk', 'receipt', 'thermal', 'diskon']);
             })
             ->card('pengiriman', $l('pengiriman.label'), function (Card $c) use ($l) {
                 $c->description($l('pengiriman.description'));

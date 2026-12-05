@@ -3,6 +3,8 @@
 use App\Shop\Katalog\Models\Product;
 use App\Shop\Pesanan\Http\PesananController;
 use App\Shop\Pesanan\Models\Order;
+use Digitalku\Modules\ImportExport\Files\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 foreach (['produk', 'kategori', 'merek', 'atribut'] as $master) {
@@ -15,6 +17,14 @@ Route::get('produk/{produk}', fn (int $produk) => view('shop::admin.produk', ['p
 
 Route::view('stok', 'shop::admin.stok')->middleware('can:shop.stok.view')->name('stok');
 Route::view('stok/riwayat', 'shop::admin.mutasi')->middleware('can:shop.stok.view')->name('stok.riwayat');
+
+// Cashier (spec 30 §11): full-screen POS and thermal receipts.
+Route::view('kasir', 'shop::kasir.index')->middleware('can:shop.pos.use')->name('kasir');
+Route::get('kasir/struk/{order}', fn (Request $request, int $order) => view('shop::kasir.struk', [
+    'o' => Order::query()->with(['items', 'payments', 'returns', 'user', 'customer'])->where('kanal', Order::KASIR)->findOrFail($order),
+    'kop' => app(Pdf::class)->letterhead(),
+    'cetak' => $request->boolean('cetak'),
+]))->whereNumber('order')->middleware('can:shop.pos.use')->name('kasir.struk');
 
 Route::view('kupon', 'shop::admin.kupon')->middleware('can:shop.kupon.view')->name('kupon');
 

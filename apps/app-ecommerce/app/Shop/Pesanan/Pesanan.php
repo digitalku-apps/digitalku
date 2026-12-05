@@ -307,10 +307,10 @@ class Pesanan
         return $trx !== null && $trx->isPending() && $trx->expires_at !== null && $trx->expires_at->gt(now()->subMinutes(15));
     }
 
-    /** Next order number from the format in settings, e.g. INV/20261205/0001. */
-    public function nomorBaru(): string
+    /** Next order number from the format in settings, e.g. INV/20261205/0001 (or $format, e.g. the cashier's). */
+    public function nomorBaru(?string $format = null): string
     {
-        $format = (string) setting('toko.pesanan.format_nomor', 'INV/{Ymd}/{urut}');
+        $format ??= (string) setting('toko.pesanan.format_nomor', 'INV/{Ymd}/{urut}');
         $prefix = (string) preg_replace_callback('/\{([A-Za-z]+)\}/', fn ($m) => $m[1] === 'urut' ? '{urut}' : now()->format($m[1]), $format);
         [$depan, $belakang] = array_pad(explode('{urut}', $prefix, 2), 2, '');
 
@@ -332,13 +332,15 @@ class Pesanan
         foreach ($order->items()->get() as $item) {
             /** @var OrderItem $item */
             $variant = $item->variant_id !== null ? Variant::query()->find($item->variant_id) : null;
-            if ($variant !== null) {
-                $this->stok->ubah($variant, $item->qty, $jenis, $order->nomor, $order, $user);
+            $qty = $item->qty - $item->qty_retur; // items already returned at the cashier are back in stock
+            if ($variant !== null && $qty > 0) {
+                $this->stok->ubah($variant, $qty, $jenis, $order->nomor, $order, $user);
             }
         }
     }
 
-    private function catat(Order $order, ?string $dari, string $ke, ?string $catatan, string $oleh, ?User $user = null): void
+    /** Add a history line (no status change logic). */
+    public function catat(Order $order, ?string $dari, string $ke, ?string $catatan, string $oleh, ?User $user = null): void
     {
         $order->histories()->create([
             'dari' => $dari,

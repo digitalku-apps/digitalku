@@ -40,6 +40,18 @@
                 </div>
             </x-dk::card>
 
+            @if ($o->kanal === \App\Shop\Pesanan\Models\Order::KASIR)
+                <x-dk::card :title="__('shop::shop.kasir.title')" data-help="{{ $t('help.kasir') }}" data-shop-kasir>
+                    <dl class="grid grid-cols-2 gap-y-1 text-sm">
+                        <dt class="text-gray-500">{{ $t('kasir_oleh') }}</dt><dd class="text-end">{{ $o->user?->name ?? '—' }}</dd>
+                        @foreach ($o->payments as $p)<dt class="text-gray-500">{{ __('shop::shop.checkout.metode.'.$p->metode) }}@if ($p->referensi) · {{ $p->referensi }}@endif</dt><dd class="text-end">{{ $rp($p->jumlah) }}</dd>@endforeach
+                        @if ($o->kembalian > 0)<dt class="text-gray-500">{{ __('shop::shop.kasir.kembalian') }}</dt><dd class="text-end">{{ $rp($o->kembalian) }}</dd>@endif
+                        @foreach ($o->returns as $r)<dt class="text-gray-500">{{ $r->nomor }} ({{ __('shop::shop.checkout.metode.'.$r->metode) }})</dt><dd class="text-end">−{{ $rp($r->total) }}</dd>@endforeach
+                    </dl>
+                    <p class="mt-3"><a href="{{ route('dk.shop.admin.kasir.struk', $o->id) }}" target="struk" class="text-sm font-medium text-primary-600 hover:underline">{{ __('shop::shop.kasir.cetak_struk') }}</a></p>
+                </x-dk::card>
+            @endif
+
             @if ($o->metode_bayar === \App\Shop\Pesanan\Models\Order::ONLINE)
                 <x-dk::card :title="$t('online_status')" data-help="{{ $t('help.online') }}" data-shop-online>
                     @if ($online)
