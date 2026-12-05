@@ -150,3 +150,10 @@ it('stores translatable content per language with fallback', function () {
     app()->setLocale('ar');
     expect($course->fresh()->name)->toBe('Algoritma');
 });
+
+it('shows any filled translation when the current language has none', function () {
+    $course = new Course(['name' => ['id' => 'Pengantar']]);
+
+    app()->setLocale('en');
+    expect($course->getTranslation('name', 'en'))->toBe('Pengantar');
+});

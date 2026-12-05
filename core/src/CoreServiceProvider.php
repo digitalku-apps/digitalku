@@ -43,12 +43,15 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Spatie\Activitylog\Actions\LogActivityAction;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Translatable\Translatable;
 
 class CoreServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/dk.php', 'dk');
+        // Shared even when spatie's provider is not discovered, so the fallback set in boot() applies everywhere.
+        $this->app->singletonIf(Translatable::class);
         // In register(), not boot(): settings cards translate labels (e.g. theme options) as soon as
         // SettingsRegistry is resolved, which may happen before boot; a group read before its
         // namespace exists is memoised empty and would show raw keys like dk::theme.custom_code.css.
@@ -136,6 +139,8 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'dk');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        // Translatable fields filled in only some languages show any filled language instead of an empty text.
+        $this->app->make(Translatable::class)->fallback(fallbackAny: true);
         $this->bootAuth();
         $this->bootAdminRoutes();
 
