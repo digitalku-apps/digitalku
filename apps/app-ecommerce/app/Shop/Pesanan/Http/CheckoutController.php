@@ -11,11 +11,14 @@ use App\Shop\Pelanggan\Http\AkunController;
 use App\Shop\Pelanggan\Http\Pelanggan;
 use App\Shop\Pelanggan\Models\Address;
 use App\Shop\Pelanggan\Models\Customer;
+use App\Shop\Pesanan\Models\Order;
+use App\Shop\Pesanan\Pembayaran\BayarOnline;
 use App\Shop\Pesanan\Pengiriman\Opsi;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
 use App\Shop\Support\Rupiah;
 use App\Shop\Support\Url;
+use Digitalku\Modules\Payment\PaymentException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,6 +119,16 @@ class CheckoutController
         }
         $this->keranjang->kosongkan();
         $request->session()->forget(self::DRAFT);
+
+        if ($order->metode_bayar === Order::ONLINE) {
+            try {
+                return redirect()->away(BayarOnline::mulai($order));
+            } catch (PaymentException $e) {
+                report($e);
+
+                return redirect()->to($order->url())->withErrors(['bayar' => __('shop::shop.pesanan.online_gagal_mulai')]);
+            }
+        }
 
         return redirect()->to($order->url())->with('status', __('shop::shop.checkout.berhasil'));
     }

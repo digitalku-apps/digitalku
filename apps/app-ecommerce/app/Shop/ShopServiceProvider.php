@@ -10,6 +10,7 @@ use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Modules\Payment\PaymentRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
 use Livewire\Livewire;
@@ -58,6 +59,10 @@ class ShopServiceProvider extends ModuleServiceProvider
         }
         // Unpaid orders past the deadline release their stock.
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('shop:pesanan-kedaluwarsa')->everyFiveMinutes()->withoutOverlapping());
+
+        // Online payment of orders (module-payment, Midtrans); offered at checkout only while it is enabled.
+        $this->callAfterResolving(PaymentRegistry::class, fn (PaymentRegistry $payments) => $payments
+            ->payable(Pesanan\Pembayaran\BayarOnline::TYPE, Pesanan\Pembayaran\BayarOnline::class, 'shop::shop.pesanan.bayar_online_tipe'));
 
         foreach ([
             'kategori-table' => Katalog\Livewire\KategoriTable::class, 'kategori-form' => Katalog\Livewire\KategoriForm::class,
@@ -128,6 +133,7 @@ class ShopServiceProvider extends ModuleServiceProvider
     {
         $notifications->type('shop.pesanan.baru', 'shop::shop.pesanan.notify.type_baru')->group('toko');
         $notifications->type('shop.pesanan.bukti', 'shop::shop.pesanan.notify.type_bukti')->group('toko');
+        $notifications->type('shop.pesanan.online', 'shop::shop.pesanan.notify.type_online')->group('toko');
     }
 
     public function settings(SettingsRegistry $settings): void
@@ -155,7 +161,8 @@ class ShopServiceProvider extends ModuleServiceProvider
                 $c->description($l('pembayaran.description'));
                 $c->textarea('rekening')->label($l('pembayaran.rekening'))->help($l('pembayaran.rekening_help'))->rules('nullable|string|max:2000');
                 $c->toggle('cod')->label($l('pembayaran.cod'))->help($l('pembayaran.cod_help'))->default(false);
-                $c->keywords(['pembayaran', 'payment', 'rekening', 'bank', 'transfer', 'cod']);
+                $c->toggle('online')->label($l('pembayaran.online'))->help($l('pembayaran.online_help'))->default(true);
+                $c->keywords(['pembayaran', 'payment', 'rekening', 'bank', 'transfer', 'cod', 'online', 'midtrans']);
             })
             ->card('pengiriman', $l('pengiriman.label'), function (Card $c) use ($l) {
                 $c->description($l('pengiriman.description'));

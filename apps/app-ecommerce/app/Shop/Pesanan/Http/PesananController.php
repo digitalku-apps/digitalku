@@ -9,6 +9,7 @@ use App\Shop\Pesanan\Models\Order;
 use App\Shop\Pesanan\Models\OrderHistory;
 use App\Shop\Pesanan\Models\OrderItem;
 use App\Shop\Pesanan\Models\PaymentProof;
+use App\Shop\Pesanan\Pembayaran\BayarOnline;
 use App\Shop\Pesanan\Pengiriman\Resi;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
@@ -16,6 +17,7 @@ use App\Shop\Pesanan\Transfer;
 use App\Shop\Support\Rupiah;
 use App\Shop\Support\Url;
 use Digitalku\Modules\ImportExport\Files\Pdf;
+use Digitalku\Modules\Payment\PaymentException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +53,18 @@ class PesananController
         }
 
         return redirect()->to($o->url())->with('status', __('shop::shop.pesanan.bukti_terkirim'));
+    }
+
+    /** Pay online (module-payment): off to the gateway, back to this page afterwards. */
+    public function bayar(Request $request): RedirectResponse
+    {
+        $o = $this->order($request);
+        abort_unless(BayarOnline::tersedia() && BayarOnline::bolehBayar($o), 403);
+        try {
+            return redirect()->away(BayarOnline::mulai($o));
+        } catch (PaymentException $e) {
+            throw ValidationException::withMessages(['bayar' => $e->getMessage()]);
+        }
     }
 
     public function batal(Request $request, Pesanan $pesanan): RedirectResponse
@@ -113,6 +127,8 @@ class PesananController
         $tz = (string) setting('general.regional.timezone', config('app.timezone'));
         $waktu = fn ($d) => $d?->copy()->timezone($tz)->translatedFormat('j F Y H:i');
         $menunggu = $o->status === Order::MENUNGGU_BAYAR;
+        $online = $menunggu && $o->metode_bayar === Order::ONLINE;
+        $trx = $online ? BayarOnline::transaksi($o) : null;
         $buktiMenunggu = $o->proofs->contains(fn (PaymentProof $p) => $p->status === PaymentProof::MENUNGGU);
 
         return [
@@ -127,6 +143,7 @@ class PesananController
                 'alamat' => $o->alamat,
                 'pengiriman' => $o->pengiriman_label,
                 'resi' => $o->resi,
+                'metode' => $o->metode_bayar,
                 'metode_bayar' => __('shop::shop.checkout.metode.'.$o->metode_bayar),
                 'subtotal' => Rupiah::format($o->subtotal),
                 'ongkir' => Rupiah::format($o->ongkir),
@@ -141,8 +158,10 @@ class PesananController
             'bukti' => $o->proofs->map(fn (PaymentProof $p) => ['status' => $p->status, 'status_label' => __('shop::shop.pesanan.bukti_status.'.$p->status), 'jumlah' => Rupiah::format($p->jumlah), 'tanggal' => $p->tanggal->translatedFormat('j F Y'), 'catatan' => $p->catatan])->all(),
             'rekening' => $menunggu && $o->metode_bayar === Order::TRANSFER ? Pesanan::rekening() : [],
             'lacak' => app(Resi::class)->lacak($o),
+            'online' => $trx !== null ? ['status' => $trx->status, 'status_label' => __('payment::payment.statuses.'.$trx->status)] : null,
             'aksi' => [
                 'bukti' => $menunggu && $o->metode_bayar === Order::TRANSFER && ! $buktiMenunggu ? Url::to('pesanan.bukti', ['token' => $o->token]) : null,
+                'bayar' => $online && BayarOnline::tersedia() && BayarOnline::bolehBayar($o) ? Url::to('pesanan.bayar', ['token' => $o->token]) : null,
                 'batal' => $menunggu ? Url::to('pesanan.batal', ['token' => $o->token]) : null,
                 'invoice' => Url::to('pesanan.invoice', ['token' => $o->token]),
                 'akun' => Pelanggan::current() !== null ? Url::to('akun.pesanan') : null,
@@ -155,6 +174,9 @@ class PesananController
         $token = (string) $request->route('token');
         abort_unless(strlen($token) >= 40, 404);
 
-        return Order::query()->where('token', $token)->where('kanal', 'online')->firstOrFail();
+        $o = Order::query()->where('token', $token)->where('kanal', 'online')->firstOrFail();
+        BayarOnline::izinkan($o); // the secret link is the key, also for paying online
+
+        return $o;
     }
 }

@@ -1,7 +1,8 @@
 {{-- Fallback order page (theme contract: theme::pages.order).
-     Vars: $pesanan {nomor, status, status_label, tanggal, nama, email, telepon, alamat|null, pengiriman, resi, metode_bayar,
+     Vars: $pesanan {nomor, status, metode (transfer|cod|online), status_label, tanggal, nama, email, telepon, alamat|null, pengiriman, resi, metode_bayar,
      subtotal, ongkir, diskon|null, pajak|null, total, batas_bayar|null, catatan}, $item (list), $riwayat (list), $bukti (list),
-     $rekening (list), $lacak ({status, riwayat: list of {waktu, keterangan}}|null), $aksi {bukti|null (POST multipart), batal|null (POST), invoice, akun|null}. Error bag for receipts: bukti. --}}
+     $rekening (list), $lacak ({status, riwayat: list of {waktu, keterangan}}|null), $online ({status, status_label}|null: latest online payment),
+     $aksi {bukti|null (POST multipart), bayar|null (POST, goes to the payment gateway), batal|null (POST), invoice, akun|null}. Error bag for receipts: bukti. --}}
 @extends(theme_layout($layout ?? null, 'order'))
 
 @section('content')
@@ -13,8 +14,12 @@
     @if ($pesanan['batas_bayar'])
         <section data-bayar>
             <h2>{{ __('shop::shop.pesanan.cara_bayar') }}</h2>
-            <p>{{ __('shop::shop.pesanan.bayar_sebelum', ['total' => $pesanan['total'], 'batas' => $pesanan['batas_bayar']]) }}</p>
+            <p>{{ __(($pesanan['metode'] ?? null) === 'online' ? 'shop::shop.pesanan.bayar_sebelum_online' : 'shop::shop.pesanan.bayar_sebelum', ['total' => $pesanan['total'], 'batas' => $pesanan['batas_bayar']]) }}</p>
             @if ($rekening)<ul data-rekening>@foreach ($rekening as $r)<li>{{ $r }}</li>@endforeach</ul>@endif
+            @if ($online ?? null)<p data-online="{{ $online['status'] }}">{{ __('shop::shop.pesanan.online_status') }}: {{ $online['status_label'] }}</p>@endif
+            @if ($aksi['bayar'] ?? null)
+                <form method="post" action="{{ $aksi['bayar'] }}">@csrf <button type="submit" data-bayar-online>{{ __('shop::shop.pesanan.bayar_online') }}</button></form>
+            @endif
         </section>
     @endif
 

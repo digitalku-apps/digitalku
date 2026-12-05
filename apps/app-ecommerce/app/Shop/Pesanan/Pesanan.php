@@ -11,13 +11,16 @@ use App\Shop\Keranjang\Keranjang;
 use App\Shop\Pelanggan\Models\Customer;
 use App\Shop\Pesanan\Models\Order;
 use App\Shop\Pesanan\Models\OrderItem;
+use App\Shop\Pesanan\Notifications\PembayaranOnline;
 use App\Shop\Pesanan\Notifications\PesananBaru;
 use App\Shop\Pesanan\Notifications\StatusPesanan;
+use App\Shop\Pesanan\Pembayaran\BayarOnline;
 use App\Shop\Pesanan\Pengiriman\Opsi;
 use App\Shop\Pesanan\Pengiriman\PenyediaOngkir;
 use App\Shop\Stok\Models\StockMovement;
 use App\Shop\Stok\Stok;
 use App\Shop\Stok\StokException;
+use App\Shop\Support\Rupiah;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -41,6 +44,9 @@ class Pesanan
         }
         if ((bool) setting('toko.pembayaran.cod', false)) {
             $m[] = Order::COD;
+        }
+        if ((bool) setting('toko.pembayaran.online', true) && BayarOnline::tersedia()) {
+            $m[] = Order::ONLINE;
         }
 
         return $m;
@@ -216,6 +222,34 @@ class Pesanan
         return $order;
     }
 
+    /**
+     * Money received online (module-payment). Normally the order becomes paid;
+     * money arriving for an order that is already paid, expired or cancelled is
+     * recorded and staff are told, so they can refund or reopen it by hand.
+     */
+    public function bayarOnline(Order $order, int $jumlah, string $ref): void
+    {
+        $terlambat = false;
+        DB::transaction(function () use ($order, $jumlah, $ref, &$terlambat) {
+            /** @var Order $locked */
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if ($locked->status === Order::MENUNGGU_BAYAR && $jumlah >= $locked->sisaBayar()) {
+                $order->setRawAttributes($locked->getAttributes(), true);
+
+                return;
+            }
+            $terlambat = true;
+            $locked->forceFill(['dibayar' => $locked->dibayar + $jumlah])->save();
+            $this->catat($locked, $locked->status, $locked->status, __('shop::shop.pesanan.online_terlambat', ['jumlah' => Rupiah::format($jumlah), 'ref' => $ref]), 'sistem');
+            $order->setRawAttributes($locked->getAttributes(), true);
+        });
+
+        if (! $terlambat) {
+            $this->ubahStatus($order, Order::DIBAYAR, __('shop::shop.pesanan.online_dibayar', ['ref' => $ref]), 'sistem');
+        }
+        DB::afterCommit(fn () => $this->kabariAdmin(new PembayaranOnline($order->id, $order->nomor, Rupiah::format($jumlah), $terlambat)));
+    }
+
     /** Unpaid orders past their payment deadline expire (scheduled). */
     public function kedaluwarsakan(): int
     {
@@ -223,6 +257,9 @@ class Pesanan
         Order::query()->where('status', Order::MENUNGGU_BAYAR)->where('batas_bayar_at', '<', now())
             ->whereDoesntHave('proofs', fn ($q) => $q->where('status', 'menunggu')) // a receipt is waiting for review
             ->orderBy('id')->each(function (Order $o) use (&$n) {
+                if ($this->masihDibayarOnline($o)) {
+                    return; // the gateway may still confirm; payment:check-pending settles it
+                }
                 try {
                     $this->ubahStatus($o, Order::KEDALUWARSA, null, 'sistem');
                     $n++;
@@ -232,6 +269,17 @@ class Pesanan
             });
 
         return $n;
+    }
+
+    /** An online payment is still open (or just closed: the gateway may confirm a little late). */
+    private function masihDibayarOnline(Order $o): bool
+    {
+        if ($o->metode_bayar !== Order::ONLINE) {
+            return false;
+        }
+        $trx = BayarOnline::transaksi($o);
+
+        return $trx !== null && $trx->isPending() && $trx->expires_at !== null && $trx->expires_at->gt(now()->subMinutes(15));
     }
 
     /** Next order number from the format in settings, e.g. INV/20261205/0001. */

@@ -7,6 +7,7 @@ namespace App\Shop\Pesanan\Livewire;
 use App\Models\User;
 use App\Shop\Pesanan\Models\Order;
 use App\Shop\Pesanan\Models\PaymentProof;
+use App\Shop\Pesanan\Pembayaran\BayarOnline;
 use App\Shop\Pesanan\Pengiriman\Resi;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
@@ -129,6 +130,7 @@ class PesananDetail extends Component
             'canUpdate' => $this->user()->can('shop.pesanan.update'),
             'bisaResi' => app(Resi::class)->bisaDibuat($o),
             'lacak' => app(Resi::class)->lacak($o),
+            'online' => $o->metode_bayar === Order::ONLINE ? BayarOnline::transaksi($o) : null,
         ]);
     }
 

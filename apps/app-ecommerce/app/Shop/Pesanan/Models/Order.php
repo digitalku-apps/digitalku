@@ -95,6 +95,9 @@ class Order extends Model
 
     public const COD = 'cod';
 
+    /** Paid online through module-payment (Midtrans). */
+    public const ONLINE = 'online';
+
     protected $table = 'shop_orders';
 
     protected $guarded = ['id'];

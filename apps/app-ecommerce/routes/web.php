@@ -30,6 +30,7 @@ Route::dkLocalized(function () {
         Route::get('/', [PesananController::class, 'lihat'])->name('lihat');
         Route::post('bukti', [PesananController::class, 'bukti'])->middleware('throttle:10,1')->name('bukti');
         Route::post('batal', [PesananController::class, 'batal'])->name('batal');
+        Route::post('bayar', [PesananController::class, 'bayar'])->middleware('throttle:20,1')->name('bayar');
         Route::get('invoice', [PesananController::class, 'invoice'])->name('invoice');
     });
 

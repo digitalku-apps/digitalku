@@ -40,6 +40,21 @@
                 </div>
             </x-dk::card>
 
+            @if ($o->metode_bayar === \App\Shop\Pesanan\Models\Order::ONLINE)
+                <x-dk::card :title="$t('online_status')" data-help="{{ $t('help.online') }}" data-shop-online>
+                    @if ($online)
+                        <div class="flex flex-wrap items-center gap-2 text-sm">
+                            <x-dk::badge :variant="$online->statusVariant()">{{ __('payment::payment.statuses.'.$online->status) }}</x-dk::badge>
+                            <span>{{ $rp($online->amount) }}</span>
+                            <span class="font-mono text-xs text-gray-500">{{ $online->order_id }}</span>
+                            <span class="text-gray-500">{{ $w($online->created_at) }}</span>
+                        </div>
+                    @else
+                        <p class="text-sm text-gray-500">{{ $t('online_belum') }}</p>
+                    @endif
+                </x-dk::card>
+            @endif
+
             @if ($o->metode_bayar === \App\Shop\Pesanan\Models\Order::TRANSFER)
                 <x-dk::card :title="$t('bukti')" data-help="{{ $t('help.bukti') }}" data-shop-bukti>
                     @forelse ($o->proofs as $p)
