@@ -9,6 +9,7 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Illuminate\Routing\Router;
 use Livewire\Livewire;
 
 /**
@@ -40,6 +41,7 @@ class ShopServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->app->make(Router::class)->aliasMiddleware('shop.pelanggan', Pelanggan\Http\Pelanggan::class);
 
         foreach ([
             'kategori-table' => Katalog\Livewire\KategoriTable::class, 'kategori-form' => Katalog\Livewire\KategoriForm::class,
@@ -49,6 +51,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             'produk-detail' => Katalog\Livewire\ProdukDetail::class, 'varian-form' => Katalog\Livewire\VarianForm::class,
             'stok-table' => Stok\Livewire\StokTable::class, 'stok-form' => Stok\Livewire\StokForm::class,
             'mutasi-table' => Stok\Livewire\MutasiTable::class,
+            'pelanggan-table' => Pelanggan\Livewire\PelangganTable::class,
         ] as $name => $class) {
             Livewire::component('shop-'.$name, $class);
         }
@@ -65,6 +68,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             ->resource('merek', $crud, $l('merek'))
             ->resource('atribut', $crud, $l('atribut'))
             ->resource('stok', ['view', 'update', 'export'], $l('stok'))
+            ->resource('pelanggan', ['view', 'update', 'export'], $l('pelanggan'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -75,7 +79,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             ->grant('manajer-toko', ['shop.*'])
             ->grant('staf-gudang', ['shop.produk.view', 'shop.kategori.view', 'shop.stok.*'])
             ->grant('kasir', ['shop.produk.view', 'shop.stok.view'])
-            ->grant('cs', ['shop.produk.view', 'shop.stok.view']);
+            ->grant('cs', ['shop.produk.view', 'shop.stok.view', 'shop.pelanggan.view']);
     }
 
     public function menus(MenuRegistry $menu): void
@@ -86,6 +90,7 @@ class ShopServiceProvider extends ModuleServiceProvider
 
         $items = [
             // key => [icon, route, permission, group, order]
+            'pelanggan' => ['users', 'pelanggan', 'shop.pelanggan.view', 'toko', 50],
             'produk' => ['package', 'produk', 'shop.produk.view', 'katalog', 10],
             'kategori' => ['folder-tree', 'kategori', 'shop.kategori.view', 'katalog', 20],
             'merek' => ['badge', 'merek', 'shop.merek.view', 'katalog', 30],
