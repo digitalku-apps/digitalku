@@ -3,6 +3,7 @@
     "packages": [
         {"path": "core", "repo": "core"},
         {"path": "apps/app-siakad-kampus", "repo": "app-siakad-kampus"},
+        {"path": "apps/app-ecommerce", "repo": "app-ecommerce"},
         {"path": "modules/module-installer", "repo": "module-installer"},
         {"path": "modules/module-updater", "repo": "module-updater"},
         {"path": "modules/module-backup", "repo": "module-backup"},
@@ -13,6 +14,8 @@
         {"path": "modules/module-feeder", "repo": "module-feeder"},
         {"path": "modules/module-attendance", "repo": "module-attendance"},
         {"path": "modules/module-payment", "repo": "module-payment"},
-        {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"}
+        {"path": "modules/module-shipping", "repo": "module-shipping"},
+        {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"},
+        {"path": "themes/theme-ecommerce", "repo": "theme-ecommerce"}
     ]
 }
