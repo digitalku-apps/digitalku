@@ -43,7 +43,7 @@ class KatalogController
         ];
 
         $q = Product::query()->terbit()->with(['variants', 'brand'])->withMin(['variants as harga_min' => fn ($v) => $v->where('aktif', true)], 'harga')
-            ->when($f['q'] !== '', fn (Builder $b) => $b->where(fn (Builder $w) => $w->where('nama', 'like', '%'.addcslashes($f['q'], '%_').'%')
+            ->when($f['q'] !== '', fn (Builder $b) => $b->where(fn (Builder $w) => $w->namaMirip($f['q'])
                 ->orWhereHas('variants', fn (Builder $v) => $v->where('sku', $f['q'])->orWhere('barcode', $f['q']))))
             ->when($kategori !== null, fn (Builder $b) => $b->whereHas('categories', fn (Builder $c) => $c->whereIn('shop_categories.id', self::turunan($kategori))))
             ->when($f['merek'] !== '', fn (Builder $b) => $b->whereHas('brand', fn (Builder $m) => $m->where('slug', $f['merek'])))

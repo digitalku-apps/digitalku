@@ -283,7 +283,7 @@ class Kasir extends Component
         $like = '%'.addcslashes($q, '%_').'%';
 
         return Variant::query()->with(['product', 'values'])->where('aktif', true)
-            ->where(fn (Builder $w) => $w->where('sku', 'like', $like)->orWhere('barcode', $q)->orWhereHas('product', fn (Builder $p) => $p->where('nama', 'like', $like)))
+            ->where(fn (Builder $w) => $w->where('sku', 'like', $like)->orWhere('barcode', $q)->orWhereHas('product', fn (Builder $p) => $p->namaMirip($q)))
             ->whereHas('product')->orderBy('product_id')->limit(24)->get()->all();
     }
 

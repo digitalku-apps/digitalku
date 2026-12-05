@@ -96,6 +96,24 @@ class Product extends Model
         $query->where('status', 'terbit');
     }
 
+    /**
+     * Case-insensitive search in the name (all languages). The name is a JSON column, which
+     * MySQL compares as binary and PostgreSQL cannot LIKE directly, so it is cast to text first.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeNamaMirip(Builder $query, string $term): void
+    {
+        $pattern = '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
+        $column = $query->getQuery()->getGrammar()->wrap($query->qualifyColumn('nama'));
+        $sql = match ($query->getConnection()->getDriverName()) {
+            'pgsql' => "LOWER({$column}::text) LIKE ?",
+            'mysql', 'mariadb' => "LOWER(CAST({$column} AS CHAR)) LIKE ?",
+            default => "LOWER({$column}) LIKE ?",
+        };
+        $query->whereRaw($sql, [$pattern]);
+    }
+
     public function isVariable(): bool
     {
         return $this->tipe === self::BERVARIASI;
