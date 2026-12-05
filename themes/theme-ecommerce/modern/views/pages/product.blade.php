@@ -82,6 +82,15 @@
                 </div>
             </form>
 
+            @if ($wishlist['aksi'])
+                <form method="post" action="{{ $wishlist['aksi'] }}" class="tk-wish" data-wishlist-form>
+                    @csrf
+                    <button type="submit" @class(['tk-btn', 'tk-btn-ghost', 'tk-wish-on' => $wishlist['aktif']]) aria-pressed="{{ $wishlist['aktif'] ? 'true' : 'false' }}">@include('theme::partials.icon', ['i' => 'heart']){{ $wishlist['aktif'] ? __('shop::shop.wishlist.hapus') : __('shop::shop.wishlist.simpan') }}</button>
+                </form>
+            @else
+                <a href="{{ $wishlist['masuk'] }}" class="tk-btn tk-btn-ghost tk-wish" data-wishlist-masuk>@include('theme::partials.icon', ['i' => 'heart']){{ __('shop::shop.wishlist.simpan') }}</a>
+            @endif
+
             <dl class="tk-meta">
                 @if (count($varian) === 1 && $varian[0]['sku'])
                     <dt>{{ __('shop::shop.situs.sku') }}</dt><dd dir="ltr">{{ $varian[0]['sku'] }}</dd>

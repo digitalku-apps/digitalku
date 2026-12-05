@@ -10,7 +10,7 @@
         "en": "A department-store look: dark top bar, large search box, brand-coloured category bar, bordered product cards.",
         "ar": "مظهر متجر شامل: شريط علوي داكن، مربع بحث كبير، شريط فئات بلون العلامة، وبطاقات منتجات بإطار."
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "app": "app-ecommerce",
     "requires": {
         "core": "*"
@@ -21,7 +21,8 @@
         "home",
         "products",
         "product",
-        "cart"
+        "cart",
+        "account-wishlist"
     ],
     "layouts": [
         "default"

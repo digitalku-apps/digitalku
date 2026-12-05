@@ -10,7 +10,7 @@
         "en": "Brand-gradient hero, sticky header, rounded product cards with soft shadows.",
         "ar": "واجهة بتدرج لون العلامة، رأس ثابت، وبطاقات منتجات مستديرة بظلال ناعمة."
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "app": "app-ecommerce",
     "requires": {
         "core": "*"
@@ -21,7 +21,8 @@
         "home",
         "products",
         "product",
-        "cart"
+        "cart",
+        "account-wishlist"
     ],
     "layouts": [
         "default"

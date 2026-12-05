@@ -10,7 +10,7 @@
         "en": "Black-and-white and airy: large type, hairlines, product photos take the stage.",
         "ar": "أبيض وأسود وفسيح: خطوط كبيرة، فواصل رفيعة، وصور المنتجات في الواجهة."
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "app": "app-ecommerce",
     "requires": {
         "core": "*"
@@ -21,7 +21,8 @@
         "home",
         "products",
         "product",
-        "cart"
+        "cart",
+        "account-wishlist"
     ],
     "layouts": [
         "default"

@@ -322,6 +322,19 @@ body.tk { margin: 0; font-family: var(--tk-font); font-size: 1rem; line-height: 
 .tk-footer-bottom p { margin: 0; }
 .tk .tk-credit a { color: inherit; text-decoration: underline; }
 
+/* Wishlist & downloads */
+.tk .tk-wish { justify-self: start; margin-block-end: .5rem; }
+.tk .tk-wish-on { color: var(--tk-sale); border-color: var(--tk-sale); }
+.tk-wish-on .tk-icon { fill: currentColor; }
+.tk-wish-count { background: var(--tk-ink); }
+.tk-wish-item { position: relative; display: grid; }
+.tk-wish-remove { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; z-index: 2; margin: 0; }
+:where(.tk-main) :where(.dk-downloads) { display: grid; gap: .75rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+:where(.tk-main) :where(.dk-downloads > li) { padding: 1rem 1.25rem; border: 1px solid var(--tk-line); border-radius: var(--tk-radius); background: var(--tk-surface); line-height: 1.8; }
+.tk .tk-main [data-unduh-link], .tk .tk-main [data-unduh-link]:hover { color: var(--tk-on-primary); }
+:where(.tk-main) :where([data-unduh-link]) { display: inline-flex; align-items: center; min-block-size: 2.25rem; padding: .35rem 1rem; border-radius: var(--tk-radius); background: var(--tk-primary); color: var(--tk-on-primary); font-weight: 600; text-decoration: none; }
+:where(.tk-main) :where(.dk-downloads small) { color: var(--tk-muted); }
+
 /* Responsive */
 @media (max-width: 64rem) {
     .tk-footer-grid { grid-template-columns: 1fr 1fr; }

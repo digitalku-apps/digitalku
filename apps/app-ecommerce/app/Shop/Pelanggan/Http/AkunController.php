@@ -24,7 +24,7 @@ final class AkunController
     /** @return list<array{label: string, url: string, aktif: bool}> */
     public static function menu(string $aktif): array
     {
-        return collect(['akun' => 'ringkasan', 'akun.pesanan' => 'pesanan', 'akun.alamat' => 'alamat'])
+        return collect(['akun' => 'ringkasan', 'akun.pesanan' => 'pesanan', 'akun.alamat' => 'alamat', 'akun.wishlist' => 'wishlist', 'akun.unduhan' => 'unduhan'])
             ->map(fn (string $label, string $route) => [
                 'label' => __('shop::shop.akun.menu.'.$label),
                 'url' => Url::to($route),

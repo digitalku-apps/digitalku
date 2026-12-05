@@ -13,5 +13,6 @@
 @case('image')<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>@break
 @case('trash')<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>@break
 @case('arrow')<path d="M5 12h14M13 6l6 6-6 6"/>@break
+@case('heart')<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/>@break
 @case('download')<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>@break
 @endswitch</svg>

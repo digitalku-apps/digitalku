@@ -11,6 +11,7 @@ use App\Shop\Keranjang\Keranjang;
 use App\Shop\Pelanggan\Http\Pelanggan;
 use App\Shop\Support\Rupiah;
 use App\Shop\Support\Url;
+use App\Shop\Wishlist\Models\Wishlist;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,7 +26,7 @@ class Etalase
     /**
      * Shared store data for every theme page (computed once per request).
      *
-     * @return array{nama: string, tautan: array<string, string>, keranjang: int, pelanggan: string|null, kategori: list<array<string, mixed>>, whatsapp: string|null, whatsapp_url: string|null}
+     * @return array{nama: string, tautan: array<string, string>, keranjang: int, pelanggan: string|null, wishlist: int, kategori: list<array<string, mixed>>, whatsapp: string|null, whatsapp_url: string|null}
      */
     public function toko(): array
     {
@@ -52,9 +53,12 @@ class Etalase
                 'daftar' => Url::to('akun.daftar'),
                 'keluar' => Url::to('akun.keluar'),
                 'cek_pesanan' => Url::to('pesanan.cek'),
+                'wishlist' => Url::to('akun.wishlist'),
+                'unduhan' => Url::to('akun.unduhan'),
             ],
             'keranjang' => app(Keranjang::class)->jumlah(),
             'pelanggan' => $c?->nama,
+            'wishlist' => $c !== null ? Wishlist::query()->where('customer_id', $c->id)->count() : 0,
             'kategori' => $this->kategoriMenu(),
             'whatsapp' => $wa !== '' ? $wa : null,
             'whatsapp_url' => $waDigits !== '' ? 'https://wa.me/'.$waDigits : null,

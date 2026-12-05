@@ -460,6 +460,8 @@ return [
             'ringkasan' => 'Overview',
             'alamat' => 'Addresses',
             'pesanan' => 'Orders',
+            'wishlist' => 'Wishlist',
+            'unduhan' => 'Downloads',
         ],
         'field' => [
             'nama' => 'Full name',
@@ -921,5 +923,30 @@ return [
             'description' => 'Where parcels are sent from, used for courier rates. You may skip this and fill it in later in Settings → Shipping.',
             'done' => 'Shipping origin saved (:kota).',
         ],
+    ],
+    'unduhan' => [
+        'title' => 'Downloads',
+        'unduh' => 'Download',
+        'sisa' => ':n left',
+        'berlaku' => 'valid until :waktu',
+        'kosong' => 'No digital products to download yet.',
+        'status' => [
+            'tersedia' => 'Available',
+            'habis' => 'Download limit reached',
+            'kedaluwarsa' => 'Download period ended',
+            'dicabut' => 'Not available',
+        ],
+        'err' => [
+            'dicabut' => 'This download is not available. The order is unpaid or cancelled, or the file was removed.',
+            'habis' => 'The download limit for this product has been reached.',
+            'kedaluwarsa' => 'This download link has expired.',
+        ],
+    ],
+    'wishlist' => [
+        'simpan' => 'Save to wishlist',
+        'hapus' => 'Remove from wishlist',
+        'disimpan' => ':produk saved to your wishlist.',
+        'dihapus' => ':produk removed from your wishlist.',
+        'kosong' => 'Your wishlist is empty. Save products you like to buy later.',
     ],
 ];

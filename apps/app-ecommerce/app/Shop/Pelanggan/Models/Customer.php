@@ -7,6 +7,7 @@ namespace App\Shop\Pelanggan\Models;
 use App\Shop\Pelanggan\Notifications\ResetPasswordPelanggan;
 use App\Shop\Pelanggan\Notifications\VerifikasiEmailPelanggan;
 use App\Shop\Pesanan\Pesanan;
+use App\Shop\Wishlist\Models\Wishlist;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -100,6 +101,7 @@ class Customer extends Authenticatable implements MustVerifyEmail
     {
         DB::transaction(function () {
             $this->addresses()->delete();
+            Wishlist::query()->where('customer_id', $this->id)->delete();
             $this->forceFill([
                 'nama' => __('shop::shop.pelanggan.terhapus'),
                 'email' => 'dihapus-'.$this->id.'-'.Str::lower(Str::random(8)).'@invalid.local',

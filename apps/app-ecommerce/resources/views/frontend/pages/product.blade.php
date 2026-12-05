@@ -1,6 +1,7 @@
 {{-- Fallback product page (theme contract: theme::pages.product).
      Vars: $toko, $produk (product card + deskripsi (sanitized HtmlString), galeri (list of URLs, main image first), digital, kategori: list of {nama, url}),
-     $varian: list of {id, label, sku, harga, harga_coret, tersedia, stok|null}, $terkait (list of product cards), $aksi (POST variant_id, qty). --}}
+     $varian: list of {id, label, sku, harga, harga_coret, tersedia, stok|null}, $terkait (list of product cards), $aksi (POST variant_id, qty),
+     $wishlist {aktif, aksi|null (POST toggles; null for guests), masuk (login URL for guests)}. --}}
 @extends(theme_layout($layout ?? null, 'product'))
 
 @section('content')
@@ -29,6 +30,12 @@
         @endunless
         <p><button type="submit" @disabled(! $produk['tersedia'])>{{ __('shop::shop.situs.tambah_keranjang') }}</button></p>
     </form>
+
+    @if ($wishlist['aksi'])
+        <form method="post" action="{{ $wishlist['aksi'] }}" data-wishlist-form>@csrf <button type="submit">{{ $wishlist['aktif'] ? __('shop::shop.wishlist.hapus') : __('shop::shop.wishlist.simpan') }}</button></form>
+    @else
+        <p><a href="{{ $wishlist['masuk'] }}" data-wishlist-masuk>{{ __('shop::shop.wishlist.simpan') }}</a></p>
+    @endif
 
     @if ((string) $produk['deskripsi'] !== '')<div>{{ $produk['deskripsi'] }}</div>@endif
 @endsection

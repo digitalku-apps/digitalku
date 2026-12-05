@@ -8,8 +8,10 @@ use App\Shop\Katalog\Models\Brand;
 use App\Shop\Katalog\Models\Category;
 use App\Shop\Katalog\Models\Product;
 use App\Shop\Katalog\Models\Variant;
+use App\Shop\Pelanggan\Http\Pelanggan;
 use App\Shop\Support\Rupiah;
 use App\Shop\Support\Url;
+use App\Shop\Wishlist\Http\WishlistController;
 use Digitalku\Core\Support\HtmlSanitizer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -127,6 +129,12 @@ class KatalogController
             ])->values()->all(),
             'terkait' => Etalase::kartuSemua($terkait),
             'aksi' => Url::to('keranjang.tambah'),
+            // Signed-in customers toggle with a POST to "aksi"; guests are sent to "masuk".
+            'wishlist' => [
+                'aktif' => in_array($product->id, WishlistController::disimpan(), true),
+                'aksi' => Pelanggan::current() !== null ? Url::to('akun.wishlist.ubah', ['produk' => $product->id]) : null,
+                'masuk' => Url::to('akun.masuk'),
+            ],
         ]);
     }
 

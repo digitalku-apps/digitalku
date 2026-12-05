@@ -2,6 +2,7 @@
      Vars: $pesanan {nomor, status, metode (transfer|cod|online), status_label, tanggal, nama, email, telepon, alamat|null, pengiriman, resi, metode_bayar,
      subtotal, ongkir, diskon|null, pajak|null, pajak_label|null, kupon|null, total, batas_bayar|null, catatan}, $item (list), $riwayat (list), $bukti (list),
      $rekening (list), $lacak ({status, riwayat: list of {waktu, keterangan}}|null), $online ({status, status_label}|null: latest online payment),
+     $unduhan (digital items once paid: list of {nama, varian, nomor, pesanan_url, url|null, status (tersedia|habis|kedaluwarsa|dicabut), status_label, sisa|null, jumlah, kedaluwarsa|null}),
      $aksi {bukti|null (POST multipart), bayar|null (POST, goes to the payment gateway), batal|null (POST), invoice, akun|null}. Error bag for receipts: bukti. --}}
 @extends(theme_layout($layout ?? null, 'order'))
 
@@ -42,6 +43,13 @@
                 <p><label>{{ __('shop::shop.pesanan.field.berkas') }} *<br><input type="file" name="berkas" accept="image/jpeg,image/png,application/pdf" required></label></p>
                 <p><button type="submit">{{ __('shop::shop.pesanan.kirim_bukti') }}</button></p>
             </form>
+        </section>
+    @endif
+
+    @if ($unduhan)
+        <section data-unduhan>
+            <h2>{{ __('shop::shop.unduhan.title') }}</h2>
+            @include('frontend.partials.download-list', ['daftar' => $unduhan, 'nomor' => false])
         </section>
     @endif
 

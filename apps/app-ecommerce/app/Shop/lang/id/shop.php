@@ -460,6 +460,8 @@ return [
             'ringkasan' => 'Ringkasan',
             'alamat' => 'Alamat',
             'pesanan' => 'Pesanan',
+            'wishlist' => 'Wishlist',
+            'unduhan' => 'Unduhan',
         ],
         'field' => [
             'nama' => 'Nama lengkap',
@@ -921,5 +923,30 @@ return [
             'description' => 'Alamat asal paket, dipakai untuk menghitung ongkir kurir. Boleh dilewati dan diisi nanti di Pengaturan → Pengiriman.',
             'done' => 'Alamat asal pengiriman disimpan (:kota).',
         ],
+    ],
+    'unduhan' => [
+        'title' => 'Unduhan',
+        'unduh' => 'Unduh',
+        'sisa' => 'sisa :n kali',
+        'berlaku' => 'berlaku sampai :waktu',
+        'kosong' => 'Belum ada produk digital yang bisa diunduh.',
+        'status' => [
+            'tersedia' => 'Tersedia',
+            'habis' => 'Batas unduh habis',
+            'kedaluwarsa' => 'Masa unduh berakhir',
+            'dicabut' => 'Tidak tersedia',
+        ],
+        'err' => [
+            'dicabut' => 'Unduhan ini tidak tersedia. Pesanan belum dibayar, dibatalkan, atau filenya sudah dihapus.',
+            'habis' => 'Batas unduh untuk produk ini sudah habis.',
+            'kedaluwarsa' => 'Masa berlaku tautan unduhan ini sudah berakhir.',
+        ],
+    ],
+    'wishlist' => [
+        'simpan' => 'Simpan ke wishlist',
+        'hapus' => 'Hapus dari wishlist',
+        'disimpan' => ':produk disimpan ke wishlist.',
+        'dihapus' => ':produk dihapus dari wishlist.',
+        'kosong' => 'Wishlist masih kosong. Simpan produk yang Anda suka untuk dibeli nanti.',
     ],
 ];

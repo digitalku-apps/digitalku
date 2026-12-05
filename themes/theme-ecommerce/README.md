@@ -23,9 +23,10 @@ Semua view theme menerima `$toko`:
 | Kunci | Isi |
 |---|---|
 | `nama` | Nama toko |
-| `tautan` | URL: `beranda, produk, cari, keranjang, akun, pesanan, masuk, daftar, keluar, cek_pesanan` (sesuai bahasa aktif) |
+| `tautan` | URL: `beranda, produk, cari, keranjang, akun, pesanan, masuk, daftar, keluar, cek_pesanan, wishlist, unduhan` (sesuai bahasa aktif) |
 | `keranjang` | Jumlah barang di keranjang (int) |
 | `pelanggan` | Nama pelanggan yang masuk atau `null` |
+| `wishlist` | Jumlah produk di wishlist pelanggan (0 untuk tamu) |
 | `kategori` | Menu kategori: list `nama, url, gambar` (URL atau `null`), `anak` (list `nama, url`) |
 | `whatsapp`, `whatsapp_url` | Nomor WhatsApp toko dan tautan `wa.me`, atau `null` |
 
@@ -38,7 +39,8 @@ Teks memakai kunci `shop::shop.situs.*` dan `shop::shop.keranjang.*`.
 |---|---|---|
 | Beranda `/` | `pages/home` | `$intro`, `$kategori` (list `nama, url, gambar, jumlah`), `$unggulan`, `$terbaru` (list kartu), `$tautan` (`masuk, akun, produk`) |
 | Katalog `/produk`, kategori `/kategori/{slug}`, pencarian `/produk?q=` | `pages/products` | `$judul`, `$q`, `$filter` (`q, merek, min, max, urut, tersedia`), `$aksi` (URL GET daftar ini), `$kategori` (`nama, url, gambar, deskripsi, induk` (`nama, url` atau `null`), `anak`; atau `null`), `$opsi` (`merek`: list `slug, nama`; `urut`: kode => label), `$produk` (list kartu), `$jumlah`, `$halaman` (`ke, dari, sebelum, berikut`), `$paginator` |
-| Produk `/produk/{slug}` | `pages/product` | `$produk` (kartu + `deskripsi`, `galeri` (list URL, gambar utama pertama), `digital` (bool), `kategori` (list `nama, url`)), `$varian` (list `id, label, sku, harga, harga_coret, tersedia, stok` (`null` = tidak dilacak)), `$terkait` (list kartu), `$aksi` (URL POST keranjang) |
+| Produk `/produk/{slug}` | `pages/product` | `$produk` (kartu + `deskripsi`, `galeri` (list URL, gambar utama pertama), `digital` (bool), `kategori` (list `nama, url`)), `$varian` (list `id, label, sku, harga, harga_coret, tersedia, stok` (`null` = tidak dilacak)), `$terkait` (list kartu), `$aksi` (URL POST keranjang), `$wishlist` (`aktif`, `aksi` (URL POST untuk menyimpan/menghapus; `null` untuk tamu), `masuk` (URL login untuk tamu)) |
+| Wishlist `/akun/wishlist` | `pages/account-wishlist` | `$menuAkun` (list `label, url, aktif`), `$produk` (list kartu + `hapus`: URL POST untuk menghapus), `$belanja` |
 | Keranjang `/keranjang` | `pages/cart` | `$baris` (list `variant_id, nama, varian, sku, gambar, url, harga, qty, subtotal, masalah, hapus`), `$subtotal`, `$bisaCheckout`, `$checkout`, `$belanja` |
 
 `deskripsi` produk dan kategori sudah disanitasi dan berupa `HtmlString`: cetak dengan `{{ }}` (tidak di-escape).
@@ -48,9 +50,9 @@ Formulir yang wajib dipertahankan:
 - Ubah keranjang: form `PUT` ke URL keranjang (`@csrf @method('PUT')`) dengan input `qty[variant_id]`; hapus baris: form `DELETE` ke `hapus`.
 - Filter katalog: `method="get"` ke `$aksi` dengan field `q, merek, min, max, urut, tersedia`.
 
-Halaman lain (checkout, status pesanan, akun, masuk/daftar, alamat, cek pesanan) memakai view bawaan app di dalam layout theme;
+Halaman lain (checkout, status pesanan, akun, masuk/daftar, alamat, unduhan, cek pesanan) memakai view bawaan app di dalam layout theme;
 theme cukup memberi gaya dasar untuk elemen formulir, tabel, dan pesan (`[role=alert]`, `[role=status]`).
-Pertahankan atribut `data-*` (`data-home-*`, `data-filter-produk`, `data-produk`, `data-harga`, `data-tambah-keranjang`, `data-keranjang`, `data-baris`, `data-subtotal`, `data-checkout`, `data-keranjang-kosong`) agar pengujian tetap berjalan.
+Pertahankan atribut `data-*` (`data-wishlist`, `data-wishlist-form`, `data-wishlist-masuk`, `data-wishlist-kosong`, `data-home-*`, `data-filter-produk`, `data-produk`, `data-harga`, `data-tambah-keranjang`, `data-keranjang`, `data-baris`, `data-subtotal`, `data-checkout`, `data-keranjang-kosong`) agar pengujian tetap berjalan.
 
 ## Lisensi
 AGPL-3.0-only. Lihat `LICENSE`.

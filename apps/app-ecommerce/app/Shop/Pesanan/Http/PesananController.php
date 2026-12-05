@@ -16,6 +16,8 @@ use App\Shop\Pesanan\PesananException;
 use App\Shop\Pesanan\Transfer;
 use App\Shop\Support\Rupiah;
 use App\Shop\Support\Url;
+use App\Shop\Unduhan\Models\Download;
+use App\Shop\Unduhan\Unduhan;
 use Digitalku\Modules\ImportExport\Files\Pdf;
 use Digitalku\Modules\Payment\PaymentException;
 use Illuminate\Contracts\View\View;
@@ -160,6 +162,7 @@ class PesananController
             'bukti' => $o->proofs->map(fn (PaymentProof $p) => ['status' => $p->status, 'status_label' => __('shop::shop.pesanan.bukti_status.'.$p->status), 'jumlah' => Rupiah::format($p->jumlah), 'tanggal' => $p->tanggal->translatedFormat('j F Y'), 'catatan' => $p->catatan])->all(),
             'rekening' => $menunggu && $o->metode_bayar === Order::TRANSFER ? Pesanan::rekening() : [],
             'lacak' => app(Resi::class)->lacak($o),
+            'unduhan' => app(Unduhan::class)->siapkan($o)->map(fn (Download $d) => app(Unduhan::class)->data($d))->values()->all(),
             'online' => $trx !== null ? ['status' => $trx->status, 'status_label' => __('payment::payment.statuses.'.$trx->status)] : null,
             'aksi' => [
                 'bukti' => $menunggu && $o->metode_bayar === Order::TRANSFER && ! $buktiMenunggu ? Url::to('pesanan.bukti', ['token' => $o->token]) : null,

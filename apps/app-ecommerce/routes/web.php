@@ -7,6 +7,8 @@ use App\Shop\Pesanan\Http\CheckoutController;
 use App\Shop\Pesanan\Http\PesananController;
 use App\Shop\Situs\KatalogController;
 use App\Shop\Situs\TokoController;
+use App\Shop\Unduhan\Http\UnduhanController;
+use App\Shop\Wishlist\Http\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::dkLocalized(function () {
@@ -34,6 +36,9 @@ Route::dkLocalized(function () {
         Route::post('bayar', [PesananController::class, 'bayar'])->middleware('throttle:20,1')->name('bayar');
         Route::get('invoice', [PesananController::class, 'invoice'])->name('invoice');
     });
+
+    // Digital downloads: secret link per paid order item (spec 30 §4).
+    Route::get('unduh/{token}', [UnduhanController::class, 'ambil'])->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:30,1')->name('unduh');
 
     // Customer accounts (spec 30 §6): guard "customer", separate from admin users.
     Route::prefix('akun')->name('akun.')->group(function () {
@@ -67,6 +72,9 @@ Route::dkLocalized(function () {
             Route::put('alamat/{alamat}', [AkunController::class, 'alamatUbah'])->whereNumber('alamat')->name('alamat.ubah');
             Route::post('alamat/{alamat}/utama', [AkunController::class, 'alamatUtama'])->whereNumber('alamat')->name('alamat.utama');
             Route::delete('alamat/{alamat}', [AkunController::class, 'alamatHapus'])->whereNumber('alamat')->name('alamat.hapus');
+            Route::get('wishlist', [WishlistController::class, 'index'])->name('wishlist');
+            Route::post('wishlist/{produk}', [WishlistController::class, 'ubah'])->whereNumber('produk')->middleware('throttle:60,1')->name('wishlist.ubah');
+            Route::get('unduhan', [UnduhanController::class, 'index'])->name('unduhan');
         });
     });
 
