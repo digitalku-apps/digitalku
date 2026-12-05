@@ -97,6 +97,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             'stok-table' => Stok\Livewire\StokTable::class, 'stok-form' => Stok\Livewire\StokForm::class,
             'mutasi-table' => Stok\Livewire\MutasiTable::class,
             'pelanggan-table' => Pelanggan\Livewire\PelangganTable::class,
+            'pelanggan-detail' => Pelanggan\Livewire\PelangganDetail::class,
             'kasir' => Kasir\Livewire\Kasir::class,
             'laporan' => Laporan\Livewire\LaporanToko::class,
             'kupon-table' => Promo\Livewire\KuponTable::class, 'kupon-form' => Promo\Livewire\KuponForm::class,

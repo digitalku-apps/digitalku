@@ -124,7 +124,7 @@
                 <dl class="space-y-1 text-sm">
                     <div>{{ $o->nama }}</div>
                     <div class="text-gray-500">{{ $o->email }} · {{ $o->telepon }}</div>
-                    <div class="text-xs text-gray-500">{{ $o->customer_id ? $t('pelanggan_terdaftar') : $t('tamu') }}</div>
+                    <div class="text-xs text-gray-500">@if ($o->customer_id)@can('shop.pelanggan.view')<a href="{{ route('dk.shop.admin.pelanggan.show', $o->customer_id) }}" class="text-primary-600 hover:underline" data-shop-pelanggan-link>{{ $t('pelanggan_terdaftar') }}</a>@else{{ $t('pelanggan_terdaftar') }}@endcan @else{{ $t('tamu') }}@endif</div>
                     @if ($o->catatan)<div class="mt-2 rounded bg-gray-50 p-2 dark:bg-gray-800">{{ $o->catatan }}</div>@endif
                 </dl>
             </x-dk::card>

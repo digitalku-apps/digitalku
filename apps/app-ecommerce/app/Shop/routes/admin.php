@@ -1,6 +1,7 @@
 <?php
 
 use App\Shop\Katalog\Models\Product;
+use App\Shop\Pelanggan\Models\Customer;
 use App\Shop\Pesanan\Http\PesananController;
 use App\Shop\Pesanan\Models\Order;
 use Digitalku\Modules\ImportExport\Files\Pdf;
@@ -31,6 +32,8 @@ Route::view('laporan', 'shop::admin.laporan')->middleware('can:shop.laporan.view
 Route::view('kupon', 'shop::admin.kupon')->middleware('can:shop.kupon.view')->name('kupon');
 
 Route::view('pelanggan', 'shop::admin.pelanggan')->middleware('can:shop.pelanggan.view')->name('pelanggan');
+Route::get('pelanggan/{pelanggan}', fn (int $pelanggan) => view('shop::admin.pelanggan-detail', ['customer' => Customer::withTrashed()->findOrFail($pelanggan)]))
+    ->whereNumber('pelanggan')->middleware('can:shop.pelanggan.view')->name('pelanggan.show');
 
 Route::view('pesanan', 'shop::admin.pesanan')->middleware('can:shop.pesanan.view')->name('pesanan');
 Route::get('pesanan/{pesanan}', fn (int $pesanan) => view('shop::admin.pesanan-detail', ['order' => Order::query()->findOrFail($pesanan)]))

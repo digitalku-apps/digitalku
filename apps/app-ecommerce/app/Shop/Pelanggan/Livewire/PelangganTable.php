@@ -11,8 +11,9 @@ use Digitalku\Core\UI\Table\DataTable;
 use Digitalku\Core\UI\Table\Filter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 
-/** Store customers (admin): list, (de)activate, export. Detail with orders comes with the order step. */
+/** Store customers (admin): list, (de)activate, export; the name opens the customer page. */
 class PelangganTable extends DataTable
 {
     public function mount(): void
@@ -41,7 +42,8 @@ class PelangganTable extends DataTable
         $t = fn (string $k) => __('shop::shop.pelanggan.'.$k);
 
         return [
-            Column::make('nama')->label($t('nama'))->searchable()->sortable(),
+            Column::make('nama')->label($t('nama'))->searchable()->sortable()
+                ->html(fn (Model $c): HtmlString => new HtmlString('<a href="'.e(route('dk.shop.admin.pelanggan.show', $c->getKey())).'" class="font-medium hover:underline" data-shop-pelanggan-link>'.e((string) $c->getAttribute('nama')).'</a>')),
             Column::make('email')->label($t('email'))->searchable()->sortable(),
             Column::make('telepon')->label($t('telepon'))->searchable()->priority(3),
             Column::make('email_verified_at')->label($t('verifikasi'))
@@ -73,6 +75,7 @@ class PelangganTable extends DataTable
         $t = fn (string $k) => __('shop::shop.pelanggan.'.$k);
 
         return [
+            Action::make('open')->label(__('shop::shop.produk.open'))->icon('square-arrow-out-up-right')->url(fn (Model $c) => route('dk.shop.admin.pelanggan.show', $c->getKey())),
             Action::make('nonaktifkan')->label($t('nonaktifkan'))->icon('user-x')->danger()->confirm($t('nonaktifkan_confirm'))
                 ->can('shop.pelanggan.update')->visible(fn (Model $c) => $c instanceof Customer && $c->aktif)
                 ->handle(fn (Model $c) => $this->setAktif($c, false)),
