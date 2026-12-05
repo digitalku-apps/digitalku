@@ -106,7 +106,7 @@ class Product extends Model
     {
         $pattern = '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
         $column = $query->getQuery()->getGrammar()->wrap($query->qualifyColumn('nama'));
-        $sql = match ($query->getConnection()->getDriverName()) {
+        $sql = match ($this->getConnection()->getDriverName()) {
             'pgsql' => "LOWER({$column}::text) LIKE ?",
             'mysql', 'mariadb' => "LOWER(CAST({$column} AS CHAR)) LIKE ?",
             default => "LOWER({$column}) LIKE ?",
