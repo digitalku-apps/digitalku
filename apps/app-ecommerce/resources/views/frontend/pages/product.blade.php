@@ -1,6 +1,6 @@
 {{-- Fallback product page (theme contract: theme::pages.product).
-     Vars: $produk {id, nama, ringkasan, url, gambar, harga, tersedia, deskripsi (sanitized HtmlString), galeri, merek, digital},
-     $varian: list of {id, label, sku, harga, harga_coret, tersedia, stok|null}, $aksi (POST variant_id, qty). --}}
+     Vars: $toko, $produk (product card + deskripsi (sanitized HtmlString), galeri (list of URLs, main image first), digital, kategori: list of {nama, url}),
+     $varian: list of {id, label, sku, harga, harga_coret, tersedia, stok|null}, $terkait (list of product cards), $aksi (POST variant_id, qty). --}}
 @extends(theme_layout($layout ?? null, 'product'))
 
 @section('content')

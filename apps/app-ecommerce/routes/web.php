@@ -14,6 +14,7 @@ Route::dkLocalized(function () {
 
     Route::get('produk', [KatalogController::class, 'index'])->name('produk');
     Route::get('produk/{slug}', [KatalogController::class, 'show'])->where('slug', '[A-Za-z0-9-]+')->name('produk.lihat');
+    Route::get('kategori/{slug}', [KatalogController::class, 'index'])->where('slug', '[A-Za-z0-9-]+')->name('kategori');
 
     Route::get('keranjang', [KeranjangController::class, 'index'])->name('keranjang');
     Route::post('keranjang', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');

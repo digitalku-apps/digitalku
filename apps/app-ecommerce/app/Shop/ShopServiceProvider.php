@@ -12,8 +12,11 @@ use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Modules\Payment\PaymentRegistry;
+use Digitalku\Modules\Seo\Sitemap\SitemapEntry;
+use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
 /**
@@ -47,6 +50,7 @@ class ShopServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Kasir\Kasir::class);
         $this->app->singleton(Laporan\Laporan::class);
         $this->app->singleton(Laporan\Dasbor::class);
+        $this->app->scoped(Situs\Etalase::class);
         // module-shipping (spec 30 §9) when enabled, else the simple rates from Settings → Toko → Pengiriman.
         $this->app->bindIf(Pesanan\Pengiriman\PenyediaOngkir::class, fn ($app) => Pesanan\Pengiriman\Resi::modulAktif()
             ? $app->make(Pesanan\Pengiriman\OngkirModul::class)
@@ -64,6 +68,15 @@ class ShopServiceProvider extends ModuleServiceProvider
         }
         // Unpaid orders past the deadline release their stock.
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('shop:pesanan-kedaluwarsa')->everyFiveMinutes()->withoutOverlapping());
+
+        // Every store page gets the shared $toko data (name, links, cart count, categories); themes never query.
+        View::composer(['theme::*', 'frontend.*'], fn ($view) => $view->with('toko', $this->app->make(Situs\Etalase::class)->toko()));
+        // Sitemap (module-seo): products and categories.
+        $this->callAfterResolving(SitemapRegistry::class, fn (SitemapRegistry $sitemap) => $sitemap
+            ->add('shop.produk', fn () => Katalog\Models\Product::query()->terbit()->select(['id', 'slug', 'updated_at'])->lazy()
+                ->map(fn (Katalog\Models\Product $p) => SitemapEntry::route('produk.lihat', ['slug' => $p->slug])->lastModified($p->getAttribute('updated_at'))->priority(0.8)))
+            ->add('shop.kategori', fn () => Katalog\Models\Category::query()->where('aktif', true)->select(['id', 'slug', 'updated_at'])->lazy()
+                ->map(fn (Katalog\Models\Category $k) => SitemapEntry::route('kategori', ['slug' => $k->slug])->lastModified($k->getAttribute('updated_at'))->priority(0.6))));
 
         // Online payment of orders (module-payment, Midtrans); offered at checkout only while it is enabled.
         $this->callAfterResolving(PaymentRegistry::class, fn (PaymentRegistry $payments) => $payments

@@ -4,17 +4,27 @@ declare(strict_types=1);
 
 namespace App\Shop\Situs;
 
-use App\Shop\Support\Url;
+use App\Shop\Katalog\Models\Category;
+use App\Shop\Katalog\Models\Product;
 use Illuminate\Contracts\View\View;
 
-/** Public store pages; themes receive ready-made data (spec 30 §12). */
+/** Store home page (theme page "home"); themes receive ready-made data (spec 30 §12). */
 class TokoController
 {
-    public function beranda(): View
+    public function beranda(Etalase $etalase): View
     {
+        $produk = fn () => Product::query()->terbit()->with(['variants', 'brand']);
+        $kategori = Category::query()->where('aktif', true)->whereNull('parent_id')->withCount(['products' => fn ($q) => $q->terbit()])->orderBy('urutan')->limit(12)->get();
+
         return view('theme::pages.home', [
             'intro' => __('shop::shop.situs.welcome'),
-            'tautan' => ['masuk' => Url::to('akun.masuk'), 'akun' => Url::to('akun')],
+            'kategori' => $kategori->map(fn (Category $k) => [
+                'nama' => (string) $k->getTranslation('nama', app()->getLocale()), 'url' => Etalase::kategoriUrl($k),
+                'gambar' => $k->gambarUrl(), 'jumlah' => (int) $k->getAttribute('products_count'),
+            ])->values()->all(),
+            'unggulan' => Etalase::kartuSemua($produk()->where('unggulan', true)->latest('id')->limit(8)->get()),
+            'terbaru' => Etalase::kartuSemua($produk()->latest('id')->limit(8)->get()),
+            'tautan' => ['masuk' => $etalase->toko()['tautan']['masuk'], 'akun' => $etalase->toko()['tautan']['akun'], 'produk' => $etalase->toko()['tautan']['produk']],
         ]);
     }
 }
