@@ -6,7 +6,7 @@ uses(RefreshDatabase::class);
 
 it('shows categories, featured and new products on the home page with the shared store data', function () {
     katalogDemo();
-    $this->get('/')->assertOk()->assertSee('data-home-kategori', false)->assertSee('Pakaian')
+    $this->get('/')->assertOk()->assertSee('data-home-kategori', false)->assertSee('Pakaian</a> (2)', false)
         ->assertSee('data-home-unggulan', false)->assertSee('Kaos Polos')->assertSee('Mug Kopi');
 });
 

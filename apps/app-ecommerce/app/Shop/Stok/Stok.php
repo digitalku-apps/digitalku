@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Shop\Katalog\Models\Variant;
 use App\Shop\Stok\Models\StockMovement;
 use App\Shop\Stok\Notifications\StokMenipis;
+use App\Shop\Support\Kabar;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -84,6 +85,9 @@ class Stok
     /** Tell stock staff once, when a variant crosses the low-stock level. */
     private function kabari(Variant $v): void
     {
+        if (! Kabar::aktif()) {
+            return;
+        }
         $users = User::query()->whereHas('roles')->get()->filter(fn (User $u) => $u->can('shop.stok.update'));
         if ($users->isNotEmpty()) {
             $v->loadMissing(['product', 'values']);

@@ -22,6 +22,7 @@ use App\Shop\Promo\Models\Coupon;
 use App\Shop\Stok\Models\StockMovement;
 use App\Shop\Stok\Stok;
 use App\Shop\Stok\StokException;
+use App\Shop\Support\Kabar;
 use App\Shop\Support\Rupiah;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -354,7 +355,7 @@ class Pesanan
     /** Email to the buyer; a failing mail server never breaks the order. */
     public function kabariPembeli(Order $order, ?string $catatan = null): void
     {
-        if ($order->email === null || $order->kanal !== 'online') {
+        if ($order->email === null || $order->kanal !== 'online' || ! Kabar::aktif()) {
             return;
         }
         rescue(fn () => Notification::route('mail', $order->email)->notify(new StatusPesanan($order->id, $catatan)));
@@ -363,6 +364,9 @@ class Pesanan
     /** In-app/email notice to staff who handle orders. */
     public function kabariAdmin(object $notification): void
     {
+        if (! Kabar::aktif()) {
+            return;
+        }
         $users = User::query()->whereHas('roles')->get()->filter(fn (User $u) => $u->can('shop.pesanan.update'));
         if ($users->isNotEmpty()) {
             rescue(fn () => Notification::send($users, $notification));

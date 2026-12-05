@@ -131,7 +131,7 @@ class KatalogController
     }
 
     /** @return list<int> the category and all its sub-categories */
-    private static function turunan(Category $k): array
+    public static function turunan(Category $k): array
     {
         $semua = Category::query()->get(['id', 'parent_id']);
         $ids = [$k->id];

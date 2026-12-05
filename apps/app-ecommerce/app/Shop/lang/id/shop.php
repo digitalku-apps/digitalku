@@ -900,4 +900,26 @@ return [
             'stok' => 'Kondisi stok saat ini untuk varian yang stoknya dikelola.',
         ],
     ],
+    'install' => [
+        'toko' => [
+            'label' => 'Toko',
+            'description' => 'Kontak toko, rekening transfer, dan tampilan etalase. Semua bisa diubah lagi di Pengaturan.',
+            'telepon' => 'Telepon toko',
+            'email' => 'Email toko',
+            'whatsapp' => 'Nomor WhatsApp',
+            'whatsapp_help' => 'Tampil sebagai tombol chat di etalase, mis. 0812 3456 7890.',
+            'rekening' => 'Rekening transfer',
+            'theme' => 'Tampilan etalase',
+            'theme_help' => 'Bisa diganti kapan saja di Pengaturan → Tampilan.',
+            'theme_classic' => 'Klasik — toko serba ada',
+            'theme_modern' => 'Modern — hero bergradasi, kartu membulat',
+            'theme_minimal' => 'Minimal — hitam-putih dan lapang',
+            'done' => 'Data toko disimpan, tampilan :theme aktif.',
+        ],
+        'asal' => [
+            'label' => 'Alamat pengiriman',
+            'description' => 'Alamat asal paket, dipakai untuk menghitung ongkir kurir. Boleh dilewati dan diisi nanti di Pengaturan → Pengiriman.',
+            'done' => 'Alamat asal pengiriman disimpan (:kota).',
+        ],
+    ],
 ];

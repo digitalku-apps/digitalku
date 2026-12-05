@@ -900,4 +900,26 @@ return [
             'stok' => 'Current stock of variants whose stock is tracked.',
         ],
     ],
+    'install' => [
+        'toko' => [
+            'label' => 'Store',
+            'description' => 'Store contacts, transfer accounts and storefront look. All can be changed later in Settings.',
+            'telepon' => 'Store phone',
+            'email' => 'Store email',
+            'whatsapp' => 'WhatsApp number',
+            'whatsapp_help' => 'Shown as a chat button on the storefront, e.g. 0812 3456 7890.',
+            'rekening' => 'Transfer accounts',
+            'theme' => 'Storefront look',
+            'theme_help' => 'Can be changed any time in Settings → Appearance.',
+            'theme_classic' => 'Classic — department store',
+            'theme_modern' => 'Modern — gradient hero, rounded cards',
+            'theme_minimal' => 'Minimal — black-and-white and airy',
+            'done' => 'Store details saved, :theme look active.',
+        ],
+        'asal' => [
+            'label' => 'Shipping address',
+            'description' => 'Where parcels are sent from, used for courier rates. You may skip this and fill it in later in Settings → Shipping.',
+            'done' => 'Shipping origin saved (:kota).',
+        ],
+    ],
 ];

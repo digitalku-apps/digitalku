@@ -11,6 +11,7 @@ use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Modules\Installer\InstallerRegistry;
 use Digitalku\Modules\Payment\PaymentRegistry;
 use Digitalku\Modules\Seo\Sitemap\SitemapEntry;
 use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
@@ -71,6 +72,11 @@ class ShopServiceProvider extends ModuleServiceProvider
 
         // Every store page gets the shared $toko data (name, links, cart count, categories); themes never query.
         View::composer(['theme::*', 'frontend.*'], fn ($view) => $view->with('toko', $this->app->make(Situs\Etalase::class)->toko()));
+        // Installer (module-installer): store details + theme, shipping origin, demo store (spec 30 §15).
+        $this->callAfterResolving(InstallerRegistry::class, fn (InstallerRegistry $installer) => $installer
+            ->add(new Install\TokoStep, after: 'identity')
+            ->add(new Install\AsalKirimStep, after: 'shop_toko')
+            ->demo(Install\DemoSeeder::class));
         // Sitemap (module-seo): products and categories.
         $this->callAfterResolving(SitemapRegistry::class, fn (SitemapRegistry $sitemap) => $sitemap
             ->add('shop.produk', fn () => Katalog\Models\Product::query()->terbit()->select(['id', 'slug', 'updated_at'])->lazy()
