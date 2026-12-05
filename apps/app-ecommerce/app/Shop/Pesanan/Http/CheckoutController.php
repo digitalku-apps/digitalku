@@ -10,6 +10,7 @@ use App\Shop\Keranjang\Keranjang;
 use App\Shop\Pelanggan\Http\AkunController;
 use App\Shop\Pelanggan\Http\Pelanggan;
 use App\Shop\Pelanggan\Models\Address;
+use App\Shop\Pelanggan\Models\Customer;
 use App\Shop\Pesanan\Pengiriman\Opsi;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
@@ -25,6 +26,8 @@ use Illuminate\Validation\ValidationException;
 /** Checkout (theme page "checkout"): contact, address, shipping, payment, summary. */
 class CheckoutController
 {
+    public const DRAFT = 'shop.checkout.alamat';
+
     public function __construct(private readonly Keranjang $keranjang, private readonly Pesanan $pesanan) {}
 
     public function form(Request $request): View|RedirectResponse
@@ -38,13 +41,18 @@ class CheckoutController
         }
         $c = Pelanggan::current();
         $subtotal = Keranjang::subtotal($baris);
+        $draft = $this->alamatDraft($request);
+        $perluKirim = Keranjang::perluKirim($baris);
 
         return view('theme::pages.checkout', [
             'title' => __('shop::shop.checkout.title'),
             'baris' => $baris->map(fn (Baris $b) => KeranjangController::baris($b))->all(),
             'subtotal' => Rupiah::format($subtotal),
-            'perluKirim' => Keranjang::perluKirim($baris),
-            'pengiriman' => collect($this->pesanan->opsiKirim($baris, null))->map(fn (Opsi $o) => [
+            'perluKirim' => $perluKirim,
+            // Zone/courier rates need the destination: the buyer fills the address and presses "hitung".
+            'perluHitung' => $perluKirim && $this->pesanan->ongkirPerluAlamat() && $draft === null,
+            'alamatDraft' => $draft,
+            'pengiriman' => collect($this->pesanan->opsiKirim($baris, $draft))->map(fn (Opsi $o) => [
                 'kode' => $o->kode, 'label' => $o->label, 'biaya' => $o->biaya, 'biaya_label' => $o->biaya === 0 ? __('shop::shop.checkout.gratis') : Rupiah::format($o->biaya),
                 'perlu_alamat' => $o->perluAlamat, 'total_label' => Rupiah::format($subtotal + $o->biaya),
             ])->all(),
@@ -69,7 +77,13 @@ class CheckoutController
         $c = Pelanggan::current();
         $baris = $this->keranjang->baris();
         $perluKirim = Keranjang::perluKirim($baris);
-        $kodePerluAlamat = collect($this->pesanan->opsiKirim($baris, null))->filter(fn (Opsi $o) => $o->perluAlamat)->pluck('kode')->all();
+
+        if ($request->boolean('hitung')) {
+            $request->session()->put(self::DRAFT, $this->alamatDariRequest($request, $c, false));
+
+            return redirect()->to(Url::to('checkout'))->withInput($request->except('hitung'));
+        }
+        $pickup = collect($this->pesanan->opsiKirim($baris, null))->filter(fn (Opsi $o) => ! $o->perluAlamat)->pluck('kode')->all();
 
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
@@ -82,29 +96,9 @@ class CheckoutController
             'simpan_alamat' => ['nullable', 'boolean'],
         ]);
 
-        $alamat = null;
-        if ($perluKirim && in_array($data['pengiriman'] ?? null, $kodePerluAlamat, true)) {
-            $tersimpan = $c !== null && ! empty($data['alamat_id']) ? $c->addresses()->whereKey((int) $data['alamat_id'])->first() : null;
-            if ($tersimpan !== null) {
-                $alamat = collect($tersimpan->only([...Address::FIELDS, 'kode_wilayah']))->except('label')->all();
-            } else {
-                $alamat = $request->validate([
-                    'alamat.penerima' => ['required', 'string', 'max:150'],
-                    'alamat.telepon' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/'],
-                    'alamat.alamat' => ['required', 'string', 'max:500'],
-                    'alamat.provinsi' => ['required', 'string', 'max:100'],
-                    'alamat.kota' => ['required', 'string', 'max:100'],
-                    'alamat.kecamatan' => ['nullable', 'string', 'max:100'],
-                    'alamat.kode_pos' => ['nullable', 'string', 'max:10'],
-                ])['alamat'];
-                if ($c !== null && ($data['simpan_alamat'] ?? false)) {
-                    $baru = $c->addresses()->create($alamat);
-                    if ($c->addresses()->count() === 1) {
-                        $baru->jadikanUtama();
-                    }
-                }
-            }
-        }
+        $alamat = $perluKirim && ! in_array($data['pengiriman'] ?? null, $pickup, true)
+            ? $this->alamatDariRequest($request, $c, (bool) ($data['simpan_alamat'] ?? false))
+            : null;
 
         RateLimiter::hit($key, 600);
         try {
@@ -121,8 +115,56 @@ class CheckoutController
             throw ValidationException::withMessages(['checkout' => $e->getMessage()]);
         }
         $this->keranjang->kosongkan();
+        $request->session()->forget(self::DRAFT);
 
         return redirect()->to($order->url())->with('status', __('shop::shop.checkout.berhasil'));
+    }
+
+    /**
+     * Address from a saved one (alamat_id) or the typed fields (alamat[...]).
+     *
+     * @return array<string, mixed>
+     */
+    private function alamatDariRequest(Request $request, ?Customer $c, bool $simpan): array
+    {
+        $tersimpan = $c !== null && $request->filled('alamat_id') ? $c->addresses()->whereKey((int) $request->input('alamat_id'))->first() : null;
+        if ($tersimpan !== null) {
+            return collect($tersimpan->only([...Address::FIELDS, 'kode_wilayah']))->except('label')->all();
+        }
+        $alamat = $request->validate([
+            'alamat.penerima' => ['required', 'string', 'max:150'],
+            'alamat.telepon' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/'],
+            'alamat.alamat' => ['required', 'string', 'max:500'],
+            'alamat.provinsi' => ['required', 'string', 'max:100'],
+            'alamat.kota' => ['required', 'string', 'max:100'],
+            'alamat.kecamatan' => ['nullable', 'string', 'max:100'],
+            'alamat.kode_pos' => ['nullable', 'string', 'max:10'],
+        ])['alamat'];
+        if ($c !== null && $simpan) {
+            $baru = $c->addresses()->create($alamat);
+            if ($c->addresses()->count() === 1) {
+                $baru->jadikanUtama();
+            }
+        }
+
+        return $alamat;
+    }
+
+    /**
+     * Destination used to price shipping on the form: the one the buyer just
+     * entered ("hitung"), else the customer's main address.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function alamatDraft(Request $request): ?array
+    {
+        $draft = $request->session()->get(self::DRAFT);
+        if (is_array($draft)) {
+            return $draft;
+        }
+        $utama = Pelanggan::current()?->alamatUtama();
+
+        return $utama !== null ? collect($utama->only([...Address::FIELDS, 'kode_wilayah']))->except('label')->all() : null;
     }
 
     /** Guests may check out only when the store allows it. */

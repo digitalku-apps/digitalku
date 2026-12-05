@@ -7,9 +7,11 @@ namespace App\Shop\Pesanan\Livewire;
 use App\Models\User;
 use App\Shop\Pesanan\Models\Order;
 use App\Shop\Pesanan\Models\PaymentProof;
+use App\Shop\Pesanan\Pengiriman\Resi;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
 use App\Shop\Pesanan\Transfer;
+use Digitalku\Modules\Shipping\ShippingException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
@@ -65,6 +67,21 @@ class PesananDetail extends Component
         $this->dispatch('dk-toast', message: __('shop::shop.pesanan.tersimpan'), type: 'success');
     }
 
+    public function buatResi(Resi $resi): void
+    {
+        $this->authorizeUpdate();
+        $o = $this->order();
+        if (! $resi->bisaDibuat($o)) {
+            return;
+        }
+        try {
+            $this->resi = $resi->buat($o);
+            $this->dispatch('dk-toast', message: __('shop::shop.pesanan.resi_dibuat', ['resi' => $this->resi]), type: 'success');
+        } catch (ShippingException $e) {
+            $this->dispatch('dk-toast', message: $e->getMessage(), type: 'danger');
+        }
+    }
+
     public function terimaBukti(int $id, Transfer $transfer): void
     {
         $proof = $this->proof($id);
@@ -110,6 +127,8 @@ class PesananDetail extends Component
             'o' => $o,
             'pilihan' => $this->pilihanStatus($o),
             'canUpdate' => $this->user()->can('shop.pesanan.update'),
+            'bisaResi' => app(Resi::class)->bisaDibuat($o),
+            'lacak' => app(Resi::class)->lacak($o),
         ]);
     }
 

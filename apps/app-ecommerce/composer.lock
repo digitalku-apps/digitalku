@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "727df3499035d78f02e55d0c6ed72f26",
+    "content-hash": "6a1204e1530c761ce4aed2144a7fbc5c",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1114,6 +1114,52 @@
                 "open-graph",
                 "seo",
                 "sitemap"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/module-shipping",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../modules/module-shipping",
+                "reference": "747e9f25c65df23589d61a7e19d908b56899ff5a"
+            },
+            "require": {
+                "digitalku-apps/core": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "digitalku-module",
+            "autoload": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Shipping\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Digitalku\\Modules\\Shipping\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Digitalku Shipping: shipping rates and shipments (manual zones, store pickup, Indonesian regions, Biteship driver).",
+            "homepage": "https://www.digitalku.com",
+            "keywords": [
+                "biteship",
+                "digitalku",
+                "laravel",
+                "ongkir",
+                "shipping"
             ],
             "transport-options": {
                 "relative": true
@@ -13202,6 +13248,7 @@
         "digitalku-apps/module-media": 20,
         "digitalku-apps/module-payment": 20,
         "digitalku-apps/module-seo": 20,
+        "digitalku-apps/module-shipping": 20,
         "digitalku-apps/module-updater": 20
     },
     "prefer-stable": true,

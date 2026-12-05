@@ -1,7 +1,7 @@
 {{-- Fallback checkout (theme contract: theme::pages.checkout).
      Vars: $baris (see cart), $subtotal, $perluKirim, $pengiriman: list of {kode, label, biaya, biaya_label, perlu_alamat, total_label},
-     $metode (code => label), $rekening (list), $alamatTersimpan (see account-addresses), $pelanggan {nama, email, telepon}|null, $aksi, $keranjang.
-     Fields: nama, email (guests), telepon, pengiriman, alamat_id or alamat[penerima|telepon|alamat|provinsi|kota|kecamatan|kode_pos], simpan_alamat, metode_bayar, catatan. --}}
+     $perluHitung (address needed before rates), $alamatDraft (address used for the rates|null), $metode (code => label), $rekening (list), $alamatTersimpan (see account-addresses), $pelanggan {nama, email, telepon}|null, $aksi, $keranjang.
+     Fields: nama, email (guests), telepon, pengiriman, alamat_id or alamat[penerima|telepon|alamat|provinsi|kota|kecamatan|kode_pos], simpan_alamat, metode_bayar, catatan. A submit with hitung=1 stores the address and reloads the page with rates. --}}
 @extends(theme_layout($layout ?? null, 'checkout'))
 
 @php($f = fn (string $k) => __('shop::shop.akun.alamat.'.$k))
@@ -24,16 +24,6 @@
         </fieldset>
 
         @if ($perluKirim)
-            <fieldset>
-                <legend>{{ __('shop::shop.checkout.pengiriman') }}</legend>
-                @forelse ($pengiriman as $i => $o)
-                    <p><label><input type="radio" name="pengiriman" value="{{ $o['kode'] }}" required @checked(old('pengiriman', $i === 0 ? $o['kode'] : null) === $o['kode'])>
-                        {{ $o['label'] }} — {{ $o['biaya_label'] }} ({{ __('shop::shop.checkout.total') }}: {{ $o['total_label'] }})</label></p>
-                @empty
-                    <p role="alert">{{ __('shop::shop.checkout.err.pengiriman') }}</p>
-                @endforelse
-            </fieldset>
-
             <fieldset data-checkout-alamat>
                 <legend>{{ __('shop::shop.checkout.alamat') }}</legend>
                 @foreach ($alamatTersimpan as $a)
@@ -44,13 +34,25 @@
                     <p><label><input type="radio" name="alamat_id" value="" @checked(old('alamat_id') === '')> {{ __('shop::shop.checkout.alamat_baru') }}</label></p>
                 @endif
                 @foreach (['penerima' => 'name', 'telepon' => 'tel', 'provinsi' => 'address-level1', 'kota' => 'address-level2', 'kecamatan' => 'address-level3', 'kode_pos' => 'postal-code'] as $k => $ac)
-                    <p><label>{{ $f($k) }}<br><input name="alamat[{{ $k }}]" value="{{ old('alamat.'.$k) }}" autocomplete="{{ $ac }}" maxlength="150"></label></p>
+                    <p><label>{{ $f($k) }}<br><input name="alamat[{{ $k }}]" value="{{ old('alamat.'.$k, $alamatDraft[$k] ?? '') }}" autocomplete="{{ $ac }}" maxlength="150"></label></p>
                     @if ($k === 'telepon')
-                        <p><label>{{ $f('alamat') }}<br><textarea name="alamat[alamat]" rows="2" maxlength="500" autocomplete="street-address">{{ old('alamat.alamat') }}</textarea></label></p>
+                        <p><label>{{ $f('alamat') }}<br><textarea name="alamat[alamat]" rows="2" maxlength="500" autocomplete="street-address">{{ old('alamat.alamat', $alamatDraft['alamat'] ?? '') }}</textarea></label></p>
                     @endif
                 @endforeach
                 @if ($pelanggan)<p><label><input type="checkbox" name="simpan_alamat" value="1"> {{ __('shop::shop.checkout.simpan_alamat') }}</label></p>@endif
+                <p><button type="submit" name="hitung" value="1" formnovalidate data-hitung-ongkir>{{ __('shop::shop.checkout.hitung_ongkir') }}</button></p>
             </fieldset>
+            <fieldset>
+                <legend>{{ __('shop::shop.checkout.pengiriman') }}</legend>
+                @forelse ($pengiriman as $i => $o)
+                    <p><label><input type="radio" name="pengiriman" value="{{ $o['kode'] }}" required @checked(old('pengiriman', $i === 0 ? $o['kode'] : null) === $o['kode'])>
+                        {{ $o['label'] }} — {{ $o['biaya_label'] }} ({{ __('shop::shop.checkout.total') }}: {{ $o['total_label'] }})</label></p>
+                @empty
+                    @unless ($perluHitung)<p role="alert">{{ __('shop::shop.checkout.err.pengiriman') }}</p>@endunless
+                @endforelse
+                @if ($perluHitung)<p data-perlu-hitung>{{ __('shop::shop.checkout.isi_alamat_dulu') }}</p>@endif
+            </fieldset>
+
         @endif
 
         <fieldset>

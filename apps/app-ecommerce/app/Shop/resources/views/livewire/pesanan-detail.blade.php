@@ -110,6 +110,16 @@
                         <div class="text-gray-500">{{ implode(', ', array_filter([$o->alamat['alamat'] ?? null, $o->alamat['kecamatan'] ?? null, $o->alamat['kota'] ?? null, $o->alamat['provinsi'] ?? null, $o->alamat['kode_pos'] ?? null])) }}</div>
                     @endif
                     <div class="text-xs text-gray-500">{{ $t('berat') }}: {{ number_format($o->berat / 1000, 2, ',', '.') }} kg</div>
+                    @if ($o->resi)<div>{{ $t('resi') }}: <strong class="font-mono">{{ $o->resi }}</strong></div>@endif
+                    @if ($bisaResi && $canUpdate)
+                        <div class="pt-2"><x-dk::button size="sm" icon="ticket" wire:click="buatResi" wire:confirm="{{ $t('buat_resi_confirm') }}" data-buat-resi>{{ $t('buat_resi') }}</x-dk::button></div>
+                    @endif
+                    @if ($lacak)
+                        <div class="pt-2" data-lacak>
+                            <div class="text-xs font-semibold uppercase text-gray-500">{{ $t('lacak') }}: {{ $lacak['status'] }}</div>
+                            <ol class="mt-1 space-y-1 text-xs">@foreach (array_slice($lacak['riwayat'], 0, 8) as $r)<li><span class="text-gray-500">{{ $r['waktu'] }}</span> — {{ $r['keterangan'] }}</li>@endforeach</ol>
+                        </div>
+                    @endif
                 </div>
             </x-dk::card>
 

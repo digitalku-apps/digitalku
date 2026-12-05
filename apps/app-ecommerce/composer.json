@@ -20,6 +20,7 @@
         "digitalku-apps/module-media": "@dev",
         "digitalku-apps/module-payment": "@dev",
         "digitalku-apps/module-seo": "@dev",
+        "digitalku-apps/module-shipping": "@dev",
         "digitalku-apps/module-updater": "@dev",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0"

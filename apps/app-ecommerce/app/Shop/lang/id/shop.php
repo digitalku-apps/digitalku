@@ -69,7 +69,7 @@ return [
         ],
         'pengiriman' => [
             'label' => 'Pengiriman',
-            'description' => 'Tarif sederhana sampai modul pengiriman dipasang.',
+            'description' => 'Tarif sederhana yang dipakai bila modul Pengiriman tidak aktif.',
             'kirim' => 'Kirim ke alamat (tarif tetap)',
             'tarif_flat' => 'Tarif tetap (Rp)',
             'tarif_flat_help' => 'Ongkir per pesanan.',
@@ -446,6 +446,8 @@ return [
             'pengiriman' => 'Pilih metode pengiriman yang tersedia.',
             'alamat' => 'Alamat pengiriman wajib diisi.',
         ],
+        'hitung_ongkir' => 'Hitung ongkir',
+        'isi_alamat_dulu' => 'Isi alamat pengiriman lalu tekan "Hitung ongkir" untuk melihat pilihan kurir dan tarif.',
     ],
     'pesanan' => [
         'title' => 'Pesanan',
@@ -561,5 +563,9 @@ return [
         'tersimpan' => 'Pesanan diperbarui.',
         'bukti_diterima' => 'Bukti diterima; pesanan dibayar.',
         'bukti_ditolak' => 'Bukti ditolak; pembeli diberi tahu.',
+        'resi_dibuat' => 'Resi dibuat: :resi',
+        'buat_resi' => 'Buat resi otomatis',
+        'buat_resi_confirm' => 'Pesan pengiriman ke kurir sekarang? Biaya ditagihkan oleh penyedia pengiriman.',
+        'lacak' => 'Lacak kiriman',
     ],
 ];

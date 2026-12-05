@@ -69,7 +69,7 @@ return [
         ],
         'pengiriman' => [
             'label' => 'Shipping',
-            'description' => 'Simple rates until the shipping module is installed.',
+            'description' => 'Simple rates used when the Shipping module is not enabled.',
             'kirim' => 'Ship to an address (flat rate)',
             'tarif_flat' => 'Flat rate (Rp)',
             'tarif_flat_help' => 'Shipping cost per order.',
@@ -446,6 +446,8 @@ return [
             'pengiriman' => 'Choose an available shipping method.',
             'alamat' => 'A shipping address is required.',
         ],
+        'hitung_ongkir' => 'Calculate shipping',
+        'isi_alamat_dulu' => 'Fill in the shipping address and press "Calculate shipping" to see couriers and rates.',
     ],
     'pesanan' => [
         'title' => 'Orders',
@@ -561,5 +563,9 @@ return [
         'tersimpan' => 'Order updated.',
         'bukti_diterima' => 'Receipt accepted; order paid.',
         'bukti_ditolak' => 'Receipt rejected; the buyer was notified.',
+        'resi_dibuat' => 'Waybill created: :resi',
+        'buat_resi' => 'Book waybill',
+        'buat_resi_confirm' => 'Book the shipment with the courier now? The shipping provider charges for it.',
+        'lacak' => 'Track shipment',
     ],
 ];

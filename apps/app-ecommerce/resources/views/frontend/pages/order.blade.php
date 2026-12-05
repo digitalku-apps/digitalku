@@ -1,7 +1,7 @@
 {{-- Fallback order page (theme contract: theme::pages.order).
      Vars: $pesanan {nomor, status, status_label, tanggal, nama, email, telepon, alamat|null, pengiriman, resi, metode_bayar,
      subtotal, ongkir, diskon|null, pajak|null, total, batas_bayar|null, catatan}, $item (list), $riwayat (list), $bukti (list),
-     $rekening (list), $aksi {bukti|null (POST multipart), batal|null (POST), invoice, akun|null}. Error bag for receipts: bukti. --}}
+     $rekening (list), $lacak ({status, riwayat: list of {waktu, keterangan}}|null), $aksi {bukti|null (POST multipart), batal|null (POST), invoice, akun|null}. Error bag for receipts: bukti. --}}
 @extends(theme_layout($layout ?? null, 'order'))
 
 @section('content')
@@ -64,6 +64,12 @@
         @endif
         <p><a href="{{ $aksi['invoice'] }}">{{ __('shop::shop.pesanan.unduh_invoice') }}</a></p>
     </section>
+
+    @if ($lacak)
+        <section data-lacak><h2>{{ __('shop::shop.pesanan.lacak') }}: {{ $lacak['status'] }}</h2>
+            <ol>@foreach ($lacak['riwayat'] as $r)<li>{{ $r['waktu'] }} — {{ $r['keterangan'] }}</li>@endforeach</ol>
+        </section>
+    @endif
 
     <section><h2>{{ __('shop::shop.pesanan.riwayat') }}</h2>
         <ol>@foreach ($riwayat as $r)<li>{{ $r['waktu'] }} — {{ $r['status'] }}@if ($r['catatan']) ({{ $r['catatan'] }})@endif</li>@endforeach</ol>

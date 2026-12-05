@@ -64,6 +64,11 @@ class Pesanan
         return Keranjang::perluKirim($baris) ? $this->ongkir->opsi($alamat, Keranjang::berat($baris), Keranjang::subtotal($baris)) : [];
     }
 
+    public function ongkirPerluAlamat(): bool
+    {
+        return $this->ongkir->perluAlamatDulu();
+    }
+
     /**
      * Place an order. $data: nama, email, telepon, alamat (array|null), pengiriman (code|null), metode_bayar, catatan.
      *

@@ -9,6 +9,7 @@ use App\Shop\Pesanan\Models\Order;
 use App\Shop\Pesanan\Models\OrderHistory;
 use App\Shop\Pesanan\Models\OrderItem;
 use App\Shop\Pesanan\Models\PaymentProof;
+use App\Shop\Pesanan\Pengiriman\Resi;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
 use App\Shop\Pesanan\Transfer;
@@ -139,6 +140,7 @@ class PesananController
             'riwayat' => $o->histories->map(fn (OrderHistory $h) => ['status' => __('shop::shop.pesanan.status.'.$h->ke), 'waktu' => $waktu($h->created_at), 'catatan' => $h->catatan])->all(),
             'bukti' => $o->proofs->map(fn (PaymentProof $p) => ['status' => $p->status, 'status_label' => __('shop::shop.pesanan.bukti_status.'.$p->status), 'jumlah' => Rupiah::format($p->jumlah), 'tanggal' => $p->tanggal->translatedFormat('j F Y'), 'catatan' => $p->catatan])->all(),
             'rekening' => $menunggu && $o->metode_bayar === Order::TRANSFER ? Pesanan::rekening() : [],
+            'lacak' => app(Resi::class)->lacak($o),
             'aksi' => [
                 'bukti' => $menunggu && $o->metode_bayar === Order::TRANSFER && ! $buktiMenunggu ? Url::to('pesanan.bukti', ['token' => $o->token]) : null,
                 'batal' => $menunggu ? Url::to('pesanan.batal', ['token' => $o->token]) : null,

@@ -21,4 +21,9 @@ final class OngkirSederhana implements PenyediaOngkir
 
         return $opsi;
     }
+
+    public function perluAlamatDulu(): bool
+    {
+        return false;
+    }
 }

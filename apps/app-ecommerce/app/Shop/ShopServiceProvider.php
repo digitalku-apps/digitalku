@@ -41,8 +41,11 @@ class ShopServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Keranjang\Keranjang::class);
         $this->app->singleton(Pesanan\Pesanan::class);
         $this->app->singleton(Pesanan\Transfer::class);
-        // module-shipping (spec 30 §9) rebinds this with its drivers.
-        $this->app->bindIf(Pesanan\Pengiriman\PenyediaOngkir::class, Pesanan\Pengiriman\OngkirSederhana::class, true);
+        // module-shipping (spec 30 §9) when enabled, else the simple rates from Settings → Toko → Pengiriman.
+        $this->app->bindIf(Pesanan\Pengiriman\PenyediaOngkir::class, fn ($app) => Pesanan\Pengiriman\Resi::modulAktif()
+            ? $app->make(Pesanan\Pengiriman\OngkirModul::class)
+            : $app->make(Pesanan\Pengiriman\OngkirSederhana::class));
+        $this->app->singleton(Pesanan\Pengiriman\Resi::class);
     }
 
     public function boot(): void

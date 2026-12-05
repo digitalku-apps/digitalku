@@ -7,6 +7,8 @@ use App\Shop\Pesanan\Models\PaymentProof;
 use App\Shop\Pesanan\Notifications\BuktiTransferMasuk;
 use App\Shop\Pesanan\Notifications\PesananBaru;
 use App\Shop\Pesanan\Notifications\StatusPesanan;
+use App\Shop\Pesanan\Pengiriman\OngkirSederhana;
+use App\Shop\Pesanan\Pengiriman\PenyediaOngkir;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
 use App\Shop\Stok\Models\StockMovement;
@@ -21,6 +23,9 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    // These tests cover the app's own simple rates; module-shipping has its own tests (PengirimanTest).
+    $this->app->bind(PenyediaOngkir::class, OngkirSederhana::class);
+    $this->app->forgetInstance(Pesanan::class);
     settings()->set('toko.pembayaran.rekening', "BCA 1234567890 a.n. Toko Contoh\nMandiri 987654 a.n. Toko Contoh");
     Storage::fake('local');
 });
