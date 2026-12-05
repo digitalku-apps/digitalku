@@ -41,11 +41,5 @@ serta input jebakan `situs_web` yang digeser ke luar layar (`aria-hidden`, `tabi
 `$hasil['status']` salah satu dari `baru, diverifikasi, diterima, ditolak`; `catatan` tampilkan dengan `white-space: pre-line`.
 Pertahankan atribut `data-pmb-*` (`form, closed, wave, errors, status-form, registered, not-found, result`) agar pengujian tetap berjalan.
 
-## Atribusi
-Credit **"Powered by Digitalku"** dirender core lewat `<x-dk::theme.body />` (atau `<x-dk::credit />`).
-Theme boleh mengatur posisi dan gaya credit, tetapi tidak boleh menyembunyikan, menghapus, atau mengubah teks/tautannya
-(syarat tambahan AGPL-3.0 Pasal 7(b)). Halaman tanpa credit memicu peringatan di admin, lalu situs berhenti melayani
-setelah 3 hari sampai credit dipulihkan. Lihat [`docs/lisensi-atribusi.md`](https://github.com/digitalku-apps/digitalku/blob/main/docs/lisensi-atribusi.md).
-
 ## Lisensi
-AGPL-3.0-only + syarat atribusi Pasal 7(b). Lihat `LICENSE`.
+AGPL-3.0-only. Lihat `LICENSE`.

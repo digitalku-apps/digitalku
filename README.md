@@ -42,10 +42,5 @@ php artisan serve
 | `tools/build/check.sh` | format + static analysis + test untuk core dan semua app |
 | `tools/build/release.sh <app> <versi>` | buat zip rilis app |
 
-## Atribusi
-Credit **"Powered by Digitalku"** (tautan ke https://www.digitalku.com) wajib dipertahankan di footer setiap halaman web
-sesuai syarat tambahan AGPL-3.0 Pasal 7(b). Mengubah atau menghapus credit membuat aplikasi menampilkan peringatan,
-lalu berhenti melayani setelah 3 hari. Lihat [`LICENSE`](LICENSE) dan [`docs/spec/10-atribusi.md`](docs/spec/10-atribusi.md).
-
 ## Lisensi
-AGPL-3.0-only + syarat atribusi Pasal 7(b).
+AGPL-3.0-only. Lihat `LICENSE`.

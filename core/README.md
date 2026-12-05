@@ -25,10 +25,5 @@ Fondasi bersama untuk aplikasi Digitalku (Laravel 13, PHP 8.4+).
 
 4. `vite.config.js`: `resolve: { preserveSymlinks: true }` agar dependensi itu ditemukan dari `node_modules` app.
 
-## Atribusi
-Credit **"Powered by Digitalku"** (tautan ke https://www.digitalku.com) wajib dipertahankan di footer setiap halaman web
-sesuai syarat tambahan AGPL-3.0 Pasal 7(b). Mengubah atau menghapus credit membuat aplikasi menampilkan peringatan,
-lalu berhenti melayani setelah 3 hari. Lihat `LICENSE`.
-
 ## Lisensi
-AGPL-3.0-only + syarat atribusi Pasal 7(b).
+AGPL-3.0-only. Lihat `LICENSE`.

@@ -35,4 +35,4 @@ DK_BACKUP_MYSQLDUMP=/nonexistent ...   # paksa dumper PHP murni
 ```
 
 ## Lisensi
-AGPL-3.0-only + syarat atribusi Pasal 7(b). Lihat `LICENSE`.
+AGPL-3.0-only. Lihat `LICENSE`.
