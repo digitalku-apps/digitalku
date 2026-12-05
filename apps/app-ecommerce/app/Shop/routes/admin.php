@@ -26,6 +26,8 @@ Route::get('kasir/struk/{order}', fn (Request $request, int $order) => view('sho
     'cetak' => $request->boolean('cetak'),
 ]))->whereNumber('order')->middleware('can:shop.pos.use')->name('kasir.struk');
 
+Route::view('laporan', 'shop::admin.laporan')->middleware('can:shop.laporan.view')->name('laporan');
+
 Route::view('kupon', 'shop::admin.kupon')->middleware('can:shop.kupon.view')->name('kupon');
 
 Route::view('pelanggan', 'shop::admin.pelanggan')->middleware('can:shop.pelanggan.view')->name('pelanggan');

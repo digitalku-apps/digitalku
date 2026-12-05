@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shop\Stok;
 
+use App\Models\User;
 use App\Shop\Katalog\Models\Variant;
 use App\Shop\Stok\Models\StockMovement;
+use App\Shop\Stok\Notifications\StokMenipis;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * The only way stock changes (spec 30 §5): each change locks the variant
@@ -38,8 +41,13 @@ class Stok
                 throw new StokException(__('shop::shop.stok.err.kurang', ['sku' => $locked->sku, 'stok' => $locked->stok]));
             }
 
+            $lama = $locked->stok;
             $locked->forceFill(['stok' => $baru])->save();
             $variant->setRawAttributes($locked->getAttributes(), true);
+            $batas = (int) setting('toko.stok.menipis', 5);
+            if ($locked->kelola_stok && $lama > $batas && $baru <= $batas) {
+                DB::afterCommit(fn () => $this->kabari($locked));
+            }
 
             return StockMovement::query()->create([
                 'variant_id' => $locked->id,
@@ -71,5 +79,15 @@ class Stok
 
             return $selisih === 0 ? null : $this->ubah($variant, $selisih, StockMovement::PENYESUAIAN, $catatan, null, $user);
         });
+    }
+
+    /** Tell stock staff once, when a variant crosses the low-stock level. */
+    private function kabari(Variant $v): void
+    {
+        $users = User::query()->whereHas('roles')->get()->filter(fn (User $u) => $u->can('shop.stok.update'));
+        if ($users->isNotEmpty()) {
+            $v->loadMissing(['product', 'values']);
+            rescue(fn () => Notification::send($users, new StokMenipis($v->fullName(), $v->sku, $v->stok)));
+        }
     }
 }

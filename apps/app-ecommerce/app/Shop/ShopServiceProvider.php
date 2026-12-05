@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop;
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Dashboard\WidgetRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
@@ -44,6 +45,8 @@ class ShopServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Pesanan\Transfer::class);
         $this->app->singleton(Promo\Kupon::class);
         $this->app->singleton(Kasir\Kasir::class);
+        $this->app->singleton(Laporan\Laporan::class);
+        $this->app->singleton(Laporan\Dasbor::class);
         // module-shipping (spec 30 §9) when enabled, else the simple rates from Settings → Toko → Pengiriman.
         $this->app->bindIf(Pesanan\Pengiriman\PenyediaOngkir::class, fn ($app) => Pesanan\Pengiriman\Resi::modulAktif()
             ? $app->make(Pesanan\Pengiriman\OngkirModul::class)
@@ -76,6 +79,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             'mutasi-table' => Stok\Livewire\MutasiTable::class,
             'pelanggan-table' => Pelanggan\Livewire\PelangganTable::class,
             'kasir' => Kasir\Livewire\Kasir::class,
+            'laporan' => Laporan\Livewire\LaporanToko::class,
             'kupon-table' => Promo\Livewire\KuponTable::class, 'kupon-form' => Promo\Livewire\KuponForm::class,
             'pesanan-table' => Pesanan\Livewire\PesananTable::class,
             'pesanan-detail' => Pesanan\Livewire\PesananDetail::class,
@@ -99,6 +103,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             ->resource('pesanan', ['view', 'update', 'cancel', 'export'], $l('pesanan'))
             ->resource('kupon', $crud, $l('kupon'))
             ->resource('pos', ['use', 'discount', 'refund'], $l('pos'))
+            ->resource('laporan', ['view', 'export'], $l('laporan'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -130,6 +135,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             'atribut' => ['sliders-horizontal', 'atribut', 'shop.atribut.view', 'katalog', 40],
             'stok' => ['warehouse', 'stok', 'shop.stok.view', 'katalog', 50],
             'mutasi' => ['history', 'stok.riwayat', 'shop.stok.view', 'katalog', 60],
+            'laporan' => ['chart-column', 'laporan', 'shop.laporan.view', 'toko-laporan', 10],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('shop-'.$key)->label("shop::shop.menu.{$key}")->icon($icon)
@@ -137,10 +143,18 @@ class ShopServiceProvider extends ModuleServiceProvider
         }
     }
 
+    public function widgets(WidgetRegistry $widgets): void
+    {
+        $widgets->widget('shop.pesanan')->view('shop::widgets.pesanan')->width(2)->order(4)->can('shop.pesanan.view');
+        $widgets->widget('shop.grafik')->view('shop::widgets.grafik')->width(2)->order(5)->can('shop.laporan.view');
+        $widgets->widget('shop.stok')->view('shop::widgets.stok')->width(2)->order(6)->can('shop.stok.view');
+    }
+
     public function notifications(NotificationRegistry $notifications): void
     {
         $notifications->type('shop.pesanan.baru', 'shop::shop.pesanan.notify.type_baru')->group('toko');
         $notifications->type('shop.pesanan.bukti', 'shop::shop.pesanan.notify.type_bukti')->group('toko');
+        $notifications->type('shop.stok.menipis', 'shop::shop.stok.notify.type')->group('toko');
         $notifications->type('shop.pesanan.online', 'shop::shop.pesanan.notify.type_online')->group('toko');
     }
 
