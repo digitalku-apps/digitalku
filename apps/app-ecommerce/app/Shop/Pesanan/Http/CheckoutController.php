@@ -16,12 +16,16 @@ use App\Shop\Pesanan\Pembayaran\BayarOnline;
 use App\Shop\Pesanan\Pengiriman\Opsi;
 use App\Shop\Pesanan\Pesanan;
 use App\Shop\Pesanan\PesananException;
+use App\Shop\Pesanan\Rincian;
+use App\Shop\Promo\Kupon;
+use App\Shop\Promo\Models\Coupon;
 use App\Shop\Support\Rupiah;
 use App\Shop\Support\Url;
 use Digitalku\Modules\Payment\PaymentException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -31,7 +35,10 @@ class CheckoutController
 {
     public const DRAFT = 'shop.checkout.alamat';
 
-    public function __construct(private readonly Keranjang $keranjang, private readonly Pesanan $pesanan) {}
+    /** Session key: coupon code applied at checkout. */
+    public const KUPON = 'shop.checkout.kupon';
+
+    public function __construct(private readonly Keranjang $keranjang, private readonly Pesanan $pesanan, private readonly Kupon $kupon) {}
 
     public function form(Request $request): View|RedirectResponse
     {
@@ -46,6 +53,10 @@ class CheckoutController
         $subtotal = Keranjang::subtotal($baris);
         $draft = $this->alamatDraft($request);
         $perluKirim = Keranjang::perluKirim($baris);
+        [$kupon, $kuponError] = $this->kuponAktif($request, $baris, $c);
+        $rincian = fn (int $ongkir): Rincian => $this->rincian($baris, $ongkir, $kupon);
+        $opsi = $this->pesanan->opsiKirim($baris, $draft);
+        $terpilih = collect($opsi)->first(fn (Opsi $o) => $o->kode === old('pengiriman')) ?? ($opsi[0] ?? null);
 
         return view('theme::pages.checkout', [
             'title' => __('shop::shop.checkout.title'),
@@ -55,10 +66,13 @@ class CheckoutController
             // Zone/courier rates need the destination: the buyer fills the address and presses "hitung".
             'perluHitung' => $perluKirim && $this->pesanan->ongkirPerluAlamat() && $draft === null,
             'alamatDraft' => $draft,
-            'pengiriman' => collect($this->pesanan->opsiKirim($baris, $draft))->map(fn (Opsi $o) => [
+            'pengiriman' => collect($opsi)->map(fn (Opsi $o) => [
                 'kode' => $o->kode, 'label' => $o->label, 'biaya' => $o->biaya, 'biaya_label' => $o->biaya === 0 ? __('shop::shop.checkout.gratis') : Rupiah::format($o->biaya),
-                'perlu_alamat' => $o->perluAlamat, 'total_label' => Rupiah::format($subtotal + $o->biaya),
+                'perlu_alamat' => $o->perluAlamat, 'total_label' => Rupiah::format($rincian($o->biaya)->total),
             ])->all(),
+            'ringkasan' => $rincian($terpilih instanceof Opsi ? $terpilih->biaya : 0)->label(),
+            'kupon' => $kupon !== null ? ['kode' => $kupon->kode, 'label' => $kupon->nilaiLabel(), 'deskripsi' => $kupon->deskripsi] : null,
+            'kuponError' => $kuponError,
             'metode' => collect(Pesanan::metodeBayar())->mapWithKeys(fn (string $m) => [$m => __('shop::shop.checkout.metode.'.$m)])->all(),
             'rekening' => Pesanan::rekening(),
             'alamatTersimpan' => $c !== null ? $c->addresses()->get()->map(fn (Address $a) => AkunController::alamat($a))->all() : [],
@@ -85,6 +99,14 @@ class CheckoutController
             $request->session()->put(self::DRAFT, $this->alamatDariRequest($request, $c, false));
 
             return redirect()->to(Url::to('checkout'))->withInput($request->except('hitung'));
+        }
+        if ($request->boolean('hapus_kupon')) {
+            $request->session()->forget(self::KUPON);
+
+            return redirect()->to(Url::to('checkout'))->withInput($request->except(['hapus_kupon', 'kupon']));
+        }
+        if ($request->boolean('pakai_kupon')) {
+            return $this->pakaiKupon($request, $baris, $c);
         }
         $pickup = collect($this->pesanan->opsiKirim($baris, null))->filter(fn (Opsi $o) => ! $o->perluAlamat)->pluck('kode')->all();
 
@@ -113,12 +135,13 @@ class CheckoutController
                 'pengiriman' => $data['pengiriman'] ?? null,
                 'metode_bayar' => $data['metode_bayar'],
                 'catatan' => $data['catatan'] ?? null,
+                'kupon' => $request->session()->get(self::KUPON),
             ], $c);
         } catch (PesananException $e) {
             throw ValidationException::withMessages(['checkout' => $e->getMessage()]);
         }
         $this->keranjang->kosongkan();
-        $request->session()->forget(self::DRAFT);
+        $request->session()->forget([self::DRAFT, self::KUPON]);
 
         if ($order->metode_bayar === Order::ONLINE) {
             try {
@@ -131,6 +154,55 @@ class CheckoutController
         }
 
         return redirect()->to($order->url())->with('status', __('shop::shop.checkout.berhasil'));
+    }
+
+    /** @param  Collection<int, Baris>  $baris */
+    private function pakaiKupon(Request $request, Collection $baris, ?Customer $c): RedirectResponse
+    {
+        $kode = (string) $request->validate(['kupon' => ['required', 'string', 'max:40']])['kupon'];
+        $kembali = redirect()->to(Url::to('checkout'))->withInput($request->except(['pakai_kupon']));
+        $key = 'shop-kupon:'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 20)) {
+            return $kembali->withErrors(['kupon' => __('shop::shop.akun.terlalu_sering', ['detik' => RateLimiter::availableIn($key)])]);
+        }
+        RateLimiter::hit($key, 600);
+        try {
+            $kupon = $this->kupon->periksa($kode, $baris, $c, $c !== null ? $c->email : (string) $request->input('email', ''));
+        } catch (PesananException $e) {
+            return $kembali->withErrors(['kupon' => $e->getMessage()]);
+        }
+        $request->session()->put(self::KUPON, $kupon->kode);
+
+        return $kembali->with('status', __('shop::shop.kupon.terpasang', ['kode' => $kupon->kode]));
+    }
+
+    /**
+     * The coupon in the session, checked against the current cart: [coupon|null, error|null].
+     *
+     * @param  Collection<int, Baris>  $baris
+     * @return array{0: Coupon|null, 1: string|null}
+     */
+    private function kuponAktif(Request $request, Collection $baris, ?Customer $c): array
+    {
+        $kode = $request->session()->get(self::KUPON);
+        if (! is_string($kode) || $kode === '') {
+            return [null, null];
+        }
+        try {
+            return [$this->kupon->periksa($kode, $baris, $c, $c?->email), null];
+        } catch (PesananException $e) {
+            $request->session()->forget(self::KUPON);
+
+            return [null, $e->getMessage()];
+        }
+    }
+
+    /** @param  Collection<int, Baris>  $baris */
+    private function rincian(Collection $baris, int $ongkir, ?Coupon $kupon): Rincian
+    {
+        [$barang, $kirim] = $kupon !== null ? $this->kupon->potongan($kupon, $baris, $ongkir) : [0, 0];
+
+        return Rincian::hitung(Keranjang::subtotal($baris), $ongkir, $barang, $kirim);
     }
 
     /**

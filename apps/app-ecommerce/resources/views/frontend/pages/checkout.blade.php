@@ -1,13 +1,16 @@
 {{-- Fallback checkout (theme contract: theme::pages.checkout).
      Vars: $baris (see cart), $subtotal, $perluKirim, $pengiriman: list of {kode, label, biaya, biaya_label, perlu_alamat, total_label},
-     $perluHitung (address needed before rates), $alamatDraft (address used for the rates|null), $metode (code => label), $rekening (list), $alamatTersimpan (see account-addresses), $pelanggan {nama, email, telepon}|null, $aksi, $keranjang.
-     Fields: nama, email (guests), telepon, pengiriman, alamat_id or alamat[penerima|telepon|alamat|provinsi|kota|kecamatan|kode_pos], simpan_alamat, metode_bayar, catatan. A submit with hitung=1 stores the address and reloads the page with rates. --}}
+     $perluHitung (address needed before rates), $alamatDraft (address used for the rates|null), $metode (code => label), $rekening (list), $alamatTersimpan (see account-addresses), $pelanggan {nama, email, telepon}|null, $aksi, $keranjang,
+     $ringkasan {subtotal, ongkir, diskon|null, pajak|null, pajak_label|null, total} for the selected shipping option, $kupon {kode, label, deskripsi|null}|null, $kuponError|null.
+     Fields: nama, email (guests), telepon, pengiriman, alamat_id or alamat[penerima|telepon|alamat|provinsi|kota|kecamatan|kode_pos], simpan_alamat, kupon, metode_bayar, catatan. A submit with hitung=1 stores the address and reloads the page with rates;
+     pakai_kupon=1 applies the coupon in "kupon", hapus_kupon=1 removes it (both reload the page). Error key for coupons: kupon. --}}
 @extends(theme_layout($layout ?? null, 'checkout'))
 
 @php($f = fn (string $k) => __('shop::shop.akun.alamat.'.$k))
 
 @section('content')
     <h1>{{ __('shop::shop.checkout.title') }}</h1>
+    @if (session('status'))<p role="status">{{ session('status') }}</p>@endif
     @if ($errors->any())<div role="alert" data-checkout-errors><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 
     <form method="post" action="{{ $aksi }}" data-checkout-form>
@@ -55,6 +58,18 @@
 
         @endif
 
+        <fieldset data-checkout-kupon>
+            <legend>{{ __('shop::shop.kupon.kupon') }}</legend>
+            @if ($kuponError)<p role="alert">{{ $kuponError }}</p>@endif
+            @if ($kupon)
+                <p data-kupon-aktif="{{ $kupon['kode'] }}"><strong>{{ $kupon['kode'] }}</strong> — {{ $kupon['label'] }}@if ($kupon['deskripsi']) · {{ $kupon['deskripsi'] }}@endif
+                    <button type="submit" name="hapus_kupon" value="1" formnovalidate data-hapus-kupon>{{ __('shop::shop.kupon.hapus') }}</button></p>
+            @else
+                <p><label>{{ __('shop::shop.kupon.kode') }}<br><input name="kupon" value="{{ old('kupon') }}" maxlength="40" autocomplete="off"></label>
+                    <button type="submit" name="pakai_kupon" value="1" formnovalidate data-pakai-kupon>{{ __('shop::shop.kupon.pakai') }}</button></p>
+            @endif
+        </fieldset>
+
         <fieldset>
             <legend>{{ __('shop::shop.checkout.pembayaran') }}</legend>
             @forelse ($metode as $kode => $label)
@@ -68,7 +83,13 @@
 
         <h2>{{ __('shop::shop.checkout.ringkasan') }}</h2>
         <ul>@foreach ($baris as $b)<li>{{ $b['nama'] }}@if ($b['varian']) — {{ $b['varian'] }}@endif × {{ $b['qty'] }} = {{ $b['subtotal'] }}</li>@endforeach</ul>
-        <p>{{ __('shop::shop.keranjang.subtotal') }}: <strong>{{ $subtotal }}</strong></p>
+        <table data-ringkasan>
+            <tr><th>{{ __('shop::shop.keranjang.subtotal') }}</th><td>{{ $ringkasan['subtotal'] }}</td></tr>
+            @if ($perluKirim && $pengiriman !== [])<tr><th>{{ __('shop::shop.pesanan.ongkir') }}</th><td>{{ $ringkasan['ongkir'] }}</td></tr>@endif
+            @if ($ringkasan['diskon'])<tr><th>{{ __('shop::shop.pesanan.diskon') }}</th><td data-diskon>−{{ $ringkasan['diskon'] }}</td></tr>@endif
+            @if ($ringkasan['pajak'])<tr><th>{{ $ringkasan['pajak_label'] }}</th><td data-pajak>{{ $ringkasan['pajak'] }}</td></tr>@endif
+            <tr><th>{{ __('shop::shop.checkout.total') }}</th><td data-total><strong>{{ $ringkasan['total'] }}</strong></td></tr>
+        </table>
         <p><button type="submit" data-buat-pesanan>{{ __('shop::shop.checkout.buat_pesanan') }}</button> <a href="{{ $keranjang }}">{{ __('shop::shop.checkout.kembali') }}</a></p>
     </form>
 @endsection

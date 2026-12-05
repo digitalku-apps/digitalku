@@ -58,8 +58,8 @@
 <table style="width: 50%; margin-inline-start: 50%">
     <tr><td>{{ __('shop::shop.keranjang.subtotal') }}</td><td class="num">{{ $rp($o->subtotal) }}</td></tr>
     <tr><td>{{ __('shop::shop.pesanan.ongkir') }}@if ($o->pengiriman_label) ({{ $o->pengiriman_label }})@endif</td><td class="num">{{ $rp($o->ongkir) }}</td></tr>
-    @if ($o->diskon > 0)<tr><td>{{ __('shop::shop.pesanan.diskon') }}</td><td class="num">−{{ $rp($o->diskon) }}</td></tr>@endif
-    @if ($o->pajak > 0)<tr><td>{{ __('shop::shop.pesanan.pajak') }}</td><td class="num">{{ $rp($o->pajak) }}</td></tr>@endif
+    @if ($o->diskon > 0)<tr><td>{{ __('shop::shop.pesanan.diskon') }}@if ($o->kupon_kode) ({{ $o->kupon_kode }})@endif</td><td class="num">−{{ $rp($o->diskon) }}</td></tr>@endif
+    @if ($o->pajak > 0)<tr><td>{{ $o->pajakLabel() }}</td><td class="num">{{ $rp($o->pajak) }}</td></tr>@endif
     <tr class="total"><td>{{ __('shop::shop.checkout.total') }}</td><td class="num">{{ $rp($o->total) }}</td></tr>
     <tr><td>{{ __('shop::shop.pesanan.dibayar') }}</td><td class="num">{{ $rp($o->dibayar) }}</td></tr>
 </table>

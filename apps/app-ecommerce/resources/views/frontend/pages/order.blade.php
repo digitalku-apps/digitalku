@@ -1,6 +1,6 @@
 {{-- Fallback order page (theme contract: theme::pages.order).
      Vars: $pesanan {nomor, status, metode (transfer|cod|online), status_label, tanggal, nama, email, telepon, alamat|null, pengiriman, resi, metode_bayar,
-     subtotal, ongkir, diskon|null, pajak|null, total, batas_bayar|null, catatan}, $item (list), $riwayat (list), $bukti (list),
+     subtotal, ongkir, diskon|null, pajak|null, pajak_label|null, kupon|null, total, batas_bayar|null, catatan}, $item (list), $riwayat (list), $bukti (list),
      $rekening (list), $lacak ({status, riwayat: list of {waktu, keterangan}}|null), $online ({status, status_label}|null: latest online payment),
      $aksi {bukti|null (POST multipart), bayar|null (POST, goes to the payment gateway), batal|null (POST), invoice, akun|null}. Error bag for receipts: bukti. --}}
 @extends(theme_layout($layout ?? null, 'order'))
@@ -56,8 +56,8 @@
             <tfoot>
                 <tr><th colspan="2">{{ __('shop::shop.keranjang.subtotal') }}</th><td>{{ $pesanan['subtotal'] }}</td></tr>
                 <tr><th colspan="2">{{ __('shop::shop.pesanan.ongkir') }}</th><td>{{ $pesanan['ongkir'] }}</td></tr>
-                @if ($pesanan['diskon'])<tr><th colspan="2">{{ __('shop::shop.pesanan.diskon') }}</th><td>−{{ $pesanan['diskon'] }}</td></tr>@endif
-                @if ($pesanan['pajak'])<tr><th colspan="2">{{ __('shop::shop.pesanan.pajak') }}</th><td>{{ $pesanan['pajak'] }}</td></tr>@endif
+                @if ($pesanan['diskon'])<tr><th colspan="2">{{ __('shop::shop.pesanan.diskon') }}@if ($pesanan['kupon'] ?? null) ({{ $pesanan['kupon'] }})@endif</th><td>−{{ $pesanan['diskon'] }}</td></tr>@endif
+                @if ($pesanan['pajak'])<tr><th colspan="2">{{ $pesanan['pajak_label'] ?? __('shop::shop.pesanan.pajak') }}</th><td>{{ $pesanan['pajak'] }}</td></tr>@endif
                 <tr><th colspan="2">{{ __('shop::shop.checkout.total') }}</th><td data-total><strong>{{ $pesanan['total'] }}</strong></td></tr>
             </tfoot>
         </table>

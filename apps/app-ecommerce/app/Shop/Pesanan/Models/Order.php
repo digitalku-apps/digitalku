@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shop\Pesanan\Models;
 
 use App\Shop\Pelanggan\Models\Customer;
+use App\Shop\Pesanan\Pajak;
 use App\Shop\Support\Rupiah;
 use App\Shop\Support\Url;
 use Digitalku\Core\Audit\Auditable;
@@ -37,6 +38,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $ongkir
  * @property int $diskon
  * @property int $pajak
+ * @property float|null $pajak_tarif
+ * @property bool $pajak_termasuk
  * @property int $total
  * @property int $dibayar
  * @property string $metode_bayar
@@ -108,6 +111,8 @@ class Order extends Model
     {
         return [
             'alamat' => 'array',
+            'pajak_tarif' => 'float',
+            'pajak_termasuk' => 'boolean',
             'batas_bayar_at' => 'datetime',
             'dibayar_at' => 'datetime',
             'dikirim_at' => 'datetime',
@@ -154,6 +159,16 @@ class Order extends Model
     public function perluKirim(): bool
     {
         return $this->alamat !== null;
+    }
+
+    /** Tax line label, e.g. "PPN 11% (termasuk)"; null without tax. */
+    public function pajakLabel(): ?string
+    {
+        if ($this->pajak <= 0 || $this->pajak_tarif === null) {
+            return null;
+        }
+
+        return __($this->pajak_termasuk ? 'shop::shop.pajak.label_termasuk' : 'shop::shop.pajak.label', ['nama' => Pajak::nama(), 'tarif' => Pajak::format($this->pajak_tarif)]);
     }
 
     public function sisaBayar(): int

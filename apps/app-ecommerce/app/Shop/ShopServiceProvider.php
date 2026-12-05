@@ -42,6 +42,7 @@ class ShopServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Keranjang\Keranjang::class);
         $this->app->singleton(Pesanan\Pesanan::class);
         $this->app->singleton(Pesanan\Transfer::class);
+        $this->app->singleton(Promo\Kupon::class);
         // module-shipping (spec 30 §9) when enabled, else the simple rates from Settings → Toko → Pengiriman.
         $this->app->bindIf(Pesanan\Pengiriman\PenyediaOngkir::class, fn ($app) => Pesanan\Pengiriman\Resi::modulAktif()
             ? $app->make(Pesanan\Pengiriman\OngkirModul::class)
@@ -73,6 +74,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             'stok-table' => Stok\Livewire\StokTable::class, 'stok-form' => Stok\Livewire\StokForm::class,
             'mutasi-table' => Stok\Livewire\MutasiTable::class,
             'pelanggan-table' => Pelanggan\Livewire\PelangganTable::class,
+            'kupon-table' => Promo\Livewire\KuponTable::class, 'kupon-form' => Promo\Livewire\KuponForm::class,
             'pesanan-table' => Pesanan\Livewire\PesananTable::class,
             'pesanan-detail' => Pesanan\Livewire\PesananDetail::class,
         ] as $name => $class) {
@@ -93,6 +95,7 @@ class ShopServiceProvider extends ModuleServiceProvider
             ->resource('stok', ['view', 'update', 'export'], $l('stok'))
             ->resource('pelanggan', ['view', 'update', 'export'], $l('pelanggan'))
             ->resource('pesanan', ['view', 'update', 'cancel', 'export'], $l('pesanan'))
+            ->resource('kupon', $crud, $l('kupon'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -115,6 +118,7 @@ class ShopServiceProvider extends ModuleServiceProvider
         $items = [
             // key => [icon, route, permission, group, order]
             'pesanan' => ['shopping-bag', 'pesanan', 'shop.pesanan.view', 'toko', 10],
+            'kupon' => ['ticket-percent', 'kupon', 'shop.kupon.view', 'toko', 30],
             'pelanggan' => ['users', 'pelanggan', 'shop.pelanggan.view', 'toko', 50],
             'produk' => ['package', 'produk', 'shop.produk.view', 'katalog', 10],
             'kategori' => ['folder-tree', 'kategori', 'shop.kategori.view', 'katalog', 20],
@@ -163,6 +167,15 @@ class ShopServiceProvider extends ModuleServiceProvider
                 $c->toggle('cod')->label($l('pembayaran.cod'))->help($l('pembayaran.cod_help'))->default(false);
                 $c->toggle('online')->label($l('pembayaran.online'))->help($l('pembayaran.online_help'))->default(true);
                 $c->keywords(['pembayaran', 'payment', 'rekening', 'bank', 'transfer', 'cod', 'online', 'midtrans']);
+            })
+            ->card('pajak', $l('pajak.label'), function (Card $c) use ($l) {
+                $c->description($l('pajak.description'));
+                $c->toggle('aktif')->label($l('pajak.aktif'))->default(false);
+                $c->text('nama')->label($l('pajak.nama'))->default('PPN')->rules(['required', 'string', 'max:20']);
+                $c->number('tarif')->label($l('pajak.tarif'))->help($l('pajak.tarif_help'))->default(11)->rules('required|numeric|min:0|max:100');
+                $c->toggle('termasuk')->label($l('pajak.termasuk'))->help($l('pajak.termasuk_help'))->default(true);
+                $c->toggle('ongkir')->label($l('pajak.ongkir'))->help($l('pajak.ongkir_help'))->default(false);
+                $c->keywords(['pajak', 'tax', 'ppn', 'vat']);
             })
             ->card('pengiriman', $l('pengiriman.label'), function (Card $c) use ($l) {
                 $c->description($l('pengiriman.description'));

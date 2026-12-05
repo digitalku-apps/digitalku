@@ -16,6 +16,8 @@ Route::get('produk/{produk}', fn (int $produk) => view('shop::admin.produk', ['p
 Route::view('stok', 'shop::admin.stok')->middleware('can:shop.stok.view')->name('stok');
 Route::view('stok/riwayat', 'shop::admin.mutasi')->middleware('can:shop.stok.view')->name('stok.riwayat');
 
+Route::view('kupon', 'shop::admin.kupon')->middleware('can:shop.kupon.view')->name('kupon');
+
 Route::view('pelanggan', 'shop::admin.pelanggan')->middleware('can:shop.pelanggan.view')->name('pelanggan');
 
 Route::view('pesanan', 'shop::admin.pesanan')->middleware('can:shop.pesanan.view')->name('pesanan');

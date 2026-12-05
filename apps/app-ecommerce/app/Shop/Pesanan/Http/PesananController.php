@@ -149,6 +149,8 @@ class PesananController
                 'ongkir' => Rupiah::format($o->ongkir),
                 'diskon' => $o->diskon > 0 ? Rupiah::format($o->diskon) : null,
                 'pajak' => $o->pajak > 0 ? Rupiah::format($o->pajak) : null,
+                'pajak_label' => $o->pajakLabel(),
+                'kupon' => $o->kupon_kode,
                 'total' => Rupiah::format($o->total),
                 'batas_bayar' => $menunggu ? $waktu($o->batas_bayar_at) : null,
                 'catatan' => $o->catatan,

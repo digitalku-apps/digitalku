@@ -32,8 +32,8 @@
                         <tfoot class="text-sm">
                             <tr><td colspan="4" class="pt-3 text-end text-gray-500">{{ __('shop::shop.keranjang.subtotal') }}</td><td class="pt-3 text-end">{{ $rp($o->subtotal) }}</td></tr>
                             <tr><td colspan="4" class="text-end text-gray-500">{{ $t('ongkir') }} @if ($o->pengiriman_label)({{ $o->pengiriman_label }})@endif</td><td class="text-end">{{ $rp($o->ongkir) }}</td></tr>
-                            @if ($o->diskon > 0)<tr><td colspan="4" class="text-end text-gray-500">{{ $t('diskon') }}</td><td class="text-end">−{{ $rp($o->diskon) }}</td></tr>@endif
-                            @if ($o->pajak > 0)<tr><td colspan="4" class="text-end text-gray-500">{{ $t('pajak') }}</td><td class="text-end">{{ $rp($o->pajak) }}</td></tr>@endif
+                            @if ($o->diskon > 0)<tr><td colspan="4" class="text-end text-gray-500">{{ $t('diskon') }}@if ($o->kupon_kode) ({{ $o->kupon_kode }})@endif</td><td class="text-end">−{{ $rp($o->diskon) }}</td></tr>@endif
+                            @if ($o->pajak > 0)<tr><td colspan="4" class="text-end text-gray-500">{{ $o->pajakLabel() }}</td><td class="text-end">{{ $rp($o->pajak) }}</td></tr>@endif
                             <tr class="font-semibold"><td colspan="4" class="text-end">{{ __('shop::shop.checkout.total') }}</td><td class="text-end">{{ $rp($o->total) }}</td></tr>
                         </tfoot>
                     </table>

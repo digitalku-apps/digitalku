@@ -17,6 +17,8 @@ use App\Shop\Pesanan\Notifications\StatusPesanan;
 use App\Shop\Pesanan\Pembayaran\BayarOnline;
 use App\Shop\Pesanan\Pengiriman\Opsi;
 use App\Shop\Pesanan\Pengiriman\PenyediaOngkir;
+use App\Shop\Promo\Kupon;
+use App\Shop\Promo\Models\Coupon;
 use App\Shop\Stok\Models\StockMovement;
 use App\Shop\Stok\Stok;
 use App\Shop\Stok\StokException;
@@ -33,7 +35,7 @@ use Illuminate\Support\Str;
  */
 class Pesanan
 {
-    public function __construct(private readonly Stok $stok, private readonly PenyediaOngkir $ongkir) {}
+    public function __construct(private readonly Stok $stok, private readonly PenyediaOngkir $ongkir, private readonly Kupon $kupon) {}
 
     /** @return list<string> */
     public static function metodeBayar(): array
@@ -76,7 +78,7 @@ class Pesanan
     }
 
     /**
-     * Place an order. $data: nama, email, telepon, alamat (array|null), pengiriman (code|null), metode_bayar, catatan.
+     * Place an order. $data: nama, email, telepon, alamat (array|null), pengiriman (code|null), metode_bayar, catatan, kupon (code|null).
      *
      * @param  Collection<int, Baris>  $baris
      * @param  array<string, mixed>  $data
@@ -115,6 +117,18 @@ class Pesanan
             $subtotal = Keranjang::subtotal($baris);
             $ongkir = $opsi instanceof Opsi ? $opsi->biaya : 0;
             $cod = $metode === Order::COD;
+            $email = isset($data['email']) ? Str::lower((string) $data['email']) : null;
+
+            $kupon = null;
+            $potongan = [0, 0];
+            if (($kode = trim((string) ($data['kupon'] ?? ''))) !== '') {
+                $kupon = $this->kupon->periksa($kode, $baris, $customer, $email, kunci: true);
+                $potongan = $this->kupon->potongan($kupon, $baris, $ongkir);
+                if ($kupon->jenis === Coupon::ONGKIR && $potongan[1] <= 0) {
+                    throw new PesananException(__('shop::shop.kupon.err.tanpa_ongkir'));
+                }
+            }
+            $r = Rincian::hitung($subtotal, $ongkir, $potongan[0], $potongan[1]);
 
             $order = Order::query()->create([
                 'nomor' => $this->nomorBaru(),
@@ -124,7 +138,7 @@ class Pesanan
                 // COD is paid on delivery: the order goes straight to processing.
                 'status' => $cod ? Order::DIPROSES : Order::MENUNGGU_BAYAR,
                 'nama' => (string) $data['nama'],
-                'email' => isset($data['email']) ? Str::lower((string) $data['email']) : null,
+                'email' => $email,
                 'telepon' => $data['telepon'] ?? null,
                 'alamat' => $alamat,
                 'pengiriman_kode' => $opsi?->kode,
@@ -132,9 +146,14 @@ class Pesanan
                 'kurir' => $opsi?->kurir,
                 'layanan' => $opsi?->layanan,
                 'berat' => Keranjang::berat($baris),
-                'subtotal' => $subtotal,
-                'ongkir' => $ongkir,
-                'total' => $subtotal + $ongkir,
+                'subtotal' => $r->subtotal,
+                'ongkir' => $r->ongkir,
+                'diskon' => $r->diskon,
+                'pajak' => $r->pajak,
+                'pajak_tarif' => $r->pajakTarif,
+                'pajak_termasuk' => $r->pajakTermasuk,
+                'total' => $r->total,
+                'kupon_kode' => $kupon?->kode,
                 'metode_bayar' => $metode,
                 'catatan' => $data['catatan'] ?? null,
                 'batas_bayar_at' => $cod ? null : now()->addHours(max(1, (int) setting('toko.pesanan.batas_bayar_jam', 24))),
@@ -161,6 +180,9 @@ class Pesanan
                 }
             }
 
+            if ($kupon !== null) {
+                $this->kupon->catat($kupon, $order, $r->diskon, $customer);
+            }
             $this->catat($order, null, $order->status, null, 'pelanggan');
 
             return $order;
@@ -207,6 +229,9 @@ class Pesanan
 
             if (in_array($ke, [Order::DIBATALKAN, Order::KEDALUWARSA, Order::DIKEMBALIKAN], true)) {
                 $this->kembalikanStok($locked, $ke === Order::DIKEMBALIKAN ? StockMovement::RETUR : StockMovement::BATAL, $user);
+            }
+            if (in_array($ke, [Order::DIBATALKAN, Order::KEDALUWARSA], true)) {
+                $this->kupon->lepas($locked); // the coupon can be used again
             }
             $this->catat($locked, $dari, $ke, $catatan, $oleh, $user);
             $order->setRawAttributes($locked->getAttributes(), true);
