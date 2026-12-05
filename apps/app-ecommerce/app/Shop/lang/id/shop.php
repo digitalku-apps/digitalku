@@ -175,6 +175,7 @@ return [
         'layanan' => 'Layanan pelanggan',
         'toko' => 'Toko',
         'tautan' => 'Tautan',
+        'breadcrumb' => 'Navigasi halaman',
     ],
     'delete' => 'Hapus',
     'delete_confirm' => 'Hapus data ini? Tindakan ini tidak bisa dibatalkan.',

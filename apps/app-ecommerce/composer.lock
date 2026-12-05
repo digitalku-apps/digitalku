@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6a1204e1530c761ce4aed2144a7fbc5c",
+    "content-hash": "0ed146d4e6a040355f111050f704cac5",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1207,6 +1207,26 @@
                 "laravel",
                 "updater"
             ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/theme-ecommerce",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../themes/theme-ecommerce",
+                "reference": "9d31f4c71e753e8becc21774ef49071f8c7341a1"
+            },
+            "require": {
+                "digitalku-apps/core": "*"
+            },
+            "type": "digitalku-theme",
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Frontend themes for Digitalku E-commerce (store).",
             "transport-options": {
                 "relative": true
             }
@@ -13249,7 +13269,8 @@
         "digitalku-apps/module-payment": 20,
         "digitalku-apps/module-seo": 20,
         "digitalku-apps/module-shipping": 20,
-        "digitalku-apps/module-updater": 20
+        "digitalku-apps/module-updater": 20,
+        "digitalku-apps/theme-ecommerce": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

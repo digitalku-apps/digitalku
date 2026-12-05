@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Shop\Katalog\Katalog;
 use App\Shop\Katalog\Models\Attribute;
+use App\Shop\Katalog\Models\Brand;
+use App\Shop\Katalog\Models\Category;
 use App\Shop\Katalog\Models\Product;
 use App\Shop\Pelanggan\Models\Customer;
 use Digitalku\Core\Access\PermissionRegistry;
@@ -60,4 +62,21 @@ function pelanggan(array $attributes = []): Customer
 function alamatInput(array $override = []): array
 {
     return $override + ['penerima' => 'Budi', 'telepon' => '081234567890', 'alamat' => 'Jl. Merdeka 1', 'provinsi' => 'Jawa Barat', 'kota' => 'Bandung', 'kode_pos' => '40111'];
+}
+
+/** @return array{pakaian: Category, kaosKat: Category, kaos: Product, topi: Product, mug: Product} */
+function katalogDemo(): array
+{
+    $pakaian = Category::query()->create(['nama' => ['id' => 'Pakaian'], 'slug' => 'pakaian']);
+    $kaosKat = Category::query()->create(['nama' => ['id' => 'Kaos'], 'slug' => 'kaos', 'parent_id' => $pakaian->id]);
+    $merek = Brand::query()->create(['nama' => 'Lokal', 'slug' => 'lokal']);
+    $kaos = produk('Kaos Polos', 50000, 5);
+    $kaos->update(['brand_id' => $merek->id, 'unggulan' => true]);
+    $kaos->categories()->sync([$kaosKat->id]);
+    $kaos->variants()->first()->update(['harga_coret' => 80000]);
+    $topi = produk('Topi Rimba', 30000, 0);
+    $mug = produk('Mug Kopi', 90000, 3);
+    $mug->categories()->sync([$pakaian->id]);
+
+    return compact('pakaian', 'kaosKat', 'kaos', 'topi', 'mug');
 }

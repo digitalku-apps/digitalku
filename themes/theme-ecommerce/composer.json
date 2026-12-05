@@ -1,0 +1,9 @@
+{
+    "name": "digitalku-apps/theme-ecommerce",
+    "type": "digitalku-theme",
+    "description": "Frontend themes for Digitalku E-commerce (store).",
+    "license": "AGPL-3.0-only",
+    "require": {
+        "digitalku-apps/core": "*"
+    }
+}

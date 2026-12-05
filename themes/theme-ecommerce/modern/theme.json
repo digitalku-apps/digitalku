@@ -1,0 +1,101 @@
+{
+    "name": "modern",
+    "title": {
+        "id": "Modern",
+        "en": "Modern",
+        "ar": "عصري"
+    },
+    "description": {
+        "id": "Hero bergradasi warna brand, header lengket, kartu produk membulat dengan bayangan lembut.",
+        "en": "Brand-gradient hero, sticky header, rounded product cards with soft shadows.",
+        "ar": "واجهة بتدرج لون العلامة، رأس ثابت، وبطاقات منتجات مستديرة بظلال ناعمة."
+    },
+    "version": "1.0.0",
+    "app": "app-ecommerce",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "products",
+        "product",
+        "cart"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "hero_judul": {
+            "type": "text",
+            "label": {
+                "id": "Judul hero",
+                "en": "Hero title",
+                "ar": "عنوان الواجهة"
+            },
+            "help": {
+                "id": "Kosongkan untuk teks bawaan.",
+                "en": "Leave empty for the default text.",
+                "ar": "اتركه فارغًا للنص الافتراضي."
+            }
+        },
+        "hero_tagline": {
+            "type": "textarea",
+            "label": {
+                "id": "Slogan hero",
+                "en": "Hero tagline",
+                "ar": "شعار الواجهة"
+            },
+            "help": {
+                "id": "Kalimat di bawah judul hero. Kosongkan untuk teks bawaan.",
+                "en": "Line under the hero title. Leave empty for the default text.",
+                "ar": "عبارة تحت عنوان الواجهة. اتركه فارغًا للنص الافتراضي."
+            }
+        },
+        "hero_image": {
+            "type": "image",
+            "label": {
+                "id": "Gambar hero",
+                "en": "Hero image",
+                "ar": "صورة الواجهة"
+            },
+            "help": {
+                "id": "Foto produk atau banner promo (rasio 4:3 disarankan).",
+                "en": "Product photo or promo banner (4:3 ratio recommended).",
+                "ar": "صورة منتج أو لافتة ترويجية (يُفضّل نسبة 4:3)."
+            }
+        },
+        "show_keunggulan": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan keunggulan toko",
+                "en": "Show store highlights",
+                "ar": "إظهار مزايا المتجر"
+            },
+            "default": true
+        },
+        "show_announcement_bar": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan bar pengumuman",
+                "en": "Show announcement bar",
+                "ar": "إظهار شريط الإعلانات"
+            },
+            "default": false
+        },
+        "announcement": {
+            "type": "text",
+            "label": {
+                "id": "Teks pengumuman",
+                "en": "Announcement text",
+                "ar": "نص الإعلان"
+            },
+            "help": {
+                "id": "Mis. promo gratis ongkir atau jam operasional.",
+                "en": "E.g. a free-shipping promo or opening hours.",
+                "ar": "مثل عرض الشحن المجاني أو ساعات العمل."
+            }
+        }
+    }
+}

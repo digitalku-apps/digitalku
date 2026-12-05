@@ -175,6 +175,7 @@ return [
         'layanan' => 'Customer service',
         'toko' => 'Store',
         'tautan' => 'Links',
+        'breadcrumb' => 'Breadcrumb',
     ],
     'delete' => 'Delete',
     'delete_confirm' => 'Delete this record? This cannot be undone.',

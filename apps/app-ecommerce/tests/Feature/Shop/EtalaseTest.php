@@ -1,26 +1,8 @@
 <?php
 
-use App\Shop\Katalog\Models\Brand;
-use App\Shop\Katalog\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
-
-function katalogDemo(): array
-{
-    $pakaian = Category::query()->create(['nama' => ['id' => 'Pakaian'], 'slug' => 'pakaian']);
-    $kaosKat = Category::query()->create(['nama' => ['id' => 'Kaos'], 'slug' => 'kaos', 'parent_id' => $pakaian->id]);
-    $merek = Brand::query()->create(['nama' => 'Lokal', 'slug' => 'lokal']);
-    $kaos = produk('Kaos Polos', 50000, 5);
-    $kaos->update(['brand_id' => $merek->id, 'unggulan' => true]);
-    $kaos->categories()->sync([$kaosKat->id]);
-    $kaos->variants()->first()->update(['harga_coret' => 80000]);
-    $topi = produk('Topi Rimba', 30000, 0);
-    $mug = produk('Mug Kopi', 90000, 3);
-    $mug->categories()->sync([$pakaian->id]);
-
-    return compact('pakaian', 'kaosKat', 'kaos', 'topi', 'mug');
-}
 
 it('shows categories, featured and new products on the home page with the shared store data', function () {
     katalogDemo();
