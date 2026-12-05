@@ -84,7 +84,7 @@ it('returns items: stock back, cash out of the drawer, fully returned sale becom
         ->and($o->dibayar)->toBe(45000)->and($item->refresh()->qty_retur)->toBe(1)
         ->and($kaos->variants()->first()->stok)->toBe(9)
         ->and($k->kasSeharusnya($shift))->toBe(100000 + 90000 - 45000);
-    expect(StockMovement::query()->where('jenis', StockMovement::RETUR)->sum('jumlah'))->toBe(1);
+    expect((int) StockMovement::query()->where('jenis', StockMovement::RETUR)->sum('jumlah'))->toBe(1);
 
     expect(fn () => $k->retur($o, [$item->id => 2], 'x', 'tunai', $shift, $kasir))->toThrow(PesananException::class, __('shop::shop.kasir.err.qty_retur'));
     $k->retur($o, [$item->id => 1], 'Rusak', 'transfer', $shift, $kasir);
