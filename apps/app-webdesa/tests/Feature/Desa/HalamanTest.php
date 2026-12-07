@@ -37,10 +37,12 @@ it('lets operators manage static pages and publishes them in the menu', function
     Halaman::query()->create(['judul' => 'Tanpa Menu', 'slug' => 'tanpa-menu', 'tampil_menu' => false]);
     expect(Halaman::query()->where('judul', 'Kebijakan Privasi')->value('slug'))->toBe('kebijakan-privasi');
 
-    foreach (['penulis', 'kepala-desa', 'pelayanan'] as $role) {
+    foreach (['penulis', 'pelayanan'] as $role) {
         $this->actingAs(desaUser($role));
         $this->get('/admin/desa/halaman')->assertForbidden();
     }
+    $this->actingAs(desaUser('kepala-desa'));
+    $this->get('/admin/desa/halaman')->assertOk()->assertDontSee('data-desa-create', false);
 
     auth()->logout();
     $this->get('/halaman/kebijakan-privasi')->assertOk()->assertSee('data-halaman', false)->assertSee('Kami menjaga data warga.')

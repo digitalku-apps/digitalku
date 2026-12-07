@@ -37,3 +37,6 @@ Route::get('surat/{surat}/lampiran/{index}', [SuratController::class, 'lampiran'
 Route::get('pengaduan', [PengaduanController::class, 'index'])->middleware('can:desa.pengaduan.view')->name('pengaduan');
 Route::get('pengaduan/{pengaduan}/foto/{index}', [PengaduanController::class, 'foto'])->whereNumber(['pengaduan', 'index'])
     ->middleware('can:desa.pengaduan.view')->name('pengaduan.foto');
+
+// Village reports (spec 50 §16 step 10).
+Route::view('laporan', 'desa::admin.laporan')->middleware('can:desa.laporan.view')->name('laporan');
