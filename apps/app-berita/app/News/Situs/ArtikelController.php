@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\News\Situs;
+
+use App\Models\User;
+use App\News\Artikel\Models\Article;
+use App\News\Artikel\Models\OldSlug;
+use App\News\Artikel\Redaksi;
+use App\News\Penulis\Models\Author;
+use App\News\Taksonomi\Models\Tag;
+use App\News\Taksonomi\Models\Topic;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+/** Article page (spec 40 §4, §11). Old slugs and wrong paths redirect (301) to the canonical URL. */
+class ArtikelController
+{
+    public function __construct(private readonly Portal $portal) {}
+
+    public function show(Request $request): View|RedirectResponse
+    {
+        $slug = (string) $request->route('slug');
+        $a = Article::query()->with(['category.parent', 'author.newsAuthor', 'tags', 'topics'])->where('slug', $slug)->first();
+        if ($a === null) {
+            $lama = OldSlug::query()->where('slug', $slug)->first();
+            $a = $lama !== null ? Article::query()->find($lama->article_id) : null;
+            abort_if($a === null || ! $a->tayang(), 404);
+
+            return redirect()->to(Portal::artikelUrl($a), 301);
+        }
+
+        $pratinjau = ! $a->tayang();
+        if ($pratinjau) {
+            $u = auth()->user();
+            abort_unless($u instanceof User && app(Redaksi::class)->bolehLihat($u, $a), 404);
+        }
+
+        $url = Portal::artikelUrl($a);
+        if (! $pratinjau && rtrim(parse_url($url, PHP_URL_PATH) ?: '/', '/') !== rtrim('/'.ltrim($request->path(), '/'), '/')) {
+            return redirect()->to($url, 301);
+        }
+
+        $kartu = $this->portal->kartu($a);
+        $profil = $a->byline_tamu ? null : $a->author?->newsAuthor;
+        $terkait = $this->portal->tayang()->whereKeyNot($a->id)->where('category_id', $a->category_id)->latest('diterbitkan_at')->limit(4)->get();
+
+        page_meta()->title($a->judul_seo ?: $a->judul)->description($a->ringkasan ? Str::limit($a->ringkasan, 160) : null)
+            ->image($a->gambarUrl())->type('article')->canonical($url)->dates($a->diterbitkan_at, $a->updated_at)
+            ->noindex($a->noindex || $pratinjau);
+
+        return view('theme::pages.article', [
+            'artikel' => $kartu + [
+                'isi' => Portal::denganDateline($a->isi, $a->dateline),
+                'gambar_kredit' => $a->gambar_kredit,
+                'galeri' => $a->tipe === Article::FOTO ? ($a->galeri ?? []) : [],
+                'video' => $a->tipe === Article::VIDEO ? Portal::embed($a->video_url) : null,
+                'dateline' => $a->dateline,
+                'sumber' => $a->sumber !== null ? ['nama' => $a->sumber, 'url' => $a->sumber_url] : null,
+                'diperbarui_label' => $a->updated_at !== null && $a->diterbitkan_at !== null && $a->updated_at->gt($a->diterbitkan_at->copy()->addMinutes(10))
+                    ? Portal::waktu($a->updated_at) : null,
+                'tag' => $a->tags->map(fn (Tag $t) => $this->portal->tagData($t))->all(),
+                'topik' => $a->topics->where('aktif', true)->map(fn (Topic $t) => $this->portal->topikData($t))->values()->all(),
+                'profil' => $profil instanceof Author ? $this->portal->penulisData($profil) : null,
+            ],
+            'terkait' => $this->portal->kartuList($terkait),
+            'populer' => $this->portal->kartuList($this->portal->populer()),
+            'bagikan' => Portal::bagikan($url, $a->judul),
+            'pratinjau' => $pratinjau,
+        ]);
+    }
+}

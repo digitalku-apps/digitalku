@@ -34,6 +34,9 @@
                 @endif
             </dl>
 
+            @if ($artikel)
+                <x-dk::button variant="link" icon="external-link" :href="\App\News\Situs\Portal::artikelUrl($artikel)" target="_blank" class="mt-3" data-news-lihat>{{ $artikel->tayang() ? $t('lihat') : $t('pratinjau') }}</x-dk::button>
+            @endif
             @unless ($readOnly)
                 <div class="mt-4 grid gap-2">
                     <x-dk::button type="submit" :form="$formId" variant="outline" icon="save" wire:loading.attr="disabled" data-news-simpan>{{ $t('simpan') }}</x-dk::button>

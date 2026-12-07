@@ -11,6 +11,7 @@ use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\Users\Profile\ProfileRegistry;
+use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
 /**
@@ -36,11 +37,15 @@ class NewsServiceProvider extends ModuleServiceProvider
     {
         parent::register();
         $this->app->singleton(Artikel\Redaksi::class);
+        $this->app->scoped(Situs\Portal::class);
     }
 
     public function boot(): void
     {
         parent::boot();
+
+        // Every public page gets the shared $portal data (name, sections, breaking news, pages); themes never query.
+        View::composer(['theme::*', 'frontend.*'], fn ($view) => $view->with('portal', $this->app->make(Situs\Portal::class)->portal()));
 
         foreach ([
             'rubrik-table' => Taksonomi\Livewire\RubrikTable::class, 'rubrik-form' => Taksonomi\Livewire\RubrikForm::class,
@@ -48,6 +53,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'topik-table' => Taksonomi\Livewire\TopikTable::class, 'topik-form' => Taksonomi\Livewire\TopikForm::class,
             'penulis-table' => Penulis\Livewire\PenulisTable::class, 'penulis-form' => Penulis\Livewire\PenulisForm::class,
             'profil-penulis' => Penulis\Livewire\ProfilPenulis::class,
+            'halaman-table' => Halaman\Livewire\HalamanTable::class, 'halaman-form' => Halaman\Livewire\HalamanForm::class,
             'artikel-table' => Artikel\Livewire\ArtikelTable::class, 'artikel-editor' => Artikel\Livewire\ArtikelEditor::class,
         ] as $name => $class) {
             Livewire::component('news-'.$name, $class);
@@ -67,6 +73,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->resource('topik', $crud, $l('topik'))
             ->resource('penulis', $crud, $l('penulis'))
             ->resource('profil', ['update'], $l('profil'))
+            ->resource('halaman', $crud, $l('halaman'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -93,6 +100,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'tag' => ['tags', 'tag', 'news.tag.view', 'berita', 30],
             'topik' => ['layers', 'topik', 'news.topik.view', 'berita', 40],
             'penulis' => ['pen-line', 'penulis', 'news.penulis.view', 'berita', 50],
+            'halaman' => ['file-text', 'halaman', 'news.halaman.view', 'berita-situs', 10],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('news-'.$key)->label("news::news.menu.{$key}")->icon($icon)
@@ -129,6 +137,7 @@ class NewsServiceProvider extends ModuleServiceProvider
                 $c->select('format_url')->label($l('redaksi.format_url'))->help($l('redaksi.format_url_help'))
                     ->options(['rubrik' => '/{rubrik}/{slug}', 'tanggal' => '/berita/{yyyy}/{mm}/{dd}/{slug}'])->default('rubrik')->rules('required|in:rubrik,tanggal');
                 $c->number('per_halaman')->label($l('redaksi.per_halaman'))->default(12)->rules('required|integer|min:4|max:60');
+                $c->toggle('tampil_dibaca')->label($l('redaksi.tampil_dibaca'))->help($l('redaksi.tampil_dibaca_help'))->default(false);
                 $c->number('batas_revisi')->label($l('redaksi.batas_revisi'))->help($l('redaksi.batas_revisi_help'))->default(30)->rules('required|integer|min:1|max:200');
                 $c->keywords(['redaksi', 'editorial', 'artikel', 'article', 'url', 'revisi', 'revision']);
             });
