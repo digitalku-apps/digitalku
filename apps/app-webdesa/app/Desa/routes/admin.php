@@ -1,6 +1,7 @@
 <?php
 
 use App\Desa\Penduduk\PendudukController;
+use App\Desa\Pengaduan\PengaduanController;
 use App\Desa\Surat\SuratController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,3 +32,8 @@ Route::get('surat', [SuratController::class, 'index'])->middleware('can:desa.sur
 Route::get('surat/{surat}/unduh', [SuratController::class, 'unduh'])->whereNumber('surat')->middleware('can:desa.surat.view')->name('surat.unduh');
 Route::get('surat/{surat}/lampiran/{index}', [SuratController::class, 'lampiran'])->whereNumber(['surat', 'index'])
     ->middleware('can:desa.surat.view')->name('surat.lampiran');
+
+// Complaints (spec 50 §11).
+Route::get('pengaduan', [PengaduanController::class, 'index'])->middleware('can:desa.pengaduan.view')->name('pengaduan');
+Route::get('pengaduan/{pengaduan}/foto/{index}', [PengaduanController::class, 'foto'])->whereNumber(['pengaduan', 'index'])
+    ->middleware('can:desa.pengaduan.view')->name('pengaduan.foto');

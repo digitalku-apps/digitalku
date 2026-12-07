@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Desa\Surat\Models;
 
 use App\Desa\Penduduk\Models\Penduduk;
+use App\Desa\Support\Kode;
 use App\Models\User;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Builder;
@@ -109,22 +110,14 @@ class Surat extends Model
         return $this->status === self::SELESAI && $this->berkas !== null;
     }
 
-    /** Public tracking code: 10 characters without look-alikes (0/O, 1/I). */
     public static function kodeBaru(): string
     {
-        do {
-            $kode = collect(range(1, 10))->map(fn () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[random_int(0, 31)])->implode('');
-        } while (self::query()->where('kode', $kode)->exists());
-
-        return $kode;
+        return Kode::baru(fn (string $k) => self::query()->where('kode', $k)->exists());
     }
 
-    /** "Siti Aminah" → "Siti A*****" for public checks. */
     public static function namaSamar(string $nama): string
     {
-        $kata = preg_split('/\s+/', trim($nama)) ?: [];
-
-        return implode(' ', array_map(fn ($k, $i) => $i === 0 ? $k : mb_substr($k, 0, 1).str_repeat('*', max(1, mb_strlen($k) - 1)), $kata, array_keys($kata)));
+        return Kode::namaSamar($nama);
     }
 
     protected static function booted(): void

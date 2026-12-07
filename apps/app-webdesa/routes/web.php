@@ -3,6 +3,7 @@
 use App\Desa\Situs\BerandaController;
 use App\Desa\Situs\KabarController;
 use App\Desa\Situs\LayananController;
+use App\Desa\Situs\PengaduanController;
 use App\Desa\Situs\PotensiController;
 use App\Desa\Situs\ProfilController;
 use App\Desa\Situs\StatistikController;
@@ -48,4 +49,9 @@ Route::dkLocalized(function () use ($slug) {
     Route::get('layanan/surat/status', [LayananController::class, 'status'])->middleware('throttle:30,1')->name('layanan.status');
     Route::post('layanan/surat/unduh', [LayananController::class, 'unduh'])->middleware('throttle:desa-layanan')->name('layanan.unduh');
     Route::get('surat/cek/{kode}', [LayananController::class, 'cek'])->middleware('throttle:30,1')->name('surat.cek');
+    Route::get('pengaduan', [PengaduanController::class, 'index'])->name('pengaduan');
+    Route::get('pengaduan/buat', [PengaduanController::class, 'form'])->name('pengaduan.buat');
+    Route::post('pengaduan/buat', [PengaduanController::class, 'kirim'])->middleware('throttle:desa-layanan')->name('pengaduan.kirim');
+    Route::get('pengaduan/terkirim', [PengaduanController::class, 'terkirim'])->name('pengaduan.terkirim');
+    Route::get('pengaduan/status', [PengaduanController::class, 'status'])->middleware('throttle:30,1')->name('pengaduan.status');
 });

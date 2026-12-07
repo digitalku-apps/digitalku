@@ -7,6 +7,7 @@ namespace App\Desa\Surat;
 use App\Desa\Pemerintahan\Models\Perangkat;
 use App\Desa\Penduduk\Models\Penduduk;
 use App\Desa\Situs\Situs;
+use App\Desa\Support\Kode;
 use App\Desa\Surat\Models\JenisSurat;
 use App\Desa\Surat\Models\Surat;
 use App\Desa\Surat\Notifications\SuratMasuk;
@@ -14,7 +15,6 @@ use App\Desa\Surat\Notifications\SuratMenungguTtd;
 use App\Desa\Surat\Notifications\SuratWarga;
 use App\Models\User;
 use DomainException;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -43,7 +43,7 @@ class Alur
             'isian' => $this->bersihkan($jenis, $isian), 'email' => $email, 'telepon' => $telepon, 'lampiran' => $lampiran ?: null,
         ]);
         if (Cache::add('desa.surat.kabar', true, self::JEDA_KABAR)) {
-            $petugas = $this->pemegang('desa.surat.proses');
+            $petugas = Kode::pemegang('desa.surat.proses');
             if ($petugas->isNotEmpty()) {
                 rescue(fn () => Notification::send($petugas, new SuratMasuk(Surat::query()->where('status', Surat::DIAJUKAN)->count())));
             }
@@ -88,7 +88,7 @@ class Alur
         $this->pastikanKepalaDesa();
         if ($surat->jenis->perlu_ttd) {
             $surat->update(['status' => Surat::MENUNGGU_TTD, 'petugas_id' => $surat->petugas_id ?? $petugas->id]);
-            $kepala = $this->pemegang('desa.surat.ttd');
+            $kepala = Kode::pemegang('desa.surat.ttd');
             if ($kepala->isNotEmpty()) {
                 rescue(fn () => Notification::send($kepala, new SuratMenungguTtd($surat)));
             }
@@ -174,11 +174,5 @@ class Alur
         }
 
         return $out;
-    }
-
-    /** @return Collection<int, User> */
-    private function pemegang(string $izin): Collection
-    {
-        return User::query()->whereHas('roles')->get()->filter(fn (User $u) => $u->can($izin))->values();
     }
 }
