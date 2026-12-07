@@ -1,0 +1,33 @@
+<header class="wd-header">
+    <div class="wd-container wd-header-inner">
+        <a href="{{ $desa['tautan']['beranda'] }}" class="wd-brand">
+            @if ($logo = setting('branding.logos.logo_light'))<img src="{{ $logo }}" alt="" class="wd-brand-logo">@endif
+            <span class="wd-brand-text">
+                <span class="wd-brand-name">{{ $desa['nama'] }}</span>
+                @if ($desa['wilayah'])<span class="wd-brand-sub">{{ $desa['wilayah'] }}</span>@endif
+            </span>
+        </a>
+        <x-dk::locale-links class="wd-locales" />
+    </div>
+    <nav class="wd-nav" aria-label="{{ __('desa::desa.situs.menu') }}" data-desa-menu>
+        <div class="wd-container">
+            <details class="wd-nav-toggle"><summary>@include('theme::partials.icon', ['i' => 'menu']){{ __('desa::desa.situs.menu') }}</summary></details>
+            <ul class="wd-nav-list">
+                @foreach ($desa['menu'] as $m)
+                    <li><a href="{{ $m['url'] }}" @if (url()->current() === $m['url']) aria-current="page" @endif>{{ $m['label'] }}</a></li>
+                @endforeach
+                @foreach (menu('header') as $item)
+                    <li><a href="{{ $item['url'] }}" @if ($item['target']) target="{{ $item['target'] }}" @endif>{{ $item['label'] }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+    </nav>
+</header>
+@if ($desa['pengumuman_sematan'])
+    <div class="wd-sematan" data-desa-sematan>
+        <div class="wd-container wd-sematan-inner">
+            <strong>@include('theme::partials.icon', ['i' => 'megaphone']){{ __('desa::desa.situs.menu_pengumuman') }}</strong>
+            @foreach ($desa['pengumuman_sematan'] as $p)<a href="{{ $p['url'] }}">{{ $p['judul'] }}</a>@endforeach
+        </div>
+    </div>
+@endif

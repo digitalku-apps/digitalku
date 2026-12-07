@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d7595917680d045de059ee344460125",
+    "content-hash": "da135775988993d679a37aa05f6a1ae9",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1115,6 +1115,26 @@
                 "laravel",
                 "updater"
             ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "digitalku-apps/theme-webdesa",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../themes/theme-webdesa",
+                "reference": "2073b55e76d3bc07bc23041909b799135ee20bd7"
+            },
+            "require": {
+                "digitalku-apps/core": "*"
+            },
+            "type": "digitalku-theme",
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "Frontend themes for Digitalku Web Desa (village website).",
             "transport-options": {
                 "relative": true
             }
@@ -13155,7 +13175,8 @@
         "digitalku-apps/module-installer": 20,
         "digitalku-apps/module-media": 20,
         "digitalku-apps/module-seo": 20,
-        "digitalku-apps/module-updater": 20
+        "digitalku-apps/module-updater": 20,
+        "digitalku-apps/theme-webdesa": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

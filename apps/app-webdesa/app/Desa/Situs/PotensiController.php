@@ -28,7 +28,7 @@ class PotensiController
             ->orderBy('urutan')->orderByDesc('id')->paginate(12)->withQueryString();
 
         return view('theme::pages.potensi-list', [
-            'potensi' => collect($p->items())->map(fn (Potensi $x) => $this->potensiKartu($x))->all(),
+            'potensi' => collect($p->items())->map(fn (Potensi $x) => self::potensiKartu($x))->all(),
             'kategori' => $kategori->map(fn (KategoriPotensi $k) => [
                 'nama' => $k->nama, 'ikon' => $k->ikon, 'aktif' => $pilih?->id === $k->id, 'url' => Url::to('potensi').'?kategori='.$k->slug,
             ])->all(),
@@ -44,7 +44,7 @@ class PotensiController
         page_meta()->title($p->judul)->description($p->ringkasan ? Str::limit($p->ringkasan, 160) : null)->image($p->gambarUrl());
 
         return view('theme::pages.potensi', [
-            'potensi' => $this->potensiKartu($p) + [
+            'potensi' => self::potensiKartu($p) + [
                 'isi' => ProfilController::html($p->isi),
                 'galeri' => Galeri::tampil($p->galeri, Potensi::DISK),
                 'lokasi' => $p->lokasi,
@@ -119,7 +119,7 @@ class PotensiController
     }
 
     /** @return array{judul: string, url: string, ringkasan: string|null, gambar: string|null, kategori: array{nama: string, ikon: string|null}|null} */
-    private function potensiKartu(Potensi $p): array
+    public static function potensiKartu(Potensi $p): array
     {
         return [
             'judul' => $p->judul, 'url' => Url::to('potensi.show', ['slug' => $p->slug]), 'ringkasan' => $p->ringkasan, 'gambar' => $p->gambarUrl(),

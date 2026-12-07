@@ -1,0 +1,33 @@
+{
+    "name": "minimal",
+    "title": {
+        "id": "Minimal",
+        "en": "Minimal",
+        "ar": "بسيط"
+    },
+    "description": {
+        "id": "Bersih dan ringan: fokus pada teks, kabar berupa daftar tanpa gambar, cepat dibuka di sinyal lemah.",
+        "en": "Clean and light: text first, news as a list without pictures, quick to load on a weak signal.",
+        "ar": "نظيف وخفيف: النص أولاً، الأخبار قائمة بلا صور، سريع التحميل مع إشارة ضعيفة."
+    },
+    "version": "1.0.0",
+    "app": "app-webdesa",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": ["home", "kabar-list", "kabar"],
+    "layouts": ["default"],
+    "options": {
+        "hero_judul": {
+            "type": "text",
+            "label": {"id": "Judul banner beranda", "en": "Home banner title", "ar": "عنوان لافتة الصفحة الرئيسية"},
+            "help": {"id": "Kosongkan untuk \"Selamat datang di …\".", "en": "Leave empty for \"Welcome to …\".", "ar": "اتركه فارغًا لعبارة \"مرحبًا بكم في …\"."}
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {"id": "Tentang desa (footer)", "en": "About the village (footer)", "ar": "عن القرية (التذييل)"}
+        }
+    }
+}

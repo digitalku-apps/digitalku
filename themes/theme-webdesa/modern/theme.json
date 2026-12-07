@@ -1,0 +1,38 @@
+{
+    "name": "modern",
+    "title": {
+        "id": "Modern",
+        "en": "Modern",
+        "ar": "حديث"
+    },
+    "description": {
+        "id": "Biru dan tegas: banner terbagi dengan foto di samping, angka penduduk menonjol, kartu layanan berbentuk kotak.",
+        "en": "Blue and bold: a split banner with the photo beside the title, prominent population figures, square service cards.",
+        "ar": "أزرق وجريء: لافتة مقسومة مع الصورة بجانب العنوان، أرقام سكان بارزة، بطاقات خدمات مربعة."
+    },
+    "version": "1.0.0",
+    "app": "app-webdesa",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": ["home", "kabar-list", "kabar"],
+    "layouts": ["default"],
+    "options": {
+        "hero_judul": {
+            "type": "text",
+            "label": {"id": "Judul banner beranda", "en": "Home banner title", "ar": "عنوان لافتة الصفحة الرئيسية"},
+            "help": {"id": "Kosongkan untuk \"Selamat datang di …\".", "en": "Leave empty for \"Welcome to …\".", "ar": "اتركه فارغًا لعبارة \"مرحبًا بكم في …\"."}
+        },
+        "hero_gambar": {
+            "type": "image",
+            "label": {"id": "Gambar banner", "en": "Banner image", "ar": "صورة اللافتة"},
+            "help": {"id": "Kosongkan untuk memakai foto kantor desa dari Profil desa.", "en": "Leave empty to use the village office photo from the village profile.", "ar": "اتركها فارغة لاستخدام صورة مكتب القرية من ملف القرية."}
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {"id": "Tentang desa (footer)", "en": "About the village (footer)", "ar": "عن القرية (التذييل)"}
+        }
+    }
+}

@@ -1,0 +1,38 @@
+{
+    "name": "asri",
+    "title": {
+        "id": "Asri",
+        "en": "Asri",
+        "ar": "أصري"
+    },
+    "description": {
+        "id": "Hijau dan ramah bernuansa desa: banner foto kantor desa yang besar, ikon layanan cepat, kartu kabar bergambar.",
+        "en": "Green and friendly with a village feel: a large photo banner of the village office, quick-service icons, picture news cards.",
+        "ar": "أخضر وودود بطابع ريفي: لافتة كبيرة بصورة مكتب القرية، أيقونات خدمات سريعة، بطاقات أخبار مصورة."
+    },
+    "version": "1.0.0",
+    "app": "app-webdesa",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": ["home", "kabar-list", "kabar"],
+    "layouts": ["default"],
+    "options": {
+        "hero_judul": {
+            "type": "text",
+            "label": {"id": "Judul banner beranda", "en": "Home banner title", "ar": "عنوان لافتة الصفحة الرئيسية"},
+            "help": {"id": "Kosongkan untuk \"Selamat datang di …\".", "en": "Leave empty for \"Welcome to …\".", "ar": "اتركه فارغًا لعبارة \"مرحبًا بكم في …\"."}
+        },
+        "hero_gambar": {
+            "type": "image",
+            "label": {"id": "Gambar banner", "en": "Banner image", "ar": "صورة اللافتة"},
+            "help": {"id": "Kosongkan untuk memakai foto kantor desa dari Profil desa.", "en": "Leave empty to use the village office photo from the village profile.", "ar": "اتركها فارغة لاستخدام صورة مكتب القرية من ملف القرية."}
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {"id": "Tentang desa (footer)", "en": "About the village (footer)", "ar": "عن القرية (التذييل)"}
+        }
+    }
+}

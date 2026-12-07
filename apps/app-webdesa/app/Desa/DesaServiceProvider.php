@@ -12,6 +12,7 @@ use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
+use Digitalku\Modules\Installer\InstallerRegistry;
 use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -80,6 +81,11 @@ class DesaServiceProvider extends ModuleServiceProvider
 
         // APBDes lines can be imported from Excel through the import wizard (module-import-export).
         $this->callAfterResolving(ImporterRegistry::class, fn (ImporterRegistry $r) => $r->add(Transparansi\ApbdesImporter::class)->add(Penduduk\PendudukImporter::class));
+
+        // Installer (module-installer): village identity, village head and theme, demo village (spec 50 §15).
+        $this->callAfterResolving(InstallerRegistry::class, fn (InstallerRegistry $installer) => $installer
+            ->add(new Install\DesaStep, after: 'identity')
+            ->demo(Install\DemoSeeder::class));
 
         // SEO (module-seo): sitemap sources, rebuilt when public content changes; a village is a government organisation.
         $this->callAfterResolving(SitemapRegistry::class, fn (SitemapRegistry $sitemap) => Situs\Seo::register($sitemap));

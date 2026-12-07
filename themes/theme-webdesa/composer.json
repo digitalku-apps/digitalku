@@ -1,0 +1,9 @@
+{
+    "name": "digitalku-apps/theme-webdesa",
+    "type": "digitalku-theme",
+    "description": "Frontend themes for Digitalku Web Desa (village website).",
+    "license": "AGPL-3.0-only",
+    "require": {
+        "digitalku-apps/core": "*"
+    }
+}
