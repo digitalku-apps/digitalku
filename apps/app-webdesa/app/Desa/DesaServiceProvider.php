@@ -9,6 +9,8 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Illuminate\Support\Facades\View;
+use Livewire\Livewire;
 
 /**
  * Village website domain (spec 50). Lives in the app, but plugs into core like a
@@ -29,11 +31,35 @@ class DesaServiceProvider extends ModuleServiceProvider
         return __DIR__;
     }
 
+    public function boot(): void
+    {
+        parent::boot();
+
+        // Every public page gets the shared $desa data (identity, menu, contacts); themes never query.
+        View::composer(['theme::*', 'frontend.*'], fn ($view) => $view->with('desa', $this->app->make(Situs\Situs::class)->desa()));
+
+        foreach ([
+            'profil-form' => Profil\Livewire\ProfilForm::class,
+            'wilayah-table' => Profil\Livewire\WilayahTable::class, 'wilayah-form' => Profil\Livewire\WilayahForm::class,
+            'perangkat-table' => Pemerintahan\Livewire\PerangkatTable::class, 'perangkat-form' => Pemerintahan\Livewire\PerangkatForm::class,
+            'lembaga-table' => Pemerintahan\Livewire\LembagaTable::class, 'lembaga-form' => Pemerintahan\Livewire\LembagaForm::class,
+            'pengurus-table' => Pemerintahan\Livewire\PengurusTable::class, 'pengurus-form' => Pemerintahan\Livewire\PengurusForm::class,
+        ] as $name => $class) {
+            Livewire::component('desa-'.$name, $class);
+        }
+    }
+
     public function permissions(PermissionRegistry $permissions): void
     {
         $l = fn (string $k) => "desa::desa.permissions.{$k}";
 
+        $crud = ['view', 'create', 'update', 'delete'];
+
         $permissions->group('desa', $l('group'))
+            ->resource('profil', ['update'], $l('profil'))
+            ->resource('wilayah', $crud, $l('wilayah'))
+            ->resource('perangkat', $crud, $l('perangkat'))
+            ->resource('lembaga', $crud, $l('lembaga'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -41,7 +67,10 @@ class DesaServiceProvider extends ModuleServiceProvider
         }
 
         $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')
-            ->grant('sekretaris', ['desa.*']);
+            ->grant('sekretaris', ['desa.*'])
+            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view'])
+            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*'])
+            ->grant('pelayanan', ['desa.wilayah.view']);
     }
 
     public function menus(MenuRegistry $menu): void
@@ -50,6 +79,19 @@ class DesaServiceProvider extends ModuleServiceProvider
             ->group('desa-situs', 'desa::desa.menu.group_situs', 100)
             ->group('desa-layanan', 'desa::desa.menu.group_layanan', 110)
             ->group('desa-laporan', 'desa::desa.menu.group_laporan', 120);
+
+        $items = [
+            // key => [icon, route, permission, group, order]
+            'profil' => ['landmark', 'profil', 'desa.profil.update', 'desa', 10],
+            'wilayah' => ['map', 'wilayah', 'desa.wilayah.view', 'desa', 20],
+            'perangkat' => ['users', 'perangkat', 'desa.perangkat.view', 'desa', 30],
+            'lembaga' => ['building-2', 'lembaga', 'desa.lembaga.view', 'desa', 40],
+            'pengurus' => ['id-card', 'pengurus', 'desa.lembaga.view', 'desa', 50],
+        ];
+        foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
+            $menu->item('desa-'.$key)->label("desa::desa.menu.{$key}")->icon($icon)
+                ->route("dk.desa.admin.{$route}")->can($permission)->group($group)->order($order);
+        }
     }
 
     public function settings(SettingsRegistry $settings): void
