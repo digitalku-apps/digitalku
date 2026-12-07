@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Desa\Profil\Models;
 
+use App\Desa\Penduduk\Models\Penduduk;
 use App\Desa\Support\BlocksDeletion;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Builder;
@@ -91,6 +92,58 @@ class Wilayah extends Model implements BlocksDeletion
 
     public function deletionBlocker(): ?string
     {
-        return $this->children()->exists() ? __('desa::desa.wilayah.punya_anak') : null;
+        return match (true) {
+            $this->children()->exists() => __('desa::desa.wilayah.punya_anak'),
+            Penduduk::query()->where('wilayah_id', $this->id)->exists() => __('desa::desa.wilayah.punya_penduduk'),
+            default => null,
+        };
+    }
+
+    /**
+     * Every area with its full path, for selects that accept any level.
+     *
+     * @return array<int, string>
+     */
+    public static function semuaOptions(): array
+    {
+        return self::query()->with('parent.parent')->orderBy('urutan')->orderBy('nama')->get()
+            ->mapWithKeys(fn (self $w) => [$w->id => $w->path()])->sort()->all();
+    }
+
+    /**
+     * Ids of an area and everything below it (dusun → RW → RT).
+     *
+     * @return list<int>
+     */
+    public static function keturunan(int $id): array
+    {
+        $ids = [$id];
+        $level = [$id];
+        for ($i = 0; $i < 2 && $level !== []; $i++) {
+            $level = self::query()->whereIn('parent_id', $level)->pluck('id')->map(fn ($v) => (int) $v)->all();
+            $ids = [...$ids, ...$level];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Area id → name of its dusun (top level), for grouping residents.
+     *
+     * @return array<int, string>
+     */
+    public static function petaDusun(): array
+    {
+        $all = self::query()->get(['id', 'parent_id', 'tingkat', 'nama'])->keyBy('id');
+        $out = [];
+        foreach ($all as $id => $w) {
+            $top = $w;
+            for ($i = 0; $i < 3 && $top->parent_id !== null && $all->has($top->parent_id); $i++) {
+                $top = $all->get($top->parent_id);
+            }
+            $out[(int) $id] = $top->nama;
+        }
+
+        return $out;
     }
 }

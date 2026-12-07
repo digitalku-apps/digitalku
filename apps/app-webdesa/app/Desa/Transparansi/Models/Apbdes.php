@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Desa\Transparansi\Models;
 
+use App\Desa\Support\Angka;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -86,12 +87,7 @@ class Apbdes extends Model
     /** "78,9%" (or "78.9%" in English); "–" without a budget. */
     public static function persenLabel(?float $persen): string
     {
-        if ($persen === null) {
-            return '–';
-        }
-        $en = str_starts_with(app()->getLocale(), 'en');
-
-        return number_format($persen, 1, $en ? '.' : ',', $en ? ',' : '.').'%';
+        return Angka::persen($persen);
     }
 
     /** @return array<int, string> */

@@ -4,6 +4,7 @@ use App\Desa\Situs\BerandaController;
 use App\Desa\Situs\KabarController;
 use App\Desa\Situs\PotensiController;
 use App\Desa\Situs\ProfilController;
+use App\Desa\Situs\StatistikController;
 use App\Desa\Situs\TransparansiController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,4 +35,6 @@ Route::dkLocalized(function () use ($slug) {
     Route::get('transparansi', [TransparansiController::class, 'apbdes'])->name('transparansi');
     Route::get('transparansi/dokumen', [TransparansiController::class, 'dokumen'])->name('transparansi.dokumen');
     Route::get('transparansi/dokumen/{slug}/unduh', [TransparansiController::class, 'unduh'])->where('slug', $slug)->name('transparansi.unduh');
+
+    Route::get('statistik', [StatistikController::class, 'index'])->name('statistik');
 });

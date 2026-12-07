@@ -58,12 +58,14 @@ class DesaServiceProvider extends ModuleServiceProvider
             'apbdes-table' => Transparansi\Livewire\ApbdesTable::class, 'apbdes-form' => Transparansi\Livewire\ApbdesForm::class,
             'apbdes-baris-table' => Transparansi\Livewire\BarisTable::class, 'apbdes-baris-form' => Transparansi\Livewire\BarisForm::class,
             'dokumen-table' => Transparansi\Livewire\DokumenTable::class, 'dokumen-form' => Transparansi\Livewire\DokumenForm::class,
+            'penduduk-table' => Penduduk\Livewire\PendudukTable::class, 'penduduk-form' => Penduduk\Livewire\PendudukForm::class,
+            'penduduk-nik' => Penduduk\Livewire\NikPenduduk::class,
         ] as $name => $class) {
             Livewire::component('desa-'.$name, $class);
         }
 
         // APBDes lines can be imported from Excel through the import wizard (module-import-export).
-        $this->callAfterResolving(ImporterRegistry::class, fn (ImporterRegistry $r) => $r->add(Transparansi\ApbdesImporter::class));
+        $this->callAfterResolving(ImporterRegistry::class, fn (ImporterRegistry $r) => $r->add(Transparansi\ApbdesImporter::class)->add(Penduduk\PendudukImporter::class));
     }
 
     public function permissions(PermissionRegistry $permissions): void
@@ -86,6 +88,7 @@ class DesaServiceProvider extends ModuleServiceProvider
             ->resource('galeri', $crud, $l('galeri'))
             ->resource('apbdes', $crud, $l('apbdes'))
             ->resource('dokumen', $crud, $l('dokumen'))
+            ->resource('penduduk', [...$crud, 'export'], $l('penduduk'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -94,9 +97,9 @@ class DesaServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')
             ->grant('sekretaris', ['desa.*', 'import-export.imports.create'])
-            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view', 'desa.apbdes.view', 'desa.dokumen.view'])
+            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view', 'desa.apbdes.view', 'desa.dokumen.view', 'desa.penduduk.view'])
             ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*', 'desa.potensi.*', 'desa.umkm.*', 'desa.galeri.*', 'desa.dokumen.*'])
-            ->grant('pelayanan', ['desa.wilayah.view'])
+            ->grant('pelayanan', ['desa.wilayah.view', 'desa.penduduk.view', 'desa.penduduk.create', 'desa.penduduk.update', 'import-export.imports.create'])
             ->grant('penulis', ['desa.kabar.view', 'desa.kabar.create', 'desa.kabar.update', 'desa.kabar.delete', 'desa.kategori.view']);
     }
 
@@ -128,6 +131,7 @@ class DesaServiceProvider extends ModuleServiceProvider
             'apbdes' => ['wallet', 'apbdes', 'desa.apbdes.view', 'desa-transparansi', 10],
             'apbdes-baris' => ['list-ordered', 'apbdes-baris', 'desa.apbdes.view', 'desa-transparansi', 20],
             'dokumen' => ['file-text', 'dokumen', 'desa.dokumen.view', 'desa-transparansi', 30],
+            'penduduk' => ['contact', 'penduduk', 'desa.penduduk.view', 'desa-layanan', 10],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('desa-'.$key)->label("desa::desa.menu.{$key}")->icon($icon)
@@ -157,6 +161,13 @@ class DesaServiceProvider extends ModuleServiceProvider
                 $c->toggle('terbit_sendiri')->label($l('kabar.terbit_sendiri'))->help($l('kabar.terbit_sendiri_help'))->default(false);
                 $c->number('per_halaman')->label($l('kabar.per_halaman'))->default(9)->rules('required|integer|min:3|max:60');
                 $c->keywords(['kabar', 'berita', 'news', 'artikel', 'article', 'penulis']);
+            })
+            ->card('statistik', $l('statistik.label'), function (Card $c) use ($l) {
+                $c->description($l('statistik.description'));
+                foreach (Statistik\Statistik::KATEGORI as $k) {
+                    $c->toggle('tampil_'.$k)->label("desa::desa.statistik.kategori_{$k}")->default(true);
+                }
+                $c->keywords(['statistik', 'statistics', 'penduduk', 'population', 'demografi']);
             });
     }
 }
