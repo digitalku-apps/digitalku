@@ -9,6 +9,8 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Core\Users\Profile\ProfileRegistry;
+use Livewire\Livewire;
 
 /**
  * News portal domain (spec 40). Lives in the app, but plugs into core like a
@@ -29,11 +31,33 @@ class NewsServiceProvider extends ModuleServiceProvider
         return __DIR__;
     }
 
+    public function boot(): void
+    {
+        parent::boot();
+
+        foreach ([
+            'rubrik-table' => Taksonomi\Livewire\RubrikTable::class, 'rubrik-form' => Taksonomi\Livewire\RubrikForm::class,
+            'tag-table' => Taksonomi\Livewire\TagTable::class, 'tag-form' => Taksonomi\Livewire\TagForm::class,
+            'topik-table' => Taksonomi\Livewire\TopikTable::class, 'topik-form' => Taksonomi\Livewire\TopikForm::class,
+            'penulis-table' => Penulis\Livewire\PenulisTable::class, 'penulis-form' => Penulis\Livewire\PenulisForm::class,
+            'profil-penulis' => Penulis\Livewire\ProfilPenulis::class,
+        ] as $name => $class) {
+            Livewire::component('news-'.$name, $class);
+        }
+    }
+
     public function permissions(PermissionRegistry $permissions): void
     {
         $l = fn (string $k) => "news::news.permissions.{$k}";
 
+        $crud = ['view', 'create', 'update', 'delete'];
+
         $permissions->group('news', $l('group'))
+            ->resource('rubrik', $crud, $l('rubrik'))
+            ->resource('tag', $crud, $l('tag'))
+            ->resource('topik', $crud, $l('topik'))
+            ->resource('penulis', $crud, $l('penulis'))
+            ->resource('profil', ['update'], $l('profil'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -41,7 +65,10 @@ class NewsServiceProvider extends ModuleServiceProvider
         }
 
         $permissions->grant(PermissionRegistry::ADMIN, 'news.*')
-            ->grant('pemimpin-redaksi', ['news.*']);
+            ->grant('pemimpin-redaksi', ['news.*'])
+            ->grant('editor', ['news.rubrik.view', 'news.tag.*', 'news.topik.*', 'news.penulis.view', 'news.profil.update'])
+            ->grant('penulis', ['news.rubrik.view', 'news.tag.view', 'news.tag.create', 'news.topik.view', 'news.profil.update'])
+            ->grant('kontributor', ['news.rubrik.view', 'news.tag.view', 'news.topik.view', 'news.profil.update']);
     }
 
     public function menus(MenuRegistry $menu): void
@@ -49,6 +76,23 @@ class NewsServiceProvider extends ModuleServiceProvider
         $menu->group('berita', 'news::news.menu.group_berita', 90)
             ->group('berita-situs', 'news::news.menu.group_situs', 100)
             ->group('berita-laporan', 'news::news.menu.group_laporan', 120);
+
+        $items = [
+            // key => [icon, route, permission, group, order]
+            'rubrik' => ['folder-tree', 'rubrik', 'news.rubrik.view', 'berita', 20],
+            'tag' => ['tags', 'tag', 'news.tag.view', 'berita', 30],
+            'topik' => ['layers', 'topik', 'news.topik.view', 'berita', 40],
+            'penulis' => ['pen-line', 'penulis', 'news.penulis.view', 'berita', 50],
+        ];
+        foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
+            $menu->item('news-'.$key)->label("news::news.menu.{$key}")->icon($icon)
+                ->route("dk.news.admin.{$route}")->can($permission)->group($group)->order($order);
+        }
+    }
+
+    public function profile(ProfileRegistry $profile): void
+    {
+        $profile->section('news-penulis', 'news::profile.penulis', 40, fn ($user) => $user->can('news.profil.update'));
     }
 
     public function settings(SettingsRegistry $settings): void
