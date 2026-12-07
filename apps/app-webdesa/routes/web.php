@@ -2,6 +2,7 @@
 
 use App\Desa\Situs\BerandaController;
 use App\Desa\Situs\KabarController;
+use App\Desa\Situs\PotensiController;
 use App\Desa\Situs\ProfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,4 +22,11 @@ Route::dkLocalized(function () use ($slug) {
     Route::get('pengumuman', [KabarController::class, 'pengumuman'])->name('pengumuman');
     Route::get('agenda', [KabarController::class, 'agenda'])->name('agenda');
     Route::get('rss', [KabarController::class, 'rss'])->name('rss');
+
+    Route::get('potensi', [PotensiController::class, 'potensi'])->name('potensi');
+    Route::get('potensi/{slug}', [PotensiController::class, 'potensiShow'])->where('slug', $slug)->name('potensi.show');
+    Route::get('umkm', [PotensiController::class, 'umkm'])->name('umkm');
+    Route::get('umkm/{slug}', [PotensiController::class, 'umkmShow'])->where('slug', $slug)->name('umkm.show');
+    Route::get('galeri', [PotensiController::class, 'galeri'])->name('galeri');
+    Route::get('galeri/{slug}', [PotensiController::class, 'album'])->where('slug', $slug)->name('galeri.album');
 });

@@ -48,6 +48,12 @@ class DesaServiceProvider extends ModuleServiceProvider
             'kategori-table' => Kabar\Livewire\KategoriTable::class, 'kategori-form' => Kabar\Livewire\KategoriForm::class,
             'pengumuman-table' => Kabar\Livewire\PengumumanTable::class, 'pengumuman-form' => Kabar\Livewire\PengumumanForm::class,
             'agenda-table' => Kabar\Livewire\AgendaTable::class, 'agenda-form' => Kabar\Livewire\AgendaForm::class,
+            'potensi-table' => Potensi\Livewire\PotensiTable::class, 'potensi-form' => Potensi\Livewire\PotensiForm::class,
+            'potensi-kategori-table' => Potensi\Livewire\KategoriPotensiTable::class, 'potensi-kategori-form' => Potensi\Livewire\KategoriPotensiForm::class,
+            'umkm-table' => Potensi\Livewire\UmkmTable::class, 'umkm-form' => Potensi\Livewire\UmkmForm::class,
+            'produk-table' => Potensi\Livewire\ProdukTable::class, 'produk-form' => Potensi\Livewire\ProdukForm::class,
+            'album-table' => Galeri\Livewire\AlbumTable::class, 'album-form' => Galeri\Livewire\AlbumForm::class,
+            'video-table' => Galeri\Livewire\VideoTable::class, 'video-form' => Galeri\Livewire\VideoForm::class,
         ] as $name => $class) {
             Livewire::component('desa-'.$name, $class);
         }
@@ -68,6 +74,9 @@ class DesaServiceProvider extends ModuleServiceProvider
             ->resource('kategori', $crud, $l('kategori'))
             ->resource('pengumuman', $crud, $l('pengumuman'))
             ->resource('agenda', $crud, $l('agenda'))
+            ->resource('potensi', $crud, $l('potensi'))
+            ->resource('umkm', $crud, $l('umkm'))
+            ->resource('galeri', $crud, $l('galeri'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -76,8 +85,8 @@ class DesaServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')
             ->grant('sekretaris', ['desa.*'])
-            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view'])
-            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*'])
+            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view'])
+            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*', 'desa.potensi.*', 'desa.umkm.*', 'desa.galeri.*'])
             ->grant('pelayanan', ['desa.wilayah.view'])
             ->grant('penulis', ['desa.kabar.view', 'desa.kabar.create', 'desa.kabar.update', 'desa.kabar.delete', 'desa.kategori.view']);
     }
@@ -100,6 +109,12 @@ class DesaServiceProvider extends ModuleServiceProvider
             'kategori' => ['folder', 'kategori', 'desa.kategori.view', 'desa-situs', 20],
             'pengumuman' => ['megaphone', 'pengumuman', 'desa.pengumuman.view', 'desa-situs', 30],
             'agenda' => ['calendar-days', 'agenda', 'desa.agenda.view', 'desa-situs', 40],
+            'potensi' => ['mountain', 'potensi', 'desa.potensi.view', 'desa-situs', 50],
+            'potensi-kategori' => ['shapes', 'potensi-kategori', 'desa.potensi.view', 'desa-situs', 55],
+            'umkm' => ['store', 'umkm', 'desa.umkm.view', 'desa-situs', 60],
+            'produk' => ['package', 'produk', 'desa.umkm.view', 'desa-situs', 65],
+            'album' => ['images', 'album', 'desa.galeri.view', 'desa-situs', 70],
+            'video' => ['video', 'video', 'desa.galeri.view', 'desa-situs', 75],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('desa-'.$key)->label("desa::desa.menu.{$key}")->icon($icon)
