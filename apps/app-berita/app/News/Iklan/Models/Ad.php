@@ -71,6 +71,14 @@ class Ad extends Model
         };
     }
 
+    protected static function booted(): void
+    {
+        static::deleted(function (self $a) {
+            Media::delete($a->gambar, self::DISK);
+            Media::delete($a->gambar_mobile, self::DISK);
+        });
+    }
+
     /** @return HasMany<AdStat, $this> */
     public function stats(): HasMany
     {

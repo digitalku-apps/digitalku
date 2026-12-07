@@ -200,6 +200,12 @@ class Article extends Model
                 OldSlug::query()->where('slug', $a->slug)->delete();
             }
         });
-        static::forceDeleted(fn (self $a) => Media::delete($a->gambar, self::DISK));
+        static::forceDeleted(function (self $a) {
+            Media::delete($a->gambar, self::DISK);
+            // Gallery items are media-library URLs (kept) or files stored on our disk (removed with the article).
+            foreach ($a->galeri ?? [] as $g) {
+                Media::delete($g['url'], self::DISK);
+            }
+        });
     }
 }

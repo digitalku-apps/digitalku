@@ -1,0 +1,63 @@
+{
+    "name": "minimal",
+    "title": {
+        "id": "Minimal",
+        "en": "Minimal",
+        "ar": "بسيط"
+    },
+    "description": {
+        "id": "Tampilan tenang yang mengutamakan teks: satu kolom sempit, menu teks, daftar judul alih-alih grid foto, cepat dibaca di ponsel.",
+        "en": "A quiet, text-first look: one narrow column, a text menu, headline lists instead of photo grids, fast to read on phones.",
+        "ar": "مظهر هادئ يركز على النص: عمود واحد ضيق، قائمة نصية، قوائم عناوين بدلًا من شبكات الصور، سريع القراءة على الهاتف."
+    },
+    "version": "1.0.0",
+    "app": "app-berita",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "list",
+        "article",
+        "page",
+        "contact"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "show_tanggal": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan tanggal hari ini",
+                "en": "Show today's date",
+                "ar": "إظهار تاريخ اليوم"
+            },
+            "default": true
+        },
+        "show_breaking": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan breaking news",
+                "en": "Show breaking news",
+                "ar": "إظهار الأخبار العاجلة"
+            },
+            "default": true
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {
+                "id": "Tentang media (footer)",
+                "en": "About the publication (footer)",
+                "ar": "عن الوسيلة الإعلامية (التذييل)"
+            },
+            "help": {
+                "id": "Kalimat singkat di footer. Kosongkan untuk memakai tagline.",
+                "en": "A short line in the footer. Leave empty to use the tagline.",
+                "ar": "عبارة قصيرة في التذييل. اتركها فارغة لاستخدام الشعار."
+            }
+        }
+    }
+}

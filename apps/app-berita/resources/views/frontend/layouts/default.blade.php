@@ -15,9 +15,9 @@
         article img, .dk-iklan img { max-inline-size: 100%; height: auto; }
         .dk-iklan { margin-block: 1rem; text-align: center; }
         .dk-iklan-label { display: block; color: #9ca3af; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; }
-        .fb-sticky { position: fixed; inset-inline: 0; inset-block-end: 0; background: #fff; box-shadow: 0 -2px 8px rgb(0 0 0 / .1); }
-        .fb-sticky .dk-iklan { margin: .25rem auto; }
-        .fb-sticky button { position: absolute; inset-inline-end: .5rem; inset-block-start: .25rem; }
+        .dk-iklan-sticky { background: #fff; box-shadow: 0 -2px 8px rgb(0 0 0 / .1); }
+        .dk-iklan-sticky .dk-iklan { margin: .25rem auto; }
+        .dk-iklan-sticky-close { position: absolute; inset-inline-end: .5rem; inset-block-start: .25rem; }
     </style>
 </head>
 <body>
@@ -40,13 +40,7 @@
         <nav class="fb-nav">@foreach ($portal['halaman'] as $h)<a href="{{ $h['url'] }}">{{ $h['judul'] }}</a>@endforeach<a href="{{ $portal['tautan']['kontak'] }}">{{ __('news::news.kontak.title') }}</a><a href="{{ $portal['tautan']['rss'] }}">RSS</a></nav>
         <x-dk::credit />
     </footer>
-    @php($sticky = app(\App\News\Iklan\Penayang::class)->slot('sticky_bawah'))
-    @if ((string) $sticky !== '')
-        {{-- Space below the footer so the sticky ad never hides it; readers can close the ad. --}}
-        <div style="block-size:8rem" aria-hidden="true" data-sticky-spacer></div>
-        <div class="fb-sticky" data-sticky-iklan>{{ $sticky }}
-            <button type="button" onclick="this.parentNode.remove();document.querySelector('[data-sticky-spacer]')?.remove()" aria-label="{{ __('news::news.iklan.situs.tutup') }}">×</button></div>
-    @endif
+    <x-news::iklan-sticky />
     <x-dk::theme.body />
 </body>
 </html>

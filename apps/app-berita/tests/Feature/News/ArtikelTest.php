@@ -13,6 +13,7 @@ use App\News\Taksonomi\Models\Category;
 use App\News\Taksonomi\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -167,4 +168,19 @@ it('warns when someone else is editing, creates new tags and ignores flags from 
         ->set('data.tag_baru', 'cuaca, Banjir Bandang')->set('data.headline', true)->call('submit')->assertHasNoErrors();
     $b = Article::query()->where('judul', 'Hujan Deras')->sole();
     expect($b->tags()->orderBy('nama')->pluck('nama')->all())->toBe(['Banjir Bandang', 'Cuaca'])->and($b->headline)->toBeFalse();
+});
+
+it('keeps photo-story pictures on our disk as paths, shows them by URL and deletes them with the article', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('berita/artikel/foto-1.jpg', 'x');
+    $a = tulis(newsUser('editor'));
+    $a->update(['tipe' => Article::FOTO, 'galeri' => [['url' => 'berita/artikel/foto-1.jpg', 'keterangan' => 'Satu']]]);
+    $url = Storage::disk('public')->url('berita/artikel/foto-1.jpg');
+
+    Livewire::test(ArtikelEditor::class, ['id' => $a->id])->assertSet('data.galeri.0.url', $url)
+        ->set('data.galeri.1', ['url' => 'https://cdn.test/dua.jpg', 'keterangan' => ''])->call('submit')->assertHasNoErrors();
+    expect($a->fresh()->galeri)->toBe([['url' => 'berita/artikel/foto-1.jpg', 'keterangan' => 'Satu'], ['url' => 'https://cdn.test/dua.jpg', 'keterangan' => null]]);
+
+    $a->forceDelete();
+    Storage::disk('public')->assertMissing('berita/artikel/foto-1.jpg');
 });

@@ -1,0 +1,39 @@
+{
+    "name": "portal",
+    "title": {
+        "id": "Portal",
+        "en": "Portal",
+        "ar": "بوابة"
+    },
+    "description": {
+        "id": "Portal berita klasik: bar tanggal, menu rubrik berwarna brand, ticker breaking news, headline besar, kolom terpopuler di samping.",
+        "en": "A classic news portal: date bar, brand-coloured section menu, breaking-news ticker, big headline, most-read sidebar.",
+        "ar": "بوابة أخبار كلاسيكية: شريط التاريخ، قائمة أقسام بلون العلامة، شريط الأخبار العاجلة، عنوان رئيسي كبير، وعمود الأكثر قراءة."
+    },
+    "version": "1.0.0",
+    "app": "app-berita",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": ["home", "list", "article", "page", "contact"],
+    "layouts": ["default"],
+    "options": {
+        "show_tanggal": {
+            "type": "toggle",
+            "label": {"id": "Tampilkan tanggal hari ini", "en": "Show today's date", "ar": "إظهار تاريخ اليوم"},
+            "default": true
+        },
+        "show_breaking": {
+            "type": "toggle",
+            "label": {"id": "Tampilkan ticker breaking news", "en": "Show breaking-news ticker", "ar": "إظهار شريط الأخبار العاجلة"},
+            "default": true
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {"id": "Tentang media (footer)", "en": "About the publication (footer)", "ar": "عن الوسيلة الإعلامية (التذييل)"},
+            "help": {"id": "Kalimat singkat di footer. Kosongkan untuk memakai tagline.", "en": "A short line in the footer. Leave empty to use the tagline.", "ar": "عبارة قصيرة في التذييل. اتركها فارغة لاستخدام الشعار."}
+        }
+    }
+}

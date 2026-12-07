@@ -12,6 +12,7 @@ use App\News\Iklan\Penayang;
 use App\News\Komentar\Models\Comment;
 use App\News\Komentar\Moderasi;
 use App\News\Penulis\Models\Author;
+use App\News\Support\Media;
 use App\News\Taksonomi\Models\Tag;
 use App\News\Taksonomi\Models\Topic;
 use Illuminate\Contracts\View\View;
@@ -61,7 +62,8 @@ class ArtikelController
             'artikel' => $kartu + [
                 'isi' => new HtmlString(app(Penayang::class)->sisipkan((string) Portal::denganDateline($a->isi, $a->dateline), (int) setting('berita.iklan.paragraf', 3))),
                 'gambar_kredit' => $a->gambar_kredit,
-                'galeri' => $a->tipe === Article::FOTO ? ($a->galeri ?? []) : [],
+                'galeri' => $a->tipe === Article::FOTO ? collect($a->galeri ?? [])
+                    ->map(fn (array $g) => ['url' => (string) Media::url($g['url'], Article::DISK), 'keterangan' => $g['keterangan'] ?? null])->values()->all() : [],
                 'video' => $a->tipe === Article::VIDEO ? Portal::embed($a->video_url) : null,
                 'dateline' => $a->dateline,
                 'sumber' => $a->sumber !== null ? ['nama' => $a->sumber, 'url' => $a->sumber_url] : null,

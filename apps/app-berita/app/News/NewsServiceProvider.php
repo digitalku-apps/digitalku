@@ -14,6 +14,7 @@ use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\Theme\HeadRegistry;
 use Digitalku\Core\Theme\PageMeta;
 use Digitalku\Core\Users\Profile\ProfileRegistry;
+use Digitalku\Modules\Installer\InstallerRegistry;
 use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
@@ -60,6 +61,11 @@ class NewsServiceProvider extends ModuleServiceProvider
             // Read counter: a beacon after load, so it never delays the page or breaks page caching.
             ->add('news.baca', fn (PageMeta $meta) => is_string($url = $meta->extra['news.baca'] ?? null)
                 ? '<script>addEventListener("load",function(){var u='.json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES).';navigator.sendBeacon?navigator.sendBeacon(u):fetch(u,{method:"POST",keepalive:true})})</script>' : null, 90));
+
+        // Installer (module-installer): publication identity + theme, demo newsroom (spec 40 §14).
+        $this->callAfterResolving(InstallerRegistry::class, fn (InstallerRegistry $installer) => $installer
+            ->add(new Install\BeritaStep, after: 'identity')
+            ->demo(Install\DemoSeeder::class));
 
         // Theme ad slots: <x-news::iklan posisi="sidebar" /> (spec 40 §8).
         Blade::anonymousComponentPath(__DIR__.'/resources/views/components', 'news');

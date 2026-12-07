@@ -35,7 +35,7 @@ class FeedController
             'judul' => $c !== null ? $c->nama.' — '.$nama : $nama,
             'tautan' => $c !== null ? Url::to('rubrik', ['rubrik' => $c->slug]) : Url::to('home'),
             'self' => $c !== null ? Url::to('rss.rubrik', ['rubrik' => $c->slug]) : Url::to('rss'),
-            'deskripsi' => $c?->deskripsi ?: (setting('berita.media.tagline') ?: $nama),
+            'deskripsi' => $c?->deskripsi ?: (Portal::tagline() ?? $nama),
             'artikel' => $q->get(),
         ])->render();
 

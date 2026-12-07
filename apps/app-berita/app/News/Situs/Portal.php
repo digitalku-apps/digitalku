@@ -12,6 +12,7 @@ use App\News\Support\Url;
 use App\News\Taksonomi\Models\Category;
 use App\News\Taksonomi\Models\Tag;
 use App\News\Taksonomi\Models\Topic;
+use Digitalku\Core\Localization\Locales;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -45,7 +46,7 @@ class Portal
 
         return $this->portal = [
             'nama' => (string) setting('general.identity.name', config('app.name')),
-            'tagline' => setting('berita.media.tagline') ?: null,
+            'tagline' => self::tagline(),
             'tautan' => [
                 'beranda' => Url::to('home'),
                 'cari' => Url::to('cari'),
@@ -62,6 +63,7 @@ class Portal
             'halaman' => Page::query()->terbit()->where('tampil_menu', true)->orderBy('urutan')->get(['judul', 'slug'])
                 ->map(fn (Page $p) => ['judul' => $p->judul, 'url' => Url::to('halaman', ['slug' => $p->slug])])->all(),
             'tampil_dibaca' => (bool) setting('berita.redaksi.tampil_dibaca', false),
+            'tanggal' => Carbon::now(self::zona())->translatedFormat('l, j F Y'),
         ];
     }
 
@@ -139,6 +141,17 @@ class Portal
         $t = ($a->diterbitkan_at ?? $a->created_at ?? now())->copy()->timezone(self::zona());
 
         return Url::to('artikel.tanggal', ['tahun' => $t->format('Y'), 'bulan' => $t->format('m'), 'tanggal' => $t->format('d'), 'slug' => $a->slug], $locale);
+    }
+
+    /** Tagline in the current language (translatable setting: {locale: text}; a plain string is accepted too). */
+    public static function tagline(): ?string
+    {
+        $value = setting('berita.media.tagline');
+        if (is_array($value)) {
+            $value = $value[app()->getLocale()] ?? $value[Locales::default()] ?? reset($value);
+        }
+
+        return is_string($value) && trim($value) !== '' ? $value : null;
     }
 
     public static function zona(): string

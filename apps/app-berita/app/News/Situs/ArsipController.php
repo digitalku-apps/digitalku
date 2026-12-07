@@ -108,6 +108,7 @@ class ArsipController
         return $this->daftar('indeks', __('news::news.situs.indeks_tanggal', ['tanggal' => $tanggal->translatedFormat('l, j F Y')]), $q, [
             'indeks' => [
                 'tanggal' => $tanggal->format('Y-m-d'),
+                'maks' => Carbon::now(Portal::zona())->format('Y-m-d'),
                 'rubrik' => $rubrik?->slug,
                 'sebelum' => $hari($tanggal->copy()->subDay()),
                 'berikut' => $tanggal->isToday() ? null : $hari($tanggal->copy()->addDay()),

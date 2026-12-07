@@ -12,7 +12,7 @@
     @endif
     @if ($jenis === 'indeks')
         <form method="get" action="{{ $indeks['aksi'] }}" data-form-indeks>
-            <input type="date" name="tanggal" value="{{ $indeks['tanggal'] }}" max="{{ now(\App\News\Situs\Portal::zona())->format('Y-m-d') }}">
+            <input type="date" name="tanggal" value="{{ $indeks['tanggal'] }}" max="{{ $indeks['maks'] }}">
             <select name="rubrik"><option value="">{{ __('news::news.situs.semua_rubrik') }}</option>@foreach ($indeks['opsi_rubrik'] as $o)<option value="{{ $o['slug'] }}" @selected($indeks['rubrik'] === $o['slug'])>{{ $o['nama'] }}</option>@endforeach</select>
             <button type="submit">{{ __('news::news.situs.tampilkan') }}</button>
         </form>

@@ -39,11 +39,13 @@ jobs:
               - '.github/workflows/ci.yml'
             ecommerce:
               - 'apps/app-ecommerce/**'
+              - 'themes/theme-ecommerce/**'
               - 'core/**'
               - 'modules/**'
               - '.github/workflows/ci.yml'
             berita:
               - 'apps/app-berita/**'
+              - 'themes/theme-berita/**'
               - 'core/**'
               - 'modules/**'
               - '.github/workflows/ci.yml'

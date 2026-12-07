@@ -22,6 +22,7 @@ use Digitalku\Core\UI\Form\Tabs;
 use Digitalku\Core\UI\MediaPicker;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 
 /** Full-page article editor with the editorial workflow in a side panel (spec 40 §4–5). */
@@ -115,7 +116,7 @@ class ArtikelEditor extends Form
                 Field::textarea('ringkasan')->label($t('ringkasan'))->help($t('ringkasan_help'))->rows(3)->rules(['nullable', 'max:500']),
                 Field::url('video_url')->label($t('video_url'))->help($t('video_url_help'))->visibleWhen('tipe', Article::VIDEO)
                     ->rules(['required', 'url:https', 'max:500', 'regex:#^https://(www\.)?(youtube\.com|youtu\.be|vimeo\.com)/#']),
-                Field::text('galeri')->label($t('galeri'))->help($t('galeri_help'))->visibleWhen('tipe', Article::FOTO)
+                (new Field('galeri', 'galeri'))->label($t('galeri'))->help($t('galeri_help'))->visibleWhen('tipe', Article::FOTO)
                     ->component('news::form.galeri')->rules(['nullable', 'array', 'max:60']),
                 Field::editor('isi')->label($t('isi'))->rules(['nullable', 'string', 'max:400000']),
             ]),
@@ -137,7 +138,8 @@ class ArtikelEditor extends Form
         $values['categories'] = $a->categories->pluck('id')->map(fn ($v) => (string) $v)->all();
         $values['tags'] = $a->tags->pluck('id')->map(fn ($v) => (string) $v)->all();
         $values['topics'] = $a->topics->pluck('id')->map(fn ($v) => (string) $v)->all();
-        $values['galeri'] = $a->galeri ?? [];
+        // Files stored on our disk are shown by URL; galeri() turns them back into paths on save.
+        $values['galeri'] = array_map(fn (array $g) => ['url' => (string) Media::url($g['url'], Article::DISK)] + $g, $a->galeri ?? []);
 
         return $values;
     }
@@ -356,9 +358,12 @@ class ArtikelEditor extends Form
     private function galeri(mixed $items): ?array
     {
         $out = [];
+        $disk = Storage::disk(Article::DISK)->url('');
         foreach ((array) $items as $item) {
             $url = is_array($item) ? trim((string) ($item['url'] ?? '')) : '';
-            if ($url !== '' && (MediaPicker::isUrl($url) || str_starts_with($url, '/'))) {
+            if ($disk !== '' && str_starts_with($url, $disk) && ! str_contains($url, '..')) {
+                $out[] = ['url' => mb_substr(substr($url, strlen($disk)), 0, 2000), 'keterangan' => mb_substr(trim((string) ($item['keterangan'] ?? '')), 0, 300) ?: null];
+            } elseif ($url !== '' && (MediaPicker::isUrl($url) || str_starts_with($url, '/'))) {
                 $out[] = ['url' => mb_substr($url, 0, 2000), 'keterangan' => mb_substr(trim((string) ($item['keterangan'] ?? '')), 0, 300) ?: null];
             }
         }
