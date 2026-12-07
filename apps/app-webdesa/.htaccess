@@ -1,0 +1,21 @@
+# Safety net when the document root is the application folder instead of public/
+# (spec 07 §2). Point the domain to public/ whenever the hosting panel allows it.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never serve configuration, source or data files.
+    RewriteRule ^(\.env.*|\.git.*|composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js)$ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests|vendor|node_modules)(/|$) - [F,L,NC]
+
+    # Everything else goes to public/.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
