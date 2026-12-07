@@ -18,7 +18,7 @@ class Dasbor
     /** @return array{terbit_hari_ini: int, review: int, komentar: int, pembaca_hari_ini: int, pembaca_7: int} */
     public function ringkasan(): array
     {
-        $tz = (string) config('app.timezone');
+        $tz = Portal::zona();
 
         return [
             'terbit_hari_ini' => Article::query()->tayang()->where('diterbitkan_at', '>=', Carbon::now($tz)->startOfDay()->utc())->count(),

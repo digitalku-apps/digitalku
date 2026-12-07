@@ -1,0 +1,60 @@
+@php
+    $t = fn (string $k, array $r = []) => __('news::news.laporan.'.$k, $r);
+    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
+    $input = 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900';
+@endphp
+<div class="space-y-4" data-laporan="{{ $tab }}">
+    <div class="flex flex-wrap items-end gap-3" data-help="{{ $t('help.filter') }}">
+        <label class="text-sm">{{ $t('dari') }}<br><input type="date" wire:model.live="dari" class="{{ $input }}"></label>
+        <label class="text-sm">{{ $t('sampai') }}<br><input type="date" wire:model.live="sampai" class="{{ $input }}"></label>
+        <div class="flex flex-wrap gap-1">
+            @foreach (['hari', '7', '30', 'bulan', 'bulan_lalu'] as $p)
+                <button type="button" wire:click="periode('{{ $p }}')" class="rounded-lg border border-gray-300 px-2.5 py-2 text-xs hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">{{ $t('preset_'.$p) }}</button>
+            @endforeach
+        </div>
+        @if ($bisaEkspor)
+            <x-dk::button variant="outline" icon="download" wire:click="ekspor" class="ms-auto" data-laporan-ekspor>{{ $t('ekspor') }}</x-dk::button>
+        @endif
+    </div>
+
+    @if (count($tabs) > 1)
+        <nav class="flex flex-wrap gap-1 border-b border-gray-200 dark:border-gray-800">
+            @foreach ($tabs as $k)
+                <button type="button" wire:click="pilihTab('{{ $k }}')" @class(['-mb-px border-b-2 px-3 py-2 text-sm font-medium', 'border-primary-600 text-primary-600' => $tab === $k, 'border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200' => $tab !== $k]) data-tab="{{ $k }}">{{ $t('tab_'.$k) }}</button>
+            @endforeach
+        </nav>
+    @endif
+
+    @if ($tab === 'ringkasan')
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <x-dk::stat-card variant="primary" :label="$t('terbit')" :value="$n($ringkasan['terbit'])" icon="newspaper" data-ringkasan-terbit />
+            <x-dk::stat-card variant="info" :label="$t('pembaca')" :value="$n($ringkasan['pembaca'])" icon="eye" data-ringkasan-pembaca />
+            <x-dk::stat-card variant="secondary" :label="$t('komentar')" :value="$n($ringkasan['komentar'])" icon="message-square" />
+            <x-dk::stat-card variant="success" :label="$t('klik_iklan')" :value="$n($ringkasan['klik_iklan'])" icon="mouse-pointer-click"
+                             :trend-label="$t('dari_tayang', ['n' => $n($ringkasan['tayang_iklan'])])" />
+        </div>
+        <x-dk::card :title="$t('grafik_harian')" data-help="{{ $t('help.grafik') }}">
+            <x-dk::chart type="line" :height="260" :label="$t('grafik_harian')"
+                         :labels="array_map(fn ($h) => \Illuminate\Support\Carbon::parse($h['tanggal'])->translatedFormat('j M'), $harian)"
+                         :series="[['name' => $t('pembaca'), 'data' => array_column($harian, 'pembaca'), 'fill' => true], ['name' => $t('terbit'), 'data' => array_column($harian, 'terbit')]]"
+                         wire:key="grafik-{{ $dari }}-{{ $sampai }}" />
+        </x-dk::card>
+    @else
+        <x-dk::card :title="$t('tab_'.$tab)" data-help="{{ $t('help.'.$tab) }}">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm" data-laporan-tabel>
+                    <thead><tr class="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-800">@foreach ($kolom as $i => $k)<th @class(['px-2 py-2 font-medium', 'text-end' => is_int($baris[0][$i] ?? null), 'text-start' => ! is_int($baris[0][$i] ?? null)])>{{ $k }}</th>@endforeach</tr></thead>
+                    <tbody>
+                        @forelse ($baris as $r)
+                            <tr class="border-b border-gray-100 last:border-0 dark:border-gray-800">
+                                @foreach ($r as $v)<td @class(['px-2 py-1.5', 'text-end tabular-nums' => is_int($v)])>{{ $v === null ? '—' : (is_int($v) ? $n($v) : $v) }}</td>@endforeach
+                            </tr>
+                        @empty
+                            <tr><td colspan="{{ count($kolom) }}" class="px-2 py-6 text-center text-gray-500">{{ $t('kosong') }}</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </x-dk::card>
+    @endif
+</div>

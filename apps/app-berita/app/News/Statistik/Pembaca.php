@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\News\Statistik;
 
 use App\News\Artikel\Models\Article;
+use App\News\Situs\Portal;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -91,11 +92,11 @@ class Pembaca
 
     public function hariIni(): string
     {
-        return Carbon::now((string) config('app.timezone'))->toDateString();
+        return Carbon::now(Portal::zona())->toDateString();
     }
 
     private function mulai(int $hari): string
     {
-        return Carbon::now((string) config('app.timezone'))->subDays(max(1, $hari) - 1)->toDateString();
+        return Carbon::now(Portal::zona())->subDays(max(1, $hari) - 1)->toDateString();
     }
 }

@@ -17,3 +17,10 @@ Route::get('artikel/{artikel}', fn (int $artikel) => view('news::admin.artikel-e
 
 // Comment moderation + blocked commenters (spec 40 §7).
 Route::view('komentar', 'news::admin.komentar')->middleware('can:news.komentar.view')->name('komentar');
+
+// Newsroom reports; the ads role only sees the ads report.
+Route::get('laporan', function () {
+    abort_unless(auth()->user()?->canAny(['news.laporan.view', 'news.laporan.iklan']) ?? false, 403);
+
+    return view('news::admin.laporan');
+})->name('laporan');

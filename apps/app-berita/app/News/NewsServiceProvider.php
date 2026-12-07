@@ -74,6 +74,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'penulis-table' => Penulis\Livewire\PenulisTable::class, 'penulis-form' => Penulis\Livewire\PenulisForm::class,
             'profil-penulis' => Penulis\Livewire\ProfilPenulis::class,
             'halaman-table' => Halaman\Livewire\HalamanTable::class, 'halaman-form' => Halaman\Livewire\HalamanForm::class,
+            'laporan' => Laporan\Livewire\LaporanBerita::class,
             'iklan-table' => Iklan\Livewire\IklanTable::class, 'iklan-form' => Iklan\Livewire\IklanForm::class,
             'komentar-table' => Komentar\Livewire\KomentarTable::class, 'komentar-blokir-table' => Komentar\Livewire\BlokirTable::class,
             'artikel-table' => Artikel\Livewire\ArtikelTable::class, 'artikel-editor' => Artikel\Livewire\ArtikelEditor::class,
@@ -98,6 +99,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->resource('komentar', ['view', 'moderasi', 'delete', 'blokir'], $l('komentar'))
             ->resource('halaman', $crud, $l('halaman'))
             ->resource('iklan', $crud, $l('iklan'))
+            ->resource('laporan', ['view', 'iklan', 'export'], $l('laporan'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -108,7 +110,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->grant('pemimpin-redaksi', ['news.*'])
             ->grant('editor', ['news.artikel.*', 'news.rubrik.view', 'news.tag.*', 'news.topik.*', 'news.penulis.view', 'news.profil.update', 'news.komentar.*'])
             ->grant('penulis', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.artikel.terbit_sendiri', 'news.rubrik.view', 'news.tag.view', 'news.tag.create', 'news.topik.view', 'news.profil.update'])
-            ->grant('iklan', ['news.iklan.*'])
+            ->grant('iklan', ['news.iklan.*', 'news.laporan.iklan', 'news.laporan.export'])
             ->grant('kontributor', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.rubrik.view', 'news.tag.view', 'news.topik.view', 'news.profil.update']);
     }
 
@@ -128,6 +130,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'komentar' => ['message-square', 'komentar', 'news.komentar.view', 'berita', 60],
             'halaman' => ['file-text', 'halaman', 'news.halaman.view', 'berita-situs', 10],
             'iklan' => ['megaphone', 'iklan', 'news.iklan.view', 'berita-situs', 20],
+            'laporan' => ['chart-column', 'laporan', ['news.laporan.view', 'news.laporan.iklan'], 'berita-laporan', 10],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('news-'.$key)->label("news::news.menu.{$key}")->icon($icon)
