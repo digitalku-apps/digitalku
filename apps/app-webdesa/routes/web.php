@@ -1,6 +1,7 @@
 <?php
 
 use App\Desa\Situs\BerandaController;
+use App\Desa\Situs\HalamanController;
 use App\Desa\Situs\KabarController;
 use App\Desa\Situs\LayananController;
 use App\Desa\Situs\PengaduanController;
@@ -54,4 +55,8 @@ Route::dkLocalized(function () use ($slug) {
     Route::post('pengaduan/buat', [PengaduanController::class, 'kirim'])->middleware('throttle:desa-layanan')->name('pengaduan.kirim');
     Route::get('pengaduan/terkirim', [PengaduanController::class, 'terkirim'])->name('pengaduan.terkirim');
     Route::get('pengaduan/status', [PengaduanController::class, 'status'])->middleware('throttle:30,1')->name('pengaduan.status');
+
+    Route::get('halaman/{slug}', [HalamanController::class, 'halaman'])->where('slug', $slug)->name('halaman');
+    Route::get('kontak', [HalamanController::class, 'kontak'])->name('kontak');
+    Route::post('kontak', [HalamanController::class, 'kirim'])->middleware('throttle:desa-layanan')->name('kontak.kirim');
 });

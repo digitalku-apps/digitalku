@@ -55,7 +55,8 @@ class KabarController
 
         $url = Situs::kabarUrl($kabar);
         page_meta()->title($kabar->judul)->description($kabar->ringkasan ? Str::limit($kabar->ringkasan, 160) : null)
-            ->image($kabar->gambarUrl())->type('article')->canonical($url)->dates($kabar->diterbitkan_at, $kabar->updated_at)->noindex($pratinjau);
+            ->image($kabar->gambarUrl())->type('article')->canonical($url)->dates($kabar->diterbitkan_at, $kabar->updated_at)->noindex($pratinjau)
+            ->with('schema', Seo::kabar($kabar, $url));
 
         return view('theme::pages.kabar', [
             'kabar' => $this->situs->kabarKartu($kabar) + [

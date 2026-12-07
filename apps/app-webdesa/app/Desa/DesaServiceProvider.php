@@ -11,6 +11,7 @@ use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
+use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -67,6 +68,7 @@ class DesaServiceProvider extends ModuleServiceProvider
             'surat-jenis-table' => Surat\Livewire\JenisSuratTable::class, 'surat-jenis-form' => Surat\Livewire\JenisSuratForm::class,
             'surat-table' => Surat\Livewire\SuratTable::class, 'surat-proses' => Surat\Livewire\SuratProses::class, 'surat-baru' => Surat\Livewire\SuratBaru::class,
             'pengaduan-table' => Pengaduan\Livewire\PengaduanTable::class, 'pengaduan-proses' => Pengaduan\Livewire\PengaduanProses::class,
+            'halaman-table' => Halaman\Livewire\HalamanTable::class, 'halaman-form' => Halaman\Livewire\HalamanForm::class,
         ] as $name => $class) {
             Livewire::component('desa-'.$name, $class);
         }
@@ -76,6 +78,15 @@ class DesaServiceProvider extends ModuleServiceProvider
 
         // APBDes lines can be imported from Excel through the import wizard (module-import-export).
         $this->callAfterResolving(ImporterRegistry::class, fn (ImporterRegistry $r) => $r->add(Transparansi\ApbdesImporter::class)->add(Penduduk\PendudukImporter::class));
+
+        // SEO (module-seo): sitemap sources, rebuilt when public content changes; a village is a government organisation.
+        $this->callAfterResolving(SitemapRegistry::class, fn (SitemapRegistry $sitemap) => Situs\Seo::register($sitemap));
+        foreach ([Kabar\Models\Kabar::class, Kabar\Models\Kategori::class, Halaman\Models\Halaman::class, Potensi\Models\Potensi::class,
+            Potensi\Models\Umkm::class, Galeri\Models\Album::class, Pemerintahan\Models\Lembaga::class] as $model) {
+            $model::saved(fn () => Situs\Seo::segarkan());
+            $model::deleted(fn () => Situs\Seo::segarkan());
+        }
+        $this->app->booted(fn () => $this->app->make(SettingsRegistry::class)->field('seo.organization.type')?->default('GovernmentOrganization'));
     }
 
     public function permissions(PermissionRegistry $permissions): void
@@ -102,6 +113,7 @@ class DesaServiceProvider extends ModuleServiceProvider
             ->resource('surat', ['view', 'create', 'proses', 'ttd'], $l('surat'))
             ->resource('surat-jenis', $crud, $l('surat-jenis'))
             ->resource('pengaduan', ['view', 'update', 'delete'], $l('pengaduan'))
+            ->resource('halaman', $crud, $l('halaman'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -111,7 +123,7 @@ class DesaServiceProvider extends ModuleServiceProvider
         $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')
             ->grant('sekretaris', ['desa.*', 'import-export.imports.create'])
             ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view', 'desa.apbdes.view', 'desa.dokumen.view', 'desa.penduduk.view', 'desa.surat.view', 'desa.surat.ttd', 'desa.surat-jenis.view', 'desa.pengaduan.view'])
-            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*', 'desa.potensi.*', 'desa.umkm.*', 'desa.galeri.*', 'desa.dokumen.*'])
+            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*', 'desa.potensi.*', 'desa.umkm.*', 'desa.galeri.*', 'desa.dokumen.*', 'desa.halaman.*'])
             ->grant('pelayanan', ['desa.wilayah.view', 'desa.penduduk.view', 'desa.penduduk.create', 'desa.penduduk.update', 'import-export.imports.create', 'desa.surat.view', 'desa.surat.create', 'desa.surat.proses', 'desa.surat-jenis.view', 'desa.pengaduan.view', 'desa.pengaduan.update'])
             ->grant('penulis', ['desa.kabar.view', 'desa.kabar.create', 'desa.kabar.update', 'desa.kabar.delete', 'desa.kategori.view']);
     }
@@ -141,6 +153,7 @@ class DesaServiceProvider extends ModuleServiceProvider
             'produk' => ['package', 'produk', 'desa.umkm.view', 'desa-situs', 65],
             'album' => ['images', 'album', 'desa.galeri.view', 'desa-situs', 70],
             'video' => ['video', 'video', 'desa.galeri.view', 'desa-situs', 75],
+            'halaman' => ['file-type', 'halaman', 'desa.halaman.view', 'desa-situs', 80],
             'apbdes' => ['wallet', 'apbdes', 'desa.apbdes.view', 'desa-transparansi', 10],
             'apbdes-baris' => ['list-ordered', 'apbdes-baris', 'desa.apbdes.view', 'desa-transparansi', 20],
             'dokumen' => ['file-text', 'dokumen', 'desa.dokumen.view', 'desa-transparansi', 30],

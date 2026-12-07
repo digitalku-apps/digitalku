@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 foreach (['wilayah' => 'wilayah', 'perangkat' => 'perangkat', 'lembaga' => 'lembaga', 'pengurus' => 'lembaga',
     'kabar' => 'kabar', 'kategori' => 'kategori', 'pengumuman' => 'pengumuman', 'agenda' => 'agenda',
     'potensi' => 'potensi', 'potensi-kategori' => 'potensi', 'umkm' => 'umkm', 'produk' => 'umkm', 'album' => 'galeri', 'video' => 'galeri',
-    'apbdes' => 'apbdes', 'apbdes-baris' => 'apbdes', 'dokumen' => 'dokumen', 'penduduk' => 'penduduk', 'surat-jenis' => 'surat-jenis'] as $master => $permission) {
+    'apbdes' => 'apbdes', 'apbdes-baris' => 'apbdes', 'dokumen' => 'dokumen', 'penduduk' => 'penduduk', 'surat-jenis' => 'surat-jenis', 'halaman' => 'halaman'] as $master => $permission) {
     $grup = match (true) {
         in_array($master, ['wilayah', 'perangkat', 'lembaga', 'pengurus'], true) => 'group_desa',
         in_array($master, ['apbdes', 'apbdes-baris', 'dokumen'], true) => 'group_transparansi',

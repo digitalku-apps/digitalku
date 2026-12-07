@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Desa\Situs;
 
+use App\Desa\Halaman\Models\Halaman;
 use App\Desa\Kabar\Models\Agenda;
 use App\Desa\Kabar\Models\Kabar;
 use App\Desa\Kabar\Models\Pengumuman;
@@ -71,6 +72,7 @@ class Situs
                 'statistik' => Url::to('statistik'),
                 'layanan' => Url::to('layanan'),
                 'pengaduan' => Url::to('pengaduan'),
+                'kontak' => Url::to('kontak'),
             ],
             'menu' => [
                 ['label' => __('desa::desa.situs.menu_beranda'), 'url' => Url::to('home')],
@@ -87,6 +89,9 @@ class Situs
                 ['label' => __('desa::desa.situs.menu_statistik'), 'url' => Url::to('statistik')],
                 ['label' => __('desa::desa.situs.menu_layanan'), 'url' => Url::to('layanan')],
                 ['label' => __('desa::desa.situs.menu_pengaduan'), 'url' => Url::to('pengaduan')],
+                ...Halaman::query()->terbit()->where('tampil_menu', true)->orderBy('urutan')->orderBy('judul')->get(['judul', 'slug'])
+                    ->map(fn (Halaman $h) => ['label' => $h->judul, 'url' => Url::to('halaman', ['slug' => $h->slug])])->all(),
+                ['label' => __('desa::desa.situs.menu_kontak'), 'url' => Url::to('kontak')],
             ],
             'pengumuman_sematan' => Pengumuman::query()->tayang()->where('disematkan', true)->orderByDesc('mulai')->limit(3)->get()
                 ->map(fn (Pengumuman $p) => ['judul' => $p->judul, 'url' => Url::to('pengumuman').'#pengumuman-'.$p->id])->all(),
