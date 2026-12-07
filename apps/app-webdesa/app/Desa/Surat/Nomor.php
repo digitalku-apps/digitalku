@@ -26,8 +26,10 @@ class Nomor
     {
         $tahun = (int) $tanggal->format('Y');
         $perJenis = setting('desa.layanan.urut', 'jenis') !== 'global';
+        // Lock the highest row instead of using MAX(): PostgreSQL refuses FOR UPDATE with aggregates.
         $urut = (int) Surat::query()->where('tahun', $tahun)->whereNotNull('urut')
-            ->when($perJenis, fn ($q) => $q->where('jenis_id', $surat->jenis_id))->lockForUpdate()->max('urut') + 1;
+            ->when($perJenis, fn ($q) => $q->where('jenis_id', $surat->jenis_id))
+            ->orderByDesc('urut')->lockForUpdate()->value('urut') + 1;
 
         return ['nomor' => $this->format($surat->jenis->kode, $urut, $tanggal), 'urut' => $urut, 'tahun' => $tahun];
     }
