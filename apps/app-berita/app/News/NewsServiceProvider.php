@@ -16,6 +16,7 @@ use Digitalku\Core\Theme\PageMeta;
 use Digitalku\Core\Users\Profile\ProfileRegistry;
 use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
@@ -43,6 +44,7 @@ class NewsServiceProvider extends ModuleServiceProvider
         parent::register();
         $this->app->singleton(Artikel\Redaksi::class);
         $this->app->scoped(Situs\Portal::class);
+        $this->app->scoped(Iklan\Penayang::class);
     }
 
     public function boot(): void
@@ -59,6 +61,9 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->add('news.baca', fn (PageMeta $meta) => is_string($url = $meta->extra['news.baca'] ?? null)
                 ? '<script>addEventListener("load",function(){var u='.json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES).';navigator.sendBeacon?navigator.sendBeacon(u):fetch(u,{method:"POST",keepalive:true})})</script>' : null, 90));
 
+        // Theme ad slots: <x-news::iklan posisi="sidebar" /> (spec 40 §8).
+        Blade::anonymousComponentPath(__DIR__.'/resources/views/components', 'news');
+
         // Spam comments (with their email and IP) are removed after 30 days (spec 40 §7).
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('model:prune', ['--model' => [Komentar\Models\Comment::class]])->dailyAt('03:10'));
 
@@ -69,6 +74,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'penulis-table' => Penulis\Livewire\PenulisTable::class, 'penulis-form' => Penulis\Livewire\PenulisForm::class,
             'profil-penulis' => Penulis\Livewire\ProfilPenulis::class,
             'halaman-table' => Halaman\Livewire\HalamanTable::class, 'halaman-form' => Halaman\Livewire\HalamanForm::class,
+            'iklan-table' => Iklan\Livewire\IklanTable::class, 'iklan-form' => Iklan\Livewire\IklanForm::class,
             'komentar-table' => Komentar\Livewire\KomentarTable::class, 'komentar-blokir-table' => Komentar\Livewire\BlokirTable::class,
             'artikel-table' => Artikel\Livewire\ArtikelTable::class, 'artikel-editor' => Artikel\Livewire\ArtikelEditor::class,
         ] as $name => $class) {
@@ -91,6 +97,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->resource('profil', ['update'], $l('profil'))
             ->resource('komentar', ['view', 'moderasi', 'delete', 'blokir'], $l('komentar'))
             ->resource('halaman', $crud, $l('halaman'))
+            ->resource('iklan', $crud, $l('iklan'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -101,6 +108,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->grant('pemimpin-redaksi', ['news.*'])
             ->grant('editor', ['news.artikel.*', 'news.rubrik.view', 'news.tag.*', 'news.topik.*', 'news.penulis.view', 'news.profil.update', 'news.komentar.*'])
             ->grant('penulis', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.artikel.terbit_sendiri', 'news.rubrik.view', 'news.tag.view', 'news.tag.create', 'news.topik.view', 'news.profil.update'])
+            ->grant('iklan', ['news.iklan.*'])
             ->grant('kontributor', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.rubrik.view', 'news.tag.view', 'news.topik.view', 'news.profil.update']);
     }
 
@@ -119,6 +127,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'penulis' => ['pen-line', 'penulis', 'news.penulis.view', 'berita', 50],
             'komentar' => ['message-square', 'komentar', 'news.komentar.view', 'berita', 60],
             'halaman' => ['file-text', 'halaman', 'news.halaman.view', 'berita-situs', 10],
+            'iklan' => ['megaphone', 'iklan', 'news.iklan.view', 'berita-situs', 20],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('news-'.$key)->label("news::news.menu.{$key}")->icon($icon)
@@ -175,6 +184,11 @@ class NewsServiceProvider extends ModuleServiceProvider
                 $c->number('tutup_hari')->label($l('komentar.tutup_hari'))->help($l('komentar.tutup_hari_help'))->default(0)->rules('required|integer|min:0|max:3650');
                 $c->textarea('kata_terlarang')->label($l('komentar.kata_terlarang'))->help($l('komentar.kata_terlarang_help'))->rules('nullable|string|max:5000');
                 $c->keywords(['komentar', 'comment', 'moderasi', 'moderation', 'spam', 'kata terlarang']);
+            })
+            ->card('iklan', $l('iklan.label'), function (Card $c) use ($l) {
+                $c->description($l('iklan.description'));
+                $c->number('paragraf')->label($l('iklan.paragraf'))->help($l('iklan.paragraf_help'))->default(3)->rules('required|integer|min:0|max:50');
+                $c->keywords(['iklan', 'ads', 'advertisement', 'paragraf', 'slot']);
             });
     }
 }

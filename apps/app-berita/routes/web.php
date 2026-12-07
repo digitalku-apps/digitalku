@@ -1,5 +1,6 @@
 <?php
 
+use App\News\Iklan\KlikController;
 use App\News\Komentar\KomentarController;
 use App\News\Situs\ArsipController;
 use App\News\Situs\ArtikelController;
@@ -15,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 // Google News sitemap (content is single-language: no language prefix).
 // Read counter beacon (spec 40 §9): sent after the article page has loaded; CSRF-exempt in bootstrap/app.php.
 Route::post('baca/{artikel}', BacaController::class)->whereNumber('artikel')->middleware('throttle:60,1')->name('news.baca');
+
+// Ad click: counted, then redirected to the advertiser (spec 40 §8).
+Route::get('iklan/{iklan}/klik', KlikController::class)->whereNumber('iklan')->middleware('throttle:60,1')->name('iklan.klik');
 
 Route::get('sitemap-news.xml', SitemapNewsController::class)->middleware(['dk.frontend'])->name('sitemap.news');
 

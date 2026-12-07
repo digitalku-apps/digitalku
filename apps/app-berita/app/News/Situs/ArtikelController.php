@@ -8,6 +8,7 @@ use App\Models\User;
 use App\News\Artikel\Models\Article;
 use App\News\Artikel\Models\OldSlug;
 use App\News\Artikel\Redaksi;
+use App\News\Iklan\Penayang;
 use App\News\Komentar\Models\Comment;
 use App\News\Komentar\Moderasi;
 use App\News\Penulis\Models\Author;
@@ -58,7 +59,7 @@ class ArtikelController
 
         return view('theme::pages.article', [
             'artikel' => $kartu + [
-                'isi' => Portal::denganDateline($a->isi, $a->dateline),
+                'isi' => new HtmlString(app(Penayang::class)->sisipkan((string) Portal::denganDateline($a->isi, $a->dateline), (int) setting('berita.iklan.paragraf', 3))),
                 'gambar_kredit' => $a->gambar_kredit,
                 'galeri' => $a->tipe === Article::FOTO ? ($a->galeri ?? []) : [],
                 'video' => $a->tipe === Article::VIDEO ? Portal::embed($a->video_url) : null,

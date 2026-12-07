@@ -29,6 +29,7 @@
         <p data-bagikan>{{ __('news::news.situs.bagikan') }}: @foreach ($bagikan as $k => $u)<a href="{{ $u }}" target="_blank" rel="noopener">{{ __('news::news.situs.bagikan_ke.'.$k) }}</a> @endforeach</p>
         @if ($artikel['profil'])<aside data-artikel-penulis><strong>{{ $artikel['profil']['nama'] }}</strong>@if ($artikel['profil']['bio'])<p>{{ $artikel['profil']['bio'] }}</p>@endif</aside>@endif
     </article>
+    <x-news::iklan posisi="bawah_artikel" />
     @if ($komentar['tampil'] && ! $pratinjau)
         <section id="komentar" data-komentar>
             <h2>{{ __('news::news.komentar.situs.judul', ['n' => $komentar['jumlah']]) }}</h2>
@@ -64,5 +65,6 @@
             @endif
         </section>
     @endif
+    <x-news::iklan posisi="sidebar" />
     @if ($terkait)<section data-terkait><h2>{{ __('news::news.situs.terkait') }}</h2>@foreach ($terkait as $a)@include('frontend.partials.card', ['a' => $a])@endforeach</section>@endif
 @endsection

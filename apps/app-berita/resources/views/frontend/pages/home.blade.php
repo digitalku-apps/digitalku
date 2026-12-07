@@ -16,9 +16,11 @@
     @if ($terbaru)
         <section data-home-terbaru><h2>{{ __('news::news.situs.terbaru') }}</h2>@foreach ($terbaru as $a)@include('frontend.partials.card', ['a' => $a])@endforeach</section>
     @endif
+    <x-news::iklan posisi="beranda_tengah" />
     @foreach ($blok as $b)
         <section data-home-rubrik><h2><a href="{{ $b['rubrik']['url'] }}">{{ $b['rubrik']['nama'] }}</a></h2>@foreach ($b['artikel'] as $a)@include('frontend.partials.card', ['a' => $a])@endforeach</section>
     @endforeach
+    <x-news::iklan posisi="sidebar" />
     @if ($populer)
         <section data-home-populer><h2>{{ __('news::news.situs.populer') }}</h2><ol>@foreach ($populer as $a)<li><a href="{{ $a['url'] }}">{{ $a['judul'] }}</a></li>@endforeach</ol></section>
     @endif
