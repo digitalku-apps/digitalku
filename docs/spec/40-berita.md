@@ -53,7 +53,7 @@ Sama dengan app lain: kode domain di dalam app (`app/News/...`, namespace `App\N
 | `kontributor` | buat draf sendiri & kirim ke review; tidak bisa terbitkan / sunting setelah terbit |
 | `iklan` | kelola iklan & lihat laporan iklan |
 
-Data scope (core): penulis & kontributor hanya melihat artikel miliknya (`self`).
+Kepemilikan lewat izin: tanpa `news.artikel.semua`, pengguna hanya melihat & menyunting artikel miliknya (`author_id`).
 
 ## 4. Artikel
 
@@ -68,7 +68,8 @@ Data scope (core): penulis & kontributor hanya melihat artikel miliknya (`self`)
   whitelist), gambar dari media.
 - Revisi: tiap simpan membuat revisi (maks. N per artikel, default 30); bandingkan & pulihkan.
 - Kunci sunting: saat artikel dibuka orang lain dalam 2 menit terakhir, tampil peringatan + ambil alih.
-- Terjadwal: penjadwal core (cron / fallback) menerbitkan artikel yang `diterbitkan_at` sudah lewat.
+- Terjadwal: bukan status tersimpan — artikel `terbit` dengan `diterbitkan_at` di masa depan; tayang otomatis saat waktunya tiba
+  (query publik `status = terbit AND diterbitkan_at <= now`), tanpa bergantung pada cron.
 
 ## 5. Alur redaksi
 

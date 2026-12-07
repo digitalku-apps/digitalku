@@ -7,6 +7,7 @@ namespace App\News;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
+use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Core\Users\Profile\ProfileRegistry;
@@ -31,6 +32,12 @@ class NewsServiceProvider extends ModuleServiceProvider
         return __DIR__;
     }
 
+    public function register(): void
+    {
+        parent::register();
+        $this->app->singleton(Artikel\Redaksi::class);
+    }
+
     public function boot(): void
     {
         parent::boot();
@@ -41,6 +48,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'topik-table' => Taksonomi\Livewire\TopikTable::class, 'topik-form' => Taksonomi\Livewire\TopikForm::class,
             'penulis-table' => Penulis\Livewire\PenulisTable::class, 'penulis-form' => Penulis\Livewire\PenulisForm::class,
             'profil-penulis' => Penulis\Livewire\ProfilPenulis::class,
+            'artikel-table' => Artikel\Livewire\ArtikelTable::class, 'artikel-editor' => Artikel\Livewire\ArtikelEditor::class,
         ] as $name => $class) {
             Livewire::component('news-'.$name, $class);
         }
@@ -53,6 +61,7 @@ class NewsServiceProvider extends ModuleServiceProvider
         $crud = ['view', 'create', 'update', 'delete'];
 
         $permissions->group('news', $l('group'))
+            ->resource('artikel', ['view', 'create', 'update', 'delete', 'semua', 'terbit', 'terbit_sendiri', 'penanda', 'export'], $l('artikel'))
             ->resource('rubrik', $crud, $l('rubrik'))
             ->resource('tag', $crud, $l('tag'))
             ->resource('topik', $crud, $l('topik'))
@@ -66,9 +75,9 @@ class NewsServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'news.*')
             ->grant('pemimpin-redaksi', ['news.*'])
-            ->grant('editor', ['news.rubrik.view', 'news.tag.*', 'news.topik.*', 'news.penulis.view', 'news.profil.update'])
-            ->grant('penulis', ['news.rubrik.view', 'news.tag.view', 'news.tag.create', 'news.topik.view', 'news.profil.update'])
-            ->grant('kontributor', ['news.rubrik.view', 'news.tag.view', 'news.topik.view', 'news.profil.update']);
+            ->grant('editor', ['news.artikel.*', 'news.rubrik.view', 'news.tag.*', 'news.topik.*', 'news.penulis.view', 'news.profil.update'])
+            ->grant('penulis', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.artikel.terbit_sendiri', 'news.rubrik.view', 'news.tag.view', 'news.tag.create', 'news.topik.view', 'news.profil.update'])
+            ->grant('kontributor', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.rubrik.view', 'news.tag.view', 'news.topik.view', 'news.profil.update']);
     }
 
     public function menus(MenuRegistry $menu): void
@@ -79,6 +88,7 @@ class NewsServiceProvider extends ModuleServiceProvider
 
         $items = [
             // key => [icon, route, permission, group, order]
+            'artikel' => ['newspaper', 'artikel', 'news.artikel.view', 'berita', 10],
             'rubrik' => ['folder-tree', 'rubrik', 'news.rubrik.view', 'berita', 20],
             'tag' => ['tags', 'tag', 'news.tag.view', 'berita', 30],
             'topik' => ['layers', 'topik', 'news.topik.view', 'berita', 40],
@@ -88,6 +98,13 @@ class NewsServiceProvider extends ModuleServiceProvider
             $menu->item('news-'.$key)->label("news::news.menu.{$key}")->icon($icon)
                 ->route("dk.news.admin.{$route}")->can($permission)->group($group)->order($order);
         }
+    }
+
+    public function notifications(NotificationRegistry $notifications): void
+    {
+        $notifications->type('news.artikel.review', 'news::news.artikel.notify.type_review')->group('berita');
+        $notifications->type('news.artikel.kembali', 'news::news.artikel.notify.type_kembali')->group('berita');
+        $notifications->type('news.artikel.terbit', 'news::news.artikel.notify.type_terbit')->group('berita');
     }
 
     public function profile(ProfileRegistry $profile): void
