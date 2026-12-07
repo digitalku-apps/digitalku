@@ -25,8 +25,8 @@ use Illuminate\Support\HtmlString;
 class Portal
 {
     /** Slugs a section may not use: they belong to other frontend routes. */
-    public const RESERVED = ['admin', 'api', 'berita', 'cari', 'halaman', 'iklan', 'indeks', 'install', 'kontak', 'livewire', 'penulis',
-        'robots', 'rss', 'sitemap', 'storage', 'tag', 'topik', 'up', 'unduh', 'feed', 'amp'];
+    public const RESERVED = ['admin', 'api', 'berita', 'cari', 'halaman', 'iklan', 'indeks', 'install', 'komentar', 'kontak', 'livewire', 'penulis',
+        'robots', 'rss', 'sitemap', 'storage', 'tag', 'topik', 'up', 'unduh', 'feed', 'amp', 'baca'];
 
     /** @var array<string, mixed>|null */
     private ?array $portal = null;

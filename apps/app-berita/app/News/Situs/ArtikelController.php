@@ -8,12 +8,15 @@ use App\Models\User;
 use App\News\Artikel\Models\Article;
 use App\News\Artikel\Models\OldSlug;
 use App\News\Artikel\Redaksi;
+use App\News\Komentar\Models\Comment;
+use App\News\Komentar\Moderasi;
 use App\News\Penulis\Models\Author;
 use App\News\Taksonomi\Models\Tag;
 use App\News\Taksonomi\Models\Topic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 /** Article page (spec 40 §4, §11). Old slugs and wrong paths redirect (301) to the canonical URL. */
@@ -69,8 +72,36 @@ class ArtikelController
             ],
             'terkait' => $this->portal->kartuList($terkait),
             'populer' => $this->portal->kartuList($this->portal->populer()),
+            'komentar' => $this->komentar($a),
             'bagikan' => Portal::bagikan($url, $a->judul),
             'pratinjau' => $pratinjau,
         ]);
+    }
+
+    /**
+     * Live comments with their replies, for the theme (spec 40 §7). Text is plain: escaped, line breaks kept, links inert.
+     *
+     * @return array{tampil: bool, terbuka: bool, url: string, jumlah: int, daftar: list<array<string, mixed>>}
+     */
+    private function komentar(Article $a): array
+    {
+        $moderasi = app(Moderasi::class);
+        $tampil = $moderasi->tampil($a);
+        $semua = $tampil ? Comment::query()->terbit()->where('article_id', $a->id)->oldest()->get() : collect();
+        $data = fn (Comment $c) => [
+            'id' => $c->id, 'nama' => $c->nama, 'redaksi' => $c->user_id !== null,
+            'isi' => new HtmlString(nl2br(e($c->isi))),
+            'waktu' => $c->created_at?->toIso8601String(), 'waktu_label' => Portal::waktu($c->created_at),
+        ];
+
+        return [
+            'tampil' => $tampil,
+            'terbuka' => $tampil && $moderasi->terbuka($a),
+            'url' => route('komentar.kirim', $a->id),
+            'jumlah' => $semua->count(),
+            'daftar' => $semua->whereNull('parent_id')->map(fn (Comment $c) => $data($c) + [
+                'balasan' => $semua->where('parent_id', $c->id)->map($data)->values()->all(),
+            ])->values()->all(),
+        ];
     }
 }

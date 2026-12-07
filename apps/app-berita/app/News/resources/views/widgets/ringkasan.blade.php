@@ -2,15 +2,23 @@
     $d = app(\App\News\Statistik\Dasbor::class)->ringkasan();
     $t = fn (string $k, array $r = []) => __('news::news.dasbor.'.$k, $r);
     $n = fn ($v) => number_format((int) $v, 0, ',', '.');
+    $kartu = [
+        ['terbit_hari_ini', 'success', 'newspaper', null],
+        ['review', 'warning', 'file-search', route('dk.news.admin.artikel', ['f' => ['status' => 'review']])],
+        ['komentar', 'accent', 'message-square', auth()->user()?->can('news.komentar.view') ? route('dk.news.admin.komentar', ['f' => ['status' => 'menunggu']]) : null],
+        ['pembaca_hari_ini', 'primary', 'eye', null],
+    ];
 @endphp
 <x-dk::card :title="$t('redaksi')" data-news-widget="ringkasan">
     <x-slot:actions><a href="{{ route('dk.news.admin.artikel') }}" wire:navigate class="text-sm font-medium text-primary-600 hover:underline">{{ $t('buka') }}</a></x-slot:actions>
-    <dl class="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-        @foreach ([['terbit_hari_ini', 'bg-success-600 dark:bg-success-700', null], ['review', 'bg-warning-600 dark:bg-warning-700', route('dk.news.admin.artikel', ['f' => ['status' => 'review']])], ['pembaca_hari_ini', 'bg-primary-600 dark:bg-primary-700', null], ['pembaca_7', 'bg-info-600 dark:bg-info-700', null]] as [$k, $warna, $url])
-            <div class="rounded-md px-2 py-3 text-white {{ $warna }}" data-stat="{{ $k }}">
-                <dt class="text-xs text-white">{{ $t($k) }}</dt>
-                <dd class="text-xl font-semibold tabular-nums">@if ($url)<a href="{{ $url }}" wire:navigate class="hover:underline">{{ $n($d[$k]) }}</a>@else{{ $n($d[$k]) }}@endif</dd>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        @foreach ($kartu as [$k, $variant, $icon, $url])
+            <div data-stat="{{ $k }}">
+                @if ($url)<a href="{{ $url }}" wire:navigate class="block">@endif
+                <x-dk::stat-card :label="$t($k)" :value="$n($d[$k])" :variant="$variant" :icon="$icon" />
+                @if ($url)</a>@endif
             </div>
         @endforeach
-    </dl>
+    </div>
+    <p class="mt-3 text-xs text-gray-500" data-stat="pembaca_7">{{ $t('pembaca_7') }}: <span class="font-semibold tabular-nums">{{ $n($d['pembaca_7']) }}</span></p>
 </x-dk::card>

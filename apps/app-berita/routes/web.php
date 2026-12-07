@@ -1,5 +1,6 @@
 <?php
 
+use App\News\Komentar\KomentarController;
 use App\News\Situs\ArsipController;
 use App\News\Situs\ArtikelController;
 use App\News\Situs\BerandaController;
@@ -33,6 +34,8 @@ Route::dkLocalized(function () use ($rubrik, $slug) {
     Route::get('halaman/{slug}', [HalamanController::class, 'halaman'])->where('slug', $slug)->name('halaman');
     Route::get('kontak', [HalamanController::class, 'kontak'])->name('kontak');
     Route::post('kontak', [HalamanController::class, 'kirim'])->middleware('throttle:5,10')->name('kontak.kirim');
+
+    Route::post('komentar/{artikel}', [KomentarController::class, 'kirim'])->whereNumber('artikel')->middleware('throttle:5,10')->name('komentar.kirim');
 
     Route::get('rss', [FeedController::class, 'semua'])->name('rss');
     Route::get('rss/{rubrik}', [FeedController::class, 'rubrik'])->where('rubrik', $slug)->name('rss.rubrik');

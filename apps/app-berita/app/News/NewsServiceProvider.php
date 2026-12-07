@@ -15,6 +15,7 @@ use Digitalku\Core\Theme\HeadRegistry;
 use Digitalku\Core\Theme\PageMeta;
 use Digitalku\Core\Users\Profile\ProfileRegistry;
 use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
@@ -58,6 +59,9 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->add('news.baca', fn (PageMeta $meta) => is_string($url = $meta->extra['news.baca'] ?? null)
                 ? '<script>addEventListener("load",function(){var u='.json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES).';navigator.sendBeacon?navigator.sendBeacon(u):fetch(u,{method:"POST",keepalive:true})})</script>' : null, 90));
 
+        // Spam comments (with their email and IP) are removed after 30 days (spec 40 §7).
+        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('model:prune', ['--model' => [Komentar\Models\Comment::class]])->dailyAt('03:10'));
+
         foreach ([
             'rubrik-table' => Taksonomi\Livewire\RubrikTable::class, 'rubrik-form' => Taksonomi\Livewire\RubrikForm::class,
             'tag-table' => Taksonomi\Livewire\TagTable::class, 'tag-form' => Taksonomi\Livewire\TagForm::class,
@@ -65,6 +69,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'penulis-table' => Penulis\Livewire\PenulisTable::class, 'penulis-form' => Penulis\Livewire\PenulisForm::class,
             'profil-penulis' => Penulis\Livewire\ProfilPenulis::class,
             'halaman-table' => Halaman\Livewire\HalamanTable::class, 'halaman-form' => Halaman\Livewire\HalamanForm::class,
+            'komentar-table' => Komentar\Livewire\KomentarTable::class, 'komentar-blokir-table' => Komentar\Livewire\BlokirTable::class,
             'artikel-table' => Artikel\Livewire\ArtikelTable::class, 'artikel-editor' => Artikel\Livewire\ArtikelEditor::class,
         ] as $name => $class) {
             Livewire::component('news-'.$name, $class);
@@ -84,6 +89,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             ->resource('topik', $crud, $l('topik'))
             ->resource('penulis', $crud, $l('penulis'))
             ->resource('profil', ['update'], $l('profil'))
+            ->resource('komentar', ['view', 'moderasi', 'delete', 'blokir'], $l('komentar'))
             ->resource('halaman', $crud, $l('halaman'))
             ->resource('settings', ['update'], $l('settings'));
 
@@ -93,7 +99,7 @@ class NewsServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'news.*')
             ->grant('pemimpin-redaksi', ['news.*'])
-            ->grant('editor', ['news.artikel.*', 'news.rubrik.view', 'news.tag.*', 'news.topik.*', 'news.penulis.view', 'news.profil.update'])
+            ->grant('editor', ['news.artikel.*', 'news.rubrik.view', 'news.tag.*', 'news.topik.*', 'news.penulis.view', 'news.profil.update', 'news.komentar.*'])
             ->grant('penulis', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.artikel.terbit_sendiri', 'news.rubrik.view', 'news.tag.view', 'news.tag.create', 'news.topik.view', 'news.profil.update'])
             ->grant('kontributor', ['news.artikel.view', 'news.artikel.create', 'news.artikel.update', 'news.artikel.delete', 'news.rubrik.view', 'news.tag.view', 'news.topik.view', 'news.profil.update']);
     }
@@ -111,6 +117,7 @@ class NewsServiceProvider extends ModuleServiceProvider
             'tag' => ['tags', 'tag', 'news.tag.view', 'berita', 30],
             'topik' => ['layers', 'topik', 'news.topik.view', 'berita', 40],
             'penulis' => ['pen-line', 'penulis', 'news.penulis.view', 'berita', 50],
+            'komentar' => ['message-square', 'komentar', 'news.komentar.view', 'berita', 60],
             'halaman' => ['file-text', 'halaman', 'news.halaman.view', 'berita-situs', 10],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
@@ -131,6 +138,7 @@ class NewsServiceProvider extends ModuleServiceProvider
         $notifications->type('news.artikel.review', 'news::news.artikel.notify.type_review')->group('berita');
         $notifications->type('news.artikel.kembali', 'news::news.artikel.notify.type_kembali')->group('berita');
         $notifications->type('news.artikel.terbit', 'news::news.artikel.notify.type_terbit')->group('berita');
+        $notifications->type('news.komentar.menunggu', 'news::news.komentar.notify.type')->group('berita');
     }
 
     public function profile(ProfileRegistry $profile): void
@@ -158,6 +166,15 @@ class NewsServiceProvider extends ModuleServiceProvider
                 $c->toggle('tampil_dibaca')->label($l('redaksi.tampil_dibaca'))->help($l('redaksi.tampil_dibaca_help'))->default(false);
                 $c->number('batas_revisi')->label($l('redaksi.batas_revisi'))->help($l('redaksi.batas_revisi_help'))->default(30)->rules('required|integer|min:1|max:200');
                 $c->keywords(['redaksi', 'editorial', 'artikel', 'article', 'url', 'revisi', 'revision']);
+            })
+            ->card('komentar', $l('komentar.label'), function (Card $c) use ($l) {
+                $c->description($l('komentar.description'));
+                $c->select('mode')->label($l('komentar.mode'))->help($l('komentar.mode_help'))
+                    ->options(['nonaktif' => $l('komentar.mode_nonaktif'), 'moderasi' => $l('komentar.mode_moderasi'), 'langsung' => $l('komentar.mode_langsung')])
+                    ->default('moderasi')->rules('required|in:nonaktif,moderasi,langsung');
+                $c->number('tutup_hari')->label($l('komentar.tutup_hari'))->help($l('komentar.tutup_hari_help'))->default(0)->rules('required|integer|min:0|max:3650');
+                $c->textarea('kata_terlarang')->label($l('komentar.kata_terlarang'))->help($l('komentar.kata_terlarang_help'))->rules('nullable|string|max:5000');
+                $c->keywords(['komentar', 'comment', 'moderasi', 'moderation', 'spam', 'kata terlarang']);
             });
     }
 }
