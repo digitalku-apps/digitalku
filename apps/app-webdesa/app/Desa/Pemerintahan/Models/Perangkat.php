@@ -9,6 +9,7 @@ use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Village official (spec 50 §4). Exactly one active official may be marked as the village head;
@@ -18,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $nama
  * @property string $jabatan
  * @property string|null $foto
+ * @property string|null $tanda_tangan
  * @property string|null $nip
  * @property string|null $pendidikan
  * @property Carbon|null $mulai_jabatan
@@ -31,6 +33,9 @@ class Perangkat extends Model
     use Auditable;
 
     public const DISK = 'public';
+
+    /** Signature images stay off the public disk. */
+    public const DISK_PRIVAT = 'local';
 
     protected $table = 'desa_perangkat';
 
@@ -65,6 +70,11 @@ class Perangkat extends Model
                 self::query()->whereKeyNot($p->id)->where('kepala_desa', true)->update(['kepala_desa' => false]);
             }
         });
-        static::deleted(fn (self $p) => Media::delete($p->foto, self::DISK));
+        static::deleted(function (self $p) {
+            Media::delete($p->foto, self::DISK);
+            if (filled($p->tanda_tangan)) {
+                Storage::disk(self::DISK_PRIVAT)->delete((string) $p->tanda_tangan);
+            }
+        });
     }
 }

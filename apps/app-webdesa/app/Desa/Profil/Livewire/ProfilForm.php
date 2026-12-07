@@ -10,6 +10,7 @@ use Digitalku\Core\UI\Form\Field;
 use Digitalku\Core\UI\Form\Form;
 use Digitalku\Core\UI\Form\Grid;
 use Digitalku\Core\UI\Form\Section;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /** Village profile texts and geography, one page (spec 50 §4). */
@@ -36,6 +37,7 @@ class ProfilForm extends Form
                 Grid::make(2, [
                     Field::number('luas_wilayah')->label($t('luas_wilayah'))->help($t('luas_wilayah_help'))->rules(['nullable', 'numeric', 'min:0', 'max:9999999']),
                     Field::image('foto_kantor')->label($t('foto_kantor'))->disk(Profil::DISK, 'desa/profil')->maxSize(3072)->mediaPicker(),
+                    Field::file('stempel')->label($t('stempel'))->help($t('stempel_help'))->disk(Profil::DISK_PRIVAT, 'desa/ttd')->accept(['png'])->maxSize(1024),
                 ]),
                 Grid::make(2, [
                     Field::text('batas_utara')->label($t('batas_utara'))->rules(['nullable', 'max:150']),
@@ -62,6 +64,9 @@ class ProfilForm extends Form
         $profil = Profil::data();
         if (array_key_exists('foto_kantor', $data) && $profil->foto_kantor !== $data['foto_kantor']) {
             Media::delete($profil->foto_kantor, Profil::DISK);
+        }
+        if (array_key_exists('stempel', $data) && filled($profil->stempel) && $profil->stempel !== $data['stempel']) {
+            Storage::disk(Profil::DISK_PRIVAT)->delete((string) $profil->stempel);
         }
         $profil->fill($data)->save();
         $this->recordId = $profil->getKey();

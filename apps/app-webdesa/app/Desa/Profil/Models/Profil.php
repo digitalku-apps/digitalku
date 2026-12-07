@@ -23,12 +23,16 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $batas_barat
  * @property string|null $peta_url
  * @property string|null $foto_kantor
+ * @property string|null $stempel
  */
 class Profil extends Model
 {
     use Auditable;
 
     public const DISK = 'public';
+
+    /** The stamp image stays off the public disk. */
+    public const DISK_PRIVAT = 'local';
 
     protected $table = 'desa_profil';
 

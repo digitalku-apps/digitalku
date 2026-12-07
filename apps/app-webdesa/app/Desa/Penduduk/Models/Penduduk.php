@@ -6,6 +6,8 @@ namespace App\Desa\Penduduk\Models;
 
 use App\Desa\Profil\Models\Wilayah;
 use App\Desa\Situs\Situs;
+use App\Desa\Support\BlocksDeletion;
+use App\Desa\Surat\Models\Surat;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,7 +37,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $status
  * @property-read Wilayah|null $wilayah
  */
-class Penduduk extends Model
+class Penduduk extends Model implements BlocksDeletion
 {
     use Auditable;
 
@@ -75,6 +77,11 @@ class Penduduk extends Model
     public function wilayah(): BelongsTo
     {
         return $this->belongsTo(Wilayah::class);
+    }
+
+    public function deletionBlocker(): ?string
+    {
+        return Surat::query()->where('penduduk_id', $this->id)->exists() ? __('desa::desa.penduduk.punya_surat') : null;
     }
 
     /** @param  Builder<self>  $query */

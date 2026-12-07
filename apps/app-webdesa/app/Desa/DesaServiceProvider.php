@@ -7,9 +7,13 @@ namespace App\Desa;
 use Digitalku\Core\Access\PermissionRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
+use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
 use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
@@ -60,9 +64,14 @@ class DesaServiceProvider extends ModuleServiceProvider
             'dokumen-table' => Transparansi\Livewire\DokumenTable::class, 'dokumen-form' => Transparansi\Livewire\DokumenForm::class,
             'penduduk-table' => Penduduk\Livewire\PendudukTable::class, 'penduduk-form' => Penduduk\Livewire\PendudukForm::class,
             'penduduk-nik' => Penduduk\Livewire\NikPenduduk::class,
+            'surat-jenis-table' => Surat\Livewire\JenisSuratTable::class, 'surat-jenis-form' => Surat\Livewire\JenisSuratForm::class,
+            'surat-table' => Surat\Livewire\SuratTable::class, 'surat-proses' => Surat\Livewire\SuratProses::class, 'surat-baru' => Surat\Livewire\SuratBaru::class,
         ] as $name => $class) {
             Livewire::component('desa-'.$name, $class);
         }
+
+        // Public letter forms: 10 tries per 10 minutes per visitor and per form (verify, send, download).
+        RateLimiter::for('desa-layanan', fn (Request $request) => Limit::perMinutes(10, 10)->by(($request->ip() ?? '').'|'.($request->route()?->getName() ?? '')));
 
         // APBDes lines can be imported from Excel through the import wizard (module-import-export).
         $this->callAfterResolving(ImporterRegistry::class, fn (ImporterRegistry $r) => $r->add(Transparansi\ApbdesImporter::class)->add(Penduduk\PendudukImporter::class));
@@ -89,6 +98,8 @@ class DesaServiceProvider extends ModuleServiceProvider
             ->resource('apbdes', $crud, $l('apbdes'))
             ->resource('dokumen', $crud, $l('dokumen'))
             ->resource('penduduk', [...$crud, 'export'], $l('penduduk'))
+            ->resource('surat', ['view', 'create', 'proses', 'ttd'], $l('surat'))
+            ->resource('surat-jenis', $crud, $l('surat-jenis'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -97,9 +108,9 @@ class DesaServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')
             ->grant('sekretaris', ['desa.*', 'import-export.imports.create'])
-            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view', 'desa.apbdes.view', 'desa.dokumen.view', 'desa.penduduk.view'])
+            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view', 'desa.apbdes.view', 'desa.dokumen.view', 'desa.penduduk.view', 'desa.surat.view', 'desa.surat.ttd', 'desa.surat-jenis.view'])
             ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*', 'desa.potensi.*', 'desa.umkm.*', 'desa.galeri.*', 'desa.dokumen.*'])
-            ->grant('pelayanan', ['desa.wilayah.view', 'desa.penduduk.view', 'desa.penduduk.create', 'desa.penduduk.update', 'import-export.imports.create'])
+            ->grant('pelayanan', ['desa.wilayah.view', 'desa.penduduk.view', 'desa.penduduk.create', 'desa.penduduk.update', 'import-export.imports.create', 'desa.surat.view', 'desa.surat.create', 'desa.surat.proses', 'desa.surat-jenis.view'])
             ->grant('penulis', ['desa.kabar.view', 'desa.kabar.create', 'desa.kabar.update', 'desa.kabar.delete', 'desa.kategori.view']);
     }
 
@@ -131,7 +142,9 @@ class DesaServiceProvider extends ModuleServiceProvider
             'apbdes' => ['wallet', 'apbdes', 'desa.apbdes.view', 'desa-transparansi', 10],
             'apbdes-baris' => ['list-ordered', 'apbdes-baris', 'desa.apbdes.view', 'desa-transparansi', 20],
             'dokumen' => ['file-text', 'dokumen', 'desa.dokumen.view', 'desa-transparansi', 30],
+            'surat' => ['file-text', 'surat', 'desa.surat.view', 'desa-layanan', 5],
             'penduduk' => ['contact', 'penduduk', 'desa.penduduk.view', 'desa-layanan', 10],
+            'surat-jenis' => ['files', 'surat-jenis', 'desa.surat-jenis.view', 'desa-layanan', 20],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('desa-'.$key)->label("desa::desa.menu.{$key}")->icon($icon)
@@ -162,6 +175,14 @@ class DesaServiceProvider extends ModuleServiceProvider
                 $c->number('per_halaman')->label($l('kabar.per_halaman'))->default(9)->rules('required|integer|min:3|max:60');
                 $c->keywords(['kabar', 'berita', 'news', 'artikel', 'article', 'penulis']);
             })
+            ->card('layanan', $l('layanan.label'), function (Card $c) use ($l) {
+                $c->description($l('layanan.description'));
+                $c->toggle('online')->label($l('layanan.online'))->help($l('layanan.online_help'))->default(true);
+                $c->text('format_nomor')->label($l('layanan.format_nomor'))->help($l('layanan.format_nomor_help'))->default(Surat\Nomor::FORMAT)->rules('required|string|max:80');
+                $c->select('urut')->label($l('layanan.urut'))->options(['jenis' => $l('layanan.urut_jenis'), 'global' => $l('layanan.urut_global')])->default('jenis')->rules('required|in:jenis,global');
+                $c->number('digit_urut')->label($l('layanan.digit_urut'))->default(3)->rules('required|integer|min:1|max:6');
+                $c->keywords(['surat', 'letter', 'nomor', 'number', 'layanan', 'service', 'online']);
+            })
             ->card('statistik', $l('statistik.label'), function (Card $c) use ($l) {
                 $c->description($l('statistik.description'));
                 foreach (Statistik\Statistik::KATEGORI as $k) {
@@ -169,5 +190,11 @@ class DesaServiceProvider extends ModuleServiceProvider
                 }
                 $c->keywords(['statistik', 'statistics', 'penduduk', 'population', 'demografi']);
             });
+    }
+
+    public function notifications(NotificationRegistry $notifications): void
+    {
+        $notifications->type('desa.surat.masuk', 'desa::desa.surat.notify.type_masuk')->group('desa');
+        $notifications->type('desa.surat.ttd', 'desa::desa.surat.notify.type_ttd')->group('desa');
     }
 }
