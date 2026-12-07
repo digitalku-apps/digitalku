@@ -66,6 +66,8 @@ class Situs
                 'potensi' => Url::to('potensi'),
                 'umkm' => Url::to('umkm'),
                 'galeri' => Url::to('galeri'),
+                'transparansi' => Url::to('transparansi'),
+                'dokumen' => Url::to('transparansi.dokumen'),
             ],
             'menu' => [
                 ['label' => __('desa::desa.situs.menu_beranda'), 'url' => Url::to('home')],
@@ -78,6 +80,7 @@ class Situs
                 ['label' => __('desa::desa.situs.menu_potensi'), 'url' => Url::to('potensi')],
                 ['label' => __('desa::desa.situs.menu_umkm'), 'url' => Url::to('umkm')],
                 ['label' => __('desa::desa.situs.menu_galeri'), 'url' => Url::to('galeri')],
+                ['label' => __('desa::desa.situs.menu_transparansi'), 'url' => Url::to('transparansi')],
             ],
             'pengumuman_sematan' => Pengumuman::query()->tayang()->where('disematkan', true)->orderByDesc('mulai')->limit(3)->get()
                 ->map(fn (Pengumuman $p) => ['judul' => $p->judul, 'url' => Url::to('pengumuman').'#pengumuman-'.$p->id])->all(),

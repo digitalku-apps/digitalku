@@ -9,6 +9,7 @@ use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Modules\ImportExport\Import\ImporterRegistry;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
@@ -54,9 +55,15 @@ class DesaServiceProvider extends ModuleServiceProvider
             'produk-table' => Potensi\Livewire\ProdukTable::class, 'produk-form' => Potensi\Livewire\ProdukForm::class,
             'album-table' => Galeri\Livewire\AlbumTable::class, 'album-form' => Galeri\Livewire\AlbumForm::class,
             'video-table' => Galeri\Livewire\VideoTable::class, 'video-form' => Galeri\Livewire\VideoForm::class,
+            'apbdes-table' => Transparansi\Livewire\ApbdesTable::class, 'apbdes-form' => Transparansi\Livewire\ApbdesForm::class,
+            'apbdes-baris-table' => Transparansi\Livewire\BarisTable::class, 'apbdes-baris-form' => Transparansi\Livewire\BarisForm::class,
+            'dokumen-table' => Transparansi\Livewire\DokumenTable::class, 'dokumen-form' => Transparansi\Livewire\DokumenForm::class,
         ] as $name => $class) {
             Livewire::component('desa-'.$name, $class);
         }
+
+        // APBDes lines can be imported from Excel through the import wizard (module-import-export).
+        $this->callAfterResolving(ImporterRegistry::class, fn (ImporterRegistry $r) => $r->add(Transparansi\ApbdesImporter::class));
     }
 
     public function permissions(PermissionRegistry $permissions): void
@@ -77,6 +84,8 @@ class DesaServiceProvider extends ModuleServiceProvider
             ->resource('potensi', $crud, $l('potensi'))
             ->resource('umkm', $crud, $l('umkm'))
             ->resource('galeri', $crud, $l('galeri'))
+            ->resource('apbdes', $crud, $l('apbdes'))
+            ->resource('dokumen', $crud, $l('dokumen'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -84,9 +93,9 @@ class DesaServiceProvider extends ModuleServiceProvider
         }
 
         $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')
-            ->grant('sekretaris', ['desa.*'])
-            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view'])
-            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*', 'desa.potensi.*', 'desa.umkm.*', 'desa.galeri.*'])
+            ->grant('sekretaris', ['desa.*', 'import-export.imports.create'])
+            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view', 'desa.potensi.view', 'desa.umkm.view', 'desa.galeri.view', 'desa.apbdes.view', 'desa.dokumen.view'])
+            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*', 'desa.potensi.*', 'desa.umkm.*', 'desa.galeri.*', 'desa.dokumen.*'])
             ->grant('pelayanan', ['desa.wilayah.view'])
             ->grant('penulis', ['desa.kabar.view', 'desa.kabar.create', 'desa.kabar.update', 'desa.kabar.delete', 'desa.kategori.view']);
     }
@@ -95,6 +104,7 @@ class DesaServiceProvider extends ModuleServiceProvider
     {
         $menu->group('desa', 'desa::desa.menu.group_desa', 90)
             ->group('desa-situs', 'desa::desa.menu.group_situs', 100)
+            ->group('desa-transparansi', 'desa::desa.menu.group_transparansi', 105)
             ->group('desa-layanan', 'desa::desa.menu.group_layanan', 110)
             ->group('desa-laporan', 'desa::desa.menu.group_laporan', 120);
 
@@ -115,6 +125,9 @@ class DesaServiceProvider extends ModuleServiceProvider
             'produk' => ['package', 'produk', 'desa.umkm.view', 'desa-situs', 65],
             'album' => ['images', 'album', 'desa.galeri.view', 'desa-situs', 70],
             'video' => ['video', 'video', 'desa.galeri.view', 'desa-situs', 75],
+            'apbdes' => ['wallet', 'apbdes', 'desa.apbdes.view', 'desa-transparansi', 10],
+            'apbdes-baris' => ['list-ordered', 'apbdes-baris', 'desa.apbdes.view', 'desa-transparansi', 20],
+            'dokumen' => ['file-text', 'dokumen', 'desa.dokumen.view', 'desa-transparansi', 30],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('desa-'.$key)->label("desa::desa.menu.{$key}")->icon($icon)

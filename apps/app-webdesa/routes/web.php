@@ -4,6 +4,7 @@ use App\Desa\Situs\BerandaController;
 use App\Desa\Situs\KabarController;
 use App\Desa\Situs\PotensiController;
 use App\Desa\Situs\ProfilController;
+use App\Desa\Situs\TransparansiController;
 use Illuminate\Support\Facades\Route;
 
 $slug = '[a-z0-9]+(?:-[a-z0-9]+)*';
@@ -29,4 +30,8 @@ Route::dkLocalized(function () use ($slug) {
     Route::get('umkm/{slug}', [PotensiController::class, 'umkmShow'])->where('slug', $slug)->name('umkm.show');
     Route::get('galeri', [PotensiController::class, 'galeri'])->name('galeri');
     Route::get('galeri/{slug}', [PotensiController::class, 'album'])->where('slug', $slug)->name('galeri.album');
+
+    Route::get('transparansi', [TransparansiController::class, 'apbdes'])->name('transparansi');
+    Route::get('transparansi/dokumen', [TransparansiController::class, 'dokumen'])->name('transparansi.dokumen');
+    Route::get('transparansi/dokumen/{slug}/unduh', [TransparansiController::class, 'unduh'])->where('slug', $slug)->name('transparansi.unduh');
 });
