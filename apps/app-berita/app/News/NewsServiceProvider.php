@@ -10,7 +10,10 @@ use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
 use Digitalku\Core\Settings\Card;
 use Digitalku\Core\Settings\SettingsRegistry;
+use Digitalku\Core\Theme\HeadRegistry;
+use Digitalku\Core\Theme\PageMeta;
 use Digitalku\Core\Users\Profile\ProfileRegistry;
+use Digitalku\Modules\Seo\Sitemap\SitemapRegistry;
 use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 
@@ -46,6 +49,10 @@ class NewsServiceProvider extends ModuleServiceProvider
 
         // Every public page gets the shared $portal data (name, sections, breaking news, pages); themes never query.
         View::composer(['theme::*', 'frontend.*'], fn ($view) => $view->with('portal', $this->app->make(Situs\Portal::class)->portal()));
+        // SEO (module-seo): sitemap sources + Google News sitemap; large image previews for articles.
+        $this->callAfterResolving(SitemapRegistry::class, fn (SitemapRegistry $sitemap) => Situs\Seo::register($sitemap));
+        $this->callAfterResolving(HeadRegistry::class, fn (HeadRegistry $head) => $head->add('news.robots', fn (PageMeta $meta) => $meta->type === 'article' && ! $meta->noindex
+            ? '<meta name="robots" content="max-image-preview:large">' : null, 30));
 
         foreach ([
             'rubrik-table' => Taksonomi\Livewire\RubrikTable::class, 'rubrik-form' => Taksonomi\Livewire\RubrikForm::class,

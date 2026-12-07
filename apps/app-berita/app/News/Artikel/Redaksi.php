@@ -12,6 +12,7 @@ use App\News\Artikel\Models\Revision;
 use App\News\Artikel\Notifications\ArtikelDikembalikan;
 use App\News\Artikel\Notifications\ArtikelReview;
 use App\News\Artikel\Notifications\ArtikelTerbit;
+use App\News\Situs\Seo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -203,6 +204,7 @@ final class Redaksi
             $label = __('news::news.artikel.catatan_status', ['dari' => __('news::news.artikel.status.'.$dari), 'ke' => $a->statusLabel()]);
             $this->catat($a, $u, $catatan !== null ? $label."\n".$catatan : $label, $jenis);
         });
+        Seo::segarkan();
     }
 
     private function revisi(Article $a, User $u): void

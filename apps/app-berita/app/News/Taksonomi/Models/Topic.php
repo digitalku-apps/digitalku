@@ -8,6 +8,7 @@ use App\News\Support\Media;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Topic / special coverage with its own page and cover image (spec 40 §6).
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $gambar
  * @property int $urutan
  * @property bool $aktif
+ * @property Carbon|null $updated_at
  */
 class Topic extends Model
 {

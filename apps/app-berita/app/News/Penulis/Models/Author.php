@@ -9,6 +9,7 @@ use App\News\Support\Media;
 use Digitalku\Core\Audit\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Public author profile of an admin user (spec 40 §6).
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array<string, string>|null $sosial
  * @property bool $tampil_redaksi
  * @property int $urutan
+ * @property Carbon|null $updated_at
  */
 class Author extends Model
 {

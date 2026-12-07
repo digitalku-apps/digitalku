@@ -129,15 +129,15 @@ class Portal
     }
 
     /** Public URL in the format chosen in Settings → News (spec 40 §4). */
-    public static function artikelUrl(Article $a): string
+    public static function artikelUrl(Article $a, ?string $locale = null): string
     {
         $rubrik = $a->relationLoaded('category') ? $a->category : $a->category()->first();
         if (setting('berita.redaksi.format_url', 'rubrik') === 'rubrik' && $rubrik !== null) {
-            return Url::to('artikel', ['rubrik' => $rubrik->slug, 'slug' => $a->slug]);
+            return Url::to('artikel', ['rubrik' => $rubrik->slug, 'slug' => $a->slug], $locale);
         }
         $t = ($a->diterbitkan_at ?? $a->created_at ?? now())->copy()->timezone(self::zona());
 
-        return Url::to('artikel.tanggal', ['tahun' => $t->format('Y'), 'bulan' => $t->format('m'), 'tanggal' => $t->format('d'), 'slug' => $a->slug]);
+        return Url::to('artikel.tanggal', ['tahun' => $t->format('Y'), 'bulan' => $t->format('m'), 'tanggal' => $t->format('d'), 'slug' => $a->slug], $locale);
     }
 
     public static function zona(): string

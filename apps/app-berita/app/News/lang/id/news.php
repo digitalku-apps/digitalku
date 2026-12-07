@@ -87,6 +87,7 @@ return [
             'email' => 'Email',
         ],
         'terkait' => 'Berita terkait',
+        'beranda' => 'Beranda',
     ],
     'aktif' => 'Aktif',
     'dibuat' => 'Dibuat',

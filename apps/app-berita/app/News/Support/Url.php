@@ -6,19 +6,23 @@ namespace App\News\Support;
 
 use Digitalku\Core\Localization\Locales;
 
-/** Frontend URLs in the current language (no prefix for the default language). */
+/** Frontend URLs in the current (or a given) language; no prefix for the default language. */
 final class Url
 {
     /** @param  array<string, mixed>  $params */
-    public static function to(string $name, array $params = []): string
+    public static function to(string $name, array $params = [], ?string $locale = null): string
     {
-        return route(self::name($name), self::params($name, $params));
+        $locale ??= app()->getLocale();
+
+        return route(self::name($name, $locale), self::params($name, $params, $locale));
     }
 
-    /** Route name of the current language's variant (falls back to the plain route). */
-    public static function name(string $name): string
+    /** Route name of the language's variant (falls back to the plain route). */
+    public static function name(string $name, ?string $locale = null): string
     {
-        return app()->getLocale() !== Locales::default() && app('router')->has(Locales::ROUTE_PREFIX.$name)
+        $locale ??= app()->getLocale();
+
+        return $locale !== Locales::default() && app('router')->has(Locales::ROUTE_PREFIX.$name)
             ? Locales::ROUTE_PREFIX.$name
             : $name;
     }
@@ -27,8 +31,10 @@ final class Url
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    public static function params(string $name, array $params = []): array
+    public static function params(string $name, array $params = [], ?string $locale = null): array
     {
-        return self::name($name) !== $name ? ['locale' => app()->getLocale(), ...$params] : $params;
+        $locale ??= app()->getLocale();
+
+        return self::name($name, $locale) !== $name ? ['locale' => $locale, ...$params] : $params;
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * News section (rubrik), at most two levels deep (spec 40 §6).
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $urutan
  * @property bool $tampil_menu
  * @property bool $aktif
+ * @property Carbon|null $updated_at
  */
 class Category extends Model implements BlocksDeletion
 {

@@ -6,8 +6,12 @@ use App\News\Situs\BerandaController;
 use App\News\Situs\FeedController;
 use App\News\Situs\HalamanController;
 use App\News\Situs\Portal;
+use App\News\Situs\SitemapNewsController;
 use Digitalku\Core\Localization\Locales;
 use Illuminate\Support\Facades\Route;
+
+// Google News sitemap (content is single-language: no language prefix).
+Route::get('sitemap-news.xml', SitemapNewsController::class)->middleware(['dk.frontend'])->name('sitemap.news');
 
 // Section slugs never equal a language code or a fixed route (spec 40 §4).
 $rubrik = '(?!(?:'.implode('|', array_map('preg_quote', [...array_keys(Locales::all()), ...Portal::RESERVED])).')$)[a-z0-9]+(?:-[a-z0-9]+)*';

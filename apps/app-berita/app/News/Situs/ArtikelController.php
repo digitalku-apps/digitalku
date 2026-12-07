@@ -50,7 +50,7 @@ class ArtikelController
 
         page_meta()->title($a->judul_seo ?: $a->judul)->description($a->ringkasan ? Str::limit($a->ringkasan, 160) : null)
             ->image($a->gambarUrl())->type('article')->canonical($url)->dates($a->diterbitkan_at, $a->updated_at)
-            ->noindex($a->noindex || $pratinjau);
+            ->noindex($a->noindex || $pratinjau)->with('schema', Seo::artikel($a, $url));
 
         return view('theme::pages.article', [
             'artikel' => $kartu + [
