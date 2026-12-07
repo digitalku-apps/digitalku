@@ -39,6 +39,7 @@ return [
     'checks' => [
         'attribution' => 'Attribution credit',
         'remote_storage' => 'Remote disk',
+        'storage_link' => 'Public storage link',
         'php' => 'PHP version',
         'extensions' => 'PHP extensions',
         'limits' => 'PHP limits',
@@ -55,6 +56,8 @@ return [
     ],
     'messages' => [
         'storage_local' => 'Local storage only.',
+        'storage_link_ok' => 'Public storage is linked.',
+        'storage_link_missing' => 'public/storage is missing: uploaded images will not show.',
         'storage_ok' => 'Connected (bucket :bucket).',
         'storage_failed' => 'Not connected: :error',
         'extensions_ok' => 'All :count extensions available.',
@@ -87,6 +90,7 @@ return [
         'mail_failed' => 'Failed, :time: :error',
     ],
     'hints' => [
+        'storage_link' => 'Run `php artisan storage:link` on the server, or create the symlink public/storage → storage/app/public in the hosting panel.',
         'php' => 'Upgrade PHP to 8.4 or newer in the hosting panel.',
         'extensions' => 'Enable the extensions in the hosting panel (Select PHP Version / PHP Extensions).',
         'limits' => 'Recommended: memory_limit 256M or more and upload_max_filesize 16M or more.',

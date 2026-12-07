@@ -39,6 +39,7 @@ return [
     'checks' => [
         'attribution' => 'Credit atribusi',
         'remote_storage' => 'Disk remote',
+        'storage_link' => 'Tautan folder publik',
         'php' => 'Versi PHP',
         'extensions' => 'Ekstensi PHP',
         'limits' => 'Batas PHP',
@@ -55,6 +56,8 @@ return [
     ],
     'messages' => [
         'storage_local' => 'Hanya penyimpanan lokal.',
+        'storage_link_ok' => 'Folder publik terhubung.',
+        'storage_link_missing' => 'Folder public/storage belum ada: gambar unggahan tidak tampil.',
         'storage_ok' => 'Terhubung (bucket :bucket).',
         'storage_failed' => 'Tidak terhubung: :error',
         'extensions_ok' => 'Semua :count ekstensi tersedia.',
@@ -87,6 +90,7 @@ return [
         'mail_failed' => 'Gagal, :time: :error',
     ],
     'hints' => [
+        'storage_link' => 'Jalankan `php artisan storage:link` di server, atau buat symlink public/storage → storage/app/public lewat panel hosting.',
         'php' => 'Naikkan versi PHP ke 8.4 atau lebih baru di panel hosting.',
         'extensions' => 'Aktifkan ekstensi lewat panel hosting (Select PHP Version / PHP Extensions).',
         'limits' => 'Disarankan memory_limit minimal 256M dan upload_max_filesize minimal 16M.',

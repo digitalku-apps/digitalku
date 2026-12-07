@@ -1,6 +1,7 @@
 <?php
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Health\CoreChecks;
 use Digitalku\Core\Health\HealthFailed;
 use Digitalku\Core\Health\HealthPage;
 use Digitalku\Core\Health\HealthRegistry;
@@ -142,4 +143,19 @@ it('sends the first super admin sign-in to health', function () {
     auth()->logout();
     $this->post(route('dk.login.store'), ['username' => $admin->username, 'password' => 'Secret123'])
         ->assertRedirect(route('dk.admin.dashboard'));
+});
+
+it('warns when public storage is not linked, and skips the check for a remote public disk', function () {
+    $public = sys_get_temp_dir().'/dk-public-'.uniqid();
+    mkdir($public);
+    app()->usePublicPath($public);
+
+    expect(CoreChecks::storageLink()->status)->toBe(Status::Warning);
+    mkdir($public.'/storage');
+    expect(CoreChecks::storageLink()->status)->toBe(Status::Ok);
+
+    config(['filesystems.disks.public.driver' => 's3']);
+    expect(CoreChecks::storageLink()->status)->toBe(Status::Skipped);
+    rmdir($public.'/storage');
+    rmdir($public);
 });

@@ -39,6 +39,7 @@ return [
     'checks' => [
         'attribution' => 'عبارة الإسناد',
         'remote_storage' => 'القرص البعيد',
+        'storage_link' => 'رابط التخزين العام',
         'php' => 'إصدار PHP',
         'extensions' => 'امتدادات PHP',
         'limits' => 'حدود PHP',
@@ -55,6 +56,8 @@ return [
     ],
     'messages' => [
         'storage_local' => 'تخزين محلي فقط.',
+        'storage_link_ok' => 'التخزين العام مرتبط.',
+        'storage_link_missing' => 'المجلد public/storage غير موجود: لن تظهر الصور المرفوعة.',
         'storage_ok' => 'متصل (الحاوية :bucket).',
         'storage_failed' => 'غير متصل: :error',
         'extensions_ok' => 'جميع الامتدادات (:count) متاحة.',
@@ -87,6 +90,7 @@ return [
         'mail_failed' => 'فشل، :time: :error',
     ],
     'hints' => [
+        'storage_link' => 'شغّل `php artisan storage:link` على الخادم، أو أنشئ الرابط public/storage → storage/app/public من لوحة الاستضافة.',
         'php' => 'رقِّ PHP إلى 8.4 أو أحدث من لوحة الاستضافة.',
         'extensions' => 'فعّل الامتدادات من لوحة الاستضافة.',
         'limits' => 'يُنصح بـ memory_limit لا يقل عن 256M وupload_max_filesize لا يقل عن 16M.',

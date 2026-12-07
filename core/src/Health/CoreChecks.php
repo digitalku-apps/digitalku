@@ -47,6 +47,7 @@ final class CoreChecks
             ->check('smtp', 'email', $t('checks.smtp'), self::smtp(...), 10)
             ->check('mail_sent', 'email', $t('checks.mail_sent'), self::mailSent(...), 20)
             ->check('remote_storage', 'storage', $t('checks.remote_storage'), self::remoteStorage(...), 10)
+            ->check('storage_link', 'storage', $t('checks.storage_link'), self::storageLink(...), 20)
             ->check('attribution', 'license', $t('checks.attribution'), self::attribution(...), 10);
     }
 
@@ -229,6 +230,18 @@ final class CoreChecks
         return $error === null
             ? Result::ok(__('dk::health.messages.storage_ok', ['bucket' => (string) setting('storage.remote.bucket')]))
             : Result::failed(__('dk::health.messages.storage_failed', ['error' => $error]), null, route('dk.admin.settings', ['category' => 'storage']));
+    }
+
+    /** Local "public" disk files are served through public/storage (php artisan storage:link). */
+    public static function storageLink(): Result
+    {
+        if (config('filesystems.disks.public.driver') !== 'local') {
+            return Result::skipped(__('dk::health.messages.storage_local'));
+        }
+
+        return is_dir(public_path('storage'))
+            ? Result::ok(__('dk::health.messages.storage_link_ok'))
+            : Result::warning(__('dk::health.messages.storage_link_missing'), __('dk::health.hints.storage_link'));
     }
 
     public static function attribution(): Result
