@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\News;
 
 use Digitalku\Core\Access\PermissionRegistry;
+use Digitalku\Core\Dashboard\WidgetRegistry;
 use Digitalku\Core\Menu\MenuRegistry;
 use Digitalku\Core\Modules\ModuleServiceProvider;
 use Digitalku\Core\Notifications\NotificationRegistry;
@@ -52,7 +53,10 @@ class NewsServiceProvider extends ModuleServiceProvider
         // SEO (module-seo): sitemap sources + Google News sitemap; large image previews for articles.
         $this->callAfterResolving(SitemapRegistry::class, fn (SitemapRegistry $sitemap) => Situs\Seo::register($sitemap));
         $this->callAfterResolving(HeadRegistry::class, fn (HeadRegistry $head) => $head->add('news.robots', fn (PageMeta $meta) => $meta->type === 'article' && ! $meta->noindex
-            ? '<meta name="robots" content="max-image-preview:large">' : null, 30));
+            ? '<meta name="robots" content="max-image-preview:large">' : null, 30)
+            // Read counter: a beacon after load, so it never delays the page or breaks page caching.
+            ->add('news.baca', fn (PageMeta $meta) => is_string($url = $meta->extra['news.baca'] ?? null)
+                ? '<script>addEventListener("load",function(){var u='.json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES).';navigator.sendBeacon?navigator.sendBeacon(u):fetch(u,{method:"POST",keepalive:true})})</script>' : null, 90));
 
         foreach ([
             'rubrik-table' => Taksonomi\Livewire\RubrikTable::class, 'rubrik-form' => Taksonomi\Livewire\RubrikForm::class,
@@ -113,6 +117,13 @@ class NewsServiceProvider extends ModuleServiceProvider
             $menu->item('news-'.$key)->label("news::news.menu.{$key}")->icon($icon)
                 ->route("dk.news.admin.{$route}")->can($permission)->group($group)->order($order);
         }
+    }
+
+    public function widgets(WidgetRegistry $widgets): void
+    {
+        $widgets->widget('news.ringkasan')->view('news::widgets.ringkasan')->width(2)->order(4)->can('news.artikel.semua');
+        $widgets->widget('news.terbaca')->view('news::widgets.terbaca')->width(1)->order(5)->can('news.artikel.semua');
+        $widgets->widget('news.produksi')->view('news::widgets.produksi')->width(1)->order(6)->can('news.artikel.semua');
     }
 
     public function notifications(NotificationRegistry $notifications): void

@@ -339,4 +339,16 @@ return [
             'table' => 'Daftar halaman tetap. Halaman yang tampil di menu muncul di bagian bawah situs.',
         ],
     ],
+    'dasbor' => [
+        'redaksi' => 'Redaksi',
+        'buka' => 'Buka artikel',
+        'terbit_hari_ini' => 'Terbit hari ini',
+        'review' => 'Menunggu review',
+        'pembaca_hari_ini' => 'Pembaca hari ini',
+        'pembaca_7' => 'Pembaca 7 hari',
+        'terbaca' => 'Terbaca 7 hari',
+        'belum_dibaca' => 'Belum ada pembaca.',
+        'produksi' => 'Produksi penulis (30 hari)',
+        'belum_produksi' => 'Belum ada artikel terbit.',
+    ],
 ];

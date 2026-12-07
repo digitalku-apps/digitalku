@@ -7,6 +7,7 @@ namespace App\News\Situs;
 use App\News\Artikel\Models\Article;
 use App\News\Halaman\Models\Page;
 use App\News\Penulis\Models\Author;
+use App\News\Statistik\Pembaca;
 use App\News\Support\Url;
 use App\News\Taksonomi\Models\Category;
 use App\News\Taksonomi\Models\Tag;
@@ -235,9 +236,21 @@ class Portal
         ];
     }
 
-    /** @return Collection<int, Article> */
+    /**
+     * Most read over the last 1/7/30 days (daily read aggregates, cached); topped up
+     * with the latest articles while there are not enough reads yet.
+     *
+     * @return Collection<int, Article>
+     */
     public function populer(int $limit = 5, int $hari = 7): Collection
     {
-        return $this->tayang()->where('diterbitkan_at', '>=', now()->subDays($hari))->orderByDesc('jumlah_baca')->latest('diterbitkan_at')->limit($limit)->get();
+        $ids = app(Pembaca::class)->populer($limit, $hari);
+        $urut = array_flip($ids);
+        $hasil = $ids === [] ? (new Article)->newCollection() : $this->tayang()->whereKey($ids)->get()->sortBy(fn (Article $a) => $urut[$a->id])->values();
+        if ($hasil->count() < $limit) {
+            $hasil = $hasil->concat($this->tayang()->whereKeyNot($hasil->modelKeys())->latest('diterbitkan_at')->limit($limit - $hasil->count())->get());
+        }
+
+        return $hasil->values();
     }
 }

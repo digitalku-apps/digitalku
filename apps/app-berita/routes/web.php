@@ -7,10 +7,14 @@ use App\News\Situs\FeedController;
 use App\News\Situs\HalamanController;
 use App\News\Situs\Portal;
 use App\News\Situs\SitemapNewsController;
+use App\News\Statistik\BacaController;
 use Digitalku\Core\Localization\Locales;
 use Illuminate\Support\Facades\Route;
 
 // Google News sitemap (content is single-language: no language prefix).
+// Read counter beacon (spec 40 §9): sent after the article page has loaded; CSRF-exempt in bootstrap/app.php.
+Route::post('baca/{artikel}', BacaController::class)->whereNumber('artikel')->middleware('throttle:60,1')->name('news.baca');
+
 Route::get('sitemap-news.xml', SitemapNewsController::class)->middleware(['dk.frontend'])->name('sitemap.news');
 
 // Section slugs never equal a language code or a fixed route (spec 40 §4).

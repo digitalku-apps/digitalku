@@ -339,4 +339,16 @@ return [
             'table' => 'List of fixed pages. Pages shown in the menu appear at the bottom of the site.',
         ],
     ],
+    'dasbor' => [
+        'redaksi' => 'Newsroom',
+        'buka' => 'Open articles',
+        'terbit_hari_ini' => 'Published today',
+        'review' => 'Awaiting review',
+        'pembaca_hari_ini' => 'Readers today',
+        'pembaca_7' => 'Readers (7 days)',
+        'terbaca' => 'Most read (7 days)',
+        'belum_dibaca' => 'No readers yet.',
+        'produksi' => 'Output per author (30 days)',
+        'belum_produksi' => 'No published articles yet.',
+    ],
 ];
