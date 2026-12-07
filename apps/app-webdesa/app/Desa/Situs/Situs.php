@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace App\Desa\Situs;
 
+use App\Desa\Kabar\Models\Agenda;
+use App\Desa\Kabar\Models\Kabar;
+use App\Desa\Kabar\Models\Pengumuman;
 use App\Desa\Pemerintahan\Models\Lembaga;
 use App\Desa\Pemerintahan\Models\Pengurus;
 use App\Desa\Pemerintahan\Models\Perangkat;
 use App\Desa\Support\Url;
 use Digitalku\Core\Localization\Locales;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
 
 /**
  * Ready-made data for village themes (spec 50 §12): the shared `$desa` array every page gets
@@ -52,14 +59,110 @@ class Situs
                 'profil' => Url::to('profil'),
                 'pemerintahan' => Url::to('pemerintahan'),
                 'lembaga' => Url::to('lembaga'),
+                'kabar' => Url::to('kabar'),
+                'pengumuman' => Url::to('pengumuman'),
+                'agenda' => Url::to('agenda'),
+                'rss' => Url::to('rss'),
             ],
             'menu' => [
                 ['label' => __('desa::desa.situs.menu_beranda'), 'url' => Url::to('home')],
                 ['label' => __('desa::desa.situs.menu_profil'), 'url' => Url::to('profil')],
                 ['label' => __('desa::desa.situs.menu_pemerintahan'), 'url' => Url::to('pemerintahan')],
                 ['label' => __('desa::desa.situs.menu_lembaga'), 'url' => Url::to('lembaga')],
+                ['label' => __('desa::desa.situs.menu_kabar'), 'url' => Url::to('kabar')],
+                ['label' => __('desa::desa.situs.menu_pengumuman'), 'url' => Url::to('pengumuman')],
+                ['label' => __('desa::desa.situs.menu_agenda'), 'url' => Url::to('agenda')],
             ],
+            'pengumuman_sematan' => Pengumuman::query()->tayang()->where('disematkan', true)->orderByDesc('mulai')->limit(3)->get()
+                ->map(fn (Pengumuman $p) => ['judul' => $p->judul, 'url' => Url::to('pengumuman').'#pengumuman-'.$p->id])->all(),
         ];
+    }
+
+    /** @return Builder<Kabar> live news with what a card needs */
+    public function kabarTayang(): Builder
+    {
+        return Kabar::query()->tayang()->with(['kategori', 'penulis']);
+    }
+
+    public static function kabarUrl(Kabar $k, ?string $locale = null): string
+    {
+        return Url::to('kabar.show', ['slug' => $k->slug], $locale);
+    }
+
+    /**
+     * News card for themes.
+     *
+     * @return array<string, mixed>
+     */
+    public function kabarKartu(Kabar $k): array
+    {
+        return [
+            'id' => $k->id,
+            'judul' => $k->judul,
+            'url' => self::kabarUrl($k),
+            'ringkasan' => $k->ringkasan,
+            'gambar' => $k->gambarUrl(),
+            'kategori' => $k->kategori !== null ? ['nama' => $k->kategori->nama, 'url' => Url::to('kabar.kategori', ['slug' => $k->kategori->slug])] : null,
+            'penulis' => $k->penulis?->name,
+            'waktu' => $k->diterbitkan_at?->toAtomString(),
+            'waktu_label' => self::waktu($k->diterbitkan_at),
+        ];
+    }
+
+    /**
+     * @param  iterable<Kabar>  $items
+     * @return list<array<string, mixed>>
+     */
+    public function kabarList(iterable $items): array
+    {
+        return collect($items)->map(fn (Kabar $k) => $this->kabarKartu($k))->values()->all();
+    }
+
+    /** @return array{judul: string, isi: HtmlString|null, mulai: string, selesai: string|null, disematkan: bool, lampiran: string|null, id: int} */
+    public function pengumumanData(Pengumuman $p): array
+    {
+        return [
+            'id' => $p->id, 'judul' => $p->judul, 'isi' => ProfilController::html($p->isi), 'disematkan' => $p->disematkan,
+            'mulai' => self::tanggal($p->mulai), 'selesai' => $p->selesai !== null ? self::tanggal($p->selesai) : null, 'lampiran' => $p->lampiranUrl(),
+        ];
+    }
+
+    /** @return array{judul: string, deskripsi: string|null, mulai: string, mulai_iso: string, selesai: string|null, lokasi: string|null, penyelenggara: string|null, hari: string, bulan: string} */
+    public function agendaData(Agenda $a): array
+    {
+        $mulai = $a->mulai->copy()->timezone(self::zona());
+
+        return [
+            'judul' => $a->judul, 'deskripsi' => $a->deskripsi, 'lokasi' => $a->lokasi, 'penyelenggara' => $a->penyelenggara,
+            'mulai' => self::waktu($a->mulai) ?? '', 'mulai_iso' => $a->mulai->toAtomString(),
+            'selesai' => $a->selesai !== null ? self::waktu($a->selesai) : null,
+            'hari' => $mulai->format('d'), 'bulan' => $mulai->translatedFormat('M Y'),
+        ];
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, mixed>  $p
+     * @return array{ke: int, dari: int, total: int, sebelum: string|null, berikut: string|null}
+     */
+    public function halaman(LengthAwarePaginator $p): array
+    {
+        return ['ke' => $p->currentPage(), 'dari' => $p->lastPage(), 'total' => $p->total(), 'sebelum' => $p->previousPageUrl(), 'berikut' => $p->nextPageUrl()];
+    }
+
+    public static function zona(): string
+    {
+        return (string) setting('general.regional.timezone', config('app.timezone'));
+    }
+
+    /** "8 Desember 2026, 09.30" in the site's timezone. */
+    public static function waktu(?Carbon $t): ?string
+    {
+        return $t?->copy()->timezone(self::zona())->translatedFormat('j F Y, H.i');
+    }
+
+    public static function tanggal(Carbon $t): string
+    {
+        return $t->translatedFormat('j F Y');
     }
 
     /** "Kecamatan X, Kabupaten Y, Provinsi Z" */

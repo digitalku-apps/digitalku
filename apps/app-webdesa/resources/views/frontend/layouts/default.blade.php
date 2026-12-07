@@ -3,6 +3,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \Digitalku\Core\UI\Direction::for() }}">
 <head>
     <x-dk::theme.head :title="$title ?? null" />
+    <link rel="alternate" type="application/rss+xml" title="{{ $desa['nama'] }}" href="{{ $desa['tautan']['rss'] }}">
     <style>
         body { margin: 0; font-family: var(--dk-font-body, system-ui), sans-serif; color: #1f2937; line-height: 1.6; }
         .fallback { max-inline-size: 64rem; margin-inline: auto; padding: 1rem 1.25rem; }
@@ -24,6 +25,10 @@
             @foreach (menu('header') as $item)<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>@endforeach
         </nav>
     </header>
+    @if ($desa['pengumuman_sematan'])
+        <div class="fallback" data-desa-sematan style="background:#fef3c7"><strong>{{ __('desa::desa.situs.menu_pengumuman') }}:</strong>
+            @foreach ($desa['pengumuman_sematan'] as $p)<a href="{{ $p['url'] }}" style="margin-inline-start:1rem">{{ $p['judul'] }}</a>@endforeach</div>
+    @endif
     <main class="fallback">@yield('content')</main>
     <footer class="fallback fb-meta">
         <p>

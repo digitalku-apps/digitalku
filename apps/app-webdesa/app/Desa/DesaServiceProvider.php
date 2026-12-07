@@ -44,6 +44,10 @@ class DesaServiceProvider extends ModuleServiceProvider
             'perangkat-table' => Pemerintahan\Livewire\PerangkatTable::class, 'perangkat-form' => Pemerintahan\Livewire\PerangkatForm::class,
             'lembaga-table' => Pemerintahan\Livewire\LembagaTable::class, 'lembaga-form' => Pemerintahan\Livewire\LembagaForm::class,
             'pengurus-table' => Pemerintahan\Livewire\PengurusTable::class, 'pengurus-form' => Pemerintahan\Livewire\PengurusForm::class,
+            'kabar-table' => Kabar\Livewire\KabarTable::class, 'kabar-form' => Kabar\Livewire\KabarForm::class,
+            'kategori-table' => Kabar\Livewire\KategoriTable::class, 'kategori-form' => Kabar\Livewire\KategoriForm::class,
+            'pengumuman-table' => Kabar\Livewire\PengumumanTable::class, 'pengumuman-form' => Kabar\Livewire\PengumumanForm::class,
+            'agenda-table' => Kabar\Livewire\AgendaTable::class, 'agenda-form' => Kabar\Livewire\AgendaForm::class,
         ] as $name => $class) {
             Livewire::component('desa-'.$name, $class);
         }
@@ -60,6 +64,10 @@ class DesaServiceProvider extends ModuleServiceProvider
             ->resource('wilayah', $crud, $l('wilayah'))
             ->resource('perangkat', $crud, $l('perangkat'))
             ->resource('lembaga', $crud, $l('lembaga'))
+            ->resource('kabar', ['view', 'create', 'update', 'delete', 'semua', 'terbit'], $l('kabar'))
+            ->resource('kategori', $crud, $l('kategori'))
+            ->resource('pengumuman', $crud, $l('pengumuman'))
+            ->resource('agenda', $crud, $l('agenda'))
             ->resource('settings', ['update'], $l('settings'));
 
         foreach (self::ROLES as $role) {
@@ -68,9 +76,10 @@ class DesaServiceProvider extends ModuleServiceProvider
 
         $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')
             ->grant('sekretaris', ['desa.*'])
-            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view'])
-            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*'])
-            ->grant('pelayanan', ['desa.wilayah.view']);
+            ->grant('kepala-desa', ['desa.wilayah.view', 'desa.perangkat.view', 'desa.lembaga.view', 'desa.kabar.view', 'desa.kabar.semua', 'desa.pengumuman.view', 'desa.agenda.view'])
+            ->grant('operator', ['desa.profil.update', 'desa.wilayah.*', 'desa.perangkat.*', 'desa.lembaga.*', 'desa.kabar.*', 'desa.kategori.*', 'desa.pengumuman.*', 'desa.agenda.*'])
+            ->grant('pelayanan', ['desa.wilayah.view'])
+            ->grant('penulis', ['desa.kabar.view', 'desa.kabar.create', 'desa.kabar.update', 'desa.kabar.delete', 'desa.kategori.view']);
     }
 
     public function menus(MenuRegistry $menu): void
@@ -87,6 +96,10 @@ class DesaServiceProvider extends ModuleServiceProvider
             'perangkat' => ['users', 'perangkat', 'desa.perangkat.view', 'desa', 30],
             'lembaga' => ['building-2', 'lembaga', 'desa.lembaga.view', 'desa', 40],
             'pengurus' => ['id-card', 'pengurus', 'desa.lembaga.view', 'desa', 50],
+            'kabar' => ['newspaper', 'kabar', 'desa.kabar.view', 'desa-situs', 10],
+            'kategori' => ['folder', 'kategori', 'desa.kategori.view', 'desa-situs', 20],
+            'pengumuman' => ['megaphone', 'pengumuman', 'desa.pengumuman.view', 'desa-situs', 30],
+            'agenda' => ['calendar-days', 'agenda', 'desa.agenda.view', 'desa-situs', 40],
         ];
         foreach ($items as $key => [$icon, $route, $permission, $group, $order]) {
             $menu->item('desa-'.$key)->label("desa::desa.menu.{$key}")->icon($icon)

@@ -5,7 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 it('serves the village home page', function () {
-    $this->get('/')->assertOk()->assertSee(__('desa::desa.situs.welcome'));
+    $this->get('/')->assertOk()->assertSee('data-desa-menu', false)->assertSee('Powered by');
 });
 
 it('registers the village roles and lets only the secretary change village settings', function () {
