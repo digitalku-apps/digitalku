@@ -1,0 +1,39 @@
+# Digitalku Apps
+
+> Kumpulan aplikasi Laravel 13 open source (AGPL-3.0) untuk institusi Indonesia: Siakad Kampus, Toko Online + kasir, Portal Berita, Web Desa. Semua dibangun di atas satu paket core, dikembangkan di satu monorepo (github.com/digitalku-apps/digitalku) dan di-split ke repo read-only core, app-*, module-*, theme-* di org digitalku-apps. Single-tenant, siap shared hosting, PHP 8.4+, MySQL/MariaDB/PostgreSQL/SQLite, bahasa id/en/ar.
+
+Semua perubahan kode dibuat di monorepo. Theme hanya Blade/CSS/JS tanpa PHP. Modul tidak boleh bergantung pada app.
+
+## Dokumentasi
+
+- [README](https://github.com/digitalku-apps/index/blob/main/README.md): peta repo, versi, daftar spesifikasi
+- [AGENTS.md](https://github.com/digitalku-apps/index/blob/main/AGENTS.md): aturan kerja untuk AI agent
+- [Struktur repository](https://github.com/digitalku-apps/index/blob/main/docs/01-struktur-repository.md): monorepo, jenis paket, penamaan, registry
+- [Instalasi](https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md): syarat server, installer web/CLI/file jawaban
+- [Update & rilis](https://github.com/digitalku-apps/index/blob/main/docs/03-update-dan-rilis.md): self-update bertanda tangan, langkah rilis
+- [Alur kerja development](https://github.com/digitalku-apps/index/blob/main/docs/04-alur-kerja-development.md): setup, kualitas, CI, aturan UI
+- [Membuat app](https://github.com/digitalku-apps/index/blob/main/docs/05-membuat-app.md)
+- [Membuat modul](https://github.com/digitalku-apps/index/blob/main/docs/06-membuat-modul.md)
+- [Membuat theme](https://github.com/digitalku-apps/index/blob/main/docs/07-membuat-theme.md)
+- [Referensi CLI](https://github.com/digitalku-apps/index/blob/main/docs/08-referensi-cli.md)
+- [Tugas owner](https://github.com/digitalku-apps/index/blob/main/docs/09-tugas-owner.md)
+
+## Spesifikasi
+
+- [00 Keputusan platform](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-keputusan.md)
+- [01 Fondasi teknis](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/01-fondasi.md)
+- [05 Branding & kontrak theme](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/05-branding-theme.md)
+- [07 Installer](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/07-installer.md)
+- [08 UI kit admin](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/08-ui-kit.md)
+- [09 Operasional](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/09-operasional.md)
+
+## Optional
+
+- [02 Auth & 2FA](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/02-auth-2fa.md)
+- [03 Role & permission](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/03-role-permission.md)
+- [04 Settings](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/04-settings.md)
+- [06 Multi-bahasa](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/06-multi-bahasa.md)
+- [20 Siakad Kampus](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/20-siakad-kampus.md)
+- [30 Toko online](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/30-ecommerce.md)
+- [40 Portal berita](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/40-berita.md)
+- [50 Web desa](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/50-webdesa.md)

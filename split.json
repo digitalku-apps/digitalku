@@ -20,6 +20,7 @@
         {"path": "themes/theme-siakad-kampus", "repo": "theme-siakad-kampus"},
         {"path": "themes/theme-ecommerce", "repo": "theme-ecommerce"},
         {"path": "themes/theme-berita", "repo": "theme-berita"},
-        {"path": "themes/theme-webdesa", "repo": "theme-webdesa"}
+        {"path": "themes/theme-webdesa", "repo": "theme-webdesa"},
+        {"path": "index", "repo": "index"}
     ]
 }

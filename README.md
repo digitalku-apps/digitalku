@@ -9,11 +9,15 @@ core/        → digitalku-apps/core
 apps/        → digitalku-apps/app-*
 modules/     → digitalku-apps/module-*
 themes/      → digitalku-apps/theme-*
+index/       → digitalku-apps/index (dokumentasi seluruh sistem untuk manusia & AI)
 tools/build/ → skrip rilis (tidak di-split)
 docs/spec/   → spesifikasi
 ```
 Setiap folder di-auto-split ke repo read-only di org GitHub `digitalku-apps` (lihat `split.json` dan
 `.github/workflows/split.yml`). **Semua pengembangan, issue, dan pull request dilakukan di monorepo ini.**
+
+## Dokumentasi
+Mulai dari [`index/`](index/README.md): struktur repo, instalasi, update & rilis, membuat app/modul/theme, tugas owner.
 
 ## Rencana kerja
 Lihat [`TODO.md`](TODO.md) untuk daftar pekerjaan per fase dan [`docs/spec/`](docs/spec/) untuk spesifikasi.
