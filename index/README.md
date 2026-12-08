@@ -14,6 +14,7 @@ modul, atau theme baru, serta tugas pemilik org.
 
 | Saya ingin… | Baca |
 |---|---|
+| **Belajar memakai app (staf, operator, warga)** | **[Panduan pengguna](panduan/README.md)** |
 | Memahami susunan repo dan paket | [Struktur repository](docs/01-struktur-repository.md) |
 | Memasang app di server / hosting | [Instalasi](docs/02-instalasi.md) |
 | Memperbarui instalasi, atau merilis versi baru | [Update & rilis](docs/03-update-dan-rilis.md) |

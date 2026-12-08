@@ -28,6 +28,14 @@ Semua perubahan kode dibuat di monorepo. Theme hanya Blade/CSS/JS tanpa PHP. Mod
 - [Matriks versi](https://github.com/digitalku-apps/index/blob/main/docs/18-matriks-versi.md): versi core/modul/theme per rilis app
 - [CONTRIBUTING](https://github.com/digitalku-apps/index/blob/main/CONTRIBUTING.md): alur PR dan format commit
 
+## Panduan pengguna
+
+- [Panduan umum admin](https://github.com/digitalku-apps/index/blob/main/panduan/00-umum-admin.md): login, 2FA, pengguna, peran, pengaturan, theme, media, backup, update
+- [Siakad Kampus](https://github.com/digitalku-apps/index/blob/main/panduan/siakad-kampus.md)
+- [Toko Online](https://github.com/digitalku-apps/index/blob/main/panduan/ecommerce.md)
+- [Portal Berita](https://github.com/digitalku-apps/index/blob/main/panduan/berita.md)
+- [Web Desa](https://github.com/digitalku-apps/index/blob/main/panduan/webdesa.md)
+
 ## Spesifikasi
 
 - [00 Keputusan platform](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-keputusan.md)

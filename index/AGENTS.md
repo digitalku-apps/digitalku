@@ -61,6 +61,7 @@ Untuk penjelasan lengkap, lihat [README.md](README.md) dan folder [docs/](docs/)
 | API core (izin, menu, settings, tabel, form, widget, notifikasi) | [10-api-core.md](docs/10-api-core.md) |
 | Galat yang sudah dikenal | [11-troubleshooting.md](docs/11-troubleshooting.md) |
 | Arsitektur & diagram | [15-arsitektur.md](docs/15-arsitektur.md) |
+| Cara memakai app (sudut pandang pengguna) | [panduan/](panduan/README.md) |
 | Istilah domain | [17-glosarium.md](docs/17-glosarium.md) |
 | Setelah rilis: perbarui versi | README index + [18-matriks-versi.md](docs/18-matriks-versi.md) (dicek `tools/build/check-index.sh`) |
 
