@@ -28,7 +28,7 @@ rsync -a \
   --exclude vendor --exclude node_modules --exclude .env --exclude 'database/*.sqlite' \
   --exclude 'storage/logs/*' --exclude 'storage/framework/cache/data/*' \
   --exclude 'storage/framework/sessions/*' --exclude 'storage/framework/views/*' \
-  --exclude 'public/hot' --exclude 'public/build' --exclude 'bootstrap/cache/*.php' \
+  --exclude 'public/hot' --exclude 'public/build' --exclude 'bootstrap/cache/*.php' --exclude docs/screenshots \
   "$SRC/" "$WORK/apps/$APP/"
 
 cd "$WORK/apps/$APP"
