@@ -22,7 +22,17 @@ modul, atau theme baru, serta tugas pemilik org.
 | Membuat modul baru | [Membuat modul](docs/06-membuat-modul.md) |
 | Membuat theme baru | [Membuat theme](docs/07-membuat-theme.md) |
 | Mencari perintah `php artisan dk:*` | [Referensi CLI](docs/08-referensi-cli.md) |
+| Membangun halaman admin dengan API core | [API core](docs/10-api-core.md) |
+| Mengatasi masalah | [Troubleshooting & FAQ](docs/11-troubleshooting.md) |
+| Menyiapkan server (cPanel, Nginx, Apache, worker) | [Panduan hosting](docs/12-hosting.md) |
+| Backup, restore, pindah server | [Panduan operator](docs/13-panduan-operator.md) |
+| Memahami keamanan & privasi (UU PDP) | [Keamanan & privasi](docs/14-keamanan-privasi.md) |
+| Melihat diagram sistem | [Arsitektur](docs/15-arsitektur.md) |
+| Melihat rencana ke depan | [Roadmap](docs/16-roadmap.md) |
+| Mengartikan istilah (KRS, APBDes, SKU…) | [Glosarium](docs/17-glosarium.md) |
+| Tahu versi core/modul di tiap rilis | [Matriks versi](docs/18-matriks-versi.md) |
 | Mengurus org GitHub, secret, kunci rilis | [Tugas owner](docs/09-tugas-owner.md) |
+| Berkontribusi | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Bekerja sebagai AI agent | [AGENTS.md](AGENTS.md) dan [llms.txt](llms.txt) |
 
 ## Peta repo di org `digitalku-apps`

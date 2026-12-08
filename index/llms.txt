@@ -17,6 +17,16 @@ Semua perubahan kode dibuat di monorepo. Theme hanya Blade/CSS/JS tanpa PHP. Mod
 - [Membuat theme](https://github.com/digitalku-apps/index/blob/main/docs/07-membuat-theme.md)
 - [Referensi CLI](https://github.com/digitalku-apps/index/blob/main/docs/08-referensi-cli.md)
 - [Tugas owner](https://github.com/digitalku-apps/index/blob/main/docs/09-tugas-owner.md)
+- [API core](https://github.com/digitalku-apps/index/blob/main/docs/10-api-core.md): izin, menu, settings, tabel & form Livewire, widget, notifikasi, media
+- [Troubleshooting](https://github.com/digitalku-apps/index/blob/main/docs/11-troubleshooting.md): galat yang sudah dikenal dan solusinya
+- [Hosting](https://github.com/digitalku-apps/index/blob/main/docs/12-hosting.md): cPanel, Nginx, Apache, cron, worker antrean
+- [Panduan operator](https://github.com/digitalku-apps/index/blob/main/docs/13-panduan-operator.md): backup, restore, pindah server, APP_KEY
+- [Keamanan & privasi](https://github.com/digitalku-apps/index/blob/main/docs/14-keamanan-privasi.md): autentikasi, otorisasi, enkripsi, UU PDP
+- [Arsitektur](https://github.com/digitalku-apps/index/blob/main/docs/15-arsitektur.md): diagram paket, request, rilis, update
+- [Roadmap](https://github.com/digitalku-apps/index/blob/main/docs/16-roadmap.md): status dan rencana
+- [Glosarium](https://github.com/digitalku-apps/index/blob/main/docs/17-glosarium.md): istilah akademik, toko, berita, desa
+- [Matriks versi](https://github.com/digitalku-apps/index/blob/main/docs/18-matriks-versi.md): versi core/modul/theme per rilis app
+- [CONTRIBUTING](https://github.com/digitalku-apps/index/blob/main/CONTRIBUTING.md): alur PR dan format commit
 
 ## Spesifikasi
 

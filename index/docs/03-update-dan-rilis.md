@@ -6,7 +6,7 @@ Update dilakukan **per app**. Modul dan core ikut diperbarui karena dibundel di 
 
 1. Instalasi memeriksa GitHub Releases repo app sekali sehari (atau tombol **Cek sekarang** di Sistem → Pembaruan).
 2. Ada versi baru → notifikasi ke Super Admin + badge menu.
-3. Halaman **Pembaruan** menampilkan versi, changelog, dan perubahan versi core/modul/theme.
+3. Halaman **Pembaruan** menampilkan versi sekarang, versi baru, dan changelog.
 4. Tekan **Update**:
    - konfirmasi password, pra-cek syarat sistem dan ruang disk;
    - maintenance mode, **backup lengkap otomatis**;
@@ -40,7 +40,8 @@ Fork dengan rilis sendiri: atur `DK_UPDATE_REPOSITORY=owner/repo` dan `DK_UPDATE
 # 1. Pastikan CI hijau di main dan semua check lokal lulus
 tools/build/check.sh
 
-# 2. Naikkan versi di apps/app-webdesa/app.json → "version": "1.0.1", commit, push
+# 2. Naikkan versi di apps/app-webdesa/app.json → "version": "1.0.1"; perbarui versi di index/README.md
+#    dan tambahkan baris di index/docs/18-matriks-versi.md (dicek tools/build/check-index.sh); commit, push
 
 # 3. Tag di monorepo → split membuat tag v1.0.1 di repo app-webdesa
 git tag app-webdesa-v1.0.1 && git push origin app-webdesa-v1.0.1

@@ -59,10 +59,11 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
-    name: lint · kelas CSS logis (RTL)
+    name: lint · CSS logis (RTL) & index
     steps:
       - uses: actions/checkout@v7
       - run: tools/build/check-logical-css.sh
+      - run: tools/build/check-index.sh
 
   core:
     needs: changes

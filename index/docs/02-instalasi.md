@@ -23,7 +23,7 @@ Ambil zip rilis terbaru dari halaman Releases repo app, mis.
 | `app-<nama>-v<versi>.zip` | Aplikasi lengkap (core, modul, `vendor/`, aset jadi) |
 | `.zip.sha256` | Checksum |
 | `.zip.sig` | Tanda tangan Ed25519 |
-| `.json` | Manifest (versi core, modul, theme yang dibundel) |
+| `.json` | Manifest (versi, syarat PHP & ekstensi) |
 
 Cek checksum bila perlu: `shasum -a 256 -c app-webdesa-v1.0.0.zip.sha256`.
 

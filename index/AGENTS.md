@@ -31,12 +31,13 @@ Untuk penjelasan lengkap, lihat [README.md](README.md) dan folder [docs/](docs/)
 2. **Penamaan**: tabel `dk_*` / `dk_{modul}_*`; izin `{paket}.{resource}.{aksi}`; route `dk.{paket}.*`; view `{paket}::`; perintah `dk:*`.
 3. **UI admin**: UI kit sendiri (bukan Filament). Form = drawer kanan; konfirmasi = modal tengah. Fitur baru diberi
    `data-help`. Aksi baris > 3 → menu hamburger. Stat-card solid dan berbeda warna. CSS hanya properti logis.
-4. **Teks** lewat `__()` dengan kunci di id, en, ar sekaligus (test memeriksa paritas).
+4. **Teks** lewat `__()` dengan kunci di id, en, ar sekaligus (core punya test paritas; di app cek dengan `dk:lang:missing`).
 5. **Test**: setiap perubahan disertai test Pest. Jalankan Pint, Larastan, Pest paket yang diubah sebelum commit.
 6. **Tanpa dependensi pihak ketiga baru** tanpa persetujuan pemilik.
 7. **Theme**: footer setiap layout memuat `<x-dk::credit />`; jangan dihapus atau disembunyikan.
 8. **README paket**: deskripsi, tangkapan layar (app), syarat, baris lisensi `AGPL-3.0-only. Lihat \`LICENSE\`.`
-9. Fitur besar → tulis/ubah spec di `docs/spec/` dulu, minta keputusan pemilik untuk pilihan yang terbuka.
+9. Perubahan cara pakai/perilaku → perbarui dokumen terkait di `index/` dalam commit yang sama.
+10. Fitur besar → tulis/ubah spec di `docs/spec/` dulu, minta keputusan pemilik untuk pilihan yang terbuka.
 
 ## Keamanan & privasi (tidak bisa ditawar)
 
@@ -57,6 +58,11 @@ Untuk penjelasan lengkap, lihat [README.md](README.md) dan folder [docs/](docs/)
 | Rilis | [03-update-dan-rilis.md](docs/03-update-dan-rilis.md) |
 | Perintah CLI | [08-referensi-cli.md](docs/08-referensi-cli.md) |
 | Hal yang butuh owner | [09-tugas-owner.md](docs/09-tugas-owner.md) |
+| API core (izin, menu, settings, tabel, form, widget, notifikasi) | [10-api-core.md](docs/10-api-core.md) |
+| Galat yang sudah dikenal | [11-troubleshooting.md](docs/11-troubleshooting.md) |
+| Arsitektur & diagram | [15-arsitektur.md](docs/15-arsitektur.md) |
+| Istilah domain | [17-glosarium.md](docs/17-glosarium.md) |
+| Setelah rilis: perbarui versi | README index + [18-matriks-versi.md](docs/18-matriks-versi.md) (dicek `tools/build/check-index.sh`) |
 
 ## Perintah cepat
 

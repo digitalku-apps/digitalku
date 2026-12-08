@@ -69,7 +69,7 @@ Kode harus portabel ke keempat database (mis. PostgreSQL menolak `FOR UPDATE` be
 
 ## Multi-bahasa
 
-- Semua teks lewat `__()`. Kunci wajib ada di **id, en, ar** (test memeriksa paritas).
+- Semua teks lewat `__()`. Kunci wajib ada di **id, en, ar** (paritas dicek test di core; untuk app jalankan `dk:lang:missing`).
 - Konten yang bisa diterjemahkan memakai `spatie/laravel-translatable`.
 - URL bahasa non-default diberi prefix (`/en/...`).
 
