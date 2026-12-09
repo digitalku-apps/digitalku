@@ -51,19 +51,29 @@ rm -f "$DIST/$NAME.zip"
 zip -qr "$DIST/$NAME.zip" . -x '.git/*'
 (cd "$DIST" && shasum -a 256 "$NAME.zip" > "$NAME.zip.sha256")
 
-echo "▶ Manifest (syarat versi ini, dibaca module-updater)"
+echo "▶ Manifest (syarat versi ini, dibaca module-updater dan panel hosting)"
 php -r '
 $app = json_decode(file_get_contents("composer.json"), true);
 $php = ltrim((string) ($app["require"]["php"] ?? "8.4"), "^>=~ ");
-$ext = [];
 $installed = json_decode(file_get_contents("vendor/composer/installed.json"), true);
-foreach (array_merge([$app], $installed["packages"] ?? $installed) as $pkg) {
+$packages = array_merge([$app], $installed["packages"] ?? $installed);
+// Paket Digitalku dibaca dari composer.json yang disalin, bukan dari composer.lock app yang bisa tertinggal.
+foreach (glob("vendor/digitalku-apps/*/composer.json") as $file) {
+    $packages[] = json_decode(file_get_contents($file), true);
+}
+$ext = [];
+foreach ($packages as $pkg) {
     foreach (array_keys($pkg["require"] ?? []) as $req) {
-        if (str_starts_with($req, "ext-")) { $ext[] = substr($req, 4); }
+        if (str_starts_with($req, "ext-")) { $ext[] = strtolower(substr($req, 4)); }
     }
 }
 $ext = array_values(array_unique($ext)); sort($ext);
-echo json_encode(["version" => $argv[1], "requires" => ["php" => $php, "extensions" => $ext]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), PHP_EOL;
+echo json_encode(["version" => $argv[1], "requires" => [
+    "php" => $php,
+    "extensions" => $ext,
+    // Minimal satu driver PDO, sesuai database yang dipakai.
+    "pdo_drivers" => ["pdo_mysql", "pdo_pgsql", "pdo_sqlite"],
+]], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), PHP_EOL;
 ' "$VERSION" > "$DIST/$NAME.json"
 
 if [[ -n "${DK_SIGNING_KEY:-}" ]]; then
