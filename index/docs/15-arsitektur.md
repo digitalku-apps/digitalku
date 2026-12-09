@@ -1,22 +1,22 @@
-# 15 — Arsitektur
+# 15 — Architecture
 
-## Lapisan paket
+## Package layers
 
 ```mermaid
 flowchart TB
-    subgraph Theme["Theme (Blade/CSS, tanpa PHP)"]
+    subgraph Theme["Themes (Blade/CSS, no PHP)"]
         T1[theme-siakad-kampus]
         T2[theme-ecommerce]
         T3[theme-berita]
         T4[theme-webdesa]
     end
-    subgraph Apps["App (proyek Laravel)"]
+    subgraph Apps["Apps (Laravel projects)"]
         A1[app-siakad-kampus]
         A2[app-ecommerce]
         A3[app-berita]
         A4[app-webdesa]
     end
-    subgraph Modules["Modul"]
+    subgraph Modules["Modules"]
         M1[installer] & M2[updater] & M3[backup] & M4[media]
         M5[import-export] & M6[seo] & M7[api]
         M8[payment] & M9[shipping] & M10[feeder] & M11[attendance]
@@ -32,11 +32,11 @@ flowchart TB
     Modules --> Core
 ```
 
-Arah ketergantungan hanya ke bawah. Modul tidak tahu app; theme tidak tahu database.
+Dependencies only point downwards. A module does not know apps; a theme does not know the database.
 
-## Pemakaian modul per app
+## Module use per app
 
-| Modul | Siakad Kampus | Toko Online | Berita | Web Desa |
+| Module | Campus Academic System | Online Store | News | Village Website |
 |---|:-:|:-:|:-:|:-:|
 | installer, updater, backup, media, import-export, seo, api | ✓ | ✓ | ✓ | ✓ |
 | payment | ✓ | ✓ | | |
@@ -44,62 +44,62 @@ Arah ketergantungan hanya ke bawah. Modul tidak tahu app; theme tidak tahu datab
 | feeder | ✓ | | | |
 | attendance | ✓ | | | |
 
-## Boot sebuah request
+## Booting a request
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
     participant L as Laravel
     participant C as Core
-    participant M as Modul & domain app
+    participant M as Modules & app domain
     participant T as Theme
     L->>C: CoreServiceProvider (settings, locale, branding, theme)
-    C->>M: ModuleManager memuat provider dari cache dk-modules.php
-    M->>C: daftar menu, izin, settings, widget, rute
+    C->>M: ModuleManager loads providers from the dk-modules.php cache
+    M->>C: register menus, permissions, settings, widgets, routes
     B->>L: GET /kabar
-    L->>M: controller menyiapkan data
-    M->>T: view theme::pages/kabar-list (fallback view app)
+    L->>M: the controller prepares data
+    M->>T: view theme::pages/kabar-list (falls back to the app view)
     T-->>B: HTML + credit footer
 ```
 
-## Alur pengembangan sampai rilis
+## From development to release
 
 ```mermaid
 flowchart LR
-    Dev[Commit ke monorepo] --> CI[CI: Pint, Larastan, Pest × 4 DB]
+    Dev[Commit to the monorepo] --> CI[CI: Pint, Larastan, Pest × 4 DBs]
     Dev --> Split[split.yml]
-    Split --> Repos[repo read-only core/app/module/theme/index]
+    Split --> Repos[read-only repos core/app/module/theme/index]
     Tag[Tag app-x-v1.2.0] --> Split
-    Split --> AppTag[tag v1.2.0 di repo app]
+    Split --> AppTag[tag v1.2.0 in the app repo]
     Build[release.sh + DK_SIGNING_KEY] --> Zip[zip + sha256 + sig + json]
-    Zip --> Rel[GitHub Release repo app]
+    Zip --> Rel[GitHub Release in the app repo]
 ```
 
-## Alur self-update di instalasi
+## Self-update flow on an installation
 
 ```mermaid
 flowchart TD
-    Cek[Cek rilis harian / tombol] --> Ada{Versi baru?}
-    Ada -- tidak --> Selesai
-    Ada -- ya --> Notif[Notifikasi Super Admin]
-    Notif --> Klik[Tekan Update + konfirmasi password]
-    Klik --> Pra[Pra-cek syarat & disk] --> MM[Maintenance] --> BK[Backup otomatis]
-    BK --> DL[Unduh zip] --> V{sha256 & tanda tangan cocok?}
-    V -- tidak --> Batal[Batal, tampilkan galat]
-    V -- ya --> Ganti[Ganti file, pertahankan .env & storage]
-    Ganti --> Mig[Migrasi, sinkron izin, cache]
-    Mig --> OK{Berhasil?}
-    OK -- ya --> Audit[Maintenance mati, catat audit]
-    OK -- tidak --> RB[Rollback file & database dari backup]
+    Check[Daily release check / button] --> New{New version?}
+    New -- no --> Done
+    New -- yes --> Notif[Notify the Super Admin]
+    Notif --> Click[Press Update + confirm password]
+    Click --> Pre[Pre-check requirements & disk] --> MM[Maintenance] --> BK[Automatic backup]
+    BK --> DL[Download zip] --> V{sha256 & signature match?}
+    V -- no --> Abort[Abort, show the error]
+    V -- yes --> Replace[Replace files, keep .env & storage]
+    Replace --> Mig[Migrate, sync permissions, cache]
+    Mig --> OK{Succeeded?}
+    OK -- yes --> Audit[Maintenance off, record audit]
+    OK -- no --> RB[Roll back files & database from the backup]
 ```
 
-## Data & penyimpanan
+## Data & storage
 
-| Tempat | Isi |
+| Location | Contents |
 |---|---|
-| Database | Data aplikasi, settings (`dk_settings`), status modul (`dk_modules`), audit, notifikasi, antrean, sesi |
-| `storage/app/public` | Berkas publik (foto, gambar artikel) |
-| `storage/app/private` | Berkas privat (dokumen, PDF surat, lampiran) |
-| `storage/dk-backups` | Backup lokal |
-| Disk `dk-remote` (opsional) | S3/R2 untuk media dan backup |
-| `bootstrap/cache/dk-modules.php` | Cache status modul (tanpa query saat boot) |
+| Database | Application data, settings (`dk_settings`), module state (`dk_modules`), audit, notifications, queue, sessions |
+| `storage/app/public` | Public files (photos, article images) |
+| `storage/app/private` | Private files (documents, letter PDFs, attachments) |
+| `storage/dk-backups` | Local backups |
+| Disk `dk-remote` (optional) | S3/R2 for media and backups |
+| `bootstrap/cache/dk-modules.php` | Module state cache (no query at boot) |

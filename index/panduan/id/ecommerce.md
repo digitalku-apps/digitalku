@@ -11,7 +11,7 @@ Lihat [Panduan umum admin](00-umum-admin.md).
 
 1. [Pengantar](#1-pengantar)
 2. [Peran bawaan](#2-peran-bawaan)
-3. [Memulai: menyiapkan toko](#3-memulai-menyiapkan-toko)
+3. [Memulai](#3-memulai)
 4. [Panduan per menu](#4-panduan-per-menu)
 5. [Alur kerja utama](#5-alur-kerja-utama)
 6. [Sisi pembeli di situs](#6-sisi-pembeli-di-situs)
@@ -80,9 +80,9 @@ Catatan penting dari aturan izin:
 
 ---
 
-## 3. Memulai: menyiapkan toko
+## 3. Memulai
 
-### 3.1 Saat instalasi
+### Saat instalasi
 
 Installer menampilkan dua langkah khusus toko:
 
@@ -95,7 +95,7 @@ Installer juga menawarkan **data demo** (produk contoh dengan varian, kategori, 
 pelanggan dan pesanan contoh). Cocok untuk belajar; hapus sebelum toko dibuka (lihat bagian data demo
 di [Panduan umum admin](00-umum-admin.md)).
 
-### 3.2 Urutan menyiapkan toko setelah instalasi
+### Urutan menyiapkan setelah instalasi
 
 | No | Langkah | Di mana |
 |---|---|---|

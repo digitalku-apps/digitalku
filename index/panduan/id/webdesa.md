@@ -13,7 +13,7 @@ Panduan ini tidak mengulanginya.
 
 1. [Pengantar](#1-pengantar)
 2. [Peran bawaan](#2-peran-bawaan)
-3. [Memulai: menyiapkan situs desa](#3-memulai-menyiapkan-situs-desa)
+3. [Memulai](#3-memulai)
 4. [Panduan per menu](#4-panduan-per-menu)
 5. [Alur kerja utama](#5-alur-kerja-utama)
 6. [Sisi warga di situs](#6-sisi-warga-di-situs)
@@ -68,7 +68,7 @@ Hal yang perlu diketahui:
 - Mengganti theme dan mengubah **Umum → Identitas** (nama, alamat, telepon, email kantor) memerlukan izin
   pengaturan sistem, yang secara bawaan hanya dimiliki Admin.
 
-## 3. Memulai: menyiapkan situs desa
+## 3. Memulai
 
 ### Saat instalasi
 
@@ -710,8 +710,8 @@ Tanggung jawab desa:
 - Berikan peran sesuai tugas; jangan berbagi akun.
 - Simpan berkas ekspor penduduk di tempat aman, lalu hapus bila tidak diperlukan.
 - Pastikan pengelola server menyimpan salinan kunci aplikasi (`APP_KEY`). Tanpa kunci itu, NIK yang terenkripsi
-  tidak bisa dibaca lagi. Lihat [Panduan operator](../docs/13-panduan-operator.md) dan
-  [Keamanan & privasi](../docs/14-keamanan-privasi.md).
+  tidak bisa dibaca lagi. Lihat [Panduan operator](../../docs/13-panduan-operator.md) dan
+  [Keamanan & privasi](../../docs/14-keamanan-privasi.md).
 
 ## 10. FAQ dan masalah umum
 

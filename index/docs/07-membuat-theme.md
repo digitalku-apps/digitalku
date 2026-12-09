@@ -1,26 +1,27 @@
-# 07 — Membuat theme
+# 07 — Creating a theme
 
-Theme mengatur **tampilan frontend publik** sebuah app. Admin tidak memakai theme (hanya warna brand, logo, mode gelap).
-Satu paket `theme-{app}` berisi beberapa theme, satu folder per theme.
+A theme controls the **public frontend look** of an app. The admin does not use themes (only brand colour, logo, dark mode).
+One `theme-{app}` package contains several themes, one folder per theme.
 
-## Aturan
+## Rules
 
-- **Tanpa PHP**: hanya Blade, CSS, JS, gambar. Tidak boleh ada berkas `.php` selain `.blade.php`, dan Blade tidak boleh
-  memuat `@php` atau `<?php`. Pemeriksaan ini dijalankan saat theme diaktifkan.
-- Theme tidak membaca database. Ia hanya memakai data yang dikirim app (kontrak data ada di README paket theme).
-- Helper yang boleh dipakai: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
-  komponen `<x-dk::...>` dan `<x-{app}::...>`.
-- Layout wajib memanggil `<x-dk::theme.head />` di `<head>` dan `<x-dk::theme.body />` sebelum `</body>`.
-- Footer wajib memuat `<x-dk::credit />`.
-- CSS biasa tanpa build step, hanya properti logis (mendukung RTL).
-- Halaman yang tidak disediakan theme otomatis memakai view cadangan app di dalam layout theme.
+- **No PHP**: only Blade, CSS, JS and images. No `.php` files other than `.blade.php`, and Blade must not contain
+  `@php` or `<?php`. This check runs when a theme is activated.
+- A theme does not read the database. It only uses the data the app passes in (the data contract is in the theme package README).
+- Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
+  the `<x-dk::...>` and `<x-{app}::...>` components.
+- A layout must call `<x-dk::theme.head />` in `<head>` and `<x-dk::theme.body />` before `</body>`.
+- The footer must contain `<x-dk::credit />`.
+- Plain CSS without a build step, logical properties only (RTL support).
+- Pages a theme does not provide automatically use the app's fallback view inside the theme's layout.
+- Every theme must ship a `screenshot.png` of **1200×900** (checked by `tools/build/check-index.sh`); hosting panels show it to customers.
 
-## Struktur
+## Structure
 
 ```
 themes/theme-{app}/
 ├── composer.json        {"name": "digitalku-apps/theme-{app}", "type": "digitalku-theme", "require": {"digitalku-apps/core": "*"}}
-├── README.md            kontrak data per halaman
+├── README.md            data contract per page
 ├── LICENSE
 └── {theme}/
     ├── theme.json
@@ -28,8 +29,8 @@ themes/theme-{app}/
     ├── views/
     │   ├── layouts/default.blade.php
     │   ├── partials/
-    │   └── pages/       home, dll. (sesuai "pages")
-    └── assets/          CSS, JS, gambar
+    │   └── pages/       home, etc. (matching "pages")
+    └── assets/          CSS, JS, images
 ```
 
 ## `theme.json`
@@ -52,18 +53,19 @@ themes/theme-{app}/
   }
 }
 ```
-`options` otomatis tampil di Pengaturan → Tampilan → Opsi theme dan dibaca dengan `theme_option('hero_judul')`.
+`options` automatically appear in Settings → Appearance → Theme options and are read with `theme_option('hero_judul')`.
 
-## Langkah
+## Steps
 
-1. Salin theme yang ada di paket yang sama sebagai titik awal.
-2. Ubah `name`, `title`, `description`, lalu desain ulang layout, halaman, dan CSS.
-3. Uji: `php artisan dk:theme:list` (cek galat validasi), `php artisan dk:theme:activate {theme}`.
-4. Tambahkan nama theme ke test render app (setiap halaman publik dirender di setiap theme).
-5. Bila theme dipilih di installer, tambahkan ke konstanta `THEMES` di langkah installer app.
-6. Perbarui README paket theme (tabel theme).
+1. Copy an existing theme in the same package as a starting point.
+2. Change `name`, `title`, `description`, then redesign the layout, pages and CSS.
+3. Test: `php artisan dk:theme:list` (check validation errors), `php artisan dk:theme:activate {theme}`.
+4. Add the theme name to the app's render tests (every public page is rendered in every theme).
+5. If the theme is chosen in the installer, add it to the `THEMES` constant of the app's installer step, and to
+   `index/schema/install.<app>.schema.json` and `index/catalog.json`.
+6. Update the theme package README (theme table).
 
-Untuk performa, aset theme bisa disalin ke `public/themes` agar dilayani langsung oleh web server: `php artisan dk:theme:publish`.
+For performance, theme assets can be copied to `public/themes` so the web server serves them directly: `php artisan dk:theme:publish`.
 
-Theme resmi dibuat oleh pemilik proyek; pihak lain dapat mengajukan permintaan. Registry theme dan unduh dari
-dalam app direncanakan.
+Official themes are made by the project owner; others may submit a request. A theme registry and in-app download
+are planned.

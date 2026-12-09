@@ -1,94 +1,102 @@
 # 11 — Troubleshooting & FAQ
 
-## Instalasi
+## Installation
 
-**Installer berhenti di tengah (koneksi putus, timeout).**
-Buka lagi `/install` atau jalankan `php artisan dk:install`. Installer melanjutkan dari langkah terakhir.
-Cek progres: `php artisan dk:install:status`. Log: `storage/logs/install.log`.
+**The installer stopped halfway (connection lost, timeout).**
+Open `/install` again or run `php artisan dk:install`. The installer resumes from the last step.
+Check progress: `php artisan dk:install:status`. Log: `storage/logs/install.log`.
 
-**`/install` menampilkan 404.**
-Aplikasi sudah terpasang (`storage/installed.lock` ada). Pasang ulang hanya dengan
-`php artisan dk:install --force --confirm-name="<nama institusi>"` (menghapus semua data).
+**`/install` shows 404.**
+The application is already installed (`storage/installed.lock` exists). Reinstall only with
+`php artisan dk:install --force --confirm-name="<institution name>"` (deletes all data).
 
-**Syarat sistem merah: ekstensi tidak ada.**
-Aktifkan ekstensi PHP di panel hosting (mis. "Select PHP Version" di cPanel), lalu muat ulang halaman.
+**System requirements are red: an extension is missing.**
+Enable the PHP extension in the hosting panel (e.g. "Select PHP Version" in cPanel), then reload the page.
 
-**Halaman putih / error 500 setelah unggah.**
-- `storage/` dan `bootstrap/cache/` belum bisa ditulis: `chmod -R u+rwX storage bootstrap/cache`.
-- Versi PHP di bawah 8.4.
-- Lihat `storage/logs/laravel.log`.
+**Blank page / error 500 after upload.**
+- `storage/` and `bootstrap/cache/` are not writable: `chmod -R u+rwX storage bootstrap/cache`.
+- The PHP version is below 8.4.
+- See `storage/logs/laravel.log`.
 
-**`.env` atau `vendor/` bisa diakses dari browser.**
-Document root belum diarahkan ke `public/`. Ubah di panel hosting. `.htaccess` di root hanya jaring pengaman untuk Apache.
+**`.env` or `vendor/` is reachable from the browser.**
+The document root has not been pointed to `public/`. Change it in the hosting panel. The `.htaccess` in the root is only a safety net for Apache.
 
-## Tampilan
+## Appearance
 
-**Halaman admin tanpa gaya, konsol browser berisi `ERR_CONNECTION_REFUSED` ke `:5173`.**
-Berkas `public/hot` tertinggal dari `npm run dev`. Hapus `public/hot` atau jalankan lagi `npm run dev`.
+**The admin page has no styling, and the browser console shows `ERR_CONNECTION_REFUSED` to `:5173`.**
+A `public/hot` file is left over from `npm run dev`. Delete `public/hot` or run `npm run dev` again.
 
-**Gambar tidak muncul.**
-- `php artisan storage:link` belum dijalankan, atau symlink `public/storage` menunjuk ke folder lain (mis. setelah folder app disalin).
-  Perbaiki: `php artisan storage:link --force`.
-- `APP_URL` di `.env` tidak sama dengan alamat yang dibuka.
+**Images do not appear.**
+- `php artisan storage:link` has not been run, or the `public/storage` symlink points to another folder (e.g. after the app folder was copied).
+  Fix: `php artisan storage:link --force`.
+- `APP_URL` in `.env` is not the same as the address you open.
 
-**Theme baru tidak muncul di pilihan.**
-`php artisan dk:theme:list` menampilkan galat validasi (mis. `app` di `theme.json` salah, ada `@php`). Setelah
-menambah paket theme jalankan `composer dump-autoload`.
+**A new theme does not show up in the choices.**
+`php artisan dk:theme:list` shows validation errors (e.g. a wrong `app` in `theme.json`, or an `@php`). After
+adding a theme package run `composer dump-autoload`.
 
-**Teks tampil sebagai kunci (`desa::desa.menu.x`).**
-Kunci belum ada di berkas bahasa aktif. Cek `php artisan dk:lang:missing`.
+**Text appears as a key (`desa::desa.menu.x`).**
+The key is missing from the active language file. Check `php artisan dk:lang:missing`.
 
-## Login & akses
+## Login & access
 
-**Semua Super Admin terkunci 2FA.** `php artisan dk:2fa:reset {username}`.
+**All Super Admins are locked out by 2FA.** `php artisan dk:2fa:reset {username}`.
 
-**Akun terkunci karena salah password.** `php artisan dk:user:unlock {username}`.
+**An account is locked because of wrong passwords.** `php artisan dk:user:unlock {username}`.
 
-**Lupa password dan SMTP belum diatur.** `php artisan dk:user:password {username}`.
+**Forgot the password and SMTP is not set up.** `php artisan dk:user:password {username}`.
 
-**Menu baru tidak muncul.** User belum punya izinnya. Jalankan `php artisan dk:permissions:sync`, lalu beri izin di Peran & izin.
+**A new menu does not appear.** The user does not have its permission yet. Run `php artisan dk:permissions:sync`, then grant the permission in Roles & Permissions.
 
-**Modul baru tidak terbaca.** `php artisan dk:module:sync`; bila masih tidak ada, `php artisan dk:module:clear`.
+**A new module is not detected.** `php artisan dk:module:sync`; if it is still missing, `php artisan dk:module:clear`.
 
-## Email & antrean
+## Email & queue
 
-**Email tidak terkirim.** Cek `php artisan dk:mail:test`. Tanpa cron dan tanpa worker, antrean `database` hanya
-diproses saat ada kunjungan (paling sering sekali per menit). Pasang cron, atau worker (lihat [12 — Hosting](12-hosting.md)).
+**Email is not delivered.** Check `php artisan dk:mail:test`. Without cron and without a worker, the `database` queue is only
+processed when there is a visit (at most once per minute). Install cron, or a worker (see [12 — Hosting](12-hosting.md)).
 
-**Health menampilkan "scheduler belum pernah jalan".** Cron belum dipasang. Baris cron ada di layar akhir installer.
+**Health shows "the scheduler has never run".** Cron is not installed. The cron line is on the installer's final screen.
 
 ## Update & backup
 
-**Update gagal "tanda tangan tidak valid".** Zip rusak atau bukan rilis resmi. Jangan dipaksa. Bila memakai fork,
-atur `DK_UPDATE_PUBLIC_KEY` sesuai kunci fork.
+**The update fails with "invalid signature".** The zip is corrupted or is not an official release. Do not force it. If you use a fork,
+set `DK_UPDATE_PUBLIC_KEY` to the fork's key.
 
-**Update gagal di tengah.** Aplikasi mengembalikan file dan database dari backup otomatis. Lihat audit log dan
-`storage/logs/laravel.log`. File sudah diganti tapi migrasi belum: `php artisan dk:update:finish`.
+**The update fails halfway.** The application restores files and database from the automatic backup. See the audit log and
+`storage/logs/laravel.log`. Files already replaced but migrations not run: `php artisan dk:update:finish`.
 
-**Server tidak boleh menulis file aplikasi.** Update manual: timpa file dari zip baru (kecuali `.env` dan `storage/`),
-lalu `php artisan dk:update:finish`.
+**The server may not write the application files.** Manual update: overwrite the files from the new zip (except `.env` and `storage/`),
+then `php artisan dk:update:finish`.
 
-**Restore di server baru, data terenkripsi tidak terbaca.** `APP_KEY` berbeda. Pakai `APP_KEY` dari `.env` lama
-(lihat [13 — Panduan operator](13-panduan-operator.md)).
+**Restored on a new server, encrypted data is unreadable.** `APP_KEY` differs. Use the `APP_KEY` from the old `.env`
+(see [13 — Operator guide](13-panduan-operator.md)).
 
 ## Development
 
-**Test lulus di SQLite, gagal di PostgreSQL CI.**
-Penyebab umum:
-- `FOR UPDATE` bersama agregat (`MAX()`, `COUNT()`) ditolak PostgreSQL. Kunci barisnya: `orderByDesc('urut')->lockForUpdate()->value('urut')`.
-- Perbandingan string peka huruf besar/kecil, urutan default tanpa `orderBy`, tipe boolean/JSON.
+**Tests pass on SQLite but fail on PostgreSQL CI.**
+Common causes:
+- `FOR UPDATE` together with an aggregate (`MAX()`, `COUNT()`) is rejected by PostgreSQL. Lock the row instead: `orderByDesc('urut')->lockForUpdate()->value('urut')`.
+- Case-sensitive string comparisons, default ordering without `orderBy`, boolean/JSON types.
 
-**Larastan galat aneh pada view string setelah ganti cabang.** `vendor/bin/phpstan clear-result-cache`.
+**Larastan reports odd errors on view strings after switching branches.** `vendor/bin/phpstan clear-result-cache`.
 
-**`npm install` tidak memasang devDependencies.** Shell memakai `NODE_ENV=production`: `npm install --include=dev`.
+**`npm install` does not install devDependencies.** Your shell uses `NODE_ENV=production`: `npm install --include=dev`.
 
-**Situs `.test` (Laravel Herd) tidak bisa dibuka, padahal kemarin bisa.** DNS lokal Herd mati: `herd restart`.
+**A `.test` site (Laravel Herd) cannot be opened although it worked yesterday.** Herd's local DNS is down: `herd restart`.
 
-**Split gagal `src refspec main does not match any`.** Repo tujuan masih kosong. Buat satu commit awal (README) di
-repo itu, lalu jalankan ulang job yang gagal.
+**Split fails with `src refspec main does not match any`.** The target repo is still empty. Create one initial commit (README) in
+that repo, then re-run the failed job.
 
-**Split gagal karena autentikasi.** `SPLIT_TOKEN` kedaluwarsa. Minta owner memperbarui (lihat [09 — Tugas owner](09-tugas-owner.md)).
+**Split fails because of authentication.** `SPLIT_TOKEN` has expired. Ask the owner to renew it (see [09 — Owner tasks](09-tugas-owner.md)).
 
-**Livewire action bernama `upload` tidak jalan.** Nama itu bentrok dengan `$wire.upload` milik Livewire. Pakai nama lain.
+**A Livewire action named `upload` does not work.** That name collides with Livewire's `$wire.upload`. Use another name.
 
-**`@js(...)` di atribut komponen `<x-...>` tidak dikompilasi.** Hitung nilainya di luar atribut atau kirim sebagai properti.
+**`@js(...)` in an attribute of an `<x-...>` component is not compiled.** Compute the value outside the attribute or pass it as a property.
+
+## Hosting panel integration
+
+**`dk:install --answers=-` prints `{"status":"failed","message":"…stdin…"}`.** The standard input was empty or is not valid JSON.
+Check the pipe (`< install.json`) and validate the file against `schema/install.<app>.schema.json`.
+
+**The theme chosen in the answers is not the active one.** Fixed: the theme in the app section (e.g. `desa_identitas.theme`) is kept unless a top-level
+`theme` is given. This applies to releases published after this fix (check the release notes).

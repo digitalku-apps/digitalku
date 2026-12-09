@@ -1,67 +1,68 @@
-# 08 — Referensi CLI
+# 08 — CLI reference
 
-Semua perintah dijalankan dari folder app: `php artisan <perintah>`. Tambahkan `--help` untuk opsi lengkap.
+Run every command from the app folder: `php artisan <command>`. Add `--help` for all options.
 
-## Instalasi & pembaruan
-| Perintah | Fungsi |
+## Installation & updates
+| Command | Purpose |
 |---|---|
-| `dk:install` | Pasang aplikasi (interaktif, atau `--answers=install.json`; `--force` pasang ulang) |
-| `dk:install:status` | Progres instalasi |
-| `dk:demo:remove` | Hapus semua data demo dari installer |
-| `dk:update:check` | Cek rilis baru di GitHub |
-| `dk:update` | Perbarui ke rilis terbaru |
-| `dk:update:finish` | Selesaikan update yang filenya sudah diganti (migrasi, cache) |
-| `dk:about` | Info core, modul, versi |
+| `dk:install` | Install the application (interactive, or `--answers=install.json`, or `--answers=-` from stdin; `--force` reinstalls) |
+| `dk:install:status` | Installation progress |
+| `dk:demo:remove` | Remove all demo data created by the installer |
+| `dk:update:check` | Check GitHub for a new release |
+| `dk:update` | Update to the latest release |
+| `dk:update:finish` | Finish an update whose files were already replaced (migrations, cache) |
+| `dk:about` | Core, module and version info; `--json` for hosting panels (app, version, installed, demo data, theme, modules) |
 
-## User & akses
-| Perintah | Fungsi |
+## Users & access
+| Command | Purpose |
 |---|---|
-| `dk:user:password {username}` | Atur password baru |
-| `dk:user:unlock {username}` | Buka kunci akibat gagal login |
-| `dk:2fa:reset {username}` | Matikan 2FA user (darurat) |
-| `dk:role:assign` | Beri role ke user |
-| `dk:permissions:sync` | Buat role & izin terdaftar, terapkan izin bawaan |
+| `dk:user:password {username}` | Set a new password |
+| `dk:user:unlock {username}` | Unlock after failed logins |
+| `dk:2fa:reset {username}` | Turn off a user's 2FA (emergency) |
+| `dk:role:assign` | Give a role to a user |
+| `dk:permissions:sync` | Create registered roles & permissions, apply default grants |
 
-## Modul & theme
-| Perintah | Fungsi |
+## Modules & themes
+| Command | Purpose |
 |---|---|
-| `dk:module:list` | Daftar modul terpasang |
-| `dk:module:sync` | Daftarkan modul baru, perbarui versi, bangun cache |
-| `dk:module:enable {nama}` / `dk:module:disable {nama}` | Aktifkan / nonaktifkan (data tetap) |
-| `dk:module:uninstall {nama}` | Rollback migrasi modul (data terhapus), hapus izin |
-| `dk:module:cache` / `dk:module:clear` | Bangun / hapus cache modul |
-| `dk:theme:list` | Daftar theme + hasil validasi |
-| `dk:theme:activate {nama}` | Aktifkan theme frontend |
-| `dk:theme:publish` | Salin aset theme ke `public/themes` |
-| `dk:custom-code:disable` | Darurat: hentikan CSS/JS kustom frontend (kode tetap disimpan) |
+| `dk:module:list` | List installed modules |
+| `dk:module:sync` | Register new modules, update versions, build the cache |
+| `dk:module:enable {name}` / `dk:module:disable {name}` | Enable / disable (data stays) |
+| `dk:module:uninstall {name}` | Roll back the module's migrations (data is deleted), remove permissions |
+| `dk:module:cache` / `dk:module:clear` | Build / clear the module cache |
+| `dk:theme:list` | List themes + validation result |
+| `dk:theme:activate {name}` | Activate a frontend theme |
+| `dk:theme:publish` | Copy theme assets to `public/themes` |
+| `dk:custom-code:disable` | Emergency: stop custom frontend CSS/JS (the code stays saved) |
 
-## Settings & bahasa
-| Perintah | Fungsi |
+## Settings & languages
+| Command | Purpose |
 |---|---|
-| `dk:settings:get {kunci}` / `dk:settings:set {kunci} {nilai}` | Baca / ubah setting |
-| `dk:settings:export` / `dk:settings:import` | Ekspor / impor JSON (impor menampilkan pratinjau) |
-| `dk:settings:cache-clear` | Bersihkan cache settings |
-| `dk:lang:export` / `dk:lang:import` | Ekspor / impor teks satu bahasa (JSON) |
-| `dk:lang:missing` | Teks yang belum diterjemahkan (exit code 1 bila ada) |
+| `dk:settings:get {key}` / `dk:settings:set {key} {value}` | Read / change a setting |
+| `dk:settings:export` / `dk:settings:import` | Export / import JSON (import shows a preview) |
+| `dk:settings:cache-clear` | Clear the settings cache |
+| `dk:lang:export` / `dk:lang:import` | Export / import the text of one language (JSON) |
+| `dk:lang:missing` | Untranslated text (exit code 1 if any) |
 
-## Operasional
-| Perintah | Fungsi |
+## Operations
+| Command | Purpose |
 |---|---|
-| `dk:health:check` | Jalankan pemeriksaan kesehatan |
-| `dk:mail:test` | Kirim email uji dengan SMTP saat ini |
-| `dk:backup:run` / `dk:backup:list` / `dk:backup:restore` / `dk:backup:prune` | Backup, riwayat, restore, buang backup lama |
-| `dk:media:move` | Pindahkan berkas media ke disk lain |
-| `dk:seo:sitemap` | Bangun ulang / hapus cache sitemap |
-| `dk:payment:check-pending` | Cek ulang transaksi tertunda di penyedia pembayaran |
-| `dk:feeder:sync` | Antrekan sinkron Neo Feeder |
+| `dk:health:check` | Run the health checks |
+| `dk:mail:test` | Send a test email with the current SMTP |
+| `dk:backup:run` / `dk:backup:list` / `dk:backup:restore` / `dk:backup:prune` | Backup, history, restore, prune old backups |
+| `dk:media:move` | Move media files to another disk |
+| `dk:seo:sitemap` | Rebuild / clear the sitemap cache |
+| `dk:payment:check-pending` | Re-check pending transactions at the payment provider |
+| `dk:feeder:sync` | Queue a Neo Feeder sync |
 
-## Pembersihan (dijadwalkan otomatis)
+## Cleanup (scheduled automatically)
 `dk:audit:prune`, `dk:logs:prune`, `dk:notifications:prune`, `dk:api:prune`, `dk:import-export:prune`.
 
-## Skrip monorepo (`tools/build/`)
-| Skrip | Fungsi |
+## Monorepo scripts (`tools/build/`)
+| Script | Purpose |
 |---|---|
-| `check.sh` | Pint + Larastan + Pest untuk core, semua modul, semua app; cek CSS logis |
-| `check-logical-css.sh` | Tolak properti CSS fisik (`margin-left`, dll.) |
-| `release.sh <app> <versi>` | Bangun zip rilis + checksum + manifest (+ tanda tangan bila `DK_SIGNING_KEY` ada) |
-| `sign.php keygen \| sign <file> \| verify <file> <kunci-publik>` | Kunci & tanda tangan Ed25519 |
+| `check.sh` | Pint + Larastan + Pest for core, all modules, all apps; logical-CSS check |
+| `check-logical-css.sh` | Reject physical CSS properties (`margin-left`, etc.) |
+| `check-index.sh` | Keep `index/` in sync with the code (repo table, versions, catalog, schema, guides, screenshots) |
+| `release.sh <app> <version>` | Build the release zip + checksum + manifest (+ signature when `DK_SIGNING_KEY` is set) |
+| `sign.php keygen \| sign <file> \| verify <file> <public-key>` | Ed25519 keys & signatures |

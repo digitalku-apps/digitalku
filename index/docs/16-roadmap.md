@@ -1,35 +1,35 @@
 # 16 — Roadmap & status
 
-Sumber rinci: [`TODO.md`](https://github.com/digitalku-apps/digitalku/blob/main/TODO.md) di monorepo. Diperbarui: 2026-12-08.
+Detailed source: [`TODO.md`](https://github.com/digitalku-apps/digitalku/blob/main/TODO.md) in the monorepo. Updated: 2026-12-08.
 
-## Selesai
+## Done
 
-| Fase | Isi |
+| Phase | Contents |
 |---|---|
-| 0 — Fondasi repo | Monorepo, split, CI, skrip build, lisensi |
-| 1 — Core | Modul, izin, menu, settings, UI kit, auth + 2FA, user, audit, multi-bahasa, notifikasi, theme engine, sistem |
-| 2 — Modul bersama | installer, updater, backup, media, import-export, seo, api |
-| 3 — Siakad Kampus | MVP + lanjutan (EDOM, PMB, wisuda, alumni, presensi mandiri, pembayaran online, Feeder) — rilis 1.0.1 |
-| 4 — App berikutnya | Toko Online 1.0.0, Portal Berita 1.0.0, Web Desa 1.0.0 |
+| 0 — Repo foundation | Monorepo, split, CI, build scripts, license |
+| 1 — Core | Modules, permissions, menu, settings, UI kit, auth + 2FA, users, audit, multi-language, notifications, theme engine, system |
+| 2 — Shared modules | installer, updater, backup, media, import-export, seo, api |
+| 3 — Campus Academic System | MVP + extensions (lecturer evaluation, admissions, graduation, alumni, self-service attendance, online payment, Feeder) — release 1.0.1 |
+| 4 — Further apps | Online Store 1.0.0, News Portal 1.0.0, Village Website 1.0.0 |
 
-## Berikutnya
+## Next
 
-| Rencana | Status |
+| Plan | Status |
 |---|---|
-| `app-siakad-sekolah` + `module-dapodik` | Belum mulai |
-| Kependudukan lengkap Web Desa (mutasi lahir/mati/pindah/datang, KK & anggota, bansos) | Dibutuhkan; spec dulu |
-| Konten multibahasa (terjemahan artikel berita & konten situs desa) | Disetujui, dikerjakan nanti |
-| TTE resmi (BSrE) untuk surat desa, opsional per desa | Dikerjakan nanti |
-| Registry theme resmi + unduh theme dari dalam app | Direncanakan |
-| Dukungan theme premium (entitlement di registry) | Direncanakan |
-| `module-elearning` (materi, tugas, kuis; untuk Siakad Kampus & Sekolah) | Direncanakan |
-| Otomasi rilis: rilis modul memicu patch app yang memakainya; manifest mencantumkan versi bundel | Direncanakan (spec 09 §5) |
-| Upgrade ke Laravel 14 | Direncanakan |
-| Packagist untuk core & modul (sinkron otomatis) | Menunggu izin OAuth dari owner org |
+| `app-siakad-sekolah` + `module-dapodik` | Not started |
+| Full population records for the Village Website (birth/death/move-out/move-in mutations, family cards & members, social aid) | Needed; spec first |
+| Multilingual content (translations of news articles & village site content) | Approved, to be done later |
+| Official electronic signatures (BSrE) for village letters, optional per village | To be done later |
+| Official theme registry + downloading themes from inside the app | Planned |
+| Premium theme support (entitlements in the registry) | Planned |
+| `module-elearning` (materials, assignments, quizzes; for the Campus & School systems) | Planned |
+| Release automation: a module release triggers a patch of the apps that use it; the manifest lists the bundled versions | Planned (spec 09 §5) |
+| Upgrade to Laravel 14 | Planned |
+| Packagist for core & modules (automatic sync) | Waiting for OAuth permission from the org owner |
 
-## Tidak termasuk (keputusan)
+## Not included (decisions)
 
-- Notifikasi WhatsApp.
-- Multi-tenant (satu instalasi = satu institusi).
-- Payment gateway di core (hanya lewat `module-payment`).
-- Paket Softaculous/Installatron.
+- WhatsApp notifications.
+- Multi-tenancy (one installation = one institution).
+- A payment gateway in core (only through `module-payment`).
+- Softaculous/Installatron packages.

@@ -1,31 +1,31 @@
-# 18 — Matriks versi
+# 18 — Version matrix
 
-Versi core, modul, dan theme yang dibundel di setiap rilis app. Baris teratas per app = rilis terbaru.
-`tools/build/check-index.sh` (dijalankan CI) gagal bila versi di `app.json` belum punya baris di sini.
+The core, module and theme versions bundled in each app release. The top row per app = the latest release.
+`tools/build/check-index.sh` (run by CI) fails when the version in `app.json` has no row here.
 
-| App | Versi | Tanggal | Core | Modul | Theme | Catatan |
+| App | Version | Date | Core | Modules | Theme | Notes |
 |---|---|---|---|---|---|---|
-| `app-siakad-kampus` | 1.0.1 | 2026-12-04 | 0.1.0 | api, attendance, backup, feeder, import-export, installer, media, payment, seo, updater — semua 0.1.0 | theme-siakad-kampus 2.1.0 | Rilis publik pertama |
-| `app-siakad-kampus` | 1.0.0 | 2026-12-04 | 0.1.0 | sama seperti 1.0.1 | theme-siakad-kampus 2.1.0 | Hanya build lokal, tidak diterbitkan |
-| `app-ecommerce` | 1.0.0 | 2026-12-05 | 0.1.0 | api, backup, import-export, installer, media, payment, seo, shipping, updater — semua 0.1.0 | theme-ecommerce 1.1.0 | Rilis pertama |
-| `app-berita` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — semua 0.1.0 | theme-berita 1.0.0 | Rilis pertama |
-| `app-webdesa` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — semua 0.1.0 | theme-webdesa 1.0.0 | Rilis pertama |
+| `app-siakad-kampus` | 1.0.1 | 2026-12-04 | 0.1.0 | api, attendance, backup, feeder, import-export, installer, media, payment, seo, updater — all 0.1.0 | theme-siakad-kampus 2.1.0 | First public release |
+| `app-siakad-kampus` | 1.0.0 | 2026-12-04 | 0.1.0 | same as 1.0.1 | theme-siakad-kampus 2.1.0 | Local build only, not published |
+| `app-ecommerce` | 1.0.0 | 2026-12-05 | 0.1.0 | api, backup, import-export, installer, media, payment, seo, shipping, updater — all 0.1.0 | theme-ecommerce 1.1.0 | First release |
+| `app-berita` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — all 0.1.0 | theme-berita 1.0.0 | First release |
+| `app-webdesa` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — all 0.1.0 | theme-webdesa 1.0.0 | First release |
 
-## Cara memperbarui
+## How to update
 
-Setiap kali merilis app, tambahkan baris di atas baris lama app itu. Ambil versi dari:
+Every time you release an app, add a row above that app's older rows. Take the versions from:
 - core: `core/module.json`
-- modul: `modules/module-*/module.json` (hanya modul di `composer.json` app)
+- modules: `modules/module-*/module.json` (only the modules in the app's `composer.json`)
 - theme: `themes/theme-<app>/*/theme.json`
 
-Perbarui juga kolom versi di tabel app pada [README](../README.md).
+Also update the version column in the app table of the [README](../README.md), and `latest`/`release` in [`catalog.json`](../catalog.json).
 
-## Kompatibilitas
+## Compatibility
 
-| Komponen | Didukung |
+| Component | Supported |
 |---|---|
 | PHP | 8.4, 8.5 |
-| Laravel | 13.x (rencana 14) |
+| Laravel | 13.x (14 planned) |
 | MySQL / MariaDB | 8.0+ / 10.6+ |
 | PostgreSQL | 14+ |
 | SQLite | 3.35+ |

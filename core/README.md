@@ -1,14 +1,14 @@
 # Digitalku Core
 
-Fondasi bersama untuk aplikasi Digitalku (Laravel 13, PHP 8.4+).
+The shared foundation for Digitalku applications (Laravel 13, PHP 8.4+).
 
-> Repo ini adalah salinan read-only hasil auto-split dari monorepo.
-> Kirim issue dan pull request ke monorepo utama.
+> This repo is a read-only copy produced by an automatic split from the monorepo.
+> Send issues and pull requests to the main monorepo.
 
-## Memakai core di app
+## Using core in an app
 
-1. `composer require digitalku-apps/core`, lalu tambahkan trait `HasAccess` dan `HasTwoFactor` ke model `User`.
-2. Aset: `resources/css/app.css`
+1. `composer require digitalku-apps/core`, then add the traits `HasAccess` and `HasTwoFactor` to the `User` model.
+2. Assets: `resources/css/app.css`
 
    ```css
    @import 'tailwindcss';
@@ -16,14 +16,14 @@ Fondasi bersama untuk aplikasi Digitalku (Laravel 13, PHP 8.4+).
    ```
 
    `resources/js/app.js`: `import '../../vendor/digitalku-apps/core/resources/js/dk.js';`
-3. Pasang dependensi JS core di app (dimuat terpisah, hanya saat dipakai):
+3. Install core's JS dependencies in the app (loaded separately, only when used):
 
    ```bash
    npm i @tiptap/core @tiptap/pm @tiptap/starter-kit @tiptap/extension-text-align \
          @tiptap/extension-image @tiptap/extension-table @tiptap/extension-youtube chart.js
    ```
 
-4. `vite.config.js`: `resolve: { preserveSymlinks: true }` agar dependensi itu ditemukan dari `node_modules` app.
+4. `vite.config.js`: `resolve: { preserveSymlinks: true }` so those dependencies are found from the app's `node_modules`.
 
-## Lisensi
-AGPL-3.0-only. Lihat `LICENSE`.
+## License
+AGPL-3.0-only. See `LICENSE`.

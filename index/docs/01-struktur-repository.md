@@ -1,9 +1,9 @@
-# 01 — Struktur repository
+# 01 — Repository structure
 
-## Monorepo dan split
+## Monorepo and split
 
-Semua kode dikembangkan di satu monorepo, [`digitalku-apps/digitalku`](https://github.com/digitalku-apps/digitalku).
-Setiap paket di-*auto-split* oleh GitHub Action ke repo read-only sendiri di org `digitalku-apps`.
+All code is developed in one monorepo, [`digitalku-apps/digitalku`](https://github.com/digitalku-apps/digitalku).
+A GitHub Action *auto-splits* every package into its own read-only repo in the `digitalku-apps` org.
 
 ```
 digitalku/                    (monorepo)
@@ -16,115 +16,115 @@ digitalku/                    (monorepo)
 ├── modules/
 │   └── module-*/             → digitalku-apps/module-*
 ├── themes/
-│   └── theme-<app>/          → digitalku-apps/theme-<app>   (satu folder per theme di dalamnya)
-├── index/                    → digitalku-apps/index         (dokumentasi ini)
+│   └── theme-<app>/          → digitalku-apps/theme-<app>   (one folder per theme inside)
+├── index/                    → digitalku-apps/index         (this documentation, including catalog.json and schema/)
 ├── docs/
-│   ├── spec/                 spesifikasi (tidak di-split)
-│   └── lisensi-atribusi.md
-├── tools/build/              skrip check, rilis, tanda tangan (tidak di-split)
-├── split.json                daftar folder → repo
+│   ├── spec/                 specifications (not split)
+│   └── lisensi-atribusi.md   license & attribution
+├── tools/build/              check, release and signing scripts (not split)
+├── split.json                folder → repo list
 ├── .github/workflows/
-│   ├── ci.yml                test semua paket (hanya yang berubah)
-│   └── split.yml             split ke repo read-only
-├── TODO.md                   rencana kerja per fase
+│   ├── ci.yml                tests all packages (only the changed ones)
+│   └── split.yml             split to the read-only repos
+├── TODO.md                   work plan per phase
 ├── SECURITY.md
 └── LICENSE
 ```
 
-- Push ke `main` → semua paket di `split.json` di-split ke branch `main` repo masing-masing.
-- Tag `<repo>-v<versi>` (mis. `app-webdesa-v1.0.1`) → hanya paket itu, dan repo tujuannya mendapat tag `v<versi>`.
+- A push to `main` → every package in `split.json` is split to the `main` branch of its own repo.
+- A tag `<repo>-v<version>` (e.g. `app-webdesa-v1.0.1`) → only that package, and its target repo gets the tag `v<version>`.
 
-## Jenis paket
+## Package types
 
-| Jenis | Folder | Paket Composer | Tipe Composer | Namespace PHP |
+| Type | Folder | Composer package | Composer type | PHP namespace |
 |---|---|---|---|---|
 | Core | `core/` | `digitalku-apps/core` | library | `Digitalku\Core\` |
-| Modul | `modules/module-{nama}/` | `digitalku-apps/module-{nama}` | `digitalku-module` | `Digitalku\Modules\{Nama}\` |
-| App | `apps/app-{nama}/` | `digitalku-apps/app-{nama}` | `project` | `App\` |
-| Theme | `themes/theme-{app}/` | `digitalku-apps/theme-{app}` | `digitalku-theme` | — (tanpa PHP) |
+| Module | `modules/module-{name}/` | `digitalku-apps/module-{name}` | `digitalku-module` | `Digitalku\Modules\{Name}\` |
+| App | `apps/app-{name}/` | `digitalku-apps/app-{name}` | `project` | `App\` |
+| Theme | `themes/theme-{app}/` | `digitalku-apps/theme-{app}` | `digitalku-theme` | — (no PHP) |
 
-Aturan ketergantungan:
-- **core** tidak bergantung pada apa pun milik Digitalku.
-- **modul** hanya bergantung pada core dan modul lain.
-- **app** me-require core, modul yang dipakainya, dan paket theme-nya.
-- **theme** hanya tampilan (Blade, CSS, JS, gambar).
+Dependency rules:
+- **core** depends on nothing from Digitalku.
+- **modules** depend only on core and other modules.
+- **apps** require core, the modules they use, and their theme package.
+- **themes** are presentation only (Blade, CSS, JS, images).
 
-## Konvensi penamaan
+## Naming conventions
 
-| Hal | Core | Modul | Domain app |
+| Item | Core | Module | App domain |
 |---|---|---|---|
-| View | `dk::` | `{nama}::` | `{domain}::` (mis. `desa::`) |
-| Config | `dk.*` | `dk-{nama}.*` | — |
-| Route name | `dk.*` | `dk.{nama}.*` | `dk.{domain}.*` |
-| URL admin | `/admin/...` | `/admin/{nama}/...` | `/admin/{domain}/...` |
-| Tabel DB | `dk_*` | `dk_{nama}_*` | bebas per app |
-| Permission | `core.{resource}.{aksi}` | `{nama}.{resource}.{aksi}` | `{domain}.{resource}.{aksi}` |
-| Perintah | `dk:*` | `dk:{nama}:*` | — |
+| View | `dk::` | `{name}::` | `{domain}::` (e.g. `desa::`) |
+| Config | `dk.*` | `dk-{name}.*` | — |
+| Route name | `dk.*` | `dk.{name}.*` | `dk.{domain}.*` |
+| Admin URL | `/admin/...` | `/admin/{name}/...` | `/admin/{domain}/...` |
+| DB table | `dk_*` | `dk_{name}_*` | free per app |
+| Permission | `core.{resource}.{action}` | `{name}.{resource}.{action}` | `{domain}.{resource}.{action}` |
+| Command | `dk:*` | `dk:{name}:*` | — |
 
-## Susunan sebuah app
+## Layout of an app
 
-Contoh `apps/app-webdesa`:
+Example `apps/app-webdesa`:
 
 ```
 app-webdesa/
-├── app.json                  nama, judul, versi (= tag rilis), versi core yang dibutuhkan
-├── composer.json             path repository ke ../../core, ../../modules/*, ../../themes/*
-├── config/dk-updater.php     kunci publik resmi untuk verifikasi rilis
+├── app.json                  name, title, version (= release tag), required core version
+├── composer.json             path repositories to ../../core, ../../modules/*, ../../themes/*
+├── config/dk-updater.php     official public key for release verification
 ├── app/
-│   ├── Models/User.php       memakai trait core: HasAccess, HasTwoFactor, Auditable, PrefersLocale
-│   └── Desa/                 domain app, berperilaku seperti modul
+│   ├── Models/User.php       uses core traits: HasAccess, HasTwoFactor, Auditable, PrefersLocale
+│   └── Desa/                 app domain, behaves like a module
 │       ├── DesaServiceProvider.php   extends Digitalku\Core\Modules\ModuleServiceProvider
-│       ├── database/         migrasi domain
+│       ├── database/         domain migrations
 │       ├── lang/{id,en,ar}/
 │       ├── resources/views/
 │       ├── routes/
-│       ├── Install/          langkah installer + seeder data demo
-│       └── <Fitur>/          Models, Livewire, Http, Policies per fitur
-├── resources/views/frontend/ view cadangan halaman publik (dipakai bila theme tidak menyediakan)
+│       ├── Install/          installer steps + demo data seeder
+│       └── <Feature>/        Models, Livewire, Http, Policies per feature
+├── resources/views/frontend/ fallback public-page views (used when the theme does not provide them)
 ├── tests/                    Pest
-└── docs/screenshots/         gambar README (tidak ikut zip rilis)
+└── docs/screenshots/         README images (not included in the release zip)
 ```
 
-## Susunan sebuah modul
+## Layout of a module
 
 ```
-module-{nama}/
-├── composer.json             type: digitalku-module, autoload Digitalku\Modules\{Nama}\
-├── module.json               nama, judul, deskripsi, versi, requires (core & modul), provider
-├── config/{nama}.php         dibaca sebagai config dk-{nama}
+module-{name}/
+├── composer.json             type: digitalku-module, autoload Digitalku\Modules\{Name}\
+├── module.json               name, title, description, version, requires (core & modules), provider
+├── config/{name}.php         read as config dk-{name}
 ├── database/migrations/
 ├── lang/{id,en,ar}/
 ├── resources/views/
 ├── routes/{web,admin,api}.php
-├── src/{Nama}ServiceProvider.php
+├── src/{Name}ServiceProvider.php
 └── tests/                    Pest + Orchestra Testbench
 ```
 
-## Susunan sebuah paket theme
+## Layout of a theme package
 
 ```
 theme-{app}/
 ├── composer.json             type: digitalku-theme
-├── README.md                 kontrak data dari app
-└── {theme}/                  satu folder per theme
+├── README.md                 data contract from the app
+└── {theme}/                  one folder per theme
     ├── theme.json
     ├── screenshot.png
     ├── views/layouts|partials|pages/
     └── assets/
 ```
 
-## Titik ekstensi (registry di core)
+## Extension points (registries in core)
 
-| Registry | Hook di `ModuleServiceProvider` | Untuk |
+| Registry | Hook in `ModuleServiceProvider` | For |
 |---|---|---|
-| `MenuRegistry` | `menus()` | Sidebar admin (difilter izin) |
-| `PermissionRegistry` | `permissions()` | Izin + role bawaan |
-| `SettingsRegistry` | `settings()` | Halaman Pengaturan (kategori → card → field) |
-| `WidgetRegistry` | `widgets()` | Dasbor |
-| `ScopeRegistry` | `scopes()` | Cakupan data per user/role |
-| `CommandRegistry` | `commandPalette()` | Palet perintah Ctrl+K |
-| `NotificationRegistry` | `notifications()` | Jenis notifikasi |
-| `HealthRegistry` | `health()` | Pemeriksaan kesehatan sistem |
-| `ProfileRegistry` | `profile()` | Bagian tambahan di halaman profil |
-| `InstallerRegistry` | `callAfterResolving` | Langkah installer + seeder demo |
-| `ThemeManager` | otomatis | Theme dari paket `digitalku-theme` |
+| `MenuRegistry` | `menus()` | Admin sidebar (filtered by permission) |
+| `PermissionRegistry` | `permissions()` | Permissions + default roles |
+| `SettingsRegistry` | `settings()` | Settings page (category → card → field) |
+| `WidgetRegistry` | `widgets()` | Dashboard |
+| `ScopeRegistry` | `scopes()` | Data scope per user/role |
+| `CommandRegistry` | `commandPalette()` | Ctrl+K command palette |
+| `NotificationRegistry` | `notifications()` | Notification types |
+| `HealthRegistry` | `health()` | System health checks |
+| `ProfileRegistry` | `profile()` | Extra sections on the profile page |
+| `InstallerRegistry` | `callAfterResolving` | Installer steps + demo seeder |
+| `ThemeManager` | automatic | Themes from `digitalku-theme` packages |

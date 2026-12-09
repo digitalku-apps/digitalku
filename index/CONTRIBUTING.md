@@ -1,47 +1,47 @@
-# Berkontribusi
+# Contributing
 
-Terima kasih ingin membantu. Semua kontribusi masuk lewat **monorepo**
-[`digitalku-apps/digitalku`](https://github.com/digitalku-apps/digitalku). Repo `core`, `app-*`, `module-*`,
-`theme-*`, dan `index` adalah salinan read-only; pull request di sana tidak diproses.
+Thank you for wanting to help. Every contribution goes through the **monorepo**
+[`digitalku-apps/digitalku`](https://github.com/digitalku-apps/digitalku). The `core`, `app-*`, `module-*`,
+`theme-*` and `index` repos are read-only copies; pull requests there are not processed.
 
-## Sebelum mulai
+## Before you start
 
-- Bug: jelaskan versi app, langkah reproduksi, hasil yang diharapkan, dan log (`storage/logs/laravel.log`, tanpa data pribadi).
-- Fitur: buka diskusi/issue dulu. Fitur besar perlu spesifikasi di `docs/spec/` dan persetujuan pemilik.
-- Celah keamanan: **jangan** lewat issue. Pakai Security Advisories (lihat `SECURITY.md`).
-- Theme resmi dibuat pemilik proyek; usulan desain diajukan sebagai permintaan.
+- Bugs: describe the app version, steps to reproduce, the expected result, and the log (`storage/logs/laravel.log`, without personal data).
+- Features: open a discussion/issue first. A large feature needs a specification in `docs/spec/` and the owner's approval.
+- Security vulnerabilities: **do not** use issues. Use Security Advisories (see `SECURITY.md`).
+- Official themes are made by the project owner; submit design ideas as a request.
 
-## Alur pull request
+## Pull request flow
 
-1. Fork monorepo, buat cabang dari `main`: `fix/webdesa-nomor-surat`, `feat/berita-arsip`.
-2. Siapkan lingkungan: [docs/04-alur-kerja-development.md](docs/04-alur-kerja-development.md).
-3. Kerjakan perubahan kecil dan terfokus, sertakan test.
-4. Jalankan pemeriksaan untuk paket yang diubah (atau `tools/build/check.sh`).
-5. Buka PR ke `main` dengan deskripsi: masalah, solusi, cara menguji, tangkapan layar untuk perubahan UI.
-6. CI harus hijau (PHP 8.4/8.5 × SQLite/MySQL/MariaDB/PostgreSQL).
+1. Fork the monorepo and branch from `main`: `fix/webdesa-nomor-surat`, `feat/berita-arsip`.
+2. Set up your environment: [docs/04-alur-kerja-development.md](docs/04-alur-kerja-development.md).
+3. Keep the change small and focused, and include tests.
+4. Run the checks for the changed package (or `tools/build/check.sh`).
+5. Open a PR to `main` describing the problem, the solution, how to test it, and screenshots for UI changes.
+6. CI must be green (PHP 8.4/8.5 × SQLite/MySQL/MariaDB/PostgreSQL).
 
-## Format commit
+## Commit format
 
 ```
-<paket>: <ringkasan dalam bahasa Indonesia>
+<package>: <summary in Indonesian>
 
-<penjelasan bila perlu>
+<explanation if needed>
 ```
-Contoh: `app-webdesa: nomor surat di PostgreSQL — kunci baris urut tertinggi alih-alih MAX()`.
-Paket: `core`, `module-x`, `app-x`, `theme-x`, `index`, `tools`, `ci`.
+Example: `app-webdesa: nomor surat di PostgreSQL — kunci baris urut tertinggi alih-alih MAX()`.
+Packages: `core`, `module-x`, `app-x`, `theme-x`, `index`, `tools`, `ci`.
 
-## Checklist PR
+## PR checklist
 
-- [ ] Test Pest untuk perilaku baru/perbaikan
-- [ ] `pint --test`, `phpstan`, `pest` lulus
-- [ ] Teks baru lewat `__()` di id, en, ar
-- [ ] CSS hanya properti logis (RTL)
-- [ ] UI admin mengikuti aturan (drawer kanan, `data-help`, aksi baris, stat-card)
-- [ ] Portabel ke 4 database
-- [ ] Tanpa dependensi baru (atau sudah disetujui pemilik, lisensi boleh diredistribusi)
-- [ ] Tanpa rahasia, `.env`, atau data pribadi di commit
-- [ ] Spec/dokumentasi `index/` diperbarui bila perilaku atau cara pakai berubah
+- [ ] Pest test for new behaviour/fix
+- [ ] `pint --test`, `phpstan`, `pest` pass
+- [ ] New text goes through `__()` in id, en, ar
+- [ ] CSS uses logical properties only (RTL)
+- [ ] Admin UI follows the rules (right drawer, `data-help`, row actions, stat cards)
+- [ ] Portable across the 4 databases
+- [ ] No new dependencies (or approved by the owner, with a redistributable license)
+- [ ] No secrets, `.env` or personal data in the commit
+- [ ] Spec/`index/` documentation updated when behaviour or usage changes (user guides in both languages)
 
-## Lisensi kontribusi
+## Contribution license
 
-Dengan mengirim kontribusi, Anda setuju kontribusi dilisensikan di bawah AGPL-3.0-only sesuai `LICENSE`.
+By submitting a contribution you agree that it is licensed under AGPL-3.0-only according to `LICENSE`.

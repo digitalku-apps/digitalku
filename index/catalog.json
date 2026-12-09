@@ -1,0 +1,700 @@
+{
+  "schema_version": 1,
+  "description": "Katalog app Digitalku yang bisa dibaca mesin (panel hosting, situs pemasaran). Dijaga sinkron oleh tools/build/check-index.sh.",
+  "apps": [
+    {
+      "app": "app-webdesa",
+      "title": {
+        "id": "Web Desa",
+        "en": "Village Website"
+      },
+      "tagline": {
+        "id": "Situs resmi desa dengan layanan surat online",
+        "en": "An official village website with online letter services"
+      },
+      "description": {
+        "id": "Situs resmi desa/kelurahan: profil, perangkat & lembaga, kabar, potensi & UMKM, transparansi APBDes, statistik penduduk, layanan surat online (PDF + kode QR verifikasi), dan pengaduan warga.",
+        "en": "Official village website: profile, officials and institutions, news, local potential and SMEs, village budget transparency, population statistics, online letter service (PDF with QR verification) and citizen complaints."
+      },
+      "category": "pemerintahan",
+      "features": [
+        {
+          "id": "Profil desa, wilayah (dusun/RW/RT), perangkat & lembaga",
+          "en": "Village profile, areas, officials and institutions"
+        },
+        {
+          "id": "Kabar, pengumuman, agenda, galeri",
+          "en": "News, announcements, agenda, gallery"
+        },
+        {
+          "id": "Potensi desa & UMKM",
+          "en": "Local potential and SMEs"
+        },
+        {
+          "id": "Transparansi APBDes",
+          "en": "Village budget transparency"
+        },
+        {
+          "id": "Data & statistik penduduk (NIK terenkripsi dan tersamar)",
+          "en": "Population data and statistics (NIK encrypted and masked)"
+        },
+        {
+          "id": "Layanan surat online dengan PDF & kode QR",
+          "en": "Online letter service with PDF and QR code"
+        },
+        {
+          "id": "Pengaduan warga",
+          "en": "Citizen complaints"
+        }
+      ],
+      "latest": "1.0.0",
+      "release": {
+        "repo": "https://github.com/digitalku-apps/app-webdesa",
+        "tag": "v1.0.0",
+        "assets": {
+          "zip": "app-webdesa-v1.0.0.zip",
+          "sha256": "app-webdesa-v1.0.0.zip.sha256",
+          "signature": "app-webdesa-v1.0.0.zip.sig",
+          "manifest": "app-webdesa-v1.0.0.json"
+        },
+        "download_base": "https://github.com/digitalku-apps/app-webdesa/releases/download/v1.0.0/"
+      },
+      "screenshots": [
+        {
+          "key": "home",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/home.png",
+          "kind": "public",
+          "caption": {
+            "id": "Beranda situs desa (theme Asri)",
+            "en": "Village home page (Asri theme)"
+          }
+        },
+        {
+          "key": "surat",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/surat.png",
+          "kind": "public",
+          "caption": {
+            "id": "Ajukan surat online",
+            "en": "Request a letter online"
+          }
+        },
+        {
+          "key": "statistik",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/statistik.png",
+          "kind": "public",
+          "caption": {
+            "id": "Statistik penduduk",
+            "en": "Population statistics"
+          }
+        },
+        {
+          "key": "admin-dasbor",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/admin-dasbor.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Dasbor layanan desa",
+            "en": "Village service dashboard"
+          }
+        },
+        {
+          "key": "admin-surat",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/admin-surat.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Pengelolaan surat",
+            "en": "Letter management"
+          }
+        },
+        {
+          "key": "admin-penduduk",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/admin-penduduk.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Data penduduk (NIK tersamar)",
+            "en": "Residents (NIK masked)"
+          }
+        },
+        {
+          "key": "mobile",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/mobile.png",
+          "kind": "mobile",
+          "caption": {
+            "id": "Tampilan ponsel",
+            "en": "Mobile view"
+          }
+        }
+      ],
+      "themes": [
+        {
+          "name": "asri",
+          "version": "1.0.0",
+          "title": {
+            "id": "Asri",
+            "en": "Asri"
+          },
+          "description": {
+            "id": "Hijau dan ramah bernuansa desa: banner foto kantor desa yang besar, ikon layanan cepat, kartu kabar bergambar.",
+            "en": "Green and friendly with a village feel: a large photo banner of the village office, quick-service icons, picture news cards."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-webdesa/main/asri/screenshot.png"
+        },
+        {
+          "name": "modern",
+          "version": "1.0.0",
+          "title": {
+            "id": "Modern",
+            "en": "Modern"
+          },
+          "description": {
+            "id": "Biru dan tegas: banner terbagi dengan foto di samping, angka penduduk menonjol, kartu layanan berbentuk kotak.",
+            "en": "Blue and bold: a split banner with the photo beside the title, prominent population figures, square service cards."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-webdesa/main/modern/screenshot.png"
+        },
+        {
+          "name": "minimal",
+          "version": "1.0.0",
+          "title": {
+            "id": "Minimal",
+            "en": "Minimal"
+          },
+          "description": {
+            "id": "Bersih dan ringan: fokus pada teks, kabar berupa daftar tanpa gambar, cepat dibuka di sinyal lemah.",
+            "en": "Clean and light: text first, news as a list without pictures, quick to load on a weak signal."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-webdesa/main/minimal/screenshot.png"
+        }
+      ],
+      "admin_path": "/admin",
+      "guide": {
+        "en": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/webdesa.md",
+          "quickstart_anchor": "setup-order-after-installation"
+        },
+        "id": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/webdesa.md",
+          "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
+        }
+      },
+      "install": {
+        "answers_key": "desa_identitas",
+        "theme_field": "desa_identitas.theme",
+        "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-webdesa.schema.json",
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+      }
+    },
+    {
+      "app": "app-berita",
+      "title": {
+        "id": "Portal Berita",
+        "en": "News Portal"
+      },
+      "tagline": {
+        "id": "Portal berita dengan alur redaksi lengkap",
+        "en": "A news portal with a full editorial workflow"
+      },
+      "description": {
+        "id": "Portal berita / media online: artikel dengan alur redaksi (penulis → editor → terbit), rubrik, tag, topik, komentar termoderasi, iklan, statistik baca, dan SEO berita (Google News sitemap, RSS).",
+        "en": "News portal / online media: articles with an editorial workflow (writer → editor → published), sections, tags, topics, moderated comments, ads, reading statistics and news SEO (Google News sitemap, RSS)."
+      },
+      "category": "media",
+      "features": [
+        {
+          "id": "Alur redaksi penulis → editor → terbit",
+          "en": "Editorial workflow writer → editor → published"
+        },
+        {
+          "id": "Rubrik, tag, dan topik liputan",
+          "en": "Sections, tags and coverage topics"
+        },
+        {
+          "id": "Komentar dengan moderasi",
+          "en": "Moderated comments"
+        },
+        {
+          "id": "Iklan dan posisi iklan",
+          "en": "Ads and ad placements"
+        },
+        {
+          "id": "Statistik baca dan laporan redaksi",
+          "en": "Reading statistics and editorial reports"
+        },
+        {
+          "id": "SEO berita: Google News sitemap dan RSS",
+          "en": "News SEO: Google News sitemap and RSS"
+        }
+      ],
+      "latest": "1.0.0",
+      "release": {
+        "repo": "https://github.com/digitalku-apps/app-berita",
+        "tag": "v1.0.0",
+        "assets": {
+          "zip": "app-berita-v1.0.0.zip",
+          "sha256": "app-berita-v1.0.0.zip.sha256",
+          "signature": "app-berita-v1.0.0.zip.sig",
+          "manifest": "app-berita-v1.0.0.json"
+        },
+        "download_base": "https://github.com/digitalku-apps/app-berita/releases/download/v1.0.0/"
+      },
+      "screenshots": [
+        {
+          "key": "home",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/home.png",
+          "kind": "public",
+          "caption": {
+            "id": "Beranda (theme Portal)",
+            "en": "Home page (Portal theme)"
+          }
+        },
+        {
+          "key": "artikel",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/artikel.png",
+          "kind": "public",
+          "caption": {
+            "id": "Halaman artikel",
+            "en": "Article page"
+          }
+        },
+        {
+          "key": "admin-dasbor",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/admin-dasbor.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Dasbor redaksi",
+            "en": "Newsroom dashboard"
+          }
+        },
+        {
+          "key": "admin-artikel",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/admin-artikel.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Daftar artikel & alur redaksi",
+            "en": "Articles and editorial workflow"
+          }
+        },
+        {
+          "key": "admin-laporan",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/admin-laporan.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Laporan redaksi",
+            "en": "Editorial reports"
+          }
+        },
+        {
+          "key": "mobile",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/mobile.png",
+          "kind": "mobile",
+          "caption": {
+            "id": "Tampilan ponsel",
+            "en": "Mobile view"
+          }
+        }
+      ],
+      "themes": [
+        {
+          "name": "portal",
+          "version": "1.0.0",
+          "title": {
+            "id": "Portal",
+            "en": "Portal"
+          },
+          "description": {
+            "id": "Portal berita klasik: bar tanggal, menu rubrik berwarna brand, ticker breaking news, headline besar, kolom terpopuler di samping.",
+            "en": "A classic news portal: date bar, brand-coloured section menu, breaking-news ticker, big headline, most-read sidebar."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/portal/screenshot.png"
+        },
+        {
+          "name": "magazine",
+          "version": "1.0.0",
+          "title": {
+            "id": "Majalah",
+            "en": "Magazine"
+          },
+          "description": {
+            "id": "Tampilan majalah editorial: masthead di tengah dengan huruf serif, mozaik foto besar dengan judul di atas gambar, grid tiga kolom yang lapang.",
+            "en": "An editorial magazine look: centred serif masthead, a mosaic of large photos with the headline on the picture, airy three-column grids."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/magazine/screenshot.png"
+        },
+        {
+          "name": "minimal",
+          "version": "1.0.0",
+          "title": {
+            "id": "Minimal",
+            "en": "Minimal"
+          },
+          "description": {
+            "id": "Tampilan tenang yang mengutamakan teks: satu kolom sempit, menu teks, daftar judul alih-alih grid foto, cepat dibaca di ponsel.",
+            "en": "A quiet, text-first look: one narrow column, a text menu, headline lists instead of photo grids, fast to read on phones."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/minimal/screenshot.png"
+        }
+      ],
+      "admin_path": "/admin",
+      "guide": {
+        "en": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/berita.md",
+          "quickstart_anchor": "setup-order-after-installation"
+        },
+        "id": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/berita.md",
+          "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
+        }
+      },
+      "install": {
+        "answers_key": "news_media",
+        "theme_field": "news_media.theme",
+        "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-berita.schema.json",
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+      }
+    },
+    {
+      "app": "app-ecommerce",
+      "title": {
+        "id": "Toko Online",
+        "en": "Online Store"
+      },
+      "tagline": {
+        "id": "Toko online dan kasir dengan stok yang sama",
+        "en": "An online store and point of sale sharing one stock"
+      },
+      "description": {
+        "id": "Toko online dan kasir (POS): katalog dengan varian, stok, checkout, pembayaran online (Midtrans), ongkir (tarif manual, Biteship), kupon, dan kasir dengan stok yang sama.",
+        "en": "Online store and point of sale: catalogue with variants, stock, checkout, online payment (Midtrans), shipping (manual rates, Biteship), coupons, and a till sharing the same stock."
+      },
+      "category": "perdagangan",
+      "features": [
+        {
+          "id": "Katalog, kategori, merek, dan varian produk",
+          "en": "Catalogue, categories, brands and product variants"
+        },
+        {
+          "id": "Stok per varian dan penyesuaian stok",
+          "en": "Stock per variant and adjustments"
+        },
+        {
+          "id": "Checkout, kupon, dan pajak",
+          "en": "Checkout, coupons and tax"
+        },
+        {
+          "id": "Pembayaran online (Midtrans) dan transfer",
+          "en": "Online payment (Midtrans) and bank transfer"
+        },
+        {
+          "id": "Ongkir: tarif manual dan Biteship",
+          "en": "Shipping: manual rates and Biteship"
+        },
+        {
+          "id": "Kasir (POS) dengan stok yang sama",
+          "en": "Point of sale with the same stock"
+        }
+      ],
+      "latest": "1.0.0",
+      "release": {
+        "repo": "https://github.com/digitalku-apps/app-ecommerce",
+        "tag": "v1.0.0",
+        "assets": {
+          "zip": "app-ecommerce-v1.0.0.zip",
+          "sha256": "app-ecommerce-v1.0.0.zip.sha256",
+          "signature": "app-ecommerce-v1.0.0.zip.sig",
+          "manifest": "app-ecommerce-v1.0.0.json"
+        },
+        "download_base": "https://github.com/digitalku-apps/app-ecommerce/releases/download/v1.0.0/"
+      },
+      "screenshots": [
+        {
+          "key": "home",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/home.png",
+          "kind": "public",
+          "caption": {
+            "id": "Beranda toko (theme Classic)",
+            "en": "Store home (Classic theme)"
+          }
+        },
+        {
+          "key": "katalog",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/katalog.png",
+          "kind": "public",
+          "caption": {
+            "id": "Katalog dengan filter",
+            "en": "Catalogue with filters"
+          }
+        },
+        {
+          "key": "produk",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/produk.png",
+          "kind": "public",
+          "caption": {
+            "id": "Halaman produk",
+            "en": "Product page"
+          }
+        },
+        {
+          "key": "admin-dasbor",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/admin-dasbor.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Dasbor penjualan",
+            "en": "Sales dashboard"
+          }
+        },
+        {
+          "key": "admin-produk",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/admin-produk.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Kelola produk",
+            "en": "Manage products"
+          }
+        },
+        {
+          "key": "admin-stok",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/admin-stok.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Stok per varian",
+            "en": "Stock per variant"
+          }
+        },
+        {
+          "key": "mobile",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/mobile.png",
+          "kind": "mobile",
+          "caption": {
+            "id": "Tampilan ponsel",
+            "en": "Mobile view"
+          }
+        }
+      ],
+      "themes": [
+        {
+          "name": "classic",
+          "version": "1.1.0",
+          "title": {
+            "id": "Klasik",
+            "en": "Classic"
+          },
+          "description": {
+            "id": "Tampilan toko serba ada: bar atas gelap, kolom cari besar, bar kategori berwarna brand, kartu produk berbingkai.",
+            "en": "A department-store look: dark top bar, large search box, brand-coloured category bar, bordered product cards."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/classic/screenshot.png"
+        },
+        {
+          "name": "modern",
+          "version": "1.1.0",
+          "title": {
+            "id": "Modern",
+            "en": "Modern"
+          },
+          "description": {
+            "id": "Hero bergradasi warna brand, header lengket, kartu produk membulat dengan bayangan lembut.",
+            "en": "Brand-gradient hero, sticky header, rounded product cards with soft shadows."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/modern/screenshot.png"
+        },
+        {
+          "name": "minimal",
+          "version": "1.1.0",
+          "title": {
+            "id": "Minimal",
+            "en": "Minimal"
+          },
+          "description": {
+            "id": "Hitam-putih dan lapang: tipografi besar, garis tipis, foto produk menjadi fokus.",
+            "en": "Black-and-white and airy: large type, hairlines, product photos take the stage."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/minimal/screenshot.png"
+        }
+      ],
+      "admin_path": "/admin",
+      "guide": {
+        "en": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/ecommerce.md",
+          "quickstart_anchor": "setup-order-after-installation"
+        },
+        "id": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/ecommerce.md",
+          "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
+        }
+      },
+      "install": {
+        "answers_key": "shop_toko",
+        "theme_field": "shop_toko.theme",
+        "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-ecommerce.schema.json",
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+      }
+    },
+    {
+      "app": "app-siakad-kampus",
+      "title": {
+        "id": "Siakad Kampus",
+        "en": "Campus Academic System"
+      },
+      "tagline": {
+        "id": "Sistem informasi akademik perguruan tinggi",
+        "en": "An academic information system for universities"
+      },
+      "description": {
+        "id": "Sistem informasi akademik perguruan tinggi terintegrasi Neo Feeder PDDikti: data master, KRS, nilai, jadwal, keuangan, presensi, EDOM, PMB, wisuda, dan alumni.",
+        "en": "Academic information system for universities, integrated with Neo Feeder PDDikti: master data, course enrolment, grades, schedules, finance, attendance, lecturer evaluation, admissions, graduation and alumni."
+      },
+      "category": "pendidikan",
+      "features": [
+        {
+          "id": "Data master: fakultas, prodi, mata kuliah, kurikulum",
+          "en": "Master data: faculties, programmes, courses, curricula"
+        },
+        {
+          "id": "KRS, kelas kuliah, jadwal, dan nilai",
+          "en": "Enrolment, classes, schedules and grades"
+        },
+        {
+          "id": "Keuangan: tarif, tagihan, dan pembayaran online",
+          "en": "Finance: fees, invoices and online payment"
+        },
+        {
+          "id": "Presensi mandiri dengan kode/QR",
+          "en": "Self check-in attendance with code/QR"
+        },
+        {
+          "id": "EDOM, PMB, wisuda, dan alumni",
+          "en": "Lecturer evaluation, admissions, graduation and alumni"
+        },
+        {
+          "id": "Sinkron Neo Feeder PDDikti",
+          "en": "Neo Feeder PDDikti sync"
+        }
+      ],
+      "latest": "1.0.1",
+      "release": {
+        "repo": "https://github.com/digitalku-apps/app-siakad-kampus",
+        "tag": "v1.0.1",
+        "assets": {
+          "zip": "app-siakad-kampus-v1.0.1.zip",
+          "sha256": "app-siakad-kampus-v1.0.1.zip.sha256",
+          "signature": "app-siakad-kampus-v1.0.1.zip.sig",
+          "manifest": "app-siakad-kampus-v1.0.1.json"
+        },
+        "download_base": "https://github.com/digitalku-apps/app-siakad-kampus/releases/download/v1.0.1/"
+      },
+      "screenshots": [
+        {
+          "key": "home",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/home.png",
+          "kind": "public",
+          "caption": {
+            "id": "Situs kampus",
+            "en": "Campus website"
+          }
+        },
+        {
+          "key": "admin-dasbor",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/admin-dasbor.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Dasbor akademik",
+            "en": "Academic dashboard"
+          }
+        },
+        {
+          "key": "admin-jadwal",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/admin-jadwal.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Jadwal kuliah",
+            "en": "Class schedule"
+          }
+        },
+        {
+          "key": "admin-krs",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/admin-krs.png",
+          "kind": "admin",
+          "caption": {
+            "id": "KRS mahasiswa",
+            "en": "Student enrolment"
+          }
+        },
+        {
+          "key": "admin-tagihan",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/admin-tagihan.png",
+          "kind": "admin",
+          "caption": {
+            "id": "Tagihan mahasiswa",
+            "en": "Student invoices"
+          }
+        },
+        {
+          "key": "mobile",
+          "url": "https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/mobile.png",
+          "kind": "mobile",
+          "caption": {
+            "id": "Tampilan ponsel",
+            "en": "Mobile view"
+          }
+        }
+      ],
+      "themes": [
+        {
+          "name": "classic",
+          "version": "2.1.0",
+          "title": {
+            "id": "Klasik Akademik",
+            "en": "Classic Academic"
+          },
+          "description": {
+            "id": "Tampilan akademik formal: biru tua dan emas, judul serif, bar utilitas atas, pengumuman bertanggal, breadcrumb dan sidebar di halaman dalam.",
+            "en": "A formal academic look: deep navy and gold, serif headings, top utility bar, dated announcements, breadcrumbs and a sidebar on inner pages."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-siakad-kampus/main/classic/screenshot.png"
+        },
+        {
+          "name": "modern",
+          "version": "2.1.0",
+          "title": {
+            "id": "Modern",
+            "en": "Modern"
+          },
+          "description": {
+            "id": "Gaya startup modern: hero bergradasi dengan bentuk lembut, header transparan, kartu angka kampus bergaya bento, kartu pengumuman bergambar, kartu program studi, dan ajakan masuk SIAKAD.",
+            "en": "Modern startup style: gradient hero with soft shapes, translucent header, bento-style campus figures, picture announcement cards, study program cards and a sign-in call to action."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-siakad-kampus/main/modern/screenshot.png"
+        },
+        {
+          "name": "minimal",
+          "version": "2.1.0",
+          "title": {
+            "id": "Minimal",
+            "en": "Minimal"
+          },
+          "description": {
+            "id": "Gaya editorial yang tenang: judul serif besar, kertas putih gading, garis tipis dan ruang lapang; pengumuman tersusun seperti daftar majalah dengan tanggal di margin.",
+            "en": "A calm editorial style: large serif headlines, off-white paper, hairline rules and generous whitespace; announcements laid out like a magazine list with dates in the margin."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-siakad-kampus/main/minimal/screenshot.png"
+        }
+      ],
+      "admin_path": "/admin",
+      "guide": {
+        "en": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/siakad-kampus.md",
+          "quickstart_anchor": "setup-order-after-installation"
+        },
+        "id": {
+          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/siakad-kampus.md",
+          "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
+        }
+      },
+      "install": {
+        "answers_key": "siakad_akademik",
+        "theme_field": "theme",
+        "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-siakad-kampus.schema.json",
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+      }
+    }
+  ]
+}

@@ -1,25 +1,25 @@
 # Digitalku E-commerce
 
-Toko online dan kasir (POS) berbasis Laravel 13: katalog dengan varian, stok, checkout, pembayaran online (Midtrans), ongkir, kupon, dan kasir dengan stok yang sama.
+An online store and point of sale (POS) built on Laravel 13: a catalogue with variants, stock, checkout, online payment (Midtrans), shipping, coupons, and a cashier sharing the same stock.
 
-> Repo ini adalah salinan read-only hasil auto-split dari monorepo.
-> Kirim issue dan pull request ke monorepo utama.
+> This repo is a read-only copy produced by an automatic split from the monorepo.
+> Send issues and pull requests to the main monorepo.
 
-## Tangkapan layar
+## Screenshots
 
-Diambil dari instalasi baru dengan data demo bawaan installer.
+Taken from a fresh installation with the installer's built-in demo data.
 
 <table>
-<tr><td><img src="docs/screenshots/home.png" alt="Beranda toko (theme Classic)"><br><sub>Beranda toko (theme Classic)</sub></td><td><img src="docs/screenshots/katalog.png" alt="Katalog dengan filter"><br><sub>Katalog dengan filter</sub></td></tr>
-<tr><td><img src="docs/screenshots/produk.png" alt="Halaman produk"><br><sub>Halaman produk</sub></td><td><img src="docs/screenshots/admin-dasbor.png" alt="Dasbor penjualan"><br><sub>Dasbor penjualan</sub></td></tr>
-<tr><td><img src="docs/screenshots/admin-produk.png" alt="Kelola produk"><br><sub>Kelola produk</sub></td><td><img src="docs/screenshots/admin-stok.png" alt="Stok per varian"><br><sub>Stok per varian</sub></td></tr>
+<tr><td><img src="docs/screenshots/home.png" alt="Store home page (Classic theme)"><br><sub>Store home page (Classic theme)</sub></td><td><img src="docs/screenshots/katalog.png" alt="Catalogue with filters"><br><sub>Catalogue with filters</sub></td></tr>
+<tr><td><img src="docs/screenshots/produk.png" alt="Product page"><br><sub>Product page</sub></td><td><img src="docs/screenshots/admin-dasbor.png" alt="Sales dashboard"><br><sub>Sales dashboard</sub></td></tr>
+<tr><td><img src="docs/screenshots/admin-produk.png" alt="Manage products"><br><sub>Manage products</sub></td><td><img src="docs/screenshots/admin-stok.png" alt="Stock per variant"><br><sub>Stock per variant</sub></td></tr>
 </table>
 
-<p><img src="docs/screenshots/mobile.png" alt="Tampilan ponsel" width="260"><br><sub>Tampilan ponsel</sub></p>
+<p><img src="docs/screenshots/mobile.png" alt="Phone view" width="260"><br><sub>Phone view</sub></p>
 
-## Syarat
+## Requirements
 - PHP 8.4+
 - MySQL 8.0+ / MariaDB 10.6+ / PostgreSQL 14+ / SQLite 3.35+
 
-## Lisensi
-AGPL-3.0-only. Lihat `LICENSE`.
+## License
+AGPL-3.0-only. See `LICENSE`.

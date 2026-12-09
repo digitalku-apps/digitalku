@@ -1,23 +1,23 @@
-# 06 — Membuat modul baru
+# 06 — Creating a new module
 
-Modul = paket Composer yang menambah fitur ke app mana pun tanpa mengenal app tersebut. Contoh: `module-payment`
-dipakai Siakad Kampus dan Toko Online.
+A module = a Composer package that adds features to any app without knowing that app. Example: `module-payment`
+is used by the Campus Academic System and the Online Store.
 
-**Buat modul bila** fiturnya berguna untuk lebih dari satu app atau perlu bisa dinonaktifkan.
-**Taruh di app bila** fiturnya khusus satu domain (mis. layanan surat desa).
+**Make a module when** the feature is useful to more than one app or must be switchable off.
+**Put it in the app when** the feature belongs to a single domain (e.g. the village letter service).
 
-## 1. Struktur
+## 1. Structure
 
 ```
-modules/module-{nama}/
+modules/module-{name}/
 ├── composer.json
 ├── module.json
-├── config/{nama}.php
+├── config/{name}.php
 ├── database/migrations/
-├── lang/{id,en,ar}/{nama}.php
+├── lang/{id,en,ar}/{name}.php
 ├── resources/views/
 ├── routes/{web,admin,api}.php
-├── src/{Nama}ServiceProvider.php
+├── src/{Name}ServiceProvider.php
 ├── tests/            (Pest + Orchestra Testbench, testbench.yaml)
 ├── phpstan.neon.dist, phpunit.xml, pint.json
 ├── LICENSE, README.md
@@ -27,25 +27,25 @@ modules/module-{nama}/
 
 ```json
 {
-  "name": "digitalku-apps/module-{nama}",
+  "name": "digitalku-apps/module-{name}",
   "type": "digitalku-module",
   "license": "AGPL-3.0-only",
   "require": { "php": "^8.4", "digitalku-apps/core": "*" },
-  "autoload": { "psr-4": { "Digitalku\\Modules\\{Nama}\\": "src/" } }
+  "autoload": { "psr-4": { "Digitalku\\Modules\\{Name}\\": "src/" } }
 }
 ```
-Tipe `digitalku-module` membuat core menemukan modul otomatis dari `vendor/composer/installed.json`.
+The `digitalku-module` type makes core discover the module automatically from `vendor/composer/installed.json`.
 
 ## 3. `module.json`
 
 ```json
 {
-  "name": "{nama}",
+  "name": "{name}",
   "title": { "id": "…", "en": "…", "ar": "…" },
   "description": { "id": "…", "en": "…", "ar": "…" },
   "version": "0.1.0",
   "requires": { "core": "^0.1", "modules": { "media": "^0.1" } },
-  "provider": "Digitalku\\Modules\\{Nama}\\{Nama}ServiceProvider"
+  "provider": "Digitalku\\Modules\\{Name}\\{Name}ServiceProvider"
 }
 ```
 
@@ -60,39 +60,39 @@ class KuponServiceProvider extends ModuleServiceProvider
 {
     public function name(): string { return 'kupon'; }
 
-    // Hook opsional: settings(), permissions(), menus(), widgets(), scopes(),
+    // Optional hooks: settings(), permissions(), menus(), widgets(), scopes(),
     // commandPalette(), notifications(), health(), profile()
 }
 ```
-Migrasi, route, view (`kupon::`), bahasa, dan config (`dk-kupon`) dimuat otomatis dari folder standar.
-Rute admin otomatis berada di `/admin/kupon`, bernama `dk.kupon.*`, dan dilindungi `auth` + 2FA.
+Migrations, routes, views (`kupon::`), languages and config (`dk-kupon`) are loaded automatically from the standard folders.
+Admin routes automatically live under `/admin/kupon`, are named `dk.kupon.*`, and are protected by `auth` + 2FA.
 
-## 5. Penamaan
+## 5. Naming
 
-- Tabel `dk_{nama}_*`, izin `{nama}.{resource}.{aksi}`, perintah `dk:{nama}:*`.
-- Modul tidak boleh memanggil kelas app. Butuh data dari app? Sediakan registry/kontrak di modul, app yang mengisinya
-  (contoh: resolver tagihan di `module-payment`, `ImporterRegistry` di `module-import-export`).
+- Tables `dk_{name}_*`, permissions `{name}.{resource}.{action}`, commands `dk:{name}:*`.
+- A module must not call app classes. Need data from the app? Provide a registry/contract in the module and let the app fill it
+  (examples: the invoice resolver in `module-payment`, `ImporterRegistry` in `module-import-export`).
 
-## 6. Siklus hidup
+## 6. Lifecycle
 
-| Aksi | Perintah | Yang terjadi |
+| Action | Command | What happens |
 |---|---|---|
-| Aktifkan | `dk:module:enable {nama}` | Cek `requires`, migrasi, sinkron izin, bangun cache |
-| Nonaktifkan | `dk:module:disable {nama}` | Route/menu/widget tidak dimuat, data tetap |
-| Update | otomatis saat versi `module.json` naik | Migrasi baru dijalankan |
-| Uninstall | `dk:module:uninstall {nama}` | Rollback migrasi (dengan konfirmasi) |
+| Enable | `dk:module:enable {name}` | Check `requires`, migrate, sync permissions, build the cache |
+| Disable | `dk:module:disable {name}` | Routes/menus/widgets are not loaded, data stays |
+| Update | automatic when the `module.json` version goes up | New migrations run |
+| Uninstall | `dk:module:uninstall {name}` | Roll back migrations (with confirmation) |
 
-Status disimpan di tabel `dk_modules` dan di-cache ke `bootstrap/cache/dk-modules.php`.
+State is stored in the `dk_modules` table and cached in `bootstrap/cache/dk-modules.php`.
 
-## 7. Memasang ke app
+## 7. Installing into an app
 
-1. Tambahkan `"digitalku-apps/module-{nama}": "@dev"` di `composer.json` app, lalu `composer update digitalku-apps/module-{nama}`.
-2. `php artisan dk:module:sync` (atau aktifkan di Sistem → Modul).
+1. Add `"digitalku-apps/module-{name}": "@dev"` to the app's `composer.json`, then `composer update digitalku-apps/module-{name}`.
+2. `php artisan dk:module:sync` (or enable it in System → Modules).
 
-## 8. Mendaftarkan modul baru
+## 8. Registering a new module
 
-1. Tambahkan ke matrix modul di `.github/workflows/ci.yml`.
-2. Tambahkan ke `split.json`.
-3. Buat repo `digitalku-apps/module-{nama}` dengan commit awal README.
-4. (Opsional) Daftarkan di Packagist.
-5. Tambahkan baris di README repo index.
+1. Add it to the module matrix in `.github/workflows/ci.yml`.
+2. Add it to `split.json`.
+3. Create the repo `digitalku-apps/module-{name}` with an initial README commit.
+4. (Optional) Register it on Packagist.
+5. Add a row to the index repo README.

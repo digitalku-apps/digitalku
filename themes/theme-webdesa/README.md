@@ -1,53 +1,53 @@
 # Theme Web Desa
 
-Theme frontend untuk [Digitalku Web Desa](https://github.com/digitalku-apps/app-webdesa).
-Satu folder = satu theme. Kontrak theme: `docs/spec/05-branding-theme.md` di monorepo, data desa: `docs/spec/50-webdesa.md` §12.
+Frontend theme for [Digitalku Web Desa](https://github.com/digitalku-apps/app-webdesa).
+One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in the monorepo, village data: `docs/spec/50-webdesa.md` §12.
 
-| Theme | Keterangan |
+| Theme | Description |
 |---|---|
-| `asri` | Hijau dan ramah: banner foto kantor desa besar, ikon layanan cepat, kartu kabar bergambar, kolom pengumuman & agenda di samping |
-| `modern` | Biru dan tegas: header gelap, banner terbagi (judul di samping foto), angka penduduk tepat di bawah banner, kartu layanan kotak |
-| `minimal` | Mengutamakan teks: tanpa foto banner, kabar berupa daftar judul tanpa gambar, sedikit garis, ringan di sinyal lemah |
+| `asri` | Green and friendly: a large photo banner of the village office, quick-service icons, picture news cards, an announcements & events column on the side |
+| `modern` | Blue and bold: a dark header, a split banner (the title beside the photo), population figures right below the banner, square service cards |
+| `minimal` | Text first: no banner photo, news as a list of headlines without pictures, few rules, light on a weak signal |
 
-Aturan singkat: tanpa PHP (hanya Blade, CSS, JS, gambar), tanpa `@php`. CSS biasa tanpa build step, hanya properti logis (RTL).
-Helper yang boleh dipakai: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`, dan komponen `<x-dk::...>`.
-Layout wajib memanggil `<x-dk::theme.head />` di `<head>` dan `<x-dk::theme.body />` sebelum `</body>`, dan footer wajib memuat `<x-dk::credit />`.
+Short rules: no PHP (only Blade, CSS, JS, images), no `@php`. Plain CSS with no build step, logical properties only (RTL).
+Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`, and the components `<x-dk::...>`.
+A layout must call `<x-dk::theme.head />` in `<head>` and `<x-dk::theme.body />` before `</body>`, and the footer must contain `<x-dk::credit />`.
 
-Opsi theme (Pengaturan → Tampilan): `hero_judul`, `hero_gambar` (asri, modern; kosong = foto kantor dari Profil desa), `footer_tentang`.
+Theme options (Settings → Appearance): `hero_judul`, `hero_gambar` (asri, modern; empty = the office photo from the Village profile), `footer_tentang`.
 
-## Halaman yang tidak dibuat theme
+## Pages the theme does not have to make
 
-Theme cukup menyediakan `pages/home`, `pages/kabar-list`, dan `pages/kabar`. Halaman lain yang tidak ada di theme memakai view cadangan app
-(`resources/views/frontend/pages/*` di app-webdesa) di dalam layout theme. View cadangan memakai elemen HTML biasa dan kelas
-`fb-meta`, `fb-grid`, `fb-nav`, serta atribut `data-*` pada formulir (`data-form-surat`, `data-form-pengaduan`, `data-form-kontak`,
-`data-form-verifikasi`), jadi beri gaya pada itu di CSS theme. Untuk mengganti halaman cadangan, salin view-nya ke `views/pages/` theme.
+A theme only needs to provide `pages/home`, `pages/kabar-list` and `pages/kabar`. Other pages that the theme does not have use the app's fallback views
+(`resources/views/frontend/pages/*` in app-webdesa) inside the theme layout. The fallback views use plain HTML elements and the classes
+`fb-meta`, `fb-grid`, `fb-nav`, and `data-*` attributes on forms (`data-form-surat`, `data-form-pengaduan`, `data-form-kontak`,
+`data-form-verifikasi`), so style those in the theme's CSS. To replace a fallback page, copy its view into the theme's `views/pages/`.
 
-## Kontrak data (app-webdesa)
+## Data contract (app-webdesa)
 
-Theme tidak pernah membaca database. Semua view theme menerima `$desa`:
+A theme never reads the database. Every theme view receives `$desa`:
 
-| Kunci | Isi |
+| Key | Contents |
 |---|---|
-| `nama`, `jenis` (`desa`/`kelurahan`), `jenis_label` | Nama dan jenis wilayah |
-| `kecamatan`, `kabupaten`, `provinsi`, `kode_pos` | Masing-masing teks atau `null` |
-| `wilayah` | "Kecamatan X, Kabupaten Y, Provinsi Z" atau `null` |
-| `kontak` | `alamat, telepon, email, jam_layanan` (masing-masing atau `null`) |
-| `kepala_desa` | `nama, jabatan, foto, nip, pendidikan, kepala_desa` atau `null` |
-| `tautan` | URL sesuai bahasa aktif: `beranda, profil, pemerintahan, lembaga, kabar, pengumuman, agenda, rss, potensi, umkm, galeri, transparansi, dokumen, statistik, layanan, pengaduan, kontak` |
-| `menu` | Menu utama: list `label, url` (termasuk halaman statis yang tampil di menu) |
-| `pengumuman_sematan` | Pengumuman disematkan yang sedang tayang: list `judul, url` |
+| `nama`, `jenis` (`desa`/`kelurahan`), `jenis_label` | The name and type of the area |
+| `kecamatan`, `kabupaten`, `provinsi`, `kode_pos` | Each text or `null` |
+| `wilayah` | "Kecamatan X, Kabupaten Y, Provinsi Z" or `null` |
+| `kontak` | `alamat, telepon, email, jam_layanan` (each or `null`) |
+| `kepala_desa` | `nama, jabatan, foto, nip, pendidikan, kepala_desa` or `null` |
+| `tautan` | URLs following the active language: `beranda, profil, pemerintahan, lembaga, kabar, pengumuman, agenda, rss, potensi, umkm, galeri, transparansi, dokumen, statistik, layanan, pengaduan, kontak` |
+| `menu` | The main menu: a list of `label, url` (including the static pages shown in the menu) |
+| `pengumuman_sematan` | Pinned announcements currently showing: a list of `judul, url` |
 
-Teks memakai kunci `desa::desa.situs.*` dan `desa::desa.statistik.*`.
+Text uses the keys `desa::desa.situs.*` and `desa::desa.statistik.*`.
 
-**Kartu kabar**: `id, judul, url, ringkasan, gambar` (URL atau `null`), `kategori` (`nama, url` atau `null`), `penulis` (nama atau `null`),
-`waktu` (ISO 8601), `waktu_label`. **Halaman** (paginasi): `ke, dari, total, sebelum, berikut`.
+**A news card**: `id, judul, url, ringkasan, gambar` (a URL or `null`), `kategori` (`nama, url` or `null`), `penulis` (a name or `null`),
+`waktu` (ISO 8601), `waktu_label`. **A page** (pagination): `ke, dari, total, sebelum, berikut`.
 
-| Halaman | View | Data |
+| Page | View | Data |
 |---|---|---|
-| Beranda `/` | `pages/home` | `$sambutan` (HtmlString atau `null`), `$foto_kantor` (URL atau `null`), `$kabar` (list kartu), `$pengumuman` (list `id, judul, isi, mulai, selesai, disematkan, lampiran`), `$agenda` (list `judul, deskripsi, mulai, mulai_iso, selesai, lokasi, penyelenggara, hari, bulan`), `$statistik` (`penduduk, kk, laki, perempuan, url` atau `null`), `$potensi` (list `judul, url, ringkasan, gambar, kategori`), `$galeri` (list `url, keterangan, album, album_url`), `$layanan` (list `kunci, label, url, ikon`) |
-| Daftar kabar, kategori | `pages/kabar-list` | `$judul`, `$kabar` (list kartu), `$kategori` (list `nama, url`), `$halaman`, `$paginator` |
-| Kabar | `pages/kabar` | `$kabar` (kartu + `isi` (HtmlString, sudah disanitasi), `gambar_keterangan`), `$terkait` (list kartu), `$pratinjau` (bool) |
-| Halaman statis | `pages/halaman` | `$halaman` (`judul, isi`), `$layout` |
-| Lainnya | `pages/{profil, pemerintahan, lembaga, lembaga-detail, pengumuman, agenda, potensi-list, potensi, umkm-list, umkm, galeri, album, transparansi, dokumen, statistik, layanan, surat-ajukan, surat-terkirim, surat-status, surat-cek, pengaduan, pengaduan-form, pengaduan-terkirim, pengaduan-status, kontak}` | Lihat view cadangan dengan nama sama di app-webdesa; datanya sama persis. |
+| Home `/` | `pages/home` | `$sambutan` (an HtmlString or `null`), `$foto_kantor` (a URL or `null`), `$kabar` (a list of cards), `$pengumuman` (a list of `id, judul, isi, mulai, selesai, disematkan, lampiran`), `$agenda` (a list of `judul, deskripsi, mulai, mulai_iso, selesai, lokasi, penyelenggara, hari, bulan`), `$statistik` (`penduduk, kk, laki, perempuan, url` or `null`), `$potensi` (a list of `judul, url, ringkasan, gambar, kategori`), `$galeri` (a list of `url, keterangan, album, album_url`), `$layanan` (a list of `kunci, label, url, ikon`) |
+| News list, category | `pages/kabar-list` | `$judul`, `$kabar` (a list of cards), `$kategori` (a list of `nama, url`), `$halaman`, `$paginator` |
+| News | `pages/kabar` | `$kabar` (a card + `isi` (an HtmlString, already sanitised), `gambar_keterangan`), `$terkait` (a list of cards), `$pratinjau` (bool) |
+| Static page | `pages/halaman` | `$halaman` (`judul, isi`), `$layout` |
+| Others | `pages/{profil, pemerintahan, lembaga, lembaga-detail, pengumuman, agenda, potensi-list, potensi, umkm-list, umkm, galeri, album, transparansi, dokumen, statistik, layanan, surat-ajukan, surat-terkirim, surat-status, surat-cek, pengaduan, pengaduan-form, pengaduan-terkirim, pengaduan-status, kontak}` | See the fallback view with the same name in app-webdesa; the data is exactly the same. |
 
-Data pribadi warga tidak pernah dikirim ke theme: statistik hanya agregat, nama pada cek surat dan daftar pengaduan sudah disamarkan.
+Citizens' personal data is never sent to a theme: statistics are aggregates only, and names in the letter check and the complaint list are already masked.

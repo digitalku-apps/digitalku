@@ -1,58 +1,58 @@
 # Theme E-commerce
 
-Theme frontend untuk [Digitalku E-commerce](https://github.com/digitalku-apps/app-ecommerce).
-Satu folder = satu theme. Kontrak theme: `docs/spec/05-branding-theme.md` di monorepo.
+Frontend theme for [Digitalku E-commerce](https://github.com/digitalku-apps/app-ecommerce).
+One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in the monorepo.
 
-| Theme | Keterangan |
+| Theme | Description |
 |---|---|
-| `classic` | Toko serba ada: bar atas gelap, kolom cari besar, bar kategori berwarna brand, kartu berbingkai |
-| `modern` | Header lengket transparan, hero bergradasi warna brand, kontrol membulat, kartu dengan bayangan lembut |
-| `minimal` | Hitam-putih dan lapang: nama toko di tengah, garis tipis, tipografi besar, foto tanpa bingkai |
+| `classic` | A department store: a dark top bar, a large search box, a brand-coloured category bar, bordered cards |
+| `modern` | A sticky transparent header, a brand-gradient hero, rounded controls, cards with soft shadows |
+| `minimal` | Black-and-white and airy: the store name centred, hairlines, large typography, photos without frames |
 
-Aturan singkat: tanpa PHP (hanya Blade, CSS, JS, gambar), tanpa `@php`. CSS biasa tanpa build step, hanya properti logis (RTL).
-Helper yang boleh dipakai: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
-dan komponen `<x-dk::...>`. Layout wajib memanggil `<x-dk::theme.head />` di `<head>` dan `<x-dk::theme.body />` sebelum `</body>`,
-dan footer wajib memuat `<x-dk::credit />`.
+Short rules: no PHP (only Blade, CSS, JS, images), no `@php`. Plain CSS with no build step, logical properties only (RTL).
+Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
+and the components `<x-dk::...>`. A layout must call `<x-dk::theme.head />` in `<head>` and `<x-dk::theme.body />` before `</body>`,
+and the footer must contain `<x-dk::credit />`.
 
-Opsi theme (Pengaturan → Tampilan): `hero_judul`, `hero_tagline`, `hero_image`, `show_keunggulan`, `show_announcement_bar`, `announcement`.
+Theme options (Settings → Appearance): `hero_judul`, `hero_tagline`, `hero_image`, `show_keunggulan`, `show_announcement_bar`, `announcement`.
 
-## Kontrak data halaman (app-ecommerce)
+## Page data contract (app-ecommerce)
 
-Semua view theme menerima `$toko`:
+Every theme view receives `$toko`:
 
-| Kunci | Isi |
+| Key | Contents |
 |---|---|
-| `nama` | Nama toko |
-| `tautan` | URL: `beranda, produk, cari, keranjang, akun, pesanan, masuk, daftar, keluar, cek_pesanan, wishlist, unduhan` (sesuai bahasa aktif) |
-| `keranjang` | Jumlah barang di keranjang (int) |
-| `pelanggan` | Nama pelanggan yang masuk atau `null` |
-| `wishlist` | Jumlah produk di wishlist pelanggan (0 untuk tamu) |
-| `kategori` | Menu kategori: list `nama, url, gambar` (URL atau `null`), `anak` (list `nama, url`) |
-| `whatsapp`, `whatsapp_url` | Nomor WhatsApp toko dan tautan `wa.me`, atau `null` |
+| `nama` | The store name |
+| `tautan` | URLs: `beranda, produk, cari, keranjang, akun, pesanan, masuk, daftar, keluar, cek_pesanan, wishlist, unduhan` (following the active language) |
+| `keranjang` | The number of items in the cart (int) |
+| `pelanggan` | The signed-in customer's name or `null` |
+| `wishlist` | The number of products in the customer's wishlist (0 for guests) |
+| `kategori` | The category menu: a list of `nama, url, gambar` (a URL or `null`), `anak` (a list of `nama, url`) |
+| `whatsapp`, `whatsapp_url` | The store's WhatsApp number and its `wa.me` link, or `null` |
 
-Teks memakai kunci `shop::shop.situs.*` dan `shop::shop.keranjang.*`.
+Text uses the keys `shop::shop.situs.*` and `shop::shop.keranjang.*`.
 
-**Kartu produk** (dipakai di beranda, katalog, produk terkait): `id, nama, ringkasan, url, gambar` (URL atau `null`), `harga` (label, mis. "Rp 50.000" atau rentang),
-`harga_coret` (label atau `null`), `diskon` (persen atau `null`), `tersedia` (bool), `unggulan` (bool), `merek` (nama atau `null`).
+**A product card** (used on the home page, catalogue, related products): `id, nama, ringkasan, url, gambar` (a URL or `null`), `harga` (a label, e.g. "Rp 50.000" or a range),
+`harga_coret` (a label or `null`), `diskon` (a percentage or `null`), `tersedia` (bool), `unggulan` (bool), `merek` (a name or `null`).
 
-| Halaman | View | Data |
+| Page | View | Data |
 |---|---|---|
-| Beranda `/` | `pages/home` | `$intro`, `$kategori` (list `nama, url, gambar, jumlah`), `$unggulan`, `$terbaru` (list kartu), `$tautan` (`masuk, akun, produk`) |
-| Katalog `/produk`, kategori `/kategori/{slug}`, pencarian `/produk?q=` | `pages/products` | `$judul`, `$q`, `$filter` (`q, merek, min, max, urut, tersedia`), `$aksi` (URL GET daftar ini), `$kategori` (`nama, url, gambar, deskripsi, induk` (`nama, url` atau `null`), `anak`; atau `null`), `$opsi` (`merek`: list `slug, nama`; `urut`: kode => label), `$produk` (list kartu), `$jumlah`, `$halaman` (`ke, dari, sebelum, berikut`), `$paginator` |
-| Produk `/produk/{slug}` | `pages/product` | `$produk` (kartu + `deskripsi`, `galeri` (list URL, gambar utama pertama), `digital` (bool), `kategori` (list `nama, url`)), `$varian` (list `id, label, sku, harga, harga_coret, tersedia, stok` (`null` = tidak dilacak)), `$terkait` (list kartu), `$aksi` (URL POST keranjang), `$wishlist` (`aktif`, `aksi` (URL POST untuk menyimpan/menghapus; `null` untuk tamu), `masuk` (URL login untuk tamu)) |
-| Wishlist `/akun/wishlist` | `pages/account-wishlist` | `$menuAkun` (list `label, url, aktif`), `$produk` (list kartu + `hapus`: URL POST untuk menghapus), `$belanja` |
-| Keranjang `/keranjang` | `pages/cart` | `$baris` (list `variant_id, nama, varian, sku, gambar, url, harga, qty, subtotal, masalah, hapus`), `$subtotal`, `$bisaCheckout`, `$checkout`, `$belanja` |
+| Home `/` | `pages/home` | `$intro`, `$kategori` (a list of `nama, url, gambar, jumlah`), `$unggulan`, `$terbaru` (lists of cards), `$tautan` (`masuk, akun, produk`) |
+| Catalogue `/produk`, category `/kategori/{slug}`, search `/produk?q=` | `pages/products` | `$judul`, `$q`, `$filter` (`q, merek, min, max, urut, tersedia`), `$aksi` (the GET URL of this list), `$kategori` (`nama, url, gambar, deskripsi, induk` (`nama, url` or `null`), `anak`; or `null`), `$opsi` (`merek`: a list of `slug, nama`; `urut`: code => label), `$produk` (a list of cards), `$jumlah`, `$halaman` (`ke, dari, sebelum, berikut`), `$paginator` |
+| Product `/produk/{slug}` | `pages/product` | `$produk` (a card + `deskripsi`, `galeri` (a list of URLs, the main image first), `digital` (bool), `kategori` (a list of `nama, url`)), `$varian` (a list of `id, label, sku, harga, harga_coret, tersedia, stok` (`null` = not tracked)), `$terkait` (a list of cards), `$aksi` (the cart POST URL), `$wishlist` (`aktif`, `aksi` (the POST URL to save/remove; `null` for guests), `masuk` (the sign-in URL for guests)) |
+| Wishlist `/akun/wishlist` | `pages/account-wishlist` | `$menuAkun` (a list of `label, url, aktif`), `$produk` (a list of cards + `hapus`: the POST URL to remove), `$belanja` |
+| Cart `/keranjang` | `pages/cart` | `$baris` (a list of `variant_id, nama, varian, sku, gambar, url, harga, qty, subtotal, masalah, hapus`), `$subtotal`, `$bisaCheckout`, `$checkout`, `$belanja` |
 
-`deskripsi` produk dan kategori sudah disanitasi dan berupa `HtmlString`: cetak dengan `{{ }}` (tidak di-escape).
+A product's and category's `deskripsi` are already sanitised and are `HtmlString`s: print them with `{{ }}` (they are not escaped).
 
-Formulir yang wajib dipertahankan:
-- Tambah ke keranjang: `method="post"` ke `$aksi`, `@csrf`, field `variant_id` (radio/select bila varian > 1, hidden bila satu) dan `qty` (kecuali produk digital).
-- Ubah keranjang: form `PUT` ke URL keranjang (`@csrf @method('PUT')`) dengan input `qty[variant_id]`; hapus baris: form `DELETE` ke `hapus`.
-- Filter katalog: `method="get"` ke `$aksi` dengan field `q, merek, min, max, urut, tersedia`.
+Forms that must be kept:
+- Add to cart: `method="post"` to `$aksi`, `@csrf`, the fields `variant_id` (a radio/select when there is more than 1 variant, hidden when there is one) and `qty` (except for digital products).
+- Update the cart: a `PUT` form to the cart URL (`@csrf @method('PUT')`) with the input `qty[variant_id]`; remove a row: a `DELETE` form to `hapus`.
+- Catalogue filter: `method="get"` to `$aksi` with the fields `q, merek, min, max, urut, tersedia`.
 
-Halaman lain (checkout, status pesanan, akun, masuk/daftar, alamat, unduhan, cek pesanan) memakai view bawaan app di dalam layout theme;
-theme cukup memberi gaya dasar untuk elemen formulir, tabel, dan pesan (`[role=alert]`, `[role=status]`).
-Pertahankan atribut `data-*` (`data-wishlist`, `data-wishlist-form`, `data-wishlist-masuk`, `data-wishlist-kosong`, `data-home-*`, `data-filter-produk`, `data-produk`, `data-harga`, `data-tambah-keranjang`, `data-keranjang`, `data-baris`, `data-subtotal`, `data-checkout`, `data-keranjang-kosong`) agar pengujian tetap berjalan.
+Other pages (checkout, order status, account, sign-in/register, addresses, downloads, order tracking) use the app's default views inside the theme layout;
+the theme only needs to give basic styling to form elements, tables and messages (`[role=alert]`, `[role=status]`).
+Keep the `data-*` attributes (`data-wishlist`, `data-wishlist-form`, `data-wishlist-masuk`, `data-wishlist-kosong`, `data-home-*`, `data-filter-produk`, `data-produk`, `data-harga`, `data-tambah-keranjang`, `data-keranjang`, `data-baris`, `data-subtotal`, `data-checkout`, `data-keranjang-kosong`) so the tests keep working.
 
-## Lisensi
-AGPL-3.0-only. Lihat `LICENSE`.
+## License
+AGPL-3.0-only. See `LICENSE`.

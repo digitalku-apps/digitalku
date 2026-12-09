@@ -1,45 +1,45 @@
 # Theme Siakad Kampus
 
-Theme frontend untuk [Digitalku Siakad Kampus](https://github.com/digitalku-apps/app-siakad-kampus).
-Satu folder = satu theme. Kontrak theme: `docs/spec/05-branding-theme.md` di monorepo.
+Frontend theme for [Digitalku Siakad Kampus](https://github.com/digitalku-apps/app-siakad-kampus).
+One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in the monorepo.
 
-| Theme | Keterangan |
+| Theme | Description |
 |---|---|
-| `classic` | Sederhana, ringan, tanpa build step, mendukung RTL |
-| `modern` | Hero besar bergradasi, angka kampus berwarna, pengumuman berbentuk kartu |
-| `minimal` | Tipografis dan lapang (judul serif), pengumuman berbentuk daftar bertanggal |
+| `classic` | Simple, light, no build step, supports RTL |
+| `modern` | A large gradient hero, coloured campus figures, announcements as cards |
+| `minimal` | Typographic and airy (serif headings), announcements as a dated list |
 
-Aturan singkat: tanpa PHP (hanya Blade, CSS, JS, gambar), tanpa `@php`.
-Helper yang boleh dipakai: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
-dan komponen `<x-dk::...>`. Layout wajib memanggil `<x-dk::theme.head />` di `<head>` dan `<x-dk::theme.body />` sebelum `</body>`.
+Short rules: no PHP (only Blade, CSS, JS, images), no `@php`.
+Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
+and the components `<x-dk::...>`. A layout must call `<x-dk::theme.head />` in `<head>` and `<x-dk::theme.body />` before `</body>`.
 
-## Kontrak data halaman (app-siakad-kampus)
-Semua halaman menerima `$tautan` = `['beranda', 'pengumuman', 'kontak', 'masuk']` (URL sudah sesuai bahasa aktif).
-Teks memakai kunci `siakad::siakad.situs.*`.
+## Page data contract (app-siakad-kampus)
+Every page receives `$tautan` = `['beranda', 'pengumuman', 'kontak', 'masuk']` (the URLs already follow the active language).
+Text uses the keys `siakad::siakad.situs.*`.
 
-| Halaman | View | Data |
+| Page | View | Data |
 |---|---|---|
-| Beranda `/` | `pages/home` | `$pengumuman` (3 terbaru), `$prodi` (`kode, label, jenjang, nama, fakultas, akreditasi`), `$statistik` (`mahasiswa, dosen, prodi`) |
-| Pengumuman `/pengumuman` | `pages/news` | `$items`, `$halaman` (`ke, dari, sebelum, berikut`) |
-| Detail `/pengumuman/{id}` | `pages/news-detail` | `$item`, `$lainnya` (3 lainnya) |
-| Halaman `/halaman/{slug}` | `pages/page` | `$halaman` (`judul, isi, gambar, url, diperbarui`) |
-| Kontak `/kontak` | `pages/contact` | `$kontak` (`nama, alamat, telepon, email, website, whatsapp, whatsapp_url, jam, peta`; selain `nama` bisa `null`) |
-| PMB `/pmb` | `pages/pmb` | `$gelombang` (`nama, angkatan, mulai, selesai, biaya, keterangan`; `null` bila pendaftaran ditutup; `biaya`/`keterangan` bisa `null`), `$pilihan` (id prodi => label), `$kelasProgram` (kode => label), `$aksi` (URL POST), `$cekStatus` (URL cek status) |
-| Status PMB `/pmb/status` | `pages/pmb-status` | `$nomor`, `$tanggalLahir`, `$dicari` (bool), `$hasil` (`nomor, nama, status, status_label, gelombang, pilihan` (list), `prodi_diterima, catatan, langkah`; atau `null`), `$terdaftar` (nomor baru setelah mendaftar atau `null`), `$aksi` (URL GET), `$formulir` (URL formulir) |
+| Home `/` | `pages/home` | `$pengumuman` (the 3 latest), `$prodi` (`kode, label, jenjang, nama, fakultas, akreditasi`), `$statistik` (`mahasiswa, dosen, prodi`) |
+| Announcements `/pengumuman` | `pages/news` | `$items`, `$halaman` (`ke, dari, sebelum, berikut`) |
+| Detail `/pengumuman/{id}` | `pages/news-detail` | `$item`, `$lainnya` (3 others) |
+| Page `/halaman/{slug}` | `pages/page` | `$halaman` (`judul, isi, gambar, url, diperbarui`) |
+| Contact `/kontak` | `pages/contact` | `$kontak` (`nama, alamat, telepon, email, website, whatsapp, whatsapp_url, jam, peta`; everything except `nama` may be `null`) |
+| PMB `/pmb` | `pages/pmb` | `$gelombang` (`nama, angkatan, mulai, selesai, biaya, keterangan`; `null` when registration is closed; `biaya`/`keterangan` may be `null`), `$pilihan` (programme id => label), `$kelasProgram` (code => label), `$aksi` (the POST URL), `$cekStatus` (the status-check URL) |
+| PMB status `/pmb/status` | `pages/pmb-status` | `$nomor`, `$tanggalLahir`, `$dicari` (bool), `$hasil` (`nomor, nama, status, status_label, gelombang, pilihan` (a list), `prodi_diterima, catatan, langkah`; or `null`), `$terdaftar` (the new number after registering, or `null`), `$aksi` (the GET URL), `$formulir` (the form URL) |
 
-Item pengumuman: `id, judul, ringkas, isi` (teks biasa; tampilkan dengan `white-space: pre-line`), `tanggal, tanggal_iso, url`,
-`gambar` (URL atau `null`), `lampiran` (`['url', 'nama']` atau `null`).
-`$halaman['isi']` sudah disanitasi dan berupa `HtmlString`: cetak dengan `{{ $halaman['isi'] }}` (tidak di-escape).
-`$kontak['peta']` hanya berisi URL sematan Google Maps/OpenStreetMap yang lolos pemeriksaan; tampilkan dalam `<iframe>`.
-Menu `menu('header')` berisi Beranda, halaman yang tampil di menu, Pengumuman, Kontak. Halaman tanpa view di theme memakai view bawaan app.
-Hanya pengumuman bertanda "tampil di situs publik" yang sudah terbit dan belum berakhir.
+An announcement item: `id, judul, ringkas, isi` (plain text; show it with `white-space: pre-line`), `tanggal, tanggal_iso, url`,
+`gambar` (a URL or `null`), `lampiran` (`['url', 'nama']` or `null`).
+`$halaman['isi']` is already sanitised and is an `HtmlString`: print it with `{{ $halaman['isi'] }}` (it is not escaped).
+`$kontak['peta']` only contains a Google Maps/OpenStreetMap embed URL that passed validation; show it in an `<iframe>`.
+The `menu('header')` menu contains Home, the pages shown in the menu, Announcements, Contact. A page without a view in the theme uses the app's default view.
+Only announcements marked "show on the public website" that have been published and have not ended are shown.
 
-Halaman PMB memakai kunci teks `siakad::siakad.pmb.*`. Formulir `pages/pmb` wajib: `method="post"`, `enctype="multipart/form-data"`,
-`@csrf`, semua nama field seperti view bawaan app (`nama, nik, jenis_kelamin, tempat_lahir, tanggal_lahir, nama_ibu, email, telepon, alamat,
-asal_sekolah, tahun_lulus, prodi1_id, prodi2_id, kelas_program, foto, ijazah, setuju`), nilai `old()`, pesan `$errors` (ringkasan dan per field),
-serta input jebakan `situs_web` yang digeser ke luar layar (`aria-hidden`, `tabindex="-1"`) seperti view bawaan.
-`$hasil['status']` salah satu dari `baru, diverifikasi, diterima, ditolak`; `catatan` tampilkan dengan `white-space: pre-line`.
-Pertahankan atribut `data-pmb-*` (`form, closed, wave, errors, status-form, registered, not-found, result`) agar pengujian tetap berjalan.
+The PMB pages use the text keys `siakad::siakad.pmb.*`. The `pages/pmb` form must have: `method="post"`, `enctype="multipart/form-data"`,
+`@csrf`, all field names as in the app's default view (`nama, nik, jenis_kelamin, tempat_lahir, tanggal_lahir, nama_ibu, email, telepon, alamat,
+asal_sekolah, tahun_lulus, prodi1_id, prodi2_id, kelas_program, foto, ijazah, setuju`), the `old()` values, the `$errors` messages (a summary and per field),
+and the honeypot input `situs_web` moved off-screen (`aria-hidden`, `tabindex="-1"`) as in the default view.
+`$hasil['status']` is one of `baru, diverifikasi, diterima, ditolak`; show `catatan` with `white-space: pre-line`.
+Keep the `data-pmb-*` attributes (`form, closed, wave, errors, status-form, registered, not-found, result`) so the tests keep working.
 
-## Lisensi
-AGPL-3.0-only. Lihat `LICENSE`.
+## License
+AGPL-3.0-only. See `LICENSE`.

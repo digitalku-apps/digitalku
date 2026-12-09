@@ -1,25 +1,25 @@
 # Digitalku Siakad Kampus
 
-Sistem informasi akademik perguruan tinggi berbasis Laravel 13, dengan integrasi Neo Feeder PDDikti.
+A university academic information system built on Laravel 13, with Neo Feeder PDDikti integration.
 
-> Repo ini adalah salinan read-only hasil auto-split dari monorepo.
-> Kirim issue dan pull request ke monorepo utama.
+> This repo is a read-only copy produced by an automatic split from the monorepo.
+> Send issues and pull requests to the main monorepo.
 
-## Tangkapan layar
+## Screenshots
 
-Diambil dari instalasi baru dengan data demo bawaan installer.
+Taken from a fresh installation with the installer's built-in demo data.
 
 <table>
-<tr><td><img src="docs/screenshots/home.png" alt="Situs kampus"><br><sub>Situs kampus</sub></td><td><img src="docs/screenshots/admin-dasbor.png" alt="Dasbor akademik"><br><sub>Dasbor akademik</sub></td></tr>
-<tr><td><img src="docs/screenshots/admin-jadwal.png" alt="Jadwal kuliah"><br><sub>Jadwal kuliah</sub></td><td><img src="docs/screenshots/admin-krs.png" alt="KRS mahasiswa"><br><sub>KRS mahasiswa</sub></td></tr>
-<tr><td><img src="docs/screenshots/admin-tagihan.png" alt="Tagihan mahasiswa"><br><sub>Tagihan mahasiswa</sub></td></tr>
+<tr><td><img src="docs/screenshots/home.png" alt="Campus website"><br><sub>Campus website</sub></td><td><img src="docs/screenshots/admin-dasbor.png" alt="Academic dashboard"><br><sub>Academic dashboard</sub></td></tr>
+<tr><td><img src="docs/screenshots/admin-jadwal.png" alt="Class schedule"><br><sub>Class schedule</sub></td><td><img src="docs/screenshots/admin-krs.png" alt="Student study plans (KRS)"><br><sub>Student study plans (KRS)</sub></td></tr>
+<tr><td><img src="docs/screenshots/admin-tagihan.png" alt="Student bills"><br><sub>Student bills</sub></td></tr>
 </table>
 
-<p><img src="docs/screenshots/mobile.png" alt="Tampilan ponsel" width="260"><br><sub>Tampilan ponsel</sub></p>
+<p><img src="docs/screenshots/mobile.png" alt="Phone view" width="260"><br><sub>Phone view</sub></p>
 
-## Syarat
+## Requirements
 - PHP 8.4+
 - MySQL 8.0+ / MariaDB 10.6+ / PostgreSQL 14+ / SQLite 3.35+
 
-## Lisensi
-AGPL-3.0-only. Lihat `LICENSE`.
+## License
+AGPL-3.0-only. See `LICENSE`.

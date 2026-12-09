@@ -1,34 +1,34 @@
-# 12 — Panduan hosting
+# 12 — Hosting guide
 
-## Ringkasan kebutuhan
+## Requirements summary
 
-| Hal | Rekomendasi |
+| Item | Recommendation |
 |---|---|
 | PHP | 8.4+, `memory_limit` ≥ 256M, `max_execution_time` ≥ 120 (update & backup) |
-| Upload | `upload_max_filesize` dan `post_max_size` ≥ 20M (lebih besar bila banyak dokumen/foto) |
-| Disk | ≥ 1 GB + ruang backup lokal |
-| HTTPS | Wajib (login, 2FA, pembayaran) |
-| Cron | Setiap menit |
-| Database | MySQL/MariaDB untuk situs ramai; SQLite cukup untuk situs kecil |
+| Upload | `upload_max_filesize` and `post_max_size` ≥ 20M (larger if there are many documents/photos) |
+| Disk | ≥ 1 GB + room for local backups |
+| HTTPS | Required (login, 2FA, payments) |
+| Cron | Every minute |
+| Database | MySQL/MariaDB for busy sites; SQLite is enough for small sites |
 
-Batas upload PHP juga dibaca aplikasi: berkas yang melebihi batas ditolak dengan pesan berisi batasnya.
+The PHP upload limits are also read by the application: a file exceeding the limit is rejected with a message stating the limit.
 
 ## Shared hosting (cPanel / DirectAdmin)
 
-1. Buat database + user di panel (MySQL Databases).
-2. Unggah zip lewat File Manager, ekstrak di luar `public_html`, mis. `~/webdesa`.
-3. Arahkan domain/subdomain ke `~/webdesa/public` (Domains → Document Root).
-   Bila panel tidak mengizinkan, ekstrak langsung ke folder domain; `.htaccess` root memblokir berkas sensitif.
-4. Pilih PHP 8.4 dan aktifkan ekstensi yang diminta (Select PHP Version).
-5. Aktifkan SSL (AutoSSL / Let's Encrypt).
-6. Buka `https://domain/install`.
-7. Tambahkan cron (Cron Jobs, setiap menit):
+1. Create a database + user in the panel (MySQL Databases).
+2. Upload the zip with File Manager and extract it outside `public_html`, e.g. `~/webdesa`.
+3. Point the domain/subdomain to `~/webdesa/public` (Domains → Document Root).
+   If the panel does not allow it, extract straight into the domain folder; the root `.htaccess` blocks sensitive files.
+4. Choose PHP 8.4 and enable the requested extensions (Select PHP Version).
+5. Enable SSL (AutoSSL / Let's Encrypt).
+6. Open `https://domain/install`.
+7. Add the cron job (Cron Jobs, every minute):
    ```
    cd /home/USER/webdesa && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1
    ```
-   Path PHP CLI berbeda per hosting (`which php` atau dokumentasi hosting).
+   The PHP CLI path differs per host (`which php` or the host's documentation).
 
-## VPS dengan Nginx + PHP-FPM
+## VPS with Nginx + PHP-FPM
 
 ```nginx
 server {
@@ -65,13 +65,13 @@ server {
 }
 ```
 
-Izin berkas (pemilik = user PHP-FPM, mis. `www-data`):
+File permissions (owner = the PHP-FPM user, e.g. `www-data`):
 ```bash
 chown -R www-data:www-data /var/www/webdesa
 find /var/www/webdesa -type d -exec chmod 755 {} \;
 find /var/www/webdesa -type f -exec chmod 644 {} \;
 ```
-Agar self-update bisa mengganti file, user PHP-FPM harus bisa menulis seluruh folder aplikasi.
+For self-update to replace files, the PHP-FPM user must be able to write the whole application folder.
 
 ## Apache (VPS)
 
@@ -85,17 +85,17 @@ Agar self-update bisa mengganti file, user PHP-FPM harus bisa menulis seluruh fo
     </Directory>
 </VirtualHost>
 ```
-Aktifkan `mod_rewrite`. `public/.htaccess` bawaan Laravel sudah ada.
+Enable `mod_rewrite`. Laravel's default `public/.htaccess` is already there.
 
-## Cron & antrean
+## Cron & queue
 
 ```bash
 # crontab -e -u www-data
 * * * * * cd /var/www/webdesa && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Antrean default `database`. Tanpa worker, scheduler memprosesnya tiap menit. Untuk situs ramai (banyak email,
-sinkron Feeder, ekspor besar) pasang worker dengan Supervisor:
+The default queue is `database`. Without a worker, the scheduler processes it every minute. For busy sites (lots of email,
+Feeder sync, large exports) install a worker with Supervisor:
 
 ```ini
 ; /etc/supervisor/conf.d/webdesa-worker.conf
@@ -108,16 +108,16 @@ autorestart=true
 stopwaitsecs=3600
 stdout_logfile=/var/www/webdesa/storage/logs/worker.log
 ```
-`supervisorctl reread && supervisorctl update`. Setelah update aplikasi: `php artisan queue:restart`.
+`supervisorctl reread && supervisorctl update`. After an application update: `php artisan queue:restart`.
 
-## Performa
+## Performance
 
-- Aktifkan OPcache.
-- `php artisan optimize` setelah instalasi/update (update otomatis membersihkan cache).
-- `php artisan dk:theme:publish` agar aset theme dilayani langsung web server.
-- Simpan media dan backup di S3/R2 bila disk kecil (Pengaturan → Penyimpanan).
+- Enable OPcache.
+- `php artisan optimize` after installation/update (updates clear the cache automatically).
+- `php artisan dk:theme:publish` so theme assets are served directly by the web server.
+- Keep media and backups on S3/R2 if the disk is small (Settings → Storage).
 
 ## Docker
 
-Belum ada image resmi. Pakai image PHP 8.4-FPM + Nginx dengan konfigurasi di atas; mount `storage/` dan `.env`
-sebagai volume agar bertahan saat container diganti.
+There is no official image yet. Use a PHP 8.4-FPM + Nginx image with the configuration above; mount `storage/` and `.env`
+as volumes so they survive container replacement.

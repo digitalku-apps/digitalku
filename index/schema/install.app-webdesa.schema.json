@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-webdesa.schema.json",
+  "title": "install.json — Web Desa",
+  "description": "Berkas jawaban untuk php artisan dk:install --answers=<berkas>|-. Sumber kebenaran tetap aturan di kode; berkas ini dijaga sinkron oleh tools/build/check-index.sh.",
+  "x-schema-version": 1,
+  "x-app": "app-webdesa",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "accept_license",
+    "database",
+    "admin",
+    "identity",
+    "desa_identitas"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "locale": {
+      "type": "string",
+      "enum": [
+        "id",
+        "en",
+        "ar"
+      ],
+      "default": "id",
+      "description": "Bahasa installer dan bahasa bawaan situs."
+    },
+    "accept_license": {
+      "const": true,
+      "description": "Harus true: persetujuan lisensi AGPL-3.0-only."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL publik situs (menjadi APP_URL). Isi agar login_url/admin_url pada keluaran memakai domain yang benar."
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "driver"
+      ],
+      "properties": {
+        "driver": {
+          "type": "string",
+          "enum": [
+            "mysql",
+            "mariadb",
+            "pgsql",
+            "sqlite"
+          ]
+        },
+        "host": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "database": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Nama database; untuk sqlite: path berkas (bawaan: database/database.sqlite)."
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Rahasia: kirim lewat stdin (--answers=-), jangan ditulis ke disk."
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[A-Za-z0-9_]*$"
+        }
+      },
+      "if": {
+        "properties": {
+          "driver": {
+            "const": "sqlite"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "host",
+          "port",
+          "database",
+          "username"
+        ]
+      }
+    },
+    "admin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "username",
+        "email",
+        "password"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 50,
+          "pattern": "^[a-z0-9._-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 255
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "description": "Server menerapkan kebijakan sandi bawaan: huruf besar-kecil dan angka. Rahasia, kirim lewat stdin."
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "timezone",
+        "primary_color"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "timezone": {
+          "type": "string",
+          "examples": [
+            "Asia/Jakarta",
+            "Asia/Makassar",
+            "Asia/Jayapura"
+          ],
+          "description": "Nama zona waktu IANA."
+        },
+        "primary_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "mail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "port",
+        "encryption",
+        "from_address"
+      ],
+      "description": "Opsional. Bila diisi, SMTP diuji dan 2FA email bisa dipakai.",
+      "properties": {
+        "host": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "default": 587
+        },
+        "encryption": {
+          "type": "string",
+          "enum": [
+            "tls",
+            "ssl",
+            "none"
+          ],
+          "default": "tls"
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "from_address": {
+          "type": "string",
+          "format": "email"
+        },
+        "from_name": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "test_to": {
+          "type": "string",
+          "format": "email",
+          "description": "Bila diisi, pesan uji dikirim ke alamat ini."
+        }
+      }
+    },
+    "demo": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pasang data demo (akun demo dikembalikan pada keluaran)."
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "asri",
+        "modern",
+        "minimal"
+      ],
+      "description": "Theme situs. Bila kosong, theme yang dipilih di bagian app dipertahankan."
+    },
+    "desa_identitas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jenis",
+        "theme"
+      ],
+      "properties": {
+        "jenis": {
+          "type": "string",
+          "enum": [
+            "desa",
+            "kelurahan"
+          ]
+        },
+        "kecamatan": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "kabupaten": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "provinsi": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "alamat": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "telepon": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150
+        },
+        "kepala_desa": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "asri",
+            "modern",
+            "minimal"
+          ],
+          "description": "Theme situs yang diaktifkan saat instalasi."
+        }
+      }
+    }
+  }
+}

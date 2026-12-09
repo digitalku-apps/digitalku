@@ -1,50 +1,51 @@
 # Digitalku Apps — Monorepo
 
-Kumpulan aplikasi Laravel open source dari [Digitalku](https://www.digitalku.com): Siakad Kampus, Siakad Sekolah,
-E-commerce, Berita, dan Web Desa. Semuanya dibangun di atas satu paket `core`.
+A family of open-source Laravel applications from [Digitalku](https://www.digitalku.com): Campus Academic System (Siakad Kampus),
+School Academic System (Siakad Sekolah), E-commerce, News, and Village Website (Web Desa). All are built on a single `core` package.
 
-## Struktur
+## Structure
 ```
 core/        → digitalku-apps/core
 apps/        → digitalku-apps/app-*
 modules/     → digitalku-apps/module-*
 themes/      → digitalku-apps/theme-*
-index/       → digitalku-apps/index (dokumentasi seluruh sistem untuk manusia & AI)
-tools/build/ → skrip rilis (tidak di-split)
-docs/spec/   → spesifikasi
+index/       → digitalku-apps/index (documentation of the whole system, for humans & AI)
+tools/build/ → release scripts (not split)
+docs/spec/   → specifications (in Indonesian)
 ```
-Setiap folder di-auto-split ke repo read-only di org GitHub `digitalku-apps` (lihat `split.json` dan
-`.github/workflows/split.yml`). **Semua pengembangan, issue, dan pull request dilakukan di monorepo ini.**
+Every folder is auto-split to a read-only repo in the `digitalku-apps` GitHub org (see `split.json` and
+`.github/workflows/split.yml`). **All development, issues and pull requests happen in this monorepo.**
 
-## Dokumentasi
-Mulai dari [`index/`](index/README.md): struktur repo, instalasi, update & rilis, membuat app/modul/theme, tugas owner.
+## Documentation
+Start from [`index/`](index/README.md): repository structure, installation, updates & releases, creating apps/modules/themes, owner tasks.
+The documentation is in English; the [user guides](index/panduan/README.md) are available in English and Indonesian.
 
-## Rencana kerja
-Lihat [`TODO.md`](TODO.md) untuk daftar pekerjaan per fase dan [`docs/spec/`](docs/spec/) untuk spesifikasi.
+## Work plan
+See [`TODO.md`](TODO.md) for the work list per phase and [`docs/spec/`](docs/spec/) for the specifications.
 
-## Syarat development
+## Development requirements
 - PHP 8.4+, Composer 2
 - Node 22+, npm
 
-## Mulai
+## Getting started
 ```bash
 # core
 cd core && composer install && composer test
 
-# app
+# an app
 cd apps/app-siakad-kampus
-composer install          # core terhubung lewat symlink (path repository)
+composer install          # core is linked by symlink (path repository)
 cp .env.example .env && php artisan key:generate
 php artisan migrate
 npm install && npm run dev
 php artisan serve
 ```
 
-## Perintah berguna
-| Perintah | Fungsi |
+## Useful commands
+| Command | Purpose |
 |---|---|
-| `tools/build/check.sh` | format + static analysis + test untuk core dan semua app |
-| `tools/build/release.sh <app> <versi>` | buat zip rilis app |
+| `tools/build/check.sh` | format + static analysis + tests for core and all apps |
+| `tools/build/release.sh <app> <version>` | build an app release zip |
 
-## Lisensi
-AGPL-3.0-only. Lihat `LICENSE`.
+## License
+AGPL-3.0-only. See `LICENSE`.

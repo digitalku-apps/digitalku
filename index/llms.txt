@@ -1,57 +1,62 @@
 # Digitalku Apps
 
-> Kumpulan aplikasi Laravel 13 open source (AGPL-3.0) untuk institusi Indonesia: Siakad Kampus, Toko Online + kasir, Portal Berita, Web Desa. Semua dibangun di atas satu paket core, dikembangkan di satu monorepo (github.com/digitalku-apps/digitalku) dan di-split ke repo read-only core, app-*, module-*, theme-* di org digitalku-apps. Single-tenant, siap shared hosting, PHP 8.4+, MySQL/MariaDB/PostgreSQL/SQLite, bahasa id/en/ar.
+> A family of open-source Laravel 13 applications (AGPL-3.0) for Indonesian institutions: Campus Academic System (Siakad Kampus), Online Store + POS, News Portal, Village Website (Web Desa). All are built on one core package, developed in a single monorepo (github.com/digitalku-apps/digitalku) and split into read-only repos core, app-*, module-*, theme-* in the digitalku-apps org. Single-tenant, shared-hosting ready, PHP 8.4+, MySQL/MariaDB/PostgreSQL/SQLite, languages id/en/ar.
 
-Semua perubahan kode dibuat di monorepo. Theme hanya Blade/CSS/JS tanpa PHP. Modul tidak boleh bergantung pada app.
+All code changes are made in the monorepo. Themes are Blade/CSS/JS only, no PHP. A module must not depend on an app. Documentation is in English; user guides exist in English (panduan/en) and Indonesian (panduan/id); specifications are in Indonesian.
 
-## Dokumentasi
+## Documentation
 
-- [README](https://github.com/digitalku-apps/index/blob/main/README.md): peta repo, versi, daftar spesifikasi
-- [AGENTS.md](https://github.com/digitalku-apps/index/blob/main/AGENTS.md): aturan kerja untuk AI agent
-- [Struktur repository](https://github.com/digitalku-apps/index/blob/main/docs/01-struktur-repository.md): monorepo, jenis paket, penamaan, registry
-- [Instalasi](https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md): syarat server, installer web/CLI/file jawaban
-- [Update & rilis](https://github.com/digitalku-apps/index/blob/main/docs/03-update-dan-rilis.md): self-update bertanda tangan, langkah rilis
-- [Alur kerja development](https://github.com/digitalku-apps/index/blob/main/docs/04-alur-kerja-development.md): setup, kualitas, CI, aturan UI
-- [Membuat app](https://github.com/digitalku-apps/index/blob/main/docs/05-membuat-app.md)
-- [Membuat modul](https://github.com/digitalku-apps/index/blob/main/docs/06-membuat-modul.md)
-- [Membuat theme](https://github.com/digitalku-apps/index/blob/main/docs/07-membuat-theme.md)
-- [Referensi CLI](https://github.com/digitalku-apps/index/blob/main/docs/08-referensi-cli.md)
-- [Tugas owner](https://github.com/digitalku-apps/index/blob/main/docs/09-tugas-owner.md)
-- [API core](https://github.com/digitalku-apps/index/blob/main/docs/10-api-core.md): izin, menu, settings, tabel & form Livewire, widget, notifikasi, media
-- [Troubleshooting](https://github.com/digitalku-apps/index/blob/main/docs/11-troubleshooting.md): galat yang sudah dikenal dan solusinya
-- [Hosting](https://github.com/digitalku-apps/index/blob/main/docs/12-hosting.md): cPanel, Nginx, Apache, cron, worker antrean
-- [Panduan operator](https://github.com/digitalku-apps/index/blob/main/docs/13-panduan-operator.md): backup, restore, pindah server, APP_KEY
-- [Keamanan & privasi](https://github.com/digitalku-apps/index/blob/main/docs/14-keamanan-privasi.md): autentikasi, otorisasi, enkripsi, UU PDP
-- [Arsitektur](https://github.com/digitalku-apps/index/blob/main/docs/15-arsitektur.md): diagram paket, request, rilis, update
-- [Roadmap](https://github.com/digitalku-apps/index/blob/main/docs/16-roadmap.md): status dan rencana
-- [Glosarium](https://github.com/digitalku-apps/index/blob/main/docs/17-glosarium.md): istilah akademik, toko, berita, desa
-- [Matriks versi](https://github.com/digitalku-apps/index/blob/main/docs/18-matriks-versi.md): versi core/modul/theme per rilis app
-- [CONTRIBUTING](https://github.com/digitalku-apps/index/blob/main/CONTRIBUTING.md): alur PR dan format commit
+- [README](https://github.com/digitalku-apps/index/blob/main/README.md): repo map, versions, list of specifications
+- [AGENTS.md](https://github.com/digitalku-apps/index/blob/main/AGENTS.md): working rules for AI agents
+- [Struktur repository](https://github.com/digitalku-apps/index/blob/main/docs/01-struktur-repository.md): monorepo, package types, naming, registry
+- [Instalasi](https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md): server requirements, web/CLI/answers-file installer
+- [Update & rilis](https://github.com/digitalku-apps/index/blob/main/docs/03-update-dan-rilis.md): signed self-update, release steps
+- [Alur kerja development](https://github.com/digitalku-apps/index/blob/main/docs/04-alur-kerja-development.md): setup, quality, CI, UI rules
+- [Creating an app](https://github.com/digitalku-apps/index/blob/main/docs/05-membuat-app.md)
+- [Creating a module](https://github.com/digitalku-apps/index/blob/main/docs/06-membuat-modul.md)
+- [Creating a theme](https://github.com/digitalku-apps/index/blob/main/docs/07-membuat-theme.md)
+- [CLI reference](https://github.com/digitalku-apps/index/blob/main/docs/08-referensi-cli.md)
+- [Owner tasks](https://github.com/digitalku-apps/index/blob/main/docs/09-tugas-owner.md)
+- [API core](https://github.com/digitalku-apps/index/blob/main/docs/10-api-core.md): permissions, menu, settings, Livewire tables & forms, widgets, notifications, media
+- [Troubleshooting](https://github.com/digitalku-apps/index/blob/main/docs/11-troubleshooting.md): known errors and their solutions
+- [Hosting](https://github.com/digitalku-apps/index/blob/main/docs/12-hosting.md): cPanel, Nginx, Apache, cron, queue workers
+- [Operator guide](https://github.com/digitalku-apps/index/blob/main/docs/13-panduan-operator.md): backup, restore, moving servers, APP_KEY
+- [Security & privacy](https://github.com/digitalku-apps/index/blob/main/docs/14-keamanan-privasi.md): authentication, authorization, encryption, Indonesian PDP Law
+- [Architecture](https://github.com/digitalku-apps/index/blob/main/docs/15-arsitektur.md): package, request, release and update diagrams
+- [Roadmap](https://github.com/digitalku-apps/index/blob/main/docs/16-roadmap.md): status and plans
+- [Glossary](https://github.com/digitalku-apps/index/blob/main/docs/17-glosarium.md): academic, store, news and village terms
+- [Version matrix](https://github.com/digitalku-apps/index/blob/main/docs/18-matriks-versi.md): core/module/theme versions per app release
+- [Hosting panel integration](https://github.com/digitalku-apps/index/blob/main/docs/19-integrasi-panel-hosting.md): one-click installation, output contract, catalog, schema
+- [catalog.json](https://github.com/digitalku-apps/index/blob/main/catalog.json): machine-readable app catalog (versions, screenshots, themes, guides)
+- [schema/](https://github.com/digitalku-apps/index/tree/main/schema): JSON Schema of `install.json` per app
+- [CONTRIBUTING](https://github.com/digitalku-apps/index/blob/main/CONTRIBUTING.md): PR flow and commit format
 
-## Panduan pengguna
+## User guides (English)
 
-- [Panduan umum admin](https://github.com/digitalku-apps/index/blob/main/panduan/00-umum-admin.md): login, 2FA, pengguna, peran, pengaturan, theme, media, backup, update
-- [Siakad Kampus](https://github.com/digitalku-apps/index/blob/main/panduan/siakad-kampus.md)
-- [Toko Online](https://github.com/digitalku-apps/index/blob/main/panduan/ecommerce.md)
-- [Portal Berita](https://github.com/digitalku-apps/index/blob/main/panduan/berita.md)
-- [Web Desa](https://github.com/digitalku-apps/index/blob/main/panduan/webdesa.md)
+- [General admin guide](https://github.com/digitalku-apps/index/blob/main/panduan/en/00-umum-admin.md): login, 2FA, users, roles, settings, themes, media, backup, update
+- [Campus Academic System](https://github.com/digitalku-apps/index/blob/main/panduan/en/siakad-kampus.md)
+- [Online Store](https://github.com/digitalku-apps/index/blob/main/panduan/en/ecommerce.md)
+- [News Portal](https://github.com/digitalku-apps/index/blob/main/panduan/en/berita.md)
+- [Village Website](https://github.com/digitalku-apps/index/blob/main/panduan/en/webdesa.md)
 
-## Spesifikasi
+Indonesian versions: [panduan/id](https://github.com/digitalku-apps/index/tree/main/panduan/id).
 
-- [00 Keputusan platform](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-keputusan.md)
-- [01 Fondasi teknis](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/01-fondasi.md)
-- [05 Branding & kontrak theme](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/05-branding-theme.md)
+## Specifications (Indonesian)
+
+- [00 Platform decisions](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-keputusan.md)
+- [01 Technical foundation](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/01-fondasi.md)
+- [05 Branding & theme contract](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/05-branding-theme.md)
 - [07 Installer](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/07-installer.md)
-- [08 UI kit admin](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/08-ui-kit.md)
-- [09 Operasional](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/09-operasional.md)
+- [08 Admin UI kit](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/08-ui-kit.md)
+- [09 Operations](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/09-operasional.md)
 
 ## Optional
 
 - [02 Auth & 2FA](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/02-auth-2fa.md)
-- [03 Role & permission](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/03-role-permission.md)
+- [03 Roles & permissions](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/03-role-permission.md)
 - [04 Settings](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/04-settings.md)
-- [06 Multi-bahasa](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/06-multi-bahasa.md)
-- [20 Siakad Kampus](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/20-siakad-kampus.md)
-- [30 Toko online](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/30-ecommerce.md)
-- [40 Portal berita](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/40-berita.md)
-- [50 Web desa](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/50-webdesa.md)
+- [06 Multi-language](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/06-multi-bahasa.md)
+- [20 Campus Academic System](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/20-siakad-kampus.md)
+- [30 Online store](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/30-ecommerce.md)
+- [40 News portal](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/40-berita.md)
+- [50 Village website](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/50-webdesa.md)

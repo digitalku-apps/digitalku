@@ -1,31 +1,31 @@
-# 10 — API core: membangun halaman admin & fitur
+# 10 — Core API: building admin pages & features
 
-Panduan praktis memakai API `digitalku-apps/core` dari domain app (`app/{Domain}/`) atau modul. Semua contoh
-diambil dari kode nyata, terutama `apps/app-webdesa/app/Desa` (provider `DesaServiceProvider`, folder `Kabar/`,
-`Surat/`, `Install/`). Kerangka app/modul: lihat [05](05-membuat-app.md) dan [06](06-membuat-modul.md).
+A practical guide to using the `digitalku-apps/core` API from an app domain (`app/{Domain}/`) or a module. Every example
+comes from real code, mainly `apps/app-webdesa/app/Desa` (the `DesaServiceProvider` provider and the `Kabar/`,
+`Surat/` and `Install/` folders). For app/module skeletons see [05](05-membuat-app.md) and [06](06-membuat-modul.md).
 
-Hampir semua registrasi dilakukan lewat **hook** di provider turunan `Digitalku\Core\Modules\ModuleServiceProvider`.
-Core memanggilnya sendiri saat `boot()`:
+Almost all registration happens through **hooks** in a provider that extends `Digitalku\Core\Modules\ModuleServiceProvider`.
+Core calls them itself during `boot()`:
 
-| Hook | Registry | Bagian |
+| Hook | Registry | Section |
 |---|---|---|
-| `permissions()` | `Access\PermissionRegistry` | [1](#1-izin--role) |
-| `scopes()` | `Access\Scopes\ScopeRegistry` | [1](#1-izin--role) |
-| `menus()` | `Menu\MenuRegistry` | [2](#2-menu-sidebar) |
+| `permissions()` | `Access\PermissionRegistry` | [1](#1-permissions--roles) |
+| `scopes()` | `Access\Scopes\ScopeRegistry` | [1](#1-permissions--roles) |
+| `menus()` | `Menu\MenuRegistry` | [2](#2-sidebar-menu) |
 | `settings()` | `Settings\SettingsRegistry` | [3](#3-settings) |
-| `widgets()` | `Dashboard\WidgetRegistry` | [7](#7-widget-dasbor) |
-| `notifications()` | `Notifications\NotificationRegistry` | [8](#8-notifikasi) |
-| `health()` | `Health\HealthRegistry` | [11](#11-audit-health-check-command-palette) |
-| `commandPalette()` | `UI\Commands\CommandRegistry` | [11](#11-audit-health-check-command-palette) |
-| `profile()` | `Users\Profile\ProfileRegistry` | bagian tambahan di halaman profil |
+| `widgets()` | `Dashboard\WidgetRegistry` | [7](#7-dashboard-widgets) |
+| `notifications()` | `Notifications\NotificationRegistry` | [8](#8-notifications) |
+| `health()` | `Health\HealthRegistry` | [11](#11-audit-health-checks-command-palette) |
+| `commandPalette()` | `UI\Commands\CommandRegistry` | [11](#11-audit-health-checks-command-palette) |
+| `profile()` | `Users\Profile\ProfileRegistry` | extra sections on the profile page |
 
-Registry milik **modul** (installer, importer, sitemap) didaftarkan dengan `callAfterResolving()` di `boot()`,
-supaya app tetap jalan bila modulnya tidak terpasang. Contoh kode di bawah menghilangkan `use` agar ringkas.
+Registries owned by **modules** (installer, importer, sitemap) are registered with `callAfterResolving()` in `boot()`,
+so the app keeps working when the module is not installed. The code samples below omit `use` lines for brevity.
 
-## 1. Izin & role
+## 1. Permissions & roles
 
-Izin berformat `{grup}.{resource}.{aksi}`. Role bawaan core: `super-admin`, `admin`, `user`
-(`PermissionRegistry::SUPER_ADMIN|ADMIN|USER`). Super Admin lolos semua pengecekan.
+Permissions have the format `{group}.{resource}.{action}`. Core's built-in roles: `super-admin`, `admin`, `user`
+(`PermissionRegistry::SUPER_ADMIN|ADMIN|USER`). The Super Admin passes every check.
 
 ```php
 public function permissions(PermissionRegistry $permissions): void
@@ -34,31 +34,31 @@ public function permissions(PermissionRegistry $permissions): void
     $permissions->group('desa', 'desa::desa.permissions.group')
         ->resource('kabar', [...$crud, 'semua', 'terbit'], 'desa::desa.permissions.kabar')
         ->resource('penduduk', [...$crud, 'export'], 'desa::desa.permissions.penduduk');
-    $permissions->role('operator', 'desa::desa.roles.operator');   // role sistem (tak bisa dihapus di UI)
-    $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')       // pola wildcard
+    $permissions->role('operator', 'desa::desa.roles.operator');   // system role (cannot be deleted in the UI)
+    $permissions->grant(PermissionRegistry::ADMIN, 'desa.*')       // wildcard pattern
         ->grant('operator', ['desa.kabar.*'], except: ['desa.kabar.terbit']);
 }
 ```
 
-| Cek izin di | Cara |
+| Check a permission in | How |
 |---|---|
 | Route | `->middleware('can:desa.kabar.view')` |
 | Blade | `@can('desa.kabar.create') … @endcan`, `@canany([...])` |
-| Livewire / kode | `abort_unless(auth()->user()?->can('desa.kabar.view') ?? false, 403);` |
-| Aturan per baris | kelas kecil berisi `$user->can(...)` + syarat data, mis. `App\Desa\Kabar\Akses::bolehUbah($user, $kabar)` |
+| Livewire / code | `abort_unless(auth()->user()?->can('desa.kabar.view') ?? false, 403);` |
+| Per-row rule | a small class holding `$user->can(...)` + a data condition, e.g. `App\Desa\Kabar\Akses::bolehUbah($user, $kabar)` |
 
-Setelah menambah izin: `php artisan dk:permissions:sync` (opsi `--prune` menghapus izin yang tak terdaftar lagi).
-Mengaktifkan modul menjalankan sinkron otomatis.
+After adding permissions: `php artisan dk:permissions:sync` (the `--prune` option removes permissions that are no longer registered).
+Enabling a module runs the sync automatically.
 
-> **Jebakan:** `grant()` hanya diterapkan ke izin yang **baru dibuat** saat sinkron. Mengubah grant untuk izin yang
-> sudah ada tidak mengubah role di instalasi lama (admin mungkin sengaja mengubahnya). Perlu menambah izin ke role
-> lama? Pakai migrasi, seperti `2026_12_03_000400_grant_import_to_baak.php` di app Siakad.
+> **Pitfall:** `grant()` is applied only to permissions **newly created** during the sync. Changing a grant for an
+> existing permission does not change roles in older installations (an admin may have changed them on purpose). Need to add a permission to an
+> existing role? Use a migration, like `2026_12_03_000400_grant_import_to_baak.php` in the Siakad app.
 
 ### Data scope
 
-Membatasi baris menurut cakupan user (prodi, fakultas, milik sendiri). Core menyediakan tipe `self`.
+Restricts rows by the user's scope (study programme, faculty, own records). Core provides the `self` type.
 ```php
-// provider (contoh nyata: SiakadServiceProvider)
+// provider (real example: SiakadServiceProvider)
 public function scopes(ScopeRegistry $scopes): void
 {
     $scopes->type('prodi', 'siakad::siakad.scopes.prodi')->options(fn () => Prodi::options());
@@ -68,32 +68,32 @@ public function scopes(ScopeRegistry $scopes): void
 class Mahasiswa extends Model   // model
 {
     use HasDataScope;
-    public function dataScopeColumns(): array { return ['prodi' => 'prodi_id', 'self' => 'user_id']; }   // tipe → kolom
+    public function dataScopeColumns(): array { return ['prodi' => 'prodi_id', 'self' => 'user_id']; }   // type → column
 }
 ```
-Query model otomatis tersaring. Pekerjaan sistem (job, laporan global): `Mahasiswa::withoutDataScope()`.
-Di policy/aturan: `$record->isWithinDataScope($user)`. Hierarki: `->expandsTo('prodi', fn (array $ids) => ...)`.
+Model queries are filtered automatically. System work (jobs, global reports): `Mahasiswa::withoutDataScope()`.
+In policies/rules: `$record->isWithinDataScope($user)`. Hierarchy: `->expandsTo('prodi', fn (array $ids) => ...)`.
 
-## 2. Menu sidebar
+## 2. Sidebar menu
 
 ```php
 public function menus(MenuRegistry $menu): void
 {
-    $menu->group('desa-situs', 'desa::desa.menu.group_situs', 100);   // key, label, urutan
+    $menu->group('desa-situs', 'desa::desa.menu.group_situs', 100);   // key, label, order
     $menu->item('desa-kabar')->label('desa::desa.menu.kabar')->icon('newspaper')
         ->route('dk.desa.admin.kabar')->can('desa.kabar.view')->group('desa-situs')->order(10);
 }
 ```
-- `icon()` = nama ikon [Lucide](https://lucide.dev/icons) (kebab-case).
-- `can()` menerima string atau array (tampil bila punya **salah satu**). `when(fn ($user) => ...)` untuk syarat
-  tambahan (berlaku juga bagi Super Admin).
-- `badge(fn () => ...)` mengembalikan angka/teks atau `null` (contoh: `module-updater`).
-- Submenu: `->parent('tools')`. Grup core: `main` (0) dan `system` (1000).
+- `icon()` = a [Lucide](https://lucide.dev/icons) icon name (kebab-case).
+- `can()` accepts a string or an array (shown when the user has **any one**). `when(fn ($user) => ...)` for an extra
+  condition (applies to the Super Admin too).
+- `badge(fn () => ...)` returns a number/text or `null` (example: `module-updater`).
+- Submenu: `->parent('tools')`. Core groups: `main` (0) and `system` (1000).
 
 ## 3. Settings
 
-Struktur: **kategori** (halaman di Pengaturan) → **card** (disimpan bersama) → **field**. Kunci lengkap
-`{kategori}.{card}.{field}`.
+Structure: **category** (a page in Settings) → **card** (saved together) → **field**. The full key is
+`{category}.{card}.{field}`.
 ```php
 public function settings(SettingsRegistry $settings): void
 {
@@ -103,46 +103,46 @@ public function settings(SettingsRegistry $settings): void
             $c->description($l('kabar.description'));
             $c->toggle('terbit_sendiri')->label($l('kabar.terbit_sendiri'))->help($l('kabar.terbit_sendiri_help'))->default(false);
             $c->number('per_halaman')->label($l('kabar.per_halaman'))->default(9)->rules('required|integer|min:3|max:60');
-            $c->keywords(['kabar', 'berita', 'news']);   // untuk pencarian settings & command palette
+            $c->keywords(['kabar', 'berita', 'news']);   // for settings search & the command palette
         });
 }
 ```
 
-Tipe field (`Settings\Field::TYPES`): `text`, `textarea`, `number`, `email`, `url`, `toggle`, `select`,
+Field types (`Settings\Field::TYPES`): `text`, `textarea`, `number`, `email`, `url`, `toggle`, `select`,
 `multiselect`, `radio`, `color`, `image`, `file`, `secret`, `json`, `key-value`, `repeater`, `timezone`, `locale`,
-`currency`, `code`, `custom`. Pengubah umum: `label`, `help`, `default`, `rules`, `options`,
-`visibleWhen('field', nilai)`, `readonly`, `translatable` (input per bahasa), `userOverridable` (boleh diubah per user).
-Tipe dengan tanda hubung dibuat lewat `$c->field('nama', 'key-value')`; tipe lain lewat `$c->{tipe}('nama')`.
+`currency`, `code`, `custom`. Common modifiers: `label`, `help`, `default`, `rules`, `options`,
+`visibleWhen('field', value)`, `readonly`, `translatable` (one input per language), `userOverridable` (may be changed per user).
+Hyphenated types are created with `$c->field('name', 'key-value')`; other types with `$c->{type}('name')`.
 
-- **Kredensial** pakai `secret()`: disimpan terenkripsi, tak pernah ditampilkan ulang, nilai kosong saat simpan =
-  pertahankan yang lama, dan disamarkan di log audit. Contoh: `$c->secret('api_key')` di `module-shipping`.
-- Card bisa diberi `permission()`, `confirmPassword()`, `action($name, $label, HandlerClass::class)`, `saved(fn ($values) => ...)`.
+- **Credentials** use `secret()`: stored encrypted, never shown again, an empty value on save =
+  keep the old one, and masked in the audit log. Example: `$c->secret('api_key')` in `module-shipping`.
+- A card can have `permission()`, `confirmPassword()`, `action($name, $label, HandlerClass::class)`, `saved(fn ($values) => ...)`.
 
-Membaca dan menulis:
+Reading and writing:
 ```php
-setting('desa.kabar.per_halaman');                  // nilai tersimpan atau default field
-settings()->setMany(['desa.profil.jenis' => 'desa', 'general.identity.phone' => $telp]);
-preference('general.regional.timezone');            // nilai user bila field userOverridable(), lalu sistem
+setting('desa.kabar.per_halaman');                  // the stored value or the field default
+settings()->setMany(['desa.profil.jenis' => 'desa', 'general.identity.phone' => $phone]);
+preference('general.regional.timezone');            // the user's value if the field is userOverridable(), then the system value
 app(\Digitalku\Core\Settings\Preferences::class)->set($user, 'general.regional.timezone', 'Asia/Makassar');
 ```
 
-> **Jebakan:** field `translatable()` dikembalikan sebagai array per bahasa (`['id' => …, 'en' => …]`). Pilih
-> bahasa aktif sendiri (lihat `Situs::terjemahan()` di app-webdesa). Ubah default field milik paket lain setelah
-> semua provider boot: `$this->app->booted(fn () => app(SettingsRegistry::class)->field('seo.organization.type')?->default('…'))`.
+> **Pitfall:** a `translatable()` field is returned as an array per language (`['id' => …, 'en' => …]`). Pick the
+> active language yourself (see `Situs::terjemahan()` in app-webdesa). To change the default of a field owned by another package, do it after
+> all providers have booted: `$this->app->booted(fn () => app(SettingsRegistry::class)->field('seo.organization.type')?->default('…'))`.
 
-## 4. Route & halaman admin
+## 4. Admin routes & pages
 
-`routes/admin.php` di folder domain/modul dimuat otomatis dengan prefix `/admin/{nama}`, nama `dk.{nama}.admin.*`,
-dan middleware `web` + `auth` + `dk.locale` + `dk.2fa`. Cukup tambahkan izin per route:
+`routes/admin.php` in a domain/module folder is loaded automatically with the prefix `/admin/{name}`, the name `dk.{name}.admin.*`,
+and the middleware `web` + `auth` + `dk.locale` + `dk.2fa`. Just add a permission per route:
 
 ```php
 // app/Desa/routes/admin.php
 Route::view('kabar', 'desa::admin.master', ['master' => 'kabar', 'izin' => 'kabar'])
     ->middleware('can:desa.kabar.view')->name('kabar');                 // → dk.desa.admin.kabar
 ```
-Middleware lain: `dk.password.confirm` (minta ulang kata sandi). `routes/web.php` mendapat `web` dan nama
-`dk.{nama}.*`; `routes/api.php` hanya aktif bila modul API terpasang. Halaman memakai layout admin; tidak ada
-komponen header terpisah, judul/deskripsi/breadcrumb/tombol adalah prop dan slot layout:
+Other middleware: `dk.password.confirm` (asks for the password again). `routes/web.php` gets `web` and the name
+`dk.{name}.*`; `routes/api.php` is active only when the API module is installed. Pages use the admin layout; there is no
+separate header component — title/description/breadcrumbs/buttons are props and slots of the layout:
 ```blade
 <x-dk::layouts.admin :title="__('desa::desa.kabar.title')" :description="__('desa::desa.kabar.description')"
                      :breadcrumbs="[__('desa::desa.menu.group_situs') => null, __('desa::desa.kabar.title') => null]">
@@ -160,13 +160,13 @@ komponen header terpisah, judul/deskripsi/breadcrumb/tombol adalah prop dan slot
     </x-slot:drawers>
 </x-dk::layouts.admin>
 ```
-Komponen Livewire didaftarkan di `boot()` provider: `Livewire::component('desa-kabar-table', Kabar\Livewire\KabarTable::class);`
-(awali dengan nama paket agar tidak bentrok).
+Livewire components are registered in the provider's `boot()`: `Livewire::component('desa-kabar-table', Kabar\Livewire\KabarTable::class);`
+(prefix with the package name to avoid collisions).
 
-## 5. Tabel Livewire (`DataTable`)
+## 5. Livewire tables (`DataTable`)
 
-Turunkan `Digitalku\Core\UI\Table\DataTable`. Wajib `query()` dan `columns()`; sisanya opsional. Pencarian,
-sortir, paginasi, pemilih kolom (diingat per user), filter, state di URL, dan tampilan kartu di ponsel sudah ada.
+Extend `Digitalku\Core\UI\Table\DataTable`. `query()` and `columns()` are required; the rest is optional. Search,
+sorting, pagination, a column picker (remembered per user), filters, URL state and the card layout on phones are built in.
 ```php
 class KabarTable extends DataTable
 {
@@ -178,7 +178,7 @@ class KabarTable extends DataTable
     {
         return [
             Column::make('judul')->label(__('desa::desa.kabar.judul'))->searchable(),
-            Column::make('kategori.nama')->label(__('desa::desa.kabar.kategori'))->priority(2),   // relasi
+            Column::make('kategori.nama')->label(__('desa::desa.kabar.kategori'))->priority(2),   // relation
             Column::make('status')->label(__('desa::desa.kabar.status'))->badge(['draf' => 'gray', 'terbit' => 'success']),
             Column::make('diterbitkan_at')->label(__('desa::desa.kabar.diterbitkan_at'))->dateTime()->sortable(),
         ];
@@ -206,31 +206,31 @@ class KabarTable extends DataTable
 }
 ```
 
-| Bagian | API |
+| Part | API |
 |---|---|
-| Kolom | `searchable`, `sortable`, `priority(1–3)` (2 = sembunyi di bawah 1024px, 3 = di bawah 1280px), `hidden`, `notToggleable`, `badge`, `boolean`, `date`, `dateTime`, `format(fn ($v, $row) => …)`, `html(…)`, `alignEnd`, `exportUsing`, `notExportable` |
-| Filter | `Filter::select/toggle/text/date`, `options`, `query(fn ($q, $value) => …)`, `advanced()` (masuk drawer filter) |
-| Aksi baris | `Action::make`, `Action::drawer($nama, $drawer)`, `url(fn ($row) => …)`, `handle`, `confirm`, `danger`, `can`, `visible(fn ($row) => …)` |
-| Aksi massal | `bulkActions()` mengembalikan `BulkAction`; handler menerima Collection |
-| Lainnya | `scope($query)` (pembatasan tambahan), `defaultOrder()`, `exportTitle()`, `emptyMessage()` |
+| Columns | `searchable`, `sortable`, `priority(1–3)` (2 = hidden below 1024px, 3 = below 1280px), `hidden`, `notToggleable`, `badge`, `boolean`, `date`, `dateTime`, `format(fn ($v, $row) => …)`, `html(…)`, `alignEnd`, `exportUsing`, `notExportable` |
+| Filters | `Filter::select/toggle/text/date`, `options`, `query(fn ($q, $value) => …)`, `advanced()` (goes into the filter drawer) |
+| Row actions | `Action::make`, `Action::drawer($name, $drawer)`, `url(fn ($row) => …)`, `handle`, `confirm`, `danger`, `can`, `visible(fn ($row) => …)` |
+| Bulk actions | `bulkActions()` returns `BulkAction`s; the handler receives a Collection |
+| Other | `scope($query)` (extra restriction), `defaultOrder()`, `exportTitle()`, `emptyMessage()` |
 
-- **Aksi > 3** yang diizinkan otomatis digabung ke satu menu (ikon hamburger), aksi `danger()` di paling bawah.
-  Jangan membuat menu sendiri.
-- **Ekspor** (Excel/CSV/PDF) muncul bila `exportable()` mengembalikan `true` atau nama izin **dan**
-  `module-import-export` terpasang. Ekspor data pribadi: catat ke audit (lihat `PendudukTable::runExport()`).
-- **`data-help`**: kotak cari, filter, dan tombol bawaan tabel sudah punya. Tambahkan pada pembungkus tabel dan
-  tombol fitur baru, teksnya lewat `__()`.
+- **More than 3 actions** that are allowed are merged automatically into one menu (hamburger icon), with `danger()` actions at the bottom.
+  Do not build your own menu.
+- **Export** (Excel/CSV/PDF) appears when `exportable()` returns `true` or a permission name **and**
+  `module-import-export` is installed. When exporting personal data, record it in the audit log (see `PendudukTable::runExport()`).
+- **`data-help`**: the table's built-in search box, filters and buttons already have it. Add it to the table wrapper and to
+  buttons of new features, with the text going through `__()`.
 
-> **Jebakan:** aksi baris diperiksa ulang di server (`can()` + `visible()`, baris dicari lewat `query()` tabel),
-> tetapi aksi massal hanya memeriksa `can()` tanpa baris. Aturan per baris di aksi massal harus dicek di handler.
+> **Pitfall:** row actions are re-checked on the server (`can()` + `visible()`, the row is looked up through the table's `query()`),
+> but bulk actions only check `can()` without a row. Per-row rules in bulk actions must be checked in the handler.
 
-## 6. Form drawer (`DrawerForm`)
+## 6. Drawer forms (`DrawerForm`)
 
-Form tambah/ubah selalu di drawer kanan. Turunkan `Digitalku\Core\UI\Form\DrawerForm`; wajib `schema()` dan `save()`.
+Add/edit forms always live in the right drawer. Extend `Digitalku\Core\UI\Form\DrawerForm`; `schema()` and `save()` are required.
 ```php
 class KategoriForm extends DrawerForm
 {
-    protected function drawerName(): string { return 'desa-kategori-form'; }   // default: kebab nama kelas
+    protected function drawerName(): string { return 'desa-kategori-form'; }   // default: kebab-case of the class name
     protected function schema(): array
     {
         return [
@@ -243,13 +243,13 @@ class KategoriForm extends DrawerForm
         ];
     }
 
-    protected function load(string|int $id): array      // nilai awal saat edit
+    protected function load(string|int $id): array      // initial values when editing
     {
         abort_unless(auth()->user()?->can('desa.kategori.update') ?? false, 403);
         return Kategori::query()->findOrFail($id)->attributesToArray();
     }
 
-    protected function save(array $data): mixed         // $data sudah tervalidasi
+    protected function save(array $data): mixed         // $data is already validated
     {
         abort_unless(auth()->user()?->can($this->isCreating() ? 'desa.kategori.create' : 'desa.kategori.update') ?? false, 403);
         $record = $this->isCreating() ? new Kategori : Kategori::query()->findOrFail($this->recordId);
@@ -259,51 +259,51 @@ class KategoriForm extends DrawerForm
 }
 ```
 
-- Field: `text`, `email`, `password`, `number`, `url`, `tel`, `textarea`, `select`, `multiselect`, `checkbox`,
+- Fields: `text`, `email`, `password`, `number`, `url`, `tel`, `textarea`, `select`, `multiselect`, `checkbox`,
   `toggle`, `radio`, `date`, `datetime`, `time`, `color`, `code`, `file`, `image`, `editor`.
-- Pengubah: `required`, `requiredOnCreate`, `rules`, `default`, `options`, `searchable`, `help`, `placeholder`,
-  `translatable` (input per bahasa), `visibleWhen`, `unique($tabel)` (otomatis mengecualikan record yang diedit),
-  `disabled`, `columnSpan`, `rows`, upload: `disk($disk, $folder)`, `accept([...])`, `maxSize($kb)`, `mediaPicker(false)`.
-- Tata letak: `Grid::make(2, [...])`, `Section::make($judul, [...])`, `Tabs::make([Tab::make($judul, [...]), ...])`.
-- Validasi berjalan otomatis (realtime saat field kehilangan fokus, lalu saat simpan). Setelah `save()`: toast
-  "tersimpan", event `dk-form-saved` (tabel me-refresh sendiri), drawer ditutup.
-- Membuka: dari tabel dengan `Action::drawer('edit', 'desa-kategori-form')` (mengirim id baris); dari tombol dengan
-  `$dispatch('dk-drawer-open', { name: 'desa-kategori-form' })` atau dengan id: `params: { id: 5 }`.
-- **Konfirmasi** = modal tengah: `Action::confirm($pesan)` di tabel, `dk.confirm({ title, message, danger: true })`
-  (Promise) di Alpine, atau atribut `data-confirm="…"` pada `<form>`/`<a>`.
-- Untuk CRUD sederhana, app-webdesa punya basis `Support\MasterForm`/`MasterTable` (izin, terjemahan, tanggal).
+- Modifiers: `required`, `requiredOnCreate`, `rules`, `default`, `options`, `searchable`, `help`, `placeholder`,
+  `translatable` (one input per language), `visibleWhen`, `unique($table)` (automatically excludes the record being edited),
+  `disabled`, `columnSpan`, `rows`, uploads: `disk($disk, $folder)`, `accept([...])`, `maxSize($kb)`, `mediaPicker(false)`.
+- Layout: `Grid::make(2, [...])`, `Section::make($title, [...])`, `Tabs::make([Tab::make($title, [...]), ...])`.
+- Validation runs automatically (live on blur, then on save). After `save()`: a "saved" toast, the `dk-form-saved` event
+  (tables refresh themselves), and the drawer closes.
+- Opening: from a table with `Action::drawer('edit', 'desa-kategori-form')` (sends the row id); from a button with
+  `$dispatch('dk-drawer-open', { name: 'desa-kategori-form' })` or with an id: `params: { id: 5 }`.
+- **Confirmation** = a centred modal: `Action::confirm($message)` in tables, `dk.confirm({ title, message, danger: true })`
+  (a Promise) in Alpine, or the `data-confirm="…"` attribute on a `<form>`/`<a>`.
+- For simple CRUD, app-webdesa has the base classes `Support\MasterForm`/`MasterTable` (permissions, translations, dates).
 
-> **Jebakan:** `dk.drawer.open('nama')` hanya membuka panel tanpa memanggil `open()` milik form, jadi isian
-> sebelumnya bisa tertinggal. Event `dk-drawer-open` memanggil `open()` dan mengosongkan form ke mode tambah.
-> `recordId` dikunci (`#[Locked]`), tapi `load()`/`save()` tetap harus memeriksa izin.
+> **Pitfall:** `dk.drawer.open('name')` only opens the panel without calling the form's `open()`, so earlier input
+> may remain. The `dk-drawer-open` event calls `open()` and resets the form to create mode.
+> `recordId` is locked (`#[Locked]`), but `load()`/`save()` must still check permissions.
 
-## 7. Widget dasbor
+## 7. Dashboard widgets
 
 ```php
 public function widgets(WidgetRegistry $widgets): void
 {
     $widgets->widget('desa.layanan')->view('desa::widgets.layanan')->width(2)->order(4)
-        ->can(['desa.surat.view', 'desa.pengaduan.view']);          // salah satu izin cukup
-    // atau ->livewire('nama-komponen', [...]) untuk widget interaktif
+        ->can(['desa.surat.view', 'desa.pengaduan.view']);          // any one permission is enough
+    // or ->livewire('component-name', [...]) for an interactive widget
 }
 ```
-`width()` 1–4 kolom. Isi widget memakai `<x-dk::card>` atau stat-card. Stat-card selalu solid; pakai `variant`
-**berbeda** untuk tiap kartu dalam satu baris (`primary`, `secondary`, `accent`, `success`, `warning`, `danger`, `info`):
+`width()` is 1–4 columns. Widget content uses `<x-dk::card>` or a stat card. Stat cards are always solid; use a **different**
+`variant` for each card in one row (`primary`, `secondary`, `accent`, `success`, `warning`, `danger`, `info`):
 
 ```blade
 <x-dk::stat-card variant="info" icon="inbox" :label="__('desa::desa.surat.ringkasan_diajukan')" :value="$menunggu" />
 <x-dk::stat-card variant="accent" icon="pen-line" :label="__('desa::desa.surat.ringkasan_ttd')" :value="$ttd" />
 ```
-Prop lain: `trend` (angka, positif = naik) dan `trendLabel`.
+Other props: `trend` (a number, positive = up) and `trendLabel`.
 
-## 8. Notifikasi
+## 8. Notifications
 
-Daftarkan tipe (user bisa memilih kanal per tipe di profil), lalu buat kelas turunan `DkNotification`:
+Register the type (users can choose channels per type in their profile), then create a subclass of `DkNotification`:
 ```php
 public function notifications(NotificationRegistry $notifications): void
 {
     $notifications->type('desa.surat.masuk', 'desa::desa.surat.notify.type_masuk')->group('desa');
-    // ->channels(['database', 'mail']) kanal default, ->mandatory() tak bisa dimatikan, ->description(...)
+    // ->channels(['database', 'mail']) default channels, ->mandatory() cannot be turned off, ->description(...)
 }
 
 class SuratMasuk extends DkNotification
@@ -317,83 +317,83 @@ class SuratMasuk extends DkNotification
     public function level(): string { return 'warning'; }      // danger|warning|success|info|primary
 }
 ```
-Kanal, entri lonceng, dan email bermerek dibangun dari `title()/lines()/url()`; dikirim lewat antrean.
-Kirim ke pemegang izin (core belum punya helper; pola app-webdesa `Support\Kode::pemegang()`):
+Channels, the bell entry and the branded email are built from `title()/lines()/url()`; they are sent through the queue.
+Send to permission holders (core has no helper yet; the app-webdesa pattern is `Support\Kode::pemegang()`):
 ```php
-$petugas = User::query()->whereHas('roles')->get()->filter(fn (User $u) => $u->can('desa.surat.proses'))->values();
-rescue(fn () => Notification::send($petugas, new SuratMasuk($jumlah)));
+$staff = User::query()->whereHas('roles')->get()->filter(fn (User $u) => $u->can('desa.surat.proses'))->values();
+rescue(fn () => Notification::send($staff, new SuratMasuk($count)));
 ```
 
-> **Jebakan:** seeder demo tidak boleh mengirim notifikasi. Bungkus pengiriman dengan `rescue()` agar galat surel
-> tidak menggagalkan aksi warga.
+> **Pitfall:** demo seeders must not send notifications. Wrap sending in `rescue()` so an email error
+> does not break a citizen's action.
 
-## 9. Media, SEO, importer
+## 9. Media, SEO, importers
 
-**Media picker & upload.** Field `image()`/`file()` mengunggah ke `disk()` yang ditentukan. Tombol "pilih dari
-media" muncul otomatis bila `module-media` terpasang dan user punya `media.files.view` (matikan per field dengan
-`->mediaPicker(false)`). Nilai dari picker berupa URL, dari upload berupa path:
+**Media picker & upload.** `image()`/`file()` fields upload to the `disk()` you specify. A "choose from media" button
+appears automatically when `module-media` is installed and the user has `media.files.view` (turn it off per field with
+`->mediaPicker(false)`). A value from the picker is a URL, from an upload it is a path:
 
 ```php
 Field::image('gambar')->label(__('desa::desa.kabar.gambar'))->disk('public', 'desa/kabar')->maxSize(3072),
 $url = MediaPicker::isUrl($value) ? $value : Storage::disk('public')->url($value);   // Digitalku\Core\UI\MediaPicker
 ```
-Hanya hapus berkas bila nilainya path (bukan URL milik pustaka media); lihat `App\Desa\Support\Media`.
+Delete a file only when the value is a path (not a URL owned by the media library); see `App\Desa\Support\Media`.
 
-**SEO (`module-seo`).** Model dengan halaman publik sendiri memakai trait `Digitalku\Modules\Seo\HasSeo`
-(override `seoDefaults()`, mis. `['title' => $this->judul]`). Di form: `SeoFields::section($record)` di `schema()`,
-`+ SeoFields::values($record)` di `load()`, `SeoFields::save($record, $data)` di `save()`; di controller:
-`$halaman->applySeo()`. App yang ada saat ini mengisi `page_meta()` langsung (bagian 12).
+**SEO (`module-seo`).** A model with its own public page uses the trait `Digitalku\Modules\Seo\HasSeo`
+(override `seoDefaults()`, e.g. `['title' => $this->judul]`). In the form: `SeoFields::section($record)` in `schema()`,
+`+ SeoFields::values($record)` in `load()`, `SeoFields::save($record, $data)` in `save()`; in the controller:
+`$halaman->applySeo()`. The current apps fill `page_meta()` directly (section 12).
 
-**Importer (`module-import-export`).** Turunkan `Import\Importer` (`key`, `label`, `columns`, `create`; opsional
-`permission`, `keyColumn`, `find`, `update`, `authorizeRow`, `instructions`), lalu daftarkan:
+**Importers (`module-import-export`).** Extend `Import\Importer` (`key`, `label`, `columns`, `create`; optional
+`permission`, `keyColumn`, `find`, `update`, `authorizeRow`, `instructions`), then register it:
 ```php
 $this->callAfterResolving(ImporterRegistry::class, fn (ImporterRegistry $r) => $r->add(Transparansi\ApbdesImporter::class));
-// kolom: ImportColumn::make('tahun')->label(...)->required()->number()->rules([...])->example('2026')->aliases(['year'])
+// columns: ImportColumn::make('tahun')->label(...)->required()->number()->rules([...])->example('2026')->aliases(['year'])
 ```
-Role yang boleh mengimpor juga perlu izin `import-export.imports.create`.
+Roles allowed to import also need the permission `import-export.imports.create`.
 
-## 10. Installer & data demo
+## 10. Installer & demo data
 
-Ringkas; detail di [05 — Membuat app](05-membuat-app.md#4-installer--data-demo).
+In brief; details in [05 — Creating an app](05-membuat-app.md#4-installer--demo-data).
 ```php
 $this->callAfterResolving(InstallerRegistry::class, fn (InstallerRegistry $installer) => $installer
     ->add(new Install\DesaStep, after: 'identity')
     ->demo(Install\DemoSeeder::class));
 ```
 `Step`: `key()`, `label()`, `fields(Context)`, `rules(Context)`, `handle(array $input, Context $context)`.
-Field: `StepField::make('nama', 'select', $label)->options([...])->default(...)->help(...)`; `->secret()` untuk sandi,
-`->visibleWhen('field', nilai)`. Di `handle()` simpan dengan `settings()->setMany([...])`, beri pesan `$context->say(...)`.
+Fields: `StepField::make('name', 'select', $label)->options([...])->default(...)->help(...)`; `->secret()` for passwords,
+`->visibleWhen('field', value)`. In `handle()` save with `settings()->setMany([...])` and report with `$context->say(...)`.
 
-Seeder demo dijalankan oleh `Demo::install()` di dalam `recording()`: setiap model yang dibuat lewat **Eloquent**
-dicatat ke `dk_demo_records` sehingga "hapus data demo" tuntas. Seeder harus deterministik, diam (tanpa
-notifikasi), dan memakai data fiktif.
+The demo seeder is run by `Demo::install()` inside `recording()`: every model created through **Eloquent**
+is recorded in `dk_demo_records`, so "remove demo data" is complete. A seeder must be deterministic, silent (no
+notifications), and use fictional data.
 
-> **Jebakan:** baris yang dibuat dengan `DB::table()->insert()` atau `Model::insert()` tidak tercatat dan tidak
-> ikut terhapus. Penghapusan memanggil `$model->delete()`, jadi berkas milik baris demo dibersihkan lewat event
-> `deleted` model (contoh: `Kabar::booted()` menghapus gambar; `InstallTest` app-webdesa memeriksanya).
+> **Pitfall:** rows created with `DB::table()->insert()` or `Model::insert()` are not recorded and are not
+> removed. Removal calls `$model->delete()`, so files owned by demo rows are cleaned up through the model's `deleted`
+> event (example: `Kabar::booted()` deletes the image; app-webdesa's `InstallTest` checks it).
 
-## 11. Audit, health check, command palette
+## 11. Audit, health checks, command palette
 
-**Audit.** Tambahkan trait `Digitalku\Core\Audit\Auditable` ke model: buat/ubah/hapus tercatat, hanya atribut yang
-berubah; kunci sensitif (`password`, `secret`, `token`, `api_key`, …) disamarkan. Peristiwa non-model:
+**Audit.** Add the trait `Digitalku\Core\Audit\Auditable` to a model: create/update/delete are recorded, only changed
+attributes; sensitive keys (`password`, `secret`, `token`, `api_key`, …) are masked. Non-model events:
 ```php
 Audit::record('desa.penduduk.lihat_nik', $penduduk->auditLogName(), $penduduk, [], [], auth()->user());
-// argumen: event, log, subject, properties, changes, causer
+// arguments: event, log, subject, properties, changes, causer
 ```
 
-**Health check** (Alat → Kesehatan, juga `dk:health:check`):
+**Health checks** (Tools → System Health, also `dk:health:check`):
 ```php
 public function health(HealthRegistry $health): void
 {
     $health->check('storage_link', 'folders', 'media::media.health.link', fn (): Result => is_link(public_path('storage'))
         ? Result::ok(__('media::media.health.link_ok'))
-        : Result::failed(__('media::media.health.link_missing'), 'php artisan storage:link'), 30);   // key, grup, label, cek, urutan
+        : Result::failed(__('media::media.health.link_missing'), 'php artisan storage:link'), 30);   // key, group, label, check, order
 }
 ```
-Grup core: `server`, `folders`, `security`, `schedule`, `email`, `storage`, `license`; grup baru via
+Core groups: `server`, `folders`, `security`, `schedule`, `email`, `storage`, `license`; new groups via
 `$health->group($key, $label, $order)`. `Result::ok|warning|failed|skipped` (warning/failed: `$hint`, `$actionUrl`).
 
-**Command palette.** Menu dan settings sudah otomatis masuk. Sumber tambahan berupa generator:
+**Command palette.** Menus and settings are included automatically. Extra sources are generators:
 ```php
 public function commandPalette(CommandRegistry $commands): void
 {
@@ -405,18 +405,18 @@ public function commandPalette(CommandRegistry $commands): void
     });
 }
 ```
-Maksimal 8 hasil per sumber. `CommandRegistry::matches($query, ...$teks)` untuk pencocokan sederhana.
+At most 8 results per source. `CommandRegistry::matches($query, ...$texts)` for simple matching.
 
-## 12. Frontend publik
+## 12. Public frontend
 
-Theme hanya menampilkan; **data disiapkan controller** dan view composer.
+A theme only displays; **the controller and view composers prepare the data**.
 ```php
-// routes/web.php app: bahasa default tanpa prefix, bahasa lain di /{locale}/…
+// the app's routes/web.php: default language without a prefix, other languages under /{locale}/…
 Route::dkLocalized(function () {
     Route::get('kabar/{slug}', [KabarController::class, 'show'])->name('kabar.show');
 });
 
-// provider boot(): data bersama untuk semua halaman publik
+// provider boot(): data shared with all public pages
 View::composer(['theme::*', 'frontend.*'], fn ($view) => $view->with('desa', app(Situs\Situs::class)->desa()));
 
 // controller
@@ -424,25 +424,25 @@ page_meta()->title($kabar->judul)->description($kabar->ringkasan)->image($kabar-
     ->type('article')->canonical($url)->dates($kabar->diterbitkan_at, $kabar->updated_at);
 return view('theme::pages.kabar', ['kabar' => $this->situs->kabarKartu($kabar)]);
 ```
-- `theme::` mencari di theme aktif dulu, lalu cadangan `resources/views/frontend/` app; sediakan
-  `frontend/pages/*.blade.php` untuk setiap halaman. Halaman: `@extends(theme_layout($layout ?? null, 'kabar'))`.
-- Helper lain: `theme_option()`, `asset_theme()`, `menu('header')`; `page_meta()` juga punya `noindex()`, `with()`.
-- Footer setiap layout theme wajib memuat `<x-dk::credit />`. Detail theme: [07](07-membuat-theme.md).
+- `theme::` looks in the active theme first, then falls back to the app's `resources/views/frontend/`; provide
+  `frontend/pages/*.blade.php` for every page. Pages: `@extends(theme_layout($layout ?? null, 'kabar'))`.
+- Other helpers: `theme_option()`, `asset_theme()`, `menu('header')`; `page_meta()` also has `noindex()`, `with()`.
+- The footer of every theme layout must contain `<x-dk::credit />`. Theme details: [07](07-membuat-theme.md).
 
-> **Jebakan:** jangan kirim model Eloquent mentah ke theme; kirim array siap tampil. Theme tidak boleh query.
+> **Pitfall:** do not pass raw Eloquent models to a theme; pass display-ready arrays. A theme must not query.
 
-## 13. Bahasa
+## 13. Languages
 
-Semua teks lewat `__()`. Berkas di `lang/{id,en,ar}/{nama}.php` (domain app: `app/{Domain}/lang/...`), dibaca
-dengan namespace paket:
+All text goes through `__()`. Files live in `lang/{id,en,ar}/{name}.php` (app domain: `app/{Domain}/lang/...`) and are read
+with the package namespace:
 ```php
 __('desa::desa.kabar.title');
 trans_choice('desa::desa.surat.notify.masuk_body', $n, ['n' => $n]);
 ```
-Label registry (izin, menu, settings, notifikasi) cukup diberi **kunci** string; core menerjemahkannya saat tampil.
-Tambahkan kunci di ketiga bahasa sekaligus; `ar` ditampilkan RTL, jadi CSS memakai properti logis (`ms-`, `pe-`,
+Registry labels (permissions, menus, settings, notifications) are simply given a string **key**; core translates it when displayed.
+Add the key in all three languages at once; `ar` is displayed RTL, so CSS uses logical properties (`ms-`, `pe-`,
 `start-`, `text-start`).
 
-- Test paritas: pola `core/tests/Feature/LangFilesTest.php` (kunci dan placeholder `:nama` sama di semua bahasa).
-  App Siakad juga punya `RawLangKeysTest` yang memeriksa tidak ada kunci mentah tampil di halaman admin.
-- Cek cepat: `php artisan dk:lang:missing en` (bandingkan dengan bahasa default).
+- Parity test: the pattern in `core/tests/Feature/LangFilesTest.php` (keys and `:name` placeholders are the same in every language).
+  The Siakad app also has `RawLangKeysTest`, which checks that no raw keys appear on admin pages.
+- Quick check: `php artisan dk:lang:missing en` (compares against the default language).

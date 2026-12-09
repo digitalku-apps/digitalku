@@ -14,7 +14,7 @@ update, kesehatan sistem, data demo) ada di [Panduan umum admin](00-umum-admin.m
 
 1. [Pengantar](#1-pengantar)
 2. [Peran bawaan](#2-peran-bawaan)
-3. [Memulai: menyiapkan portal setelah instalasi](#3-memulai-menyiapkan-portal-setelah-instalasi)
+3. [Memulai](#3-memulai)
 4. [Panduan per menu](#4-panduan-per-menu)
 5. [Alur kerja utama](#5-alur-kerja-utama)
 6. [Sisi pembaca di situs](#6-sisi-pembaca-di-situs)
@@ -78,9 +78,9 @@ Rincian penting dari aturan app:
 
 ---
 
-## 3. Memulai: menyiapkan portal setelah instalasi
+## 3. Memulai
 
-### Langkah installer
+### Saat instalasi
 
 Saat instalasi, installer menampilkan langkah **Identitas media** berisi: Tagline, Alamat redaksi, Telepon redaksi,
 Email redaksi (tujuan pesan dari halaman Kontak), Nama untuk Google News, dan **Theme situs** (Portal, Magazine, atau
@@ -88,7 +88,7 @@ Minimal). Semua isian ini bisa diubah lagi nanti. Bila Anda memilih data demo, a
 topik, tiga penulis demo, artikel bergambar, komentar, dua iklan contoh, dan beberapa halaman. Hapus data demo bila
 sudah selesai mencoba (lihat [Panduan umum admin](00-umum-admin.md)).
 
-### Urutan menyiapkan portal
+### Urutan menyiapkan setelah instalasi
 
 Kerjakan berurutan; setiap langkah dipakai langkah berikutnya.
 

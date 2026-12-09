@@ -1,38 +1,38 @@
 # Module Updater
 
-Self-update app Digitalku dari GitHub Releases yang ditandatangani. Spec: `docs/spec/09-operasional.md` §5.
+Self-update of Digitalku apps from signed GitHub Releases. Spec: `docs/spec/09-operasional.md` §5.
 
-- Cek rilis harian (scheduler 05:30) + tombol **Cek sekarang** di Tools → Pembaruan. Versi baru → notifikasi ke Super Admin + badge menu.
-- Update manual (tombol / CLI), 2 tahap:
-  1. pra-cek (PHP, ekstensi, ruang disk, izin tulis, kunci publik) → maintenance → backup → unduh → cocokkan sha256 + tanda tangan Ed25519 → ekstrak → ganti file
-  2. di request/proses baru (kode baru): migrasi → sinkronisasi permission & modul → bersihkan cache → maintenance mati
-- Gagal di tahap 2 → file lama dikembalikan, database dipulihkan dari backup (jika ada `BackupDriver`).
-- Dipertahankan: `.env`, `storage/`, `public/storage`, `public/uploads` (`dk-updater.preserve`).
-- Server tidak bisa menulis file aplikasi → halaman menampilkan panduan update manual.
-- Izin `updater.update.view` / `updater.update.run`: default hanya Super Admin.
+- A daily release check (scheduler 05:30) + the **Check now** button in Tools → Updates. A new version → a notification to the Super Admin + a menu badge.
+- A manual update (button / CLI), in 2 stages:
+  1. pre-checks (PHP, extensions, disk space, write permission, public key) → maintenance → backup → download → verify the sha256 + Ed25519 signature → extract → replace files
+  2. in a new request/process (the new code): migrate → sync permissions & modules → clear the cache → maintenance off
+- A failure in stage 2 → the old files are restored, the database is restored from the backup (if there is a `BackupDriver`).
+- Kept: `.env`, `storage/`, `public/storage`, `public/uploads` (`dk-updater.preserve`).
+- If the server cannot write the application files → the page shows a manual-update guide.
+- Permissions `updater.update.view` / `updater.update.run`: by default only the Super Admin.
 
 ## CLI
 
 ```bash
 php artisan dk:update:check
 php artisan dk:update [--yes] [--without-db-backup]
-php artisan dk:update:finish      # lanjutkan update yang berhenti setelah file diganti
+php artisan dk:update:finish      # continue an update that stopped after the files were replaced
 ```
 
-## Rilis bertanda tangan
+## Signed releases
 
 ```bash
-php tools/build/sign.php keygen                         # sekali; simpan secret key baik-baik
+php tools/build/sign.php keygen                         # once; keep the secret key safe
 DK_SIGNING_KEY=<secret> tools/build/release.sh app-siakad-kampus 1.0.0
 ```
 
-Unggah ke GitHub Release `v1.0.0`: `<app>-v1.0.0.zip`, `.zip.sha256`, `.zip.sig`, `<app>-v1.0.0.json`.
-Kunci publik dipasang di `config/dk-updater.php` milik app (`public_key`) atau `DK_UPDATE_PUBLIC_KEY`.
+Upload to the GitHub Release `v1.0.0`: `<app>-v1.0.0.zip`, `.zip.sha256`, `.zip.sig`, `<app>-v1.0.0.json`.
+The public key goes in the app's `config/dk-updater.php` (`public_key`) or `DK_UPDATE_PUBLIC_KEY`.
 
 ## Backup
 
-`Contracts\BackupDriver` (`backup()`, `restoreDatabase()`) diisi oleh module-backup. Tanpa itu, update hanya bisa
-berjalan setelah admin mengonfirmasi lanjut tanpa backup database.
+`Contracts\BackupDriver` (`backup()`, `restoreDatabase()`) is filled by module-backup. Without it, an update can only
+run after the admin confirms continuing without a database backup.
 
-## Lisensi
-AGPL-3.0-only. Lihat `LICENSE`.
+## License
+AGPL-3.0-only. See `LICENSE`.

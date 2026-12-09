@@ -69,7 +69,7 @@ cakupan "Data milik sendiri") saat data dosen/mahasiswa dibuat.
 
 ## 3. Memulai
 
-### 3.1 Saat instalasi
+### Saat instalasi
 
 Penginstal Siakad punya langkah tambahan **Tahun akademik**: isi *Kode PT (PDDikti)*, *Nama perguruan
 tinggi*, *Singkatan*, *Tahun akademik* (tahun awal, mis. 2026 untuk 2026/2027), dan *Semester*
@@ -77,7 +77,7 @@ tinggi*, *Singkatan*, *Tahun akademik* (tahun awal, mis. 2026 untuk 2026/2027), 
 akun demo dihubungkan ke data contoh (dosen demo, mahasiswa demo, prodi demo). Lihat juga bagian
 *Data demo* di [Panduan umum admin](00-umum-admin.md).
 
-### 3.2 Urutan menyiapkan data
+### Urutan menyiapkan setelah instalasi
 
 Banyak data saling bergantung, jadi isi dengan urutan berikut:
 
@@ -96,7 +96,7 @@ Banyak data saling bergantung, jadi isi dengan urutan berikut:
 11. **Akademik → Kelas kuliah**: buat kelas, lalu tambahkan dosen pengampu dan jadwal.
 12. Buat akun staf (BAAK, kaprodi, keuangan) di menu Pengguna dan atur cakupannya.
 
-### 3.3 Dasbor per peran
+### Dasbor per peran
 
 Dasbor menampilkan widget sesuai peran dan data yang terhubung ke akun:
 
@@ -189,7 +189,7 @@ Lalu buka aksi **Atur mata kuliah**:
 2. Mata kuliah tampil per semester. Pindahkan semesternya atau klik **Keluarkan dari kurikulum**.
 3. Kartu ringkasan menampilkan jumlah mata kuliah, *Total SKS*, dan *SKS wajib*.
 
-Paket semester di kurikulum dipakai sebagai batas SKS mahasiswa yang belum punya IPS (lihat [KRS](#43-krs)).
+Paket semester di kurikulum dipakai sebagai batas SKS mahasiswa yang belum punya IPS (lihat [KRS](#krs)).
 Kurikulum yang masih dipakai mahasiswa tidak bisa dihapus.
 
 ### 4.2 Dosen dan mahasiswa

@@ -1,67 +1,67 @@
-# 09 — Tugas owner
+# 09 — Owner tasks
 
-Hal-hal yang hanya bisa (atau sebaiknya hanya) dilakukan **owner org `digitalku-apps`** dan pemegang kunci rilis.
-Maintainer biasa cukup bekerja di monorepo.
+Things that only (or preferably only) the **owner of the `digitalku-apps` org** and the release-key holder can do.
+Regular maintainers only need to work in the monorepo.
 
-## Org GitHub
+## GitHub org
 
-| Tugas | Kapan | Cara |
+| Task | When | How |
 |---|---|---|
-| Wajibkan 2FA untuk semua anggota | Sekali | Org Settings → Authentication security |
-| Kelola anggota & peran | Saat ada anggota baru/keluar | Org Settings → People. Maintainer cukup *member* dengan akses tulis ke monorepo |
-| Izinkan OAuth app **Packagist** | Sekali (masih tertunda) | Org Settings → Third-party access → Packagist → Grant. Setelah itu maintainer menjalankan "Retry hook synchronization" di Packagist |
-| Setujui fine-grained PAT | Bila ada permintaan | Org Settings → Personal access tokens → Pending requests |
-| Buat repo paket baru | Setiap app/modul/theme baru | Repo **publik**, nama sesuai `split.json`, langsung buat satu commit awal (README) agar split bisa push. Anggota org juga bisa membuat repo |
-| Atur repo hasil split | Saat repo dibuat | Matikan Issues, Wiki, Projects; deskripsi: "Read-only split dari digitalku-apps/digitalku" |
-| Lindungi branch `main` monorepo | Sekali | Wajib CI hijau sebelum merge PR; larang force-push |
-| Tanggapi laporan keamanan | Saat masuk | Tab Security → Advisories di monorepo, target respons 3 hari kerja |
+| Require 2FA for all members | Once | Org Settings → Authentication security |
+| Manage members & roles | When someone joins/leaves | Org Settings → People. A maintainer only needs to be a *member* with write access to the monorepo |
+| Allow the **Packagist** OAuth app | Once (still pending) | Org Settings → Third-party access → Packagist → Grant. Afterwards a maintainer runs "Retry hook synchronization" on Packagist |
+| Approve fine-grained PATs | When requested | Org Settings → Personal access tokens → Pending requests |
+| Create a new package repo | For every new app/module/theme | A **public** repo named as in `split.json`; immediately create one initial commit (README) so the split can push. Org members can create repos too |
+| Configure split repos | When the repo is created | Turn off Issues, Wiki, Projects; description: "Read-only split of digitalku-apps/digitalku" |
+| Protect the monorepo `main` branch | Once | Require green CI before merging a PR; forbid force-push |
+| Respond to security reports | When one arrives | Security tab → Advisories in the monorepo; aim to respond within 3 working days |
 
-## Secret GitHub Actions (monorepo)
+## GitHub Actions secrets (monorepo)
 
-| Secret | Untuk | Catatan |
+| Secret | For | Notes |
 |---|---|---|
-| `SPLIT_TOKEN` | `split.yml` mendorong ke repo read-only | Token classic (scope `repo`) milik akun berakses tulis, atau fine-grained (disetujui owner) dengan *Contents: read & write* ke semua repo tujuan. **Perpanjang sebelum kedaluwarsa**; bila split gagal "authentication", ganti token |
+| `SPLIT_TOKEN` | `split.yml` pushing to the read-only repos | A classic token (scope `repo`) of an account with write access, or a fine-grained one (approved by the owner) with *Contents: read & write* on all target repos. **Renew it before it expires**; if the split fails with "authentication", replace the token |
 
-Ganti secret: monorepo → Settings → Secrets and variables → Actions → `SPLIT_TOKEN` → Update.
+Replace a secret: monorepo → Settings → Secrets and variables → Actions → `SPLIT_TOKEN` → Update.
 
-## Kunci tanda tangan rilis
+## Release signing key
 
-Semua rilis app ditandatangani Ed25519. Instalasi menolak update yang tanda tangannya tidak cocok.
+Every app release is Ed25519-signed. Installations reject an update whose signature does not match.
 
-- **Kunci publik** saat ini (aman dibagikan): `CZToKWzd7KvFVHX/mc+kWgXsvLui742A/CHxwCfabOo=`
-  — tertanam di `apps/*/config/dk-updater.php`.
-- **Kunci rahasia**: hanya dipegang owner/pemegang rilis, disimpan di password manager. Dipakai hanya lewat environment
-  `DK_SIGNING_KEY` saat menjalankan `tools/build/release.sh`. Jangan ditulis ke berkas, commit, chat, issue, atau log.
+- The current **public key** (safe to share): `CZToKWzd7KvFVHX/mc+kWgXsvLui742A/CHxwCfabOo=`
+  — embedded in `apps/*/config/dk-updater.php`.
+- The **secret key**: held only by the owner/release holder, stored in a password manager. Used only through the environment
+  variable `DK_SIGNING_KEY` when running `tools/build/release.sh`. Never write it to a file, commit, chat, issue or log.
 
-### Rotasi kunci (bila bocor atau berkala)
+### Key rotation (if leaked, or periodically)
 
-1. Buat pasangan baru: `php tools/build/sign.php keygen`.
-2. Ganti `public_key` di `config/dk-updater.php` setiap app ke kunci publik baru.
-3. Rilis versi transisi setiap app **ditandatangani kunci lama** (instalasi lama hanya percaya kunci lama). Versi ini membawa kunci publik baru.
-4. Rilis berikutnya ditandatangani kunci baru.
-5. Musnahkan kunci rahasia lama; perbarui kunci publik di dokumen ini.
+1. Create a new pair: `php tools/build/sign.php keygen`.
+2. Replace `public_key` in every app's `config/dk-updater.php` with the new public key.
+3. Publish a transition release of every app **signed with the old key** (old installations only trust the old key). This version carries the new public key.
+4. The next releases are signed with the new key.
+5. Destroy the old secret key; update the public key in this document.
 
-Bila kunci lama dicurigai bocor, lakukan secepatnya dan umumkan di catatan rilis agar pengguna segera memperbarui.
+If the old key is suspected to have leaked, do this as soon as possible and announce it in the release notes so users update quickly.
 
-## Rilis
+## Releases
 
-- Menyetujui dan menerbitkan GitHub Release di repo app (langkah di [03 — Update & rilis](03-update-dan-rilis.md)).
-- Memastikan setiap rilis punya `.zip`, `.zip.sha256`, `.zip.sig`, `.json`, dan tanda tangannya lolos verifikasi.
-- Setelah rilis modul (mis. perbaikan keamanan), memastikan semua app pemakainya merilis patch.
+- Approve and publish the GitHub Release in the app repo (steps in [03 — Updates & releases](03-update-dan-rilis.md)).
+- Make sure every release has `.zip`, `.zip.sha256`, `.zip.sig`, `.json`, and that its signature verifies.
+- After a module release (e.g. a security fix), make sure all apps that use it publish a patch.
 
-## Packagist (opsional)
+## Packagist (optional)
 
-- `digitalku-apps/core` sudah terdaftar. Modul bisa didaftarkan juga agar bisa dipakai di luar monorepo.
-- Butuh izin OAuth Packagist dari owner (lihat tabel Org) supaya versi tersinkron otomatis.
+- `digitalku-apps/core` is already registered. Modules can be registered too so they can be used outside the monorepo.
+- Needs the Packagist OAuth permission from the owner (see the Org table) so versions sync automatically.
 
-## Keputusan produk
+## Product decisions
 
-Owner memutuskan hal yang tidak bisa diputuskan maintainer: app baru, theme resmi, keputusan default di setiap spec
-(bagian "Keputusan default"), dependensi pihak ketiga baru, dan perubahan lisensi.
+The owner decides what maintainers cannot: new apps, official themes, the default decisions in each spec
+("Default decisions" section), new third-party dependencies, and license changes.
 
-## Daftar periksa berkala
+## Periodic checklist
 
-- [ ] Bulanan: `SPLIT_TOKEN` belum mendekati kedaluwarsa; CI dan Split hijau di `main`.
-- [ ] Bulanan: Security advisories dan Dependabot alerts di monorepo ditinjau.
-- [ ] Per rilis: tanda tangan diverifikasi, catatan rilis lengkap, tabel versi di README index diperbarui.
-- [ ] Tahunan: pertimbangkan rotasi kunci rilis; tinjau anggota org.
+- [ ] Monthly: `SPLIT_TOKEN` is not close to expiry; CI and Split are green on `main`.
+- [ ] Monthly: Security advisories and Dependabot alerts in the monorepo are reviewed.
+- [ ] Per release: signature verified, release notes complete, version table in the index README updated.
+- [ ] Yearly: consider rotating the release key; review org members.

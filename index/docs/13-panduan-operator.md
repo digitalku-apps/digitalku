@@ -1,72 +1,72 @@
-# 13 — Panduan operator
+# 13 — Operator guide
 
-Untuk yang mengelola instalasi sehari-hari: backup, pemulihan, pindah server, perawatan.
+For whoever runs an installation day to day: backups, recovery, moving servers, maintenance.
 
-## Yang paling penting disimpan
+## What matters most to keep
 
-| Aset | Kenapa |
+| Asset | Why |
 |---|---|
-| **`APP_KEY`** di `.env` | Data terenkripsi (NIK, kredensial Feeder/Midtrans/Biteship, rahasia 2FA, settings rahasia) hanya bisa dibaca dengan kunci ini. **Hilang = data itu tidak bisa dipulihkan.** Simpan salinan `.env` di tempat aman terpisah dari server |
-| Database | Semua data |
-| `storage/app/` | Berkas unggahan (foto, dokumen, PDF surat) |
-| Kode pemulihan 2FA Super Admin | Masuk saat ponsel hilang |
+| **`APP_KEY`** in `.env` | Encrypted data (NIK, Feeder/Midtrans/Biteship credentials, 2FA secrets, secret settings) can only be read with this key. **Lost = that data cannot be recovered.** Keep a copy of `.env` somewhere safe, separate from the server |
+| Database | All data |
+| `storage/app/` | Uploaded files (photos, documents, letter PDFs) |
+| The Super Admin's 2FA recovery codes | To sign in when the phone is lost |
 
 ## Backup
 
-- Pengaturan → Backup: jadwal (harian disarankan), isi (database, berkas), tujuan (lokal atau S3/R2), retensi
-  (default 7 backup lokal terakhir).
-- Simpan **di luar server** (S3/R2). Backup lokal ikut hilang bila server rusak.
-- Manual: `php artisan dk:backup:run`. Riwayat: `php artisan dk:backup:list`.
-- Uji pemulihan minimal sekali per semester di server percobaan.
+- Settings → Backup: schedule (daily recommended), contents (database, files), destination (local or S3/R2), retention
+  (default: the last 7 local backups).
+- Store them **off the server** (S3/R2). Local backups are lost along with a broken server.
+- Manual: `php artisan dk:backup:run`. History: `php artisan dk:backup:list`.
+- Test a restore at least once per semester on a trial server.
 
 ## Restore
 
-Dari admin (Sistem → Backup → Restore) atau:
+From the admin (System → Backup → Restore) or:
 ```bash
 php artisan dk:backup:restore
 ```
-Restore meminta konfirmasi password, menyalakan maintenance mode, dan tercatat di audit log.
+A restore asks for password confirmation, turns on maintenance mode, and is recorded in the audit log.
 
-## Pindah server
+## Moving servers
 
-1. Di server lama: buat backup lengkap, salin `.env` (terutama `APP_KEY`).
-2. Di server baru: pasang zip **versi yang sama**, jangan jalankan installer.
-3. Salin `.env` lama, sesuaikan `DB_*` dan `APP_URL`.
-4. Buat database kosong, jalankan `php artisan migrate --force`, lalu restore backup (`dk:backup:restore`).
+1. On the old server: make a full backup and copy `.env` (especially `APP_KEY`).
+2. On the new server: install the **same version** zip; do not run the installer.
+3. Copy the old `.env`, and adjust `DB_*` and `APP_URL`.
+4. Create an empty database, run `php artisan migrate --force`, then restore the backup (`dk:backup:restore`).
 5. `php artisan storage:link --force && php artisan optimize`.
-6. Salin `storage/installed.lock` (atau buat ulang) agar `/install` terkunci.
-7. Pasang cron, arahkan DNS, cek halaman Health.
+6. Copy `storage/installed.lock` (or recreate it) so `/install` is locked.
+7. Install cron, point DNS, check the Health page.
 
-## Pemulihan bencana
+## Disaster recovery
 
-| Kejadian | Langkah |
+| Event | Steps |
 |---|---|
-| Server mati total | Server baru → langkah "Pindah server" dengan backup S3/R2 terakhir |
-| Database rusak | Restore database saja dari backup terakhir |
-| Situs diretas | Maintenance mode, ganti semua password & token API, pasang zip bersih versi sama, restore backup sebelum kejadian, cek audit log, laporkan bila ada celah (SECURITY.md) |
-| Update gagal | Rollback otomatis; bila tidak, restore backup `pre-update` |
-| Super Admin terkunci | `dk:2fa:reset`, `dk:user:unlock`, `dk:user:password` |
+| The server is completely down | New server → the "Moving servers" steps with the latest S3/R2 backup |
+| Damaged database | Restore only the database from the latest backup |
+| Site hacked | Maintenance mode, change all passwords & API tokens, install a clean zip of the same version, restore a backup from before the incident, check the audit log, report if there is a vulnerability (SECURITY.md) |
+| Failed update | Automatic rollback; if that fails, restore the `pre-update` backup |
+| Super Admin locked out | `dk:2fa:reset`, `dk:user:unlock`, `dk:user:password` |
 
-## Perawatan rutin
+## Routine maintenance
 
-| Frekuensi | Tugas |
+| Frequency | Task |
 |---|---|
-| Harian | Backup otomatis berhasil (notifikasi/riwayat) |
-| Mingguan | Halaman Health hijau; notifikasi update |
-| Bulanan | Pasang update; tinjau user & peran; tinjau audit log aksi sensitif |
-| Semester | Uji restore; tinjau retensi data |
+| Daily | The automatic backup succeeded (notification/history) |
+| Weekly | The Health page is green; update notifications |
+| Monthly | Apply updates; review users & roles; review the audit log for sensitive actions |
+| Each semester | Test a restore; review data retention |
 
-## Retensi data (bisa diubah di Pengaturan)
+## Data retention (changeable in Settings)
 
 | Data | Default |
 |---|---|
-| Audit log | 365 hari |
-| Notifikasi in-app | 90 hari |
-| Log email | 30 hari |
-| File log Laravel | 14 hari |
-| Backup lokal | 7 terakhir |
-| Tautan ekspor | 24 jam |
+| Audit log | 365 days |
+| In-app notifications | 90 days |
+| Email log | 30 days |
+| Laravel log files | 14 days |
+| Local backups | last 7 |
+| Export links | 24 hours |
 
 ## Maintenance mode
 
-Sistem → Maintenance: pengunjung melihat halaman pemeliharaan, admin tetap bisa bekerja. Dipakai otomatis saat update dan restore.
+System → Maintenance: visitors see a maintenance page while admins can keep working. Used automatically during updates and restores.

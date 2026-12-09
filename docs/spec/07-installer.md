@@ -71,6 +71,7 @@ Pemeriksaan yang sama dipakai halaman **Health** setelah instalasi.
 ## 8. CLI non-interaktif
 ```bash
 php artisan dk:install --answers=install.json --no-interaction
+php artisan dk:install --answers=- --no-interaction < install.json   # dari stdin
 ```
 `install.json`:
 ```json

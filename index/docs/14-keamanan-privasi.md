@@ -1,69 +1,69 @@
-# 14 — Model keamanan & privasi
+# 14 — Security & privacy model
 
-## Autentikasi
+## Authentication
 
-- Login dengan **username** + password. Tidak ada pendaftaran publik untuk admin (akun dibuat admin).
-- **2FA**: TOTP (aplikasi authenticator) atau OTP email, 8 kode pemulihan sekali pakai. Bisa diwajibkan per role
-  (Pengaturan → Keamanan). Disarankan wajib untuk Super Admin dan Admin.
-- Kunci akun sementara setelah beberapa kali gagal login.
-- Sesi disimpan di database: daftar perangkat aktif di Profil → Keamanan, tombol keluar dari perangkat lain.
-- Login dari perangkat baru → notifikasi.
-- **Konfirmasi ulang password** (berlaku 15 menit) sebelum aksi sensitif: ganti email/password, ubah 2FA, lihat kode
-  pemulihan, backup/restore, ubah role/izin, aksi modul.
-- Ganti password → semua sesi lain keluar.
-- Pelanggan toko online memakai guard terpisah dari admin.
+- Login with **username** + password. There is no public registration for admins (accounts are created by an admin).
+- **2FA**: TOTP (authenticator app) or email OTP, 8 single-use recovery codes. It can be required per role
+  (Settings → Security). Recommended as mandatory for the Super Admin and Admins.
+- Temporary account lockout after several failed logins.
+- Sessions are stored in the database: a list of active devices in Profile → Security, and a button to sign out other devices.
+- Login from a new device → a notification.
+- **Password re-confirmation** (valid for 15 minutes) before sensitive actions: changing email/password, changing 2FA, viewing recovery
+  codes, backup/restore, changing roles/permissions, module actions.
+- Changing the password → all other sessions are signed out.
+- Online-store customers use a guard separate from the admin.
 
-## Otorisasi
+## Authorization
 
-- Role + izin granular `{paket}.{resource}.{aksi}`; menu, route, dan tombol difilter izin.
-- **Data scope**: user hanya melihat data dalam cakupannya (mis. prodi, wilayah, milik sendiri).
-- Tidak ada eskalasi: user tidak bisa memberi izin yang tidak ia punya, dan tidak bisa mengubah role-nya sendiri.
-- **Impersonate** untuk dukungan: dibatasi (tidak bisa ke halaman keamanan/role), berakhir 30 menit, tercatat di audit.
-- Token API: izin terbatas per token, rate limit, kedaluwarsa, bisa dicabut.
+- Roles + granular permissions `{package}.{resource}.{action}`; menus, routes and buttons are filtered by permission.
+- **Data scope**: a user only sees data within their scope (e.g. study programme, area, own records).
+- No escalation: a user cannot grant a permission they do not have, and cannot change their own role.
+- **Impersonation** for support: restricted (cannot reach security/role pages), expires after 30 minutes, recorded in the audit log.
+- API tokens: limited permissions per token, rate limit, expiry, revocable.
 
-## Perlindungan data
+## Data protection
 
-| Data | Perlakuan |
+| Data | Treatment |
 |---|---|
-| Password, OTP email | Hash |
-| Rahasia 2FA, kredensial pihak ketiga (Feeder, Midtrans, Biteship, SMTP) | Terenkripsi (`APP_KEY`), tidak pernah ditulis ke log |
-| NIK, No. KK (Web Desa) | Terenkripsi + hash untuk pencarian, ditampilkan tersamar (`3201********0184`) |
-| Data warga di situs publik | Hanya agregat; nama pada cek surat dan daftar pengaduan disamarkan |
-| Berkas privat (dokumen, lampiran) | Disk privat, diakses lewat tautan bertanda tangan |
-| Ekspor | Tautan bertanda tangan, kedaluwarsa 24 jam |
+| Passwords, email OTP | Hashed |
+| 2FA secrets, third-party credentials (Feeder, Midtrans, Biteship, SMTP) | Encrypted (`APP_KEY`), never written to logs |
+| NIK, family card number (Village Website) | Encrypted + a hash for searching, displayed masked (`3201********0184`) |
+| Citizen data on the public site | Aggregates only; names in the letter-status check and the complaint list are masked |
+| Private files (documents, attachments) | Private disk, accessed through signed links |
+| Exports | Signed links, expire after 24 hours |
 
-Data demo selalu fiktif (NIK berkode wilayah 3201 99).
+Demo data is always fictional (NIK with area code 3201 99).
 
-## Aplikasi web
+## Web application
 
-- Proteksi CSRF, XSS (isi editor disanitasi dengan `symfony/html-sanitizer`), SQL injection (query builder/Eloquent).
-- Validasi tipe berkas dengan `finfo`, bukan ekstensi saja.
-- Rate limit pada login, OTP, formulir publik (pengaduan, kontak, pengajuan surat).
-- Theme tanpa PHP; CSS/JS kustom frontend hanya oleh Super Admin dan bisa dimatikan darurat (`dk:custom-code:disable`).
-- Rilis ditandatangani Ed25519; update menolak zip yang tanda tangan atau checksum-nya tidak cocok.
+- Protection against CSRF, XSS (editor content is sanitized with `symfony/html-sanitizer`) and SQL injection (query builder/Eloquent).
+- File type validation with `finfo`, not just the extension.
+- Rate limits on login, OTP and public forms (complaints, contact, letter requests).
+- Themes contain no PHP; custom frontend CSS/JS is only for the Super Admin and can be turned off in an emergency (`dk:custom-code:disable`).
+- Releases are Ed25519-signed; updates reject a zip whose signature or checksum does not match.
 
 ## Audit
 
-Aksi penting tercatat (siapa, kapan, apa, nilai sebelum/sesudah): login, perubahan data, izin, settings, backup,
-update, impersonate. Retensi default 365 hari.
+Important actions are recorded (who, when, what, before/after values): login, data changes, permissions, settings, backup,
+updates, impersonation. Default retention is 365 days.
 
-## Kepatuhan UU PDP (UU 27/2022)
+## Compliance with the Indonesian PDP Law (Law 27/2022)
 
-Aplikasi menyediakan alat; kepatuhan tetap tanggung jawab institusi pengelola (pengendali data).
+The application provides tools; compliance remains the responsibility of the managing institution (the data controller).
 
-| Prinsip | Dukungan aplikasi |
+| Principle | Application support |
 |---|---|
-| Minimisasi | Formulir publik hanya meminta data yang diperlukan |
-| Keamanan | Enkripsi, 2FA, izin, audit, backup |
-| Pembatasan akses | Role, izin, data scope |
-| Retensi | Masa simpan bisa diatur, penghapusan otomatis |
-| Transparansi | Pengelola bisa membuat halaman statis Kebijakan Privasi |
-| Hak subjek data | Data bisa diekspor, diperbaiki, dan dihapus oleh admin |
+| Minimization | Public forms only ask for the data that is needed |
+| Security | Encryption, 2FA, permissions, audit, backup |
+| Access restriction | Roles, permissions, data scope |
+| Retention | Retention periods are configurable, with automatic deletion |
+| Transparency | The operator can create a static Privacy Policy page |
+| Data subject rights | Data can be exported, corrected and deleted by an admin |
 
-Rekomendasi bagi pengelola: tunjuk penanggung jawab data, isi kebijakan privasi, wajibkan 2FA bagi admin, backup
-terenkripsi di luar server, tinjau akses berkala.
+Recommendations for operators: appoint a person responsible for data, fill in the privacy policy, require 2FA for admins, keep
+encrypted backups off the server, review access periodically.
 
-## Melaporkan celah
+## Reporting a vulnerability
 
-Secara privat lewat GitHub Security Advisories di monorepo (tab Security → Report a vulnerability). Jangan lewat
-issue publik. Target respons 3 hari kerja.
+Privately through GitHub Security Advisories on the monorepo (Security tab → Report a vulnerability). Not through
+public issues. Aim to respond within 3 working days.

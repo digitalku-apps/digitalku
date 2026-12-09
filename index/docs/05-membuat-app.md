@@ -1,27 +1,27 @@
-# 05 — Membuat app baru
+# 05 — Creating a new app
 
-Sebuah app = proyek Laravel di `apps/app-{nama}` yang me-require core, modul, dan paket theme-nya. Logika
-domainnya berada di `app/{Domain}/` dengan service provider yang berperilaku seperti modul.
+An app = a Laravel project in `apps/app-{name}` that requires core, modules and its theme package. Its domain
+logic lives in `app/{Domain}/` with a service provider that behaves like a module.
 
-Cara tercepat: **salin app yang paling mirip** (mis. `app-webdesa` untuk situs + layanan, `app-ecommerce` untuk
-transaksi), ganti nama, buang domain lamanya. Langkah di bawah menjelaskan apa saja yang harus ada.
+The fastest way: **copy the most similar app** (e.g. `app-webdesa` for a site + services, `app-ecommerce` for
+transactions), rename it, and remove the old domain. The steps below explain what must exist.
 
-## 0. Spesifikasi
+## 0. Specification
 
-Tulis `docs/spec/NN-{nama}.md`: lingkup 1.0, struktur kode, peran, fitur per bagian, frontend & theme,
-notifikasi, settings, installer & data demo, keputusan default, urutan pengerjaan. Tambahkan bagian di `TODO.md`.
+Write `docs/spec/NN-{name}.md`: 1.0 scope, code structure, roles, features per section, frontend & theme,
+notifications, settings, installer & demo data, default decisions, build order. Add a section to `TODO.md`.
 
-## 1. Kerangka Laravel
+## 1. Laravel skeleton
 
 ```bash
 cd apps
-composer create-project laravel/laravel app-{nama} "^13.0"
+composer create-project laravel/laravel app-{name} "^13.0"
 ```
 
 `composer.json`:
 ```json
 {
-  "name": "digitalku-apps/app-{nama}",
+  "name": "digitalku-apps/app-{name}",
   "type": "project",
   "license": "AGPL-3.0-only",
   "repositories": [
@@ -39,25 +39,25 @@ composer create-project laravel/laravel app-{nama} "^13.0"
     "digitalku-apps/module-import-export": "@dev",
     "digitalku-apps/module-seo": "@dev",
     "digitalku-apps/module-api": "@dev",
-    "digitalku-apps/theme-{nama}": "@dev"
+    "digitalku-apps/theme-{name}": "@dev"
   }
 }
 ```
-Tambahkan modul lain sesuai kebutuhan (`module-payment`, `module-shipping`, …).
+Add other modules as needed (`module-payment`, `module-shipping`, …).
 
-## 2. Berkas wajib (salin dari app lain lalu sesuaikan)
+## 2. Required files (copy from another app, then adapt)
 
-| Berkas | Isi |
+| File | Contents |
 |---|---|
 | `app.json` | `name`, `title` (id/en), `version`, `requires.core` |
-| `config/dk-updater.php` | `public_key` resmi (sama untuk semua app) |
-| `app/Models/User.php` | trait `HasAccess`, `HasTwoFactor`, `Auditable`, `PrefersLocale`; implements `HasLocalePreference` |
-| `resources/css/app.css` | impor `dk.css` core + `@source` modul |
-| `resources/js/app.js` | impor `dk.js` core |
+| `config/dk-updater.php` | the official `public_key` (same for all apps) |
+| `app/Models/User.php` | traits `HasAccess`, `HasTwoFactor`, `Auditable`, `PrefersLocale`; implements `HasLocalePreference` |
+| `resources/css/app.css` | imports core's `dk.css` + `@source` for modules |
+| `resources/js/app.js` | imports core's `dk.js` |
 | `vite.config.js` | `resolve.preserveSymlinks: true` |
-| `package.json` | dependensi JS UI kit (salin dari app lain) |
-| `phpstan.neon.dist`, `pint.json`, `phpunit.xml` | konfigurasi kualitas |
-| `LICENSE`, `README.md`, `.gitattributes` | README: deskripsi, tangkapan layar, syarat, lisensi |
+| `package.json` | the UI kit's JS dependencies (copy from another app) |
+| `phpstan.neon.dist`, `pint.json`, `phpunit.xml` | quality configuration |
+| `LICENSE`, `README.md`, `.gitattributes` | README: description, screenshots, requirements, license |
 | `.env.example` | `QUEUE_CONNECTION=database`, `APP_URL` |
 
 ## 3. Domain provider
@@ -77,47 +77,49 @@ class TokoServiceProvider extends ModuleServiceProvider
 
     protected function moduleRoot(): string { return __DIR__; } // database/, lang/, resources/views/, routes/
 
-    public function permissions(PermissionRegistry $permissions): void { /* izin + role bawaan */ }
+    public function permissions(PermissionRegistry $permissions): void { /* permissions + default roles */ }
     public function menus(MenuRegistry $menu): void { /* sidebar */ }
-    public function settings(SettingsRegistry $settings): void { /* Pengaturan → Toko */ }
+    public function settings(SettingsRegistry $settings): void { /* Settings → Toko */ }
 }
 ```
-Daftarkan di `bootstrap/providers.php`. Folder di bawah `app/{Domain}/` dimuat otomatis seperti modul:
-`database/` (migrasi), `lang/{id,en,ar}/`, `resources/views/`, `routes/{web,admin}.php`.
+Register it in `bootstrap/providers.php`. Folders under `app/{Domain}/` are loaded automatically like a module:
+`database/` (migrations), `lang/{id,en,ar}/`, `resources/views/`, `routes/{web,admin}.php`.
 
-## 4. Installer & data demo
+## 4. Installer & demo data
 
-Daftarkan dari provider:
+Register from the provider:
 ```php
 $this->callAfterResolving(InstallerRegistry::class, fn ($i) => $i
     ->add(new Install\TokoStep, after: 'identity')
     ->demo(Install\DemoSeeder::class));
 ```
-- Langkah (`Step`) mendefinisikan `key()`, `fields()`, `rules()`, `handle()`. Biasanya ikut memilih theme.
-- Seeder demo harus deterministik, tidak mengirim notifikasi, dan bisa dihapus tuntas (`Demo::recording` mencatat
-  setiap baris yang dibuat; berkas ikut dihapus). Pakai data fiktif (mis. NIK kode wilayah 3201 99).
+- A step (`Step`) defines `key()`, `fields()`, `rules()`, `handle()`. It usually also selects the theme.
+- The demo seeder must be deterministic, must not send notifications, and must be removable completely (`Demo::recording` records
+  every created row; files are deleted too). Use fictional data (e.g. NIK with area code 3201 99).
+- Answers-file installs: every step is also read from `install.json` (`fromAnswers`); add the new section to
+  `index/schema/install.<app>.schema.json` (see [19](19-integrasi-panel-hosting.md)).
 
 ## 5. Frontend
 
-- Controller halaman publik mengirim data siap pakai ke view; **theme tidak pernah membaca database**.
-- Sediakan view cadangan di `resources/views/frontend/pages/*` untuk setiap halaman.
-- Dokumentasikan kontrak data di README paket theme.
-- Paket theme: lihat [07 — Membuat theme](07-membuat-theme.md). Minimal 2–3 theme bawaan.
+- Public page controllers pass ready-to-use data to the view; **a theme never reads the database**.
+- Provide fallback views in `resources/views/frontend/pages/*` for every page.
+- Document the data contract in the theme package README.
+- Theme package: see [07 — Creating a theme](07-membuat-theme.md). At least 2–3 bundled themes.
 
-## 6. Test
+## 6. Tests
 
-Pest di `tests/`. Wajib ada: izin per peran, alur utama, render semua halaman publik di setiap theme (termasuk
-credit footer), installer step + demo create/remove, paritas bahasa.
+Pest in `tests/`. Required: permissions per role, the main flow, rendering of all public pages in every theme (including
+the credit footer), installer step + demo create/remove, language parity.
 
-## 7. CI, split, repo
+## 7. CI, split, repos
 
-1. `.github/workflows/ci.yml`: tambahkan filter path dan job app (salin job app lain).
-2. `split.json`: tambahkan `{"path": "apps/app-{nama}", "repo": "app-{nama}"}` dan paket theme-nya.
-3. Buat repo `digitalku-apps/app-{nama}` dan `theme-{nama}` (publik, dengan satu commit awal README agar split bisa push).
-   Lihat [09 — Tugas owner](09-tugas-owner.md).
-4. Push ke `main` → split jalan. Periksa job Split hijau.
+1. `.github/workflows/ci.yml`: add the path filter and an app job (copy another app's job).
+2. `split.json`: add `{"path": "apps/app-{name}", "repo": "app-{name}"}` and its theme package.
+3. Create the repos `digitalku-apps/app-{name}` and `theme-{name}` (public, with one initial README commit so the split can push).
+   See [09 — Owner tasks](09-tugas-owner.md).
+4. Push to `main` → the split runs. Check that the Split job is green.
 
-## 8. Rilis pertama
+## 8. First release
 
-Ikuti [03 — Update & rilis](03-update-dan-rilis.md#bagian-b--merilis-versi-baru-maintainer). Tambahkan app ke tabel
-di README repo index.
+Follow [03 — Updates & releases](03-update-dan-rilis.md#part-b--publishing-a-new-version-maintainers). Add the app to the table
+in the index repo README, to `index/catalog.json`, to `index/schema/`, and write user guides in `index/panduan/en/` and `index/panduan/id/`.

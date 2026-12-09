@@ -1,14 +1,13 @@
-# Panduan pengguna
+# User guides · Panduan pengguna
 
-Panduan memakai setiap app, untuk staf, operator, dan pengguna akhir (bukan developer).
+Guides for using each app, for staff, operators and end users (not developers).
+Panduan memakai setiap app untuk staf, operator, dan pengguna akhir (bukan developer).
 
-| Panduan | Untuk |
+| Language | Start here |
 |---|---|
-| [Panduan umum admin](00-umum-admin.md) | Semua app: masuk, 2FA, tampilan admin, pengguna, peran, pengaturan, theme, media, backup, update |
-| [Siakad Kampus](siakad-kampus.md) | BAAK, kaprodi, dosen, mahasiswa, keuangan |
-| [Toko Online](ecommerce.md) | Pemilik toko, manajer, staf gudang, kasir, layanan pelanggan, pembeli |
-| [Portal Berita](berita.md) | Pemimpin redaksi, editor, penulis, kontributor, pengelola iklan |
-| [Web Desa](webdesa.md) | Kepala desa, sekretaris, operator situs, petugas pelayanan, penulis kabar, warga |
+| 🇬🇧 English | [panduan/en/README.md](en/README.md) |
+| 🇮🇩 Bahasa Indonesia | [panduan/id/README.md](id/README.md) |
 
-Mulailah dari panduan umum admin, lalu panduan app yang Anda pakai. Untuk memasang app, lihat
-[Instalasi](../docs/02-instalasi.md); untuk istilah, lihat [Glosarium](../docs/17-glosarium.md).
+Both languages contain the same guides: `00-umum-admin.md` (general admin guide), `siakad-kampus.md`,
+`ecommerce.md`, `berita.md` and `webdesa.md`. When you change one, change the other. Each app guide keeps the
+heading **Setup order after installation** / **Urutan menyiapkan setelah instalasi**, which hosting panels link to.

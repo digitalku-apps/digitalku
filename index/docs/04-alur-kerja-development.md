@@ -1,12 +1,12 @@
-# 04 — Alur kerja development
+# 04 — Development workflow
 
-## Syarat
+## Requirements
 
-- PHP 8.4+ (CI juga menguji 8.5), Composer 2
-- Node 22+, npm (bila shell memakai `NODE_ENV=production`, pasang dengan `npm install --include=dev`)
-- Opsional: MySQL/MariaDB/PostgreSQL untuk menguji driver selain SQLite
+- PHP 8.4+ (CI also tests 8.5), Composer 2
+- Node 22+, npm (if your shell uses `NODE_ENV=production`, install with `npm install --include=dev`)
+- Optional: MySQL/MariaDB/PostgreSQL to test drivers other than SQLite
 
-## Menyiapkan
+## Setup
 
 ```bash
 git clone https://github.com/digitalku-apps/digitalku.git && cd digitalku
@@ -14,68 +14,69 @@ git clone https://github.com/digitalku-apps/digitalku.git && cd digitalku
 # core
 (cd core && composer install && vendor/bin/pest)
 
-# sebuah app
+# an app
 cd apps/app-webdesa
-composer install                 # core, modul, theme terhubung lewat symlink (path repository)
+composer install                 # core, modules and themes are linked by symlink (path repositories)
 cp .env.example .env && php artisan key:generate
-npm install && npm run build     # atau npm run dev
-php artisan serve                # lalu buka /install
+npm install && npm run build     # or npm run dev
+php artisan serve                # then open /install
 ```
 
-Perubahan di `core/`, `modules/`, atau `themes/` langsung berlaku di semua app karena symlink.
-Vite memakai `preserveSymlinks: true`; CSS app mengimpor `vendor/digitalku-apps/core/resources/css/dk.css`.
+Changes in `core/`, `modules/` or `themes/` take effect in every app immediately because of the symlinks.
+Vite uses `preserveSymlinks: true`; the app CSS imports `vendor/digitalku-apps/core/resources/css/dk.css`.
 
-Bila berkas `public/hot` tertinggal setelah `npm run dev` dihentikan, hapus agar halaman tidak mencari server Vite.
+If a `public/hot` file is left behind after `npm run dev` is stopped, delete it so pages stop looking for the Vite server.
 
-## Pemeriksaan kualitas
+## Quality checks
 
-| Alat | Perintah per paket |
+| Tool | Command per package |
 |---|---|
-| Format | `vendor/bin/pint` (`--test` untuk cek saja) |
+| Format | `vendor/bin/pint` (`--test` to only check) |
 | Static analysis | `vendor/bin/phpstan analyse` (Larastan level 6+) |
-| Test | `vendor/bin/pest` |
-| CSS logis (RTL) | `tools/build/check-logical-css.sh` |
+| Tests | `vendor/bin/pest` |
+| Logical CSS (RTL) | `tools/build/check-logical-css.sh` |
 
-Semua sekaligus: `tools/build/check.sh` dari root monorepo.
+All at once: `tools/build/check.sh` from the monorepo root.
 
-Test modul memakai SQLite memori; untuk driver lain: `DK_TEST_DB=mysql|mariadb|pgsql` + `DB_*`.
+Module tests use in-memory SQLite; for other drivers: `DK_TEST_DB=mysql|mariadb|pgsql` + `DB_*`.
 
 ## CI
 
-`.github/workflows/ci.yml` hanya menjalankan job untuk paket yang berubah (`dorny/paths-filter`):
-- core & modul: PHP 8.4 / 8.5
-- app: PHP 8.4 / 8.5 × SQLite / MySQL / MariaDB / PostgreSQL
-- module-backup: uji dump/restore di MySQL, MariaDB, PostgreSQL
+`.github/workflows/ci.yml` runs jobs only for the packages that changed (`dorny/paths-filter`):
+- core & modules: PHP 8.4 / 8.5
+- apps: PHP 8.4 / 8.5 × SQLite / MySQL / MariaDB / PostgreSQL
+- module-backup: dump/restore tests on MySQL, MariaDB, PostgreSQL
 
-Kode harus portabel ke keempat database (mis. PostgreSQL menolak `FOR UPDATE` bersama fungsi agregat).
+Code must be portable across all four databases (e.g. PostgreSQL rejects `FOR UPDATE` together with aggregate functions).
 
-## Aturan kerja
+## Working rules
 
-- **Spesifikasi dulu.** Fitur besar ditulis di `docs/spec/NN-*.md`, keputusan dicatat, baru dibangun.
-- **Rencana di `TODO.md`.** Centang item di commit yang sama dengan pekerjaannya.
-- **Satu commit = satu langkah utuh** dengan test. Pesan commit: `<paket>: <ringkasan>` dalam bahasa Indonesia.
-- **Tanpa dependensi pihak ketiga baru** tanpa persetujuan pemilik. Cek lisensi (harus boleh diredistribusi).
-- Jangan menyunting repo hasil split; semua perubahan lewat monorepo.
+- **Specification first.** A large feature is written up in `docs/spec/NN-*.md`, decisions are recorded, then it is built.
+- **Plan in `TODO.md`.** Tick items in the same commit as the work.
+- **One commit = one complete step** with tests. Commit message: `<package>: <summary>` in Indonesian.
+- **No new third-party dependencies** without the owner's approval. Check the license (it must be redistributable).
+- Do not edit the split repos; all changes go through the monorepo.
+- **Documentation:** `index/` and package READMEs are in English; a user guide change must be made in both `panduan/en/` and `panduan/id/`.
 
-## Aturan UI admin (wajib)
+## Admin UI rules (mandatory)
 
-- UI kit sendiri: Blade + Livewire 4 + Alpine + Tailwind v4. **Tanpa Filament.**
-- Form tambah/ubah = **drawer kanan**; hanya dialog konfirmasi yang modal tengah.
-- Setiap fitur di halaman baru diberi `data-help="…"` untuk tur Bantuan.
-- Aksi baris lebih dari 3 → satu menu hamburger (aksi berbahaya paling bawah).
-- Stat-card berwarna solid, kartu sebaris tidak satu warna.
-- Upload selalu memberi kabar (batas ukuran, gagal → toast). Error sistem selalu menyebut kontak support.
-- CSS hanya properti logis (`margin-inline-start`, bukan `margin-left`) agar RTL benar.
+- Our own UI kit: Blade + Livewire 4 + Alpine + Tailwind v4. **No Filament.**
+- Add/edit forms = **right drawer**; only confirmation dialogs are centred modals.
+- Every feature on a new page gets `data-help="…"` for the Help tour.
+- More than 3 row actions → a single hamburger menu (dangerous actions at the bottom).
+- Stat cards use solid colours; cards in one row do not share a colour.
+- Uploads always give feedback (size limit; failure → toast). System errors always mention the support contact.
+- CSS uses logical properties only (`margin-inline-start`, not `margin-left`) so RTL is correct.
 
-## Multi-bahasa
+## Multi-language
 
-- Semua teks lewat `__()`. Kunci wajib ada di **id, en, ar** (paritas dicek test di core; untuk app jalankan `dk:lang:missing`).
-- Konten yang bisa diterjemahkan memakai `spatie/laravel-translatable`.
-- URL bahasa non-default diberi prefix (`/en/...`).
+- All text goes through `__()`. Keys must exist in **id, en, ar** (parity is checked by a test in core; for apps run `dk:lang:missing`).
+- Translatable content uses `spatie/laravel-translatable`.
+- Non-default language URLs get a prefix (`/en/...`).
 
-## Keamanan
+## Security
 
-- Jangan commit `.env`, kunci, token, atau data pribadi. Kredensial pihak ketiga (Feeder, Midtrans, Biteship) disimpan
-  terenkripsi di settings dan tidak pernah ditulis ke log.
-- Data pribadi (mis. NIK) disimpan terenkripsi dan ditampilkan tersamar.
-- Rute admin modul otomatis mendapat `auth` + `dk.2fa` + `dk.locale`.
+- Do not commit `.env`, keys, tokens or personal data. Third-party credentials (Feeder, Midtrans, Biteship) are stored
+  encrypted in settings and never written to logs.
+- Personal data (e.g. NIK) is stored encrypted and shown masked.
+- Module admin routes automatically get `auth` + `dk.2fa` + `dk.locale`.
