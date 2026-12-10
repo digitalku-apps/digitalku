@@ -17,7 +17,13 @@ function installWithTheme(string $dir, array $extra): array
     ] + $extra));
     Artisan::call('dk:install', ['--answers' => $dir.'/install.json', '--no-interaction' => true]);
 
-    return json_decode(Artisan::output(), true);
+    $output = Artisan::output();
+    $report = json_decode($output, true);
+    if (! is_array($report)) {
+        throw new RuntimeException('dk:install did not print JSON: '.$output);
+    }
+
+    return $report;
 }
 
 beforeEach(function () {
