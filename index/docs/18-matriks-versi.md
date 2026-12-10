@@ -5,10 +5,14 @@ The core, module and theme versions bundled in each app release. The top row per
 
 | App | Version | Date | Core | Modules | Theme | Notes |
 |---|---|---|---|---|---|---|
+| `app-siakad-kampus` | 1.0.2 | 2026-12-10 | 0.1.0 | same as 1.0.1 | theme-siakad-kampus 2.1.0 | New themes portal, executive, admission; installer links public/storage reliably |
 | `app-siakad-kampus` | 1.0.1 | 2026-12-04 | 0.1.0 | api, attendance, backup, feeder, import-export, installer, media, payment, seo, updater — all 0.1.0 | theme-siakad-kampus 2.1.0 | First public release |
 | `app-siakad-kampus` | 1.0.0 | 2026-12-04 | 0.1.0 | same as 1.0.1 | theme-siakad-kampus 2.1.0 | Local build only, not published |
+| `app-ecommerce` | 1.0.1 | 2026-12-10 | 0.1.0 | same as 1.0.0 | theme-ecommerce 1.1.0 | New themes atelier, voltage, pasar, bloom, nest; installer links public/storage reliably |
 | `app-ecommerce` | 1.0.0 | 2026-12-05 | 0.1.0 | api, backup, import-export, installer, media, payment, seo, shipping, updater — all 0.1.0 | theme-ecommerce 1.1.0 | First release |
+| `app-berita` | 1.0.1 | 2026-12-10 | 0.1.0 | same as 1.0.0 | theme-berita 1.0.0 | New themes pulse, harian, sorot; installer links public/storage reliably |
 | `app-berita` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — all 0.1.0 | theme-berita 1.0.0 | First release |
+| `app-webdesa` | 1.0.1 | 2026-12-10 | 0.1.0 | same as 1.0.0 | theme-webdesa 1.0.0 | Installer links public/storage reliably |
 | `app-webdesa` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — all 0.1.0 | theme-webdesa 1.0.0 | First release |
 
 ## How to update

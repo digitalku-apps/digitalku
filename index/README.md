@@ -55,10 +55,10 @@ Every repository below is generated automatically from the monorepo. Issues and 
 ### Applications (releases are ready-to-install zips)
 | Repo | Contents | Version |
 |---|---|---|
-| [`app-siakad-kampus`](https://github.com/digitalku-apps/app-siakad-kampus) | University academic information system + Neo Feeder PDDikti | 1.0.1 |
-| [`app-ecommerce`](https://github.com/digitalku-apps/app-ecommerce) | Online store + point of sale (POS) | 1.0.0 |
-| [`app-berita`](https://github.com/digitalku-apps/app-berita) | News portal with an editorial workflow | 1.0.0 |
-| [`app-webdesa`](https://github.com/digitalku-apps/app-webdesa) | Official village website + online letter & complaint services | 1.0.0 |
+| [`app-siakad-kampus`](https://github.com/digitalku-apps/app-siakad-kampus) | University academic information system + Neo Feeder PDDikti | 1.0.2 |
+| [`app-ecommerce`](https://github.com/digitalku-apps/app-ecommerce) | Online store + point of sale (POS) | 1.0.1 |
+| [`app-berita`](https://github.com/digitalku-apps/app-berita) | News portal with an editorial workflow | 1.0.1 |
+| [`app-webdesa`](https://github.com/digitalku-apps/app-webdesa) | Official village website + online letter & complaint services | 1.0.1 |
 | `app-siakad-sekolah` | School (grades 1–12) academic system + Dapodik | planned |
 
 ### Foundation & modules (Composer packages)
