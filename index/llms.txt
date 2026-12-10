@@ -8,32 +8,32 @@ All code changes are made in the monorepo. Themes are Blade/CSS/JS only, no PHP.
 
 - [README](https://github.com/digitalku-apps/index/blob/main/README.md): repo map, versions, list of specifications
 - [AGENTS.md](https://github.com/digitalku-apps/index/blob/main/AGENTS.md): working rules for AI agents
-- [Struktur repository](https://github.com/digitalku-apps/index/blob/main/docs/01-struktur-repository.md): monorepo, package types, naming, registry
-- [Instalasi](https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md): server requirements, web/CLI/answers-file installer
-- [Update & rilis](https://github.com/digitalku-apps/index/blob/main/docs/03-update-dan-rilis.md): signed self-update, release steps
-- [Alur kerja development](https://github.com/digitalku-apps/index/blob/main/docs/04-alur-kerja-development.md): setup, quality, CI, UI rules
-- [Creating an app](https://github.com/digitalku-apps/index/blob/main/docs/05-membuat-app.md)
-- [Creating a module](https://github.com/digitalku-apps/index/blob/main/docs/06-membuat-modul.md)
-- [Creating a theme](https://github.com/digitalku-apps/index/blob/main/docs/07-membuat-theme.md)
-- [CLI reference](https://github.com/digitalku-apps/index/blob/main/docs/08-referensi-cli.md)
-- [Owner tasks](https://github.com/digitalku-apps/index/blob/main/docs/09-tugas-owner.md)
+- [Struktur repository](https://github.com/digitalku-apps/index/blob/main/docs/01-repository-structure.md): monorepo, package types, naming, registry
+- [Instalasi](https://github.com/digitalku-apps/index/blob/main/docs/02-installation.md): server requirements, web/CLI/answers-file installer
+- [Update & rilis](https://github.com/digitalku-apps/index/blob/main/docs/03-updates-and-releases.md): signed self-update, release steps
+- [Alur kerja development](https://github.com/digitalku-apps/index/blob/main/docs/04-development-workflow.md): setup, quality, CI, UI rules
+- [Creating an app](https://github.com/digitalku-apps/index/blob/main/docs/05-creating-an-app.md)
+- [Creating a module](https://github.com/digitalku-apps/index/blob/main/docs/06-creating-a-module.md)
+- [Creating a theme](https://github.com/digitalku-apps/index/blob/main/docs/07-creating-a-theme.md)
+- [CLI reference](https://github.com/digitalku-apps/index/blob/main/docs/08-cli-reference.md)
+- [Owner tasks](https://github.com/digitalku-apps/index/blob/main/docs/09-owner-tasks.md)
 - [API core](https://github.com/digitalku-apps/index/blob/main/docs/10-api-core.md): permissions, menu, settings, Livewire tables & forms, widgets, notifications, media
 - [Troubleshooting](https://github.com/digitalku-apps/index/blob/main/docs/11-troubleshooting.md): known errors and their solutions
 - [Hosting](https://github.com/digitalku-apps/index/blob/main/docs/12-hosting.md): cPanel, Nginx, Apache, cron, queue workers
-- [Operator guide](https://github.com/digitalku-apps/index/blob/main/docs/13-panduan-operator.md): backup, restore, moving servers, APP_KEY
-- [Security & privacy](https://github.com/digitalku-apps/index/blob/main/docs/14-keamanan-privasi.md): authentication, authorization, encryption, Indonesian PDP Law
-- [Architecture](https://github.com/digitalku-apps/index/blob/main/docs/15-arsitektur.md): package, request, release and update diagrams
+- [Operator guide](https://github.com/digitalku-apps/index/blob/main/docs/13-operator-guide.md): backup, restore, moving servers, APP_KEY
+- [Security & privacy](https://github.com/digitalku-apps/index/blob/main/docs/14-security-privacy.md): authentication, authorization, encryption, Indonesian PDP Law
+- [Architecture](https://github.com/digitalku-apps/index/blob/main/docs/15-architecture.md): package, request, release and update diagrams
 - [Roadmap](https://github.com/digitalku-apps/index/blob/main/docs/16-roadmap.md): status and plans
-- [Glossary](https://github.com/digitalku-apps/index/blob/main/docs/17-glosarium.md): academic, store, news and village terms
-- [Version matrix](https://github.com/digitalku-apps/index/blob/main/docs/18-matriks-versi.md): core/module/theme versions per app release
-- [Hosting panel integration](https://github.com/digitalku-apps/index/blob/main/docs/19-integrasi-panel-hosting.md): one-click installation, output contract, catalog, schema
+- [Glossary](https://github.com/digitalku-apps/index/blob/main/docs/17-glossary.md): academic, store, news and village terms
+- [Version matrix](https://github.com/digitalku-apps/index/blob/main/docs/18-version-matrix.md): core/module/theme versions per app release
+- [Hosting panel integration](https://github.com/digitalku-apps/index/blob/main/docs/19-hosting-panel-integration.md): one-click installation, output contract, catalog, schema
 - [catalog.json](https://github.com/digitalku-apps/index/blob/main/catalog.json): machine-readable app catalog (versions, screenshots, themes, guides)
 - [schema/](https://github.com/digitalku-apps/index/tree/main/schema): JSON Schema of `install.json` per app
 - [CONTRIBUTING](https://github.com/digitalku-apps/index/blob/main/CONTRIBUTING.md): PR flow and commit format
 
 ## User guides (English)
 
-- [General admin guide](https://github.com/digitalku-apps/index/blob/main/guides/en/00-umum-admin.md): login, 2FA, users, roles, settings, themes, media, backup, update
+- [General admin guide](https://github.com/digitalku-apps/index/blob/main/guides/en/00-general-admin.md): login, 2FA, users, roles, settings, themes, media, backup, update
 - [Campus Academic System](https://github.com/digitalku-apps/index/blob/main/guides/en/siakad-kampus.md)
 - [Online Store](https://github.com/digitalku-apps/index/blob/main/guides/en/ecommerce.md)
 - [News Portal](https://github.com/digitalku-apps/index/blob/main/guides/en/berita.md)
@@ -43,19 +43,19 @@ Indonesian versions: [guides/id](https://github.com/digitalku-apps/index/tree/ma
 
 ## Specifications (Indonesian)
 
-- [00 Platform decisions](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-keputusan.md)
-- [01 Technical foundation](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/01-fondasi.md)
+- [00 Platform decisions](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-decisions.md)
+- [01 Technical foundation](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/01-foundation.md)
 - [05 Branding & theme contract](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/05-branding-theme.md)
 - [07 Installer](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/07-installer.md)
 - [08 Admin UI kit](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/08-ui-kit.md)
-- [09 Operations](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/09-operasional.md)
+- [09 Operations](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/09-operations.md)
 
 ## Optional
 
 - [02 Auth & 2FA](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/02-auth-2fa.md)
 - [03 Roles & permissions](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/03-role-permission.md)
 - [04 Settings](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/04-settings.md)
-- [06 Multi-language](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/06-multi-bahasa.md)
+- [06 Multi-language](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/06-multi-language.md)
 - [20 Campus Academic System](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/20-siakad-kampus.md)
 - [30 Online store](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/30-ecommerce.md)
 - [40 News portal](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/40-berita.md)

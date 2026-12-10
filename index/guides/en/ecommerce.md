@@ -3,7 +3,7 @@
 This guide is for **store owners, managers, warehouse staff, cashiers, customer service** and **shoppers**
 who use the **Online Store** app (`app-ecommerce`). The general admin features (signing in, 2FA, profile, users,
 roles & permissions, general settings, themes, media, backup, updates, system health) are **not repeated here**.
-See the [General admin guide](00-umum-admin.md).
+See the [General admin guide](00-general-admin.md).
 
 ![Sales dashboard](https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/admin-dasbor.png)
 
@@ -55,7 +55,7 @@ Two other menus come from supporting modules: **Payment transactions** (the Paym
 ## 2. Built-in roles
 
 The app adds four roles. The core roles `super-admin` and `admin` have all store permissions.
-Roles can be changed or added in the Roles menu (see the [General admin guide](00-umum-admin.md)).
+Roles can be changed or added in the Roles menu (see the [General admin guide](00-general-admin.md)).
 
 | Role | What it can do |
 |---|---|
@@ -93,7 +93,7 @@ The installer shows two store-specific steps:
 
 The installer also offers **demo data** (sample products with variants, categories, brands, the `DEMO10` coupon,
 sample customers and orders). Good for learning; delete it before the store opens (see the demo-data section
-in the [General admin guide](00-umum-admin.md)).
+in the [General admin guide](00-general-admin.md)).
 
 ### Setup order after installation
 
@@ -122,7 +122,7 @@ in the [General admin guide](00-umum-admin.md)).
 > Shipping module is disabled.
 
 > Unpaid orders are cancelled automatically by a scheduled task (every 5 minutes). Make sure the server's cron/scheduler
-> is running (see the System section of the [General admin guide](00-umum-admin.md)).
+> is running (see the System section of the [General admin guide](00-general-admin.md)).
 
 ---
 
@@ -678,7 +678,7 @@ The **Midtrans** card: **Enable online payment**, **Mode** (Sandbox for testing,
 | **Low stock** | A variant's stock drops past the low-stock threshold (titled "Out of stock" once it has run out) | Users who may change stock: admin, store manager, warehouse staff |
 
 The delivery channels (the bell in the app or email) follow the notification settings; see the
-[General admin guide](00-umum-admin.md).
+[General admin guide](00-general-admin.md).
 
 ### 8.2 For shoppers (email)
 

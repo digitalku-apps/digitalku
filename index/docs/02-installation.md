@@ -1,6 +1,6 @@
 # 02 — Installation
 
-A guide to installing an app on a server. For a development environment, see [04 — Development workflow](04-alur-kerja-development.md).
+A guide to installing an app on a server. For a development environment, see [04 — Development workflow](04-development-workflow.md).
 
 ## Server requirements
 
@@ -106,7 +106,7 @@ App-specific sections (key = step name):
 | News Portal | `news_media` | `theme` (`portal`/`magazine`/`minimal`) |
 | Village Website | `desa_identitas` | `jenis` (`desa`/`kelurahan`), `theme` (`asri`/`modern`/`minimal`) |
 
-The output is JSON (status per step, demo accounts if any, the cron line, `version`, `login_url`, `admin_url`). The answers-file schema of each app is in [`schema/`](../schema/); for hosting panels see [19 — Hosting panel integration](19-integrasi-panel-hosting.md). A missing section makes that step fail
+The output is JSON (status per step, demo accounts if any, the cron line, `version`, `login_url`, `admin_url`). The answers-file schema of each app is in [`schema/`](../schema/); for hosting panels see [19 — Hosting panel integration](19-hosting-panel-integration.md). A missing section makes that step fail
 with a clear message; run again after completing the file and the installer resumes.
 
 Reinstall from scratch: `php artisan dk:install --force --confirm-name="<institution name>"` (deletes all data).

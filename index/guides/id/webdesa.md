@@ -4,7 +4,7 @@ Panduan memakai app **Web Desa** untuk perangkat desa (kepala desa, sekretaris, 
 pelayanan, penulis kabar) dan warga yang memakai situs desa.
 
 Fitur yang sama di semua app, yaitu masuk, 2FA, profil akun, pengguna, peran & izin, pengaturan umum, theme,
-media, impor & ekspor, backup, update, dan kesehatan sistem, ada di [Panduan umum admin](00-umum-admin.md).
+media, impor & ekspor, backup, update, dan kesehatan sistem, ada di [Panduan umum admin](00-general-admin.md).
 Panduan ini tidak mengulanginya.
 
 ![Beranda situs desa](https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/home.png)
@@ -48,7 +48,7 @@ Dasbor menampilkan dua kartu khusus desa (sesuai izin):
 ## 2. Peran bawaan
 
 App memasang lima peran desa. Selain itu ada peran **Admin** dan **Super Admin** dari sistem; keduanya memegang
-semua izin desa. Peran bisa disesuaikan di **Peran & Izin** (lihat [Panduan umum admin](00-umum-admin.md)).
+semua izin desa. Peran bisa disesuaikan di **Peran & Izin** (lihat [Panduan umum admin](00-general-admin.md)).
 
 | Peran | Untuk siapa | Yang bisa dilakukan |
 |---|---|---|
@@ -98,7 +98,7 @@ Ikuti urutan ini karena beberapa data bergantung pada data sebelumnya.
 9. **Halaman** (*Situs → Halaman*): misalnya "Tentang situs" dan "Kebijakan privasi"; centang *Tampil di menu*.
 10. **Theme & opsi theme**: Admin membuka **Pengaturan → Tampilan → Theme**, menekan **Pratinjau**, lalu
     **Aktifkan**. Opsi theme (judul banner, gambar banner, teks "Tentang desa" di footer) diisi di kartu
-    **Opsi theme: …**. Lihat [Panduan umum admin](00-umum-admin.md#7-theme--tampilan-situs).
+    **Opsi theme: …**. Lihat [Panduan umum admin](00-general-admin.md#7-theme--tampilan-situs).
 11. Isi konten awal (kabar, pengumuman, agenda, potensi, UMKM, galeri, APBDes, dokumen), lalu buka situs
     dan periksa setiap menu.
 
@@ -287,7 +287,7 @@ Isian: *Judul*, *Slug*, *Isi*, *Tata letak* (dari theme aktif; kosongkan untuk b
 
 Aturan impor: Dusun, RW, RT dicocokkan berdasarkan nama ("01" sama dengan "1"). Jenis kelamin, agama,
 pendidikan, pekerjaan, dan status perkawinan menerima penulisan umum seperti "Laki-laki", "SLTA/Sederajat",
-"Kawin". Rincian wizard ada di [Panduan umum admin](00-umum-admin.md#10-impor--ekspor).
+"Kawin". Rincian wizard ada di [Panduan umum admin](00-general-admin.md#10-impor--ekspor).
 
 **Mencari dan menyaring**: ketik nama, atau ketik 16 digit NIK untuk pencarian tepat. Filter: *Status*,
 *Jenis kelamin*, *Dusun*, *Umur* (Balita 0–4, Anak 5–17, Dewasa 18–59, Lansia 60+), dan di filter lanjutan
@@ -683,7 +683,7 @@ Tips: ubah format nomor surat **sebelum** menerbitkan surat pertama tahun ini ag
 | Email pesan kontak | Email kantor di **Umum → Identitas** | Saat pengunjung mengirim formulir Kontak |
 
 Notifikasi untuk staf muncul di ikon lonceng dan/atau email, sesuai pilihan saluran masing-masing pengguna
-(lihat [Panduan umum admin](00-umum-admin.md#9-notifikasi)). Karena ringkasan dikirim paling banyak sekali per
+(lihat [Panduan umum admin](00-general-admin.md#9-notifikasi)). Karena ringkasan dikirim paling banyak sekali per
 jam, tetap periksa kartu di Dasbor dan halaman Surat/Pengaduan secara rutin. Notifikasi lewat SMS atau WhatsApp
 **belum tersedia**.
 
@@ -710,8 +710,8 @@ Tanggung jawab desa:
 - Berikan peran sesuai tugas; jangan berbagi akun.
 - Simpan berkas ekspor penduduk di tempat aman, lalu hapus bila tidak diperlukan.
 - Pastikan pengelola server menyimpan salinan kunci aplikasi (`APP_KEY`). Tanpa kunci itu, NIK yang terenkripsi
-  tidak bisa dibaca lagi. Lihat [Panduan operator](../../docs/13-panduan-operator.md) dan
-  [Keamanan & privasi](../../docs/14-keamanan-privasi.md).
+  tidak bisa dibaca lagi. Lihat [Panduan operator](../../docs/13-operator-guide.md) dan
+  [Keamanan & privasi](../../docs/14-security-privacy.md).
 
 ## 10. FAQ dan masalah umum
 

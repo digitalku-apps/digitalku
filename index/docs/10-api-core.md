@@ -2,7 +2,7 @@
 
 A practical guide to using the `digitalku-apps/core` API from an app domain (`app/{Domain}/`) or a module. Every example
 comes from real code, mainly `apps/app-webdesa/app/Desa` (the `DesaServiceProvider` provider and the `Kabar/`,
-`Surat/` and `Install/` folders). For app/module skeletons see [05](05-membuat-app.md) and [06](06-membuat-modul.md).
+`Surat/` and `Install/` folders). For app/module skeletons see [05](05-creating-an-app.md) and [06](06-creating-a-module.md).
 
 Almost all registration happens through **hooks** in a provider that extends `Digitalku\Core\Modules\ModuleServiceProvider`.
 Core calls them itself during `boot()`:
@@ -354,7 +354,7 @@ Roles allowed to import also need the permission `import-export.imports.create`.
 
 ## 10. Installer & demo data
 
-In brief; details in [05 — Creating an app](05-membuat-app.md#4-installer--demo-data).
+In brief; details in [05 — Creating an app](05-creating-an-app.md#4-installer--demo-data).
 ```php
 $this->callAfterResolving(InstallerRegistry::class, fn (InstallerRegistry $installer) => $installer
     ->add(new Install\DesaStep, after: 'identity')
@@ -427,7 +427,7 @@ return view('theme::pages.kabar', ['kabar' => $this->situs->kabarKartu($kabar)])
 - `theme::` looks in the active theme first, then falls back to the app's `resources/views/frontend/`; provide
   `frontend/pages/*.blade.php` for every page. Pages: `@extends(theme_layout($layout ?? null, 'kabar'))`.
 - Other helpers: `theme_option()`, `asset_theme()`, `menu('header')`; `page_meta()` also has `noindex()`, `with()`.
-- The footer of every theme layout must contain `<x-dk::credit />`. Theme details: [07](07-membuat-theme.md).
+- The footer of every theme layout must contain `<x-dk::credit />`. Theme details: [07](07-creating-a-theme.md).
 
 > **Pitfall:** do not pass raw Eloquent models to a theme; pass display-ready arrays. A theme must not query.
 

@@ -4,7 +4,7 @@ This guide is for newsroom teams using the **News Portal** app: editor-in-chief,
 ad managers, and admins. It covers how to use the app, not how to develop it.
 
 What is the same in every app (signing in, 2FA, profile, users, roles & permissions, general settings, themes, media, backup,
-updates, system health, demo data) is in the [General admin guide](00-umum-admin.md). Read that guide first.
+updates, system health, demo data) is in the [General admin guide](00-general-admin.md). Read that guide first.
 
 ![Newsroom dashboard](https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/admin-dasbor.png)
 
@@ -52,7 +52,7 @@ The app-specific settings are in **System → Settings → News** (see [section 
 ## 2. Built-in roles
 
 The app comes with five newsroom roles. **Super Admin** and **Admin** (from core) have all news permissions. Each role's permissions
-can be changed in **System → Roles & Permissions** (see the [General admin guide](00-umum-admin.md)).
+can be changed in **System → Roles & Permissions** (see the [General admin guide](00-general-admin.md)).
 
 | Role | Can do |
 |---|---|
@@ -86,7 +86,7 @@ During installation, the installer shows the **Publication identity** step with:
 Newsroom email (the destination of messages from the Contact page), Name in Google News, and the **Site theme** (Portal, Magazine, Minimal, Pulse, Harian or
 Sorot). All of these can be changed later. If you choose demo data, the app fills in sample sections, tags,
 topics, three demo authors, articles with images, comments, two sample ads, and several pages. Remove the demo data
-when you have finished trying things out (see the [General admin guide](00-umum-admin.md)).
+when you have finished trying things out (see the [General admin guide](00-general-admin.md)).
 
 ### Setup order after installation
 
@@ -570,7 +570,7 @@ Good to know:
 
 ### Theme choices
 
-Change the theme in **Settings → Appearance → Theme** (see the [General admin guide](00-umum-admin.md)). The content does not change
+Change the theme in **Settings → Appearance → Theme** (see the [General admin guide](00-general-admin.md)). The content does not change
 when the theme is switched.
 
 | Theme | Style |
@@ -633,7 +633,7 @@ The publication name, address and newsroom contacts are set in **General → Ide
 ## 8. Notifications
 
 Notifications appear on the admin bell and can be sent by email when SMTP is set up. Every user can choose their notification
-channels (see the [General admin guide](00-umum-admin.md)). The app's notification types are in the **News** group:
+channels (see the [General admin guide](00-general-admin.md)). The app's notification types are in the **News** group:
 
 | Type | Recipients | When |
 |---|---|---|

@@ -2,7 +2,7 @@
 # Menjaga dokumentasi index/ tetap sesuai kode:
 #  - setiap repo di split.json tercantum di index/README.md
 #  - versi setiap app di index/README.md sama dengan apps/*/app.json
-#  - versi terbaru setiap app tercatat di index/docs/18-matriks-versi.md
+#  - versi terbaru setiap app tercatat di index/docs/18-version-matrix.md
 #  - index/catalog.json: tiap app ada, `latest` = app.json, theme & screenshot sesuai folder, panduan ada
 #  - index/schema/install.<app>.schema.json ada dan daftar theme-nya sama dengan folder theme
 #  - panduan dua bahasa (index/guides/en dan /id): berkas sama di keduanya, dan tiap panduan app punya judul
@@ -11,7 +11,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 README="$ROOT/index/README.md"
-MATRIX="$ROOT/index/docs/18-matriks-versi.md"
+MATRIX="$ROOT/index/docs/18-version-matrix.md"
 status=0
 
 for repo in $(jq -r '.packages[].repo' "$ROOT/split.json"); do
@@ -31,7 +31,7 @@ for json in "$ROOT"/apps/*/app.json; do
     echo "✗ index/README.md: versi $name bukan $version (app.json)"; status=1
   fi
   if ! grep -q "^| \`$name\` | $version |" "$MATRIX"; then
-    echo "✗ index/docs/18-matriks-versi.md belum punya baris $name $version"; status=1
+    echo "✗ index/docs/18-version-matrix.md belum punya baris $name $version"; status=1
   fi
 done
 

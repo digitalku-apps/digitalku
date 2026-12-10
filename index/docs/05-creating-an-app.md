@@ -97,14 +97,14 @@ $this->callAfterResolving(InstallerRegistry::class, fn ($i) => $i
 - The demo seeder must be deterministic, must not send notifications, and must be removable completely (`Demo::recording` records
   every created row; files are deleted too). Use fictional data (e.g. NIK with area code 3201 99).
 - Answers-file installs: every step is also read from `install.json` (`fromAnswers`); add the new section to
-  `index/schema/install.<app>.schema.json` (see [19](19-integrasi-panel-hosting.md)).
+  `index/schema/install.<app>.schema.json` (see [19](19-hosting-panel-integration.md)).
 
 ## 5. Frontend
 
 - Public page controllers pass ready-to-use data to the view; **a theme never reads the database**.
 - Provide fallback views in `resources/views/frontend/pages/*` for every page.
 - Document the data contract in the theme package README.
-- Theme package: see [07 — Creating a theme](07-membuat-theme.md). At least 2–3 bundled themes.
+- Theme package: see [07 — Creating a theme](07-creating-a-theme.md). At least 2–3 bundled themes.
 
 ## 6. Tests
 
@@ -116,10 +116,10 @@ the credit footer), installer step + demo create/remove, language parity.
 1. `.github/workflows/ci.yml`: add the path filter and an app job (copy another app's job).
 2. `split.json`: add `{"path": "apps/app-{name}", "repo": "app-{name}"}` and its theme package.
 3. Create the repos `digitalku-apps/app-{name}` and `theme-{name}` (public, with one initial README commit so the split can push).
-   See [09 — Owner tasks](09-tugas-owner.md).
+   See [09 — Owner tasks](09-owner-tasks.md).
 4. Push to `main` → the split runs. Check that the Split job is green.
 
 ## 8. First release
 
-Follow [03 — Updates & releases](03-update-dan-rilis.md#part-b--publishing-a-new-version-maintainers). Add the app to the table
+Follow [03 — Updates & releases](03-updates-and-releases.md#part-b--publishing-a-new-version-maintainers). Add the app to the table
 in the index repo README, to `index/catalog.json`, to `index/schema/`, and write user guides in `index/guides/en/` and `index/guides/id/`.

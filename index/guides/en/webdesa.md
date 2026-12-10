@@ -4,7 +4,7 @@ A guide to using the **Village Website** (Web Desa) app for village officials (v
 officers, news writers) and for citizens who use the village site.
 
 The features that are the same in every app — signing in, 2FA, account profile, users, roles & permissions, general settings, themes,
-media, import & export, backup, updates and system health — are in the [General admin guide](00-umum-admin.md).
+media, import & export, backup, updates and system health — are in the [General admin guide](00-general-admin.md).
 This guide does not repeat them.
 
 ![Village site home page](https://raw.githubusercontent.com/digitalku-apps/app-webdesa/main/docs/screenshots/home.png)
@@ -48,7 +48,7 @@ The dashboard shows two village-specific cards (according to permission):
 ## 2. Built-in roles
 
 The app installs five village roles. In addition there are the system roles **Admin** and **Super Admin**; both hold
-all village permissions. Roles can be adjusted in **Roles & Permissions** (see the [General admin guide](00-umum-admin.md)).
+all village permissions. Roles can be adjusted in **Roles & Permissions** (see the [General admin guide](00-general-admin.md)).
 
 | Role | Who it is for | What it can do |
 |---|---|---|
@@ -98,7 +98,7 @@ Follow this order because some data depends on earlier data.
 9. **Pages** (*Site → Pages*): for example "About the site" and "Privacy policy"; tick *Show in menu*.
 10. **Theme & theme options**: the Admin opens **Settings → Appearance → Theme**, presses **Preview**, then
     **Activate**. Theme options (banner title, banner image, the "About the village" footer text) are filled in on the
-    **Theme options: …** card. See the [General admin guide](00-umum-admin.md#7-themes--site-appearance).
+    **Theme options: …** card. See the [General admin guide](00-general-admin.md#7-themes--site-appearance).
 11. Fill in the initial content (news, announcements, events, potential, local businesses, gallery, village budget, documents), then open the site
     and check every menu.
 
@@ -287,7 +287,7 @@ Fields: *Title*, *Slug*, *Body*, *Layout* (from the active theme; leave empty fo
 
 Import rules: Hamlet, RW and RT are matched by name ("01" equals "1"). Sex, religion,
 education, occupation and marital status accept common spellings such as "Laki-laki", "SLTA/Sederajat",
-"Kawin". Wizard details are in the [General admin guide](00-umum-admin.md#10-import--export).
+"Kawin". Wizard details are in the [General admin guide](00-general-admin.md#10-import--export).
 
 **Searching and filtering**: type a name, or type a 16-digit NIK for an exact search. Filters: *Status*,
 *Sex*, *Hamlet*, *Age* (Toddler 0–4, Child 5–17, Adult 18–59, Elderly 60+), and in the advanced filters
@@ -683,7 +683,7 @@ Tip: change the letter number format **before** issuing the first letter of the 
 | Contact message email | The office email in **General → Identity** | When a visitor sends the Contact form |
 
 Notifications for staff appear on the bell icon and/or by email, according to each user's channel choices
-(see the [General admin guide](00-umum-admin.md#9-notifications)). Because the summary is sent at most once an
+(see the [General admin guide](00-general-admin.md#9-notifications)). Because the summary is sent at most once an
 hour, still check the cards on the Dashboard and the Letters/Complaints pages regularly. Notifications by SMS or WhatsApp are
 **not yet available**.
 
@@ -710,8 +710,8 @@ The village's responsibilities:
 - Give roles according to duties; do not share accounts.
 - Keep resident export files somewhere safe, and delete them when they are no longer needed.
 - Make sure the server administrator keeps a copy of the application key (`APP_KEY`). Without that key, the encrypted NIK
-  can no longer be read. See the [Operator guide](../../docs/13-panduan-operator.md) and
-  [Security & privacy](../../docs/14-keamanan-privasi.md).
+  can no longer be read. See the [Operator guide](../../docs/13-operator-guide.md) and
+  [Security & privacy](../../docs/14-security-privacy.md).
 
 ## 10. FAQ and common problems
 

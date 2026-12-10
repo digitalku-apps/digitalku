@@ -3,7 +3,7 @@
 Panduan ini untuk **pemilik toko, manajer, staf gudang, kasir, layanan pelanggan**, dan **pembeli**
 yang memakai app **Toko Online** (`app-ecommerce`). Fitur umum admin (masuk, 2FA, profil, pengguna,
 peran & izin, pengaturan umum, theme, media, backup, update, kesehatan sistem) **tidak diulang di sini**.
-Lihat [Panduan umum admin](00-umum-admin.md).
+Lihat [Panduan umum admin](00-general-admin.md).
 
 ![Dasbor penjualan](https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/admin-dasbor.png)
 
@@ -55,7 +55,7 @@ Dua menu lain berasal dari modul pendukung: **Transaksi pembayaran** (modul Pemb
 ## 2. Peran bawaan
 
 App menambahkan empat peran. Peran `super-admin` dan `admin` dari core memiliki semua izin toko.
-Peran bisa diubah atau ditambah di menu Peran (lihat [Panduan umum admin](00-umum-admin.md)).
+Peran bisa diubah atau ditambah di menu Peran (lihat [Panduan umum admin](00-general-admin.md)).
 
 | Peran | Yang bisa dilakukan |
 |---|---|
@@ -93,7 +93,7 @@ Installer menampilkan dua langkah khusus toko:
 
 Installer juga menawarkan **data demo** (produk contoh dengan varian, kategori, merek, kupon `DEMO10`,
 pelanggan dan pesanan contoh). Cocok untuk belajar; hapus sebelum toko dibuka (lihat bagian data demo
-di [Panduan umum admin](00-umum-admin.md)).
+di [Panduan umum admin](00-general-admin.md)).
 
 ### Urutan menyiapkan setelah instalasi
 
@@ -122,7 +122,7 @@ di [Panduan umum admin](00-umum-admin.md)).
 > modul Pengiriman dinonaktifkan.
 
 > Pesanan yang tidak dibayar dibatalkan otomatis oleh tugas terjadwal (setiap 5 menit). Pastikan cron/penjadwal
-> server sudah berjalan (lihat bagian Sistem di [Panduan umum admin](00-umum-admin.md)).
+> server sudah berjalan (lihat bagian Sistem di [Panduan umum admin](00-general-admin.md)).
 
 ---
 
@@ -678,7 +678,7 @@ Card **Midtrans**: **Aktifkan pembayaran online**, **Mode** (Sandbox untuk uji c
 | **Stok menipis** | Stok varian turun melewati batas menipis (judul "Stok habis" bila sudah habis) | Pengguna yang boleh mengubah stok: admin, manajer toko, staf gudang |
 
 Kanal pengiriman (lonceng di aplikasi atau email) mengikuti pengaturan notifikasi; lihat
-[Panduan umum admin](00-umum-admin.md).
+[Panduan umum admin](00-general-admin.md).
 
 ### 8.2 Untuk pembeli (email)
 

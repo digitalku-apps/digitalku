@@ -3,7 +3,7 @@
 Panduan ini untuk orang yang **memakai** Siakad Kampus sehari-hari: operator BAAK, kepala program studi
 (kaprodi), dosen, mahasiswa, dan staf keuangan. Hal yang berlaku di semua app (masuk, 2FA, profil,
 pengguna, peran & izin, pengaturan umum, theme, media, backup, update, kesehatan sistem) dibahas di
-[Panduan umum admin](00-umum-admin.md) dan tidak diulang di sini.
+[Panduan umum admin](00-general-admin.md) dan tidak diulang di sini.
 
 ![Dasbor akademik](https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/admin-dasbor.png)
 
@@ -59,7 +59,7 @@ Peran **Super Admin** dan **Admin** berasal dari core.
 **Cakupan data** diatur saat memberi peran ke pengguna (menu Pengguna, isian *Cakupan*). Kosongkan
 cakupan agar tidak dibatasi. Contoh: kaprodi Informatika diberi cakupan prodi "S1 Informatika", maka
 ia hanya melihat mahasiswa, kelas, KRS, dan nilai prodi itu. Cara mengatur pengguna dan peran ada di
-[Panduan umum admin](00-umum-admin.md) bagian *Pengguna* dan *Peran & izin*.
+[Panduan umum admin](00-general-admin.md) bagian *Pengguna* dan *Peran & izin*.
 
 Peran **Dosen** dan **Mahasiswa** tidak perlu diberikan manual. Peran itu diberikan otomatis (dengan
 cakupan "Data milik sendiri") saat data dosen/mahasiswa dibuat.
@@ -75,7 +75,7 @@ Penginstal Siakad punya langkah tambahan **Tahun akademik**: isi *Kode PT (PDDik
 tinggi*, *Singkatan*, *Tahun akademik* (tahun awal, mis. 2026 untuk 2026/2027), dan *Semester*
 (Ganjil/Genap). Semester ini langsung dibuat dan dijadikan **semester aktif**. Bila memilih data demo,
 akun demo dihubungkan ke data contoh (dosen demo, mahasiswa demo, prodi demo). Lihat juga bagian
-*Data demo* di [Panduan umum admin](00-umum-admin.md).
+*Data demo* di [Panduan umum admin](00-general-admin.md).
 
 ### Urutan menyiapkan setelah instalasi
 
@@ -487,7 +487,7 @@ Catatan penting:
   semester dibuat KRS berstatus disetujui dan kelas dengan nilai terkunci, yang masuk ke KHS, transkrip, dan
   IPK.
 
-Langkah umum impor dijelaskan di [Panduan umum admin](00-umum-admin.md) bagian *Impor & ekspor*.
+Langkah umum impor dijelaskan di [Panduan umum admin](00-general-admin.md) bagian *Impor & ekspor*.
 
 ### 4.10 Neo Feeder (Pelaporan)
 
@@ -639,7 +639,7 @@ Setelah mendaftar, nomor pendaftaran tampil dan dikirim ke email. Untuk mencegah
 pendaftaran dan cek status dari satu perangkat dibatasi; bila muncul "Terlalu banyak percobaan", tunggu
 beberapa menit.
 
-**Pilihan theme** (ganti di Pengaturan → Tampilan → Theme, lihat [Panduan umum admin](00-umum-admin.md)
+**Pilihan theme** (ganti di Pengaturan → Tampilan → Theme, lihat [Panduan umum admin](00-general-admin.md)
 bagian *Theme & tampilan situs*):
 
 | Theme | Tampilan | Opsi theme |
@@ -704,7 +704,7 @@ Kategori dari modul terkait: **Neo Feeder** (koneksi, pemetaan, jadwal), **Pemba
 | Email PMB | Pendaftar (ke email yang diisi) | Saat mendaftar (nomor pendaftaran), saat diterima, dan saat ditolak. |
 
 Tiga notifikasi pertama tampil di ikon lonceng dan bisa juga dikirim lewat email. Setiap pengguna bisa memilih
-salurannya di *Pengaturan notifikasi* (lihat [Panduan umum admin](00-umum-admin.md) bagian *Notifikasi*).
+salurannya di *Pengaturan notifikasi* (lihat [Panduan umum admin](00-general-admin.md) bagian *Notifikasi*).
 Notifikasi pengumuman terjadwal dan sinkron Feeder terjadwal membutuhkan penjadwal (cron) server berjalan.
 
 Tidak ada notifikasi otomatis untuk tagihan baru, verifikasi pembayaran, presensi, nilai, atau wisuda;

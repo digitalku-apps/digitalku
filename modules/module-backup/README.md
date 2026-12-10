@@ -1,6 +1,6 @@
 # Module Backup
 
-Backup & restore for Digitalku apps. Spec: `docs/spec/09-operasional.md` §4.
+Backup & restore for Digitalku apps. Spec: `docs/spec/09-operations.md` §4.
 
 - Types: **database** (all tables), **files** (`storage/app`, `.env` optional), **full**.
 - Database dump: `mysqldump` / `pg_dump` if the server allows it; otherwise a **pure PHP dumper** (MySQL/MariaDB, PostgreSQL, SQLite).

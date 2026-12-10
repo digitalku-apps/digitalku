@@ -30,7 +30,7 @@ If the credit is removed, hidden, or changed:
 | After 3 days | **The application stops serving** and shows a 503 page "licence attribution violation" |
 | Credit restored | The application is immediately normal again, the count is reset |
 
-- The attribution status appears on the Health page ([09](09-operasional.md) §6).
+- The attribution status appears on the Health page ([09](09-operations.md) §6).
 - Events (detected, restored, 503) are recorded in the audit log.
 
 ## 5. Notice to users (mandatory, transparent)

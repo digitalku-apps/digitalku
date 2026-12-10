@@ -14,7 +14,7 @@ use Throwable;
 
 /**
  * "Powered by Digitalku" credit required by the license (AGPL-3.0 §7(b), see
- * LICENSE and docs/lisensi-atribusi.md). Rendered by core on every web page.
+ * LICENSE and docs/license-attribution.md). Rendered by core on every web page.
  *
  * Pages are checked for the credit per area (admin / site). A missing credit
  * shows a banner and notifies Super Admins; after GRACE_DAYS that area answers

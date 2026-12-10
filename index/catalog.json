@@ -180,7 +180,7 @@
         "answers_key": "desa_identitas",
         "theme_field": "desa_identitas.theme",
         "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-webdesa.schema.json",
-        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-installation.md"
       }
     },
     {
@@ -387,7 +387,7 @@
         "answers_key": "news_media",
         "theme_field": "news_media.theme",
         "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-berita.schema.json",
-        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-installation.md"
       }
     },
     {
@@ -629,7 +629,7 @@
         "answers_key": "shop_toko",
         "theme_field": "shop_toko.theme",
         "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-ecommerce.schema.json",
-        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-installation.md"
       }
     },
     {
@@ -836,7 +836,7 @@
         "answers_key": "siakad_akademik",
         "theme_field": "theme",
         "answers_schema": "https://raw.githubusercontent.com/digitalku-apps/index/main/schema/install.app-siakad-kampus.schema.json",
-        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-instalasi.md"
+        "docs": "https://github.com/digitalku-apps/index/blob/main/docs/02-installation.md"
       }
     }
   ]

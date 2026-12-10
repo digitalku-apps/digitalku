@@ -53,21 +53,21 @@ For the full explanation, see [README.md](README.md) and the [docs/](docs/) fold
 
 | Task | Document |
 |---|---|
-| Add a feature to an app | the app spec in `docs/spec/`, then [04](docs/04-alur-kerja-development.md) |
-| New app | [05-membuat-app.md](docs/05-membuat-app.md) |
-| New module | [06-membuat-modul.md](docs/06-membuat-modul.md) |
-| New theme | [07-membuat-theme.md](docs/07-membuat-theme.md) |
-| Release | [03-update-dan-rilis.md](docs/03-update-dan-rilis.md) |
-| CLI commands | [08-referensi-cli.md](docs/08-referensi-cli.md) |
-| Things that need the owner | [09-tugas-owner.md](docs/09-tugas-owner.md) |
+| Add a feature to an app | the app spec in `docs/spec/`, then [04](docs/04-development-workflow.md) |
+| New app | [05-creating-an-app.md](docs/05-creating-an-app.md) |
+| New module | [06-creating-a-module.md](docs/06-creating-a-module.md) |
+| New theme | [07-creating-a-theme.md](docs/07-creating-a-theme.md) |
+| Release | [03-updates-and-releases.md](docs/03-updates-and-releases.md) |
+| CLI commands | [08-cli-reference.md](docs/08-cli-reference.md) |
+| Things that need the owner | [09-owner-tasks.md](docs/09-owner-tasks.md) |
 | Core API (permissions, menu, settings, tables, forms, widgets, notifications) | [10-api-core.md](docs/10-api-core.md) |
 | Known errors | [11-troubleshooting.md](docs/11-troubleshooting.md) |
-| Architecture & diagrams | [15-arsitektur.md](docs/15-arsitektur.md) |
+| Architecture & diagrams | [15-architecture.md](docs/15-architecture.md) |
 | How to use an app (user's point of view) | [guides/](guides/README.md) |
-| Domain terms | [17-glosarium.md](docs/17-glosarium.md) |
-| After a release: update versions | index README + [18-matriks-versi.md](docs/18-matriks-versi.md) + `catalog.json` (`latest`, `release`) (checked by `tools/build/check-index.sh`) |
-| Change installation answer keys (`dk:install --answers`) | `schema/install.<app>.schema.json` and [19](docs/19-integrasi-panel-hosting.md) |
-| Hosting panel / one-click installation | [19-integrasi-panel-hosting.md](docs/19-integrasi-panel-hosting.md) |
+| Domain terms | [17-glossary.md](docs/17-glossary.md) |
+| After a release: update versions | index README + [18-version-matrix.md](docs/18-version-matrix.md) + `catalog.json` (`latest`, `release`) (checked by `tools/build/check-index.sh`) |
+| Change installation answer keys (`dk:install --answers`) | `schema/install.<app>.schema.json` and [19](docs/19-hosting-panel-integration.md) |
+| Hosting panel / one-click installation | [19-hosting-panel-integration.md](docs/19-hosting-panel-integration.md) |
 | Change a user guide | edit **both** `guides/en/` and `guides/id/`; keep the heading `### Setup order after installation` / `### Urutan menyiapkan setelah instalasi` |
 
 ## Quick commands

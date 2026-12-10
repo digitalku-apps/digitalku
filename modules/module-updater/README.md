@@ -1,6 +1,6 @@
 # Module Updater
 
-Self-update of Digitalku apps from signed GitHub Releases. Spec: `docs/spec/09-operasional.md` §5.
+Self-update of Digitalku apps from signed GitHub Releases. Spec: `docs/spec/09-operations.md` §5.
 
 - A daily release check (scheduler 05:30) + the **Check now** button in Tools → Updates. A new version → a notification to the Super Admin + a menu badge.
 - A manual update (button / CLI), in 2 stages:

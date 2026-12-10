@@ -4,7 +4,7 @@ Panduan ini untuk tim redaksi yang memakai app **Portal Berita**: pemimpin redak
 pengelola iklan, dan admin. Isinya cara memakai app, bukan cara mengembangkannya.
 
 Hal yang sama di semua app (masuk, 2FA, profil, pengguna, peran & izin, pengaturan umum, theme, media, backup,
-update, kesehatan sistem, data demo) ada di [Panduan umum admin](00-umum-admin.md). Baca panduan itu dulu.
+update, kesehatan sistem, data demo) ada di [Panduan umum admin](00-general-admin.md). Baca panduan itu dulu.
 
 ![Dasbor redaksi](https://raw.githubusercontent.com/digitalku-apps/app-berita/main/docs/screenshots/admin-dasbor.png)
 
@@ -52,7 +52,7 @@ Pengaturan khusus app ada di **Sistem → Pengaturan → Berita** (lihat [bagian
 ## 2. Peran bawaan
 
 App membawa lima peran redaksi. **Super Admin** dan **Admin** (dari core) punya semua izin berita. Izin tiap
-peran bisa diubah di **Sistem → Peran & Izin** (lihat [Panduan umum admin](00-umum-admin.md)).
+peran bisa diubah di **Sistem → Peran & Izin** (lihat [Panduan umum admin](00-general-admin.md)).
 
 | Peran | Bisa melakukan |
 |---|---|
@@ -86,7 +86,7 @@ Saat instalasi, installer menampilkan langkah **Identitas media** berisi: Taglin
 Email redaksi (tujuan pesan dari halaman Kontak), Nama untuk Google News, dan **Theme situs** (Portal, Magazine, Minimal, Pulse, Harian, atau
 Sorot). Semua isian ini bisa diubah lagi nanti. Bila Anda memilih data demo, app mengisi contoh rubrik, tag,
 topik, tiga penulis demo, artikel bergambar, komentar, dua iklan contoh, dan beberapa halaman. Hapus data demo bila
-sudah selesai mencoba (lihat [Panduan umum admin](00-umum-admin.md)).
+sudah selesai mencoba (lihat [Panduan umum admin](00-general-admin.md)).
 
 ### Urutan menyiapkan setelah instalasi
 
@@ -570,7 +570,7 @@ Hal yang perlu diketahui:
 
 ### Pilihan theme
 
-Ganti theme di **Pengaturan → Tampilan → Theme** (lihat [Panduan umum admin](00-umum-admin.md)). Isi tidak berubah
+Ganti theme di **Pengaturan → Tampilan → Theme** (lihat [Panduan umum admin](00-general-admin.md)). Isi tidak berubah
 saat theme diganti.
 
 | Theme | Gaya |
@@ -633,7 +633,7 @@ Nama media, alamat, dan kontak redaksi diatur di **Umum → Identitas**, bukan d
 ## 8. Notifikasi
 
 Notifikasi muncul di lonceng admin dan dapat dikirim ke email bila SMTP diatur. Setiap pengguna bisa memilih jalur
-notifikasinya (lihat [Panduan umum admin](00-umum-admin.md)). Jenis notifikasi app ini ada di kelompok **Berita**:
+notifikasinya (lihat [Panduan umum admin](00-general-admin.md)). Jenis notifikasi app ini ada di kelompok **Berita**:
 
 | Jenis | Penerima | Kapan |
 |---|---|---|

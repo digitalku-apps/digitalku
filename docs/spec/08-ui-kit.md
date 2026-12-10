@@ -182,7 +182,7 @@ class UserForm extends DrawerForm
 
 ## 10. Notifications in the UI
 - **Toast**: the result of an action (success/failure), disappears automatically, can be dismissed.
-- **Bell** in the topbar: in-app notifications, unread count, mark as read. Details in [09](09-operasional.md).
+- **Bell** in the topbar: in-app notifications, unread count, mark as read. Details in [09](09-operations.md).
 
 ## 11. Component demo page
 - `/admin/dev/ui`: all components with their variants, including RTL & dark mode.

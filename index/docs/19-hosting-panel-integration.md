@@ -8,7 +8,7 @@ and where to find it. A change to the contracts below must be mentioned in the r
 
 1. Read [`catalog.json`](../catalog.json) for the list of apps, latest versions, screenshots, themes and links to the guides.
 2. Download the release assets (`app-<name>-v<version>.zip`, `.sha256`, `.sig`, `.json`) once per server; verify the sha256 and the Ed25519 signature.
-3. Read the `.json` manifest and reject a server whose PHP or extensions do not match **before** installing (see [02](02-instalasi.md#1-download)).
+3. Read the `.json` manifest and reject a server whose PHP or extensions do not match **before** installing (see [02](02-installation.md#1-download)).
 4. Write a `.env` containing a random `DK_INSTALL_TOKEN` before the extraction finishes, so `/install` cannot be opened by anyone else.
 5. Extract the zip into the site folder (document root = `public/`).
 6. Validate the customer's form against [`schema/install.<app>.schema.json`](../schema/), then run:

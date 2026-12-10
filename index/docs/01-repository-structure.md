@@ -20,7 +20,7 @@ digitalku/                    (monorepo)
 ├── index/                    → digitalku-apps/index         (this documentation, including catalog.json and schema/)
 ├── docs/
 │   ├── spec/                 specifications (not split)
-│   └── lisensi-atribusi.md   license & attribution
+│   └── license-attribution.md   license & attribution
 ├── tools/build/              check, release and signing scripts (not split)
 ├── split.json                folder → repo list
 ├── .github/workflows/

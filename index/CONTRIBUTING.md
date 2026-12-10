@@ -14,7 +14,7 @@ Thank you for wanting to help. Every contribution goes through the **monorepo**
 ## Pull request flow
 
 1. Fork the monorepo and branch from `main`: `fix/webdesa-nomor-surat`, `feat/berita-arsip`.
-2. Set up your environment: [docs/04-alur-kerja-development.md](docs/04-alur-kerja-development.md).
+2. Set up your environment: [docs/04-development-workflow.md](docs/04-development-workflow.md).
 3. Keep the change small and focused, and include tests.
 4. Run the checks for the changed package (or `tools/build/check.sh`).
 5. Open a PR to `main` describing the problem, the solution, how to test it, and screenshots for UI changes.

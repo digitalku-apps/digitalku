@@ -3,7 +3,7 @@
 This guide is for people who **use** the Campus Academic System (Siakad Kampus) every day: academic office (BAAK)
 operators, heads of study programmes (kaprodi), lecturers, students and finance staff. What applies to every app (signing in, 2FA,
 profile, users, roles & permissions, general settings, themes, media, backup, updates, system health) is covered in the
-[General admin guide](00-umum-admin.md) and is not repeated here.
+[General admin guide](00-general-admin.md) and is not repeated here.
 
 ![Academic dashboard](https://raw.githubusercontent.com/digitalku-apps/app-siakad-kampus/main/docs/screenshots/admin-dasbor.png)
 
@@ -59,7 +59,7 @@ The **Super Admin** and **Admin** roles come from core.
 The **data scope** is set when giving a role to a user (the Users menu, the *Scope* field). Leave the
 scope empty for no restriction. Example: the Informatics kaprodi is given the programme scope "S1 Informatika", so
 they only see the students, classes, study plans and grades of that programme. How to manage users and roles is in the
-[General admin guide](00-umum-admin.md), the *Users* and *Roles & permissions* sections.
+[General admin guide](00-general-admin.md), the *Users* and *Roles & permissions* sections.
 
 The **Lecturer** and **Student** roles do not need to be given manually. They are given automatically (with the scope
 "Own data") when a lecturer/student record is created.
@@ -77,7 +77,7 @@ The Siakad installer has an extra **Academic year** step: fill in the *Instituti
 name*, *Abbreviation*, *Academic year* (the start year, e.g. 2026 for 2026/2027), and *Term*
 (Odd/Even). This term is created immediately and made the **active term**. If you choose demo data,
 the demo accounts are linked to sample data (a demo lecturer, demo students, a demo programme). See also the
-*Demo data* section of the [General admin guide](00-umum-admin.md).
+*Demo data* section of the [General admin guide](00-general-admin.md).
 
 ### Setup order after installation
 
@@ -491,7 +491,7 @@ Important notes:
   term, an approved KRS and a class with locked grades are created, which flow into the grade report, transcript and
   GPA.
 
-The general import steps are explained in the [General admin guide](00-umum-admin.md), the *Import & export* section.
+The general import steps are explained in the [General admin guide](00-general-admin.md), the *Import & export* section.
 
 ### 4.10 Neo Feeder (Reporting)
 
@@ -643,7 +643,7 @@ After registering, the registration number is shown and sent to the email. To pr
 registrations and status checks from one device is limited; if "Too many attempts" appears, wait a
 few minutes.
 
-**Theme choices** (change in Settings → Appearance → Theme, see the [General admin guide](00-umum-admin.md)
+**Theme choices** (change in Settings → Appearance → Theme, see the [General admin guide](00-general-admin.md)
 section *Themes & site appearance*):
 
 | Theme | Look | Theme options |
@@ -708,7 +708,7 @@ Categories from related modules: **Neo Feeder** (connection, mapping, schedule),
 | PMB email | The applicant (to the email filled in) | On registering (the registration number), on acceptance, and on rejection. |
 
 The first three notifications appear on the bell icon and can also be sent by email. Each user can choose their
-channels in *Notification settings* (see the [General admin guide](00-umum-admin.md) section *Notifications*).
+channels in *Notification settings* (see the [General admin guide](00-general-admin.md) section *Notifications*).
 Scheduled announcement notifications and scheduled Feeder sync need the server's scheduler (cron) to be running.
 
 There are no automatic notifications for new bills, payment verification, attendance, grades or graduation;

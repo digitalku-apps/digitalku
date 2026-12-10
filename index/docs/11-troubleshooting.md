@@ -69,7 +69,7 @@ set `DK_UPDATE_PUBLIC_KEY` to the fork's key.
 then `php artisan dk:update:finish`.
 
 **Restored on a new server, encrypted data is unreadable.** `APP_KEY` differs. Use the `APP_KEY` from the old `.env`
-(see [13 — Operator guide](13-panduan-operator.md)).
+(see [13 — Operator guide](13-operator-guide.md)).
 
 ## Development
 
@@ -87,7 +87,7 @@ Common causes:
 **Split fails with `src refspec main does not match any`.** The target repo is still empty. Create one initial commit (README) in
 that repo, then re-run the failed job.
 
-**Split fails because of authentication.** `SPLIT_TOKEN` has expired. Ask the owner to renew it (see [09 — Owner tasks](09-tugas-owner.md)).
+**Split fails because of authentication.** `SPLIT_TOKEN` has expired. Ask the owner to renew it (see [09 — Owner tasks](09-owner-tasks.md)).
 
 **A Livewire action named `upload` does not work.** That name collides with Livewire's `$wire.upload`. Use another name.
 

@@ -19,29 +19,27 @@ new app, module or theme, and what the organization owner has to do.
 | I want to… | Read |
 |---|---|
 | **Learn to use an app (staff, operators, citizens)** | **[User guides](guides/en/README.md)** ([Indonesian](guides/id/README.md)) |
-| Understand the repository and package layout | [Repository structure](docs/01-struktur-repository.md) |
-| Install an app on a server / hosting | [Installation](docs/02-instalasi.md) |
-| Update an installation, or publish a new release | [Updates & releases](docs/03-update-dan-rilis.md) |
-| Set up a development environment | [Development workflow](docs/04-alur-kerja-development.md) |
-| Build a new app | [Creating an app](docs/05-membuat-app.md) |
-| Build a new module | [Creating a module](docs/06-membuat-modul.md) |
-| Build a new theme | [Creating a theme](docs/07-membuat-theme.md) |
-| Look up a `php artisan dk:*` command | [CLI reference](docs/08-referensi-cli.md) |
+| Understand the repository and package layout | [Repository structure](docs/01-repository-structure.md) |
+| Install an app on a server / hosting | [Installation](docs/02-installation.md) |
+| Update an installation, or publish a new release | [Updates & releases](docs/03-updates-and-releases.md) |
+| Set up a development environment | [Development workflow](docs/04-development-workflow.md) |
+| Build a new app | [Creating an app](docs/05-creating-an-app.md) |
+| Build a new module | [Creating a module](docs/06-creating-a-module.md) |
+| Build a new theme | [Creating a theme](docs/07-creating-a-theme.md) |
+| Look up a `php artisan dk:*` command | [CLI reference](docs/08-cli-reference.md) |
 | Build admin pages with the core API | [Core API](docs/10-api-core.md) |
 | Fix a problem | [Troubleshooting & FAQ](docs/11-troubleshooting.md) |
 | Prepare a server (cPanel, Nginx, Apache, workers) | [Hosting guide](docs/12-hosting.md) |
-| Back up, restore, move servers | [Operator guide](docs/13-panduan-operator.md) |
-| Understand security & privacy (Indonesian PDP Law) | [Security & privacy](docs/14-keamanan-privasi.md) |
-| See the system diagrams | [Architecture](docs/15-arsitektur.md) |
+| Back up, restore, move servers | [Operator guide](docs/13-operator-guide.md) |
+| Understand security & privacy (Indonesian PDP Law) | [Security & privacy](docs/14-security-privacy.md) |
+| See the system diagrams | [Architecture](docs/15-architecture.md) |
 | See what is planned | [Roadmap](docs/16-roadmap.md) |
-| Look up a term (KRS, APBDes, SKU…) | [Glossary](docs/17-glosarium.md) |
-| Find the core/module versions in each release | [Version matrix](docs/18-matriks-versi.md) |
-| Install apps from a hosting panel (stdin, schema, catalog, `dk:about --json`) | [Hosting panel integration](docs/19-integrasi-panel-hosting.md) |
-| Manage the GitHub org, secrets, release keys | [Owner tasks](docs/09-tugas-owner.md) |
+| Look up a term (KRS, APBDes, SKU…) | [Glossary](docs/17-glossary.md) |
+| Find the core/module versions in each release | [Version matrix](docs/18-version-matrix.md) |
+| Install apps from a hosting panel (stdin, schema, catalog, `dk:about --json`) | [Hosting panel integration](docs/19-hosting-panel-integration.md) |
+| Manage the GitHub org, secrets, release keys | [Owner tasks](docs/09-owner-tasks.md) |
 | Contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Work as an AI agent | [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt) |
-
-> File names in `docs/` keep their Indonesian names (for example `13-panduan-operator.md`) so that existing links keep working.
 
 ## Repository map in the `digitalku-apps` org
 
@@ -100,18 +98,18 @@ The full specifications live in the monorepo, folder [`docs/spec/`](https://gith
 
 | Spec | Topic |
 |---|---|
-| [00](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-keputusan.md) | Platform decisions summary |
-| [01](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/01-fondasi.md) | Technical foundation: versions, naming, module contract, registry |
+| [00](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/00-decisions.md) | Platform decisions summary |
+| [01](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/01-foundation.md) | Technical foundation: versions, naming, module contract, registry |
 | [02](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/02-auth-2fa.md) | Auth & 2FA |
 | [03](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/03-role-permission.md) | Roles, permissions, data scope, impersonation |
 | [04](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/04-settings.md) | Settings registry |
 | [05](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/05-branding-theme.md) | Branding & theme contract |
-| [06](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/06-multi-bahasa.md) | Multi-language |
+| [06](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/06-multi-language.md) | Multi-language |
 | [07](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/07-installer.md) | Installer |
 | [08](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/08-ui-kit.md) | Admin UI kit |
-| [09](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/09-operasional.md) | Operations: audit, notifications, backup, update, health, media, API |
-| [10](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/10-atribusi.md) | Credit footer |
-| [20](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/20-siakad-kampus.md), [22](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/22-siakad-lanjutan.md) | Campus Academic System |
+| [09](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/09-operations.md) | Operations: audit, notifications, backup, update, health, media, API |
+| [10](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/10-attribution.md) | Credit footer |
+| [20](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/20-siakad-kampus.md), [22](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/22-siakad-advanced.md) | Campus Academic System |
 | [30](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/30-ecommerce.md) | Online store + POS |
 | [40](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/40-berita.md) | News portal |
 | [50](https://github.com/digitalku-apps/digitalku/blob/main/docs/spec/50-webdesa.md) | Village website |

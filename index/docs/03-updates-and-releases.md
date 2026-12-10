@@ -41,7 +41,7 @@ A fork with its own releases: set `DK_UPDATE_REPOSITORY=owner/repo` and `DK_UPDA
 tools/build/check.sh
 
 # 2. Bump the version in apps/app-webdesa/app.json → "version": "1.0.1"; update the version in index/README.md,
-#    add a row to index/docs/18-matriks-versi.md, and update that app's `latest` + `release` in index/catalog.json
+#    add a row to index/docs/18-version-matrix.md, and update that app's `latest` + `release` in index/catalog.json
 #    (all checked by tools/build/check-index.sh); commit, push
 
 # 3. Tag in the monorepo → the split creates tag v1.0.1 in the app-webdesa repo
@@ -71,7 +71,7 @@ What `release.sh` does:
 - The Ed25519 key pair is created once: `php tools/build/sign.php keygen`.
 - The **public key** is written in `apps/*/config/dk-updater.php` (`public_key`). Installations use it for verification.
 - The **secret key** is kept by the owner in a password manager. Never commit it, paste it in chat/issues, or write it to logs.
-- Key rotation: see [09 — Owner tasks](09-tugas-owner.md#release-signing-key).
+- Key rotation: see [09 — Owner tasks](09-owner-tasks.md#release-signing-key).
 
 ### Releasing core, a module or a theme
 

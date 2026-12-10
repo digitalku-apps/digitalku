@@ -45,7 +45,7 @@ If the old key is suspected to have leaked, do this as soon as possible and anno
 
 ## Releases
 
-- Approve and publish the GitHub Release in the app repo (steps in [03 — Updates & releases](03-update-dan-rilis.md)).
+- Approve and publish the GitHub Release in the app repo (steps in [03 — Updates & releases](03-updates-and-releases.md)).
 - Make sure every release has `.zip`, `.zip.sha256`, `.zip.sig`, `.json`, and that its signature verifies.
 - After a module release (e.g. a security fix), make sure all apps that use it publish a patch.
 
