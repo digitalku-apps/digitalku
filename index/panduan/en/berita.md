@@ -83,8 +83,8 @@ Important details of the app's rules:
 ### During installation
 
 During installation, the installer shows the **Publication identity** step with: Tagline, Newsroom address, Newsroom phone,
-Newsroom email (the destination of messages from the Contact page), Name in Google News, and the **Site theme** (Portal, Magazine or
-Minimal). All of these can be changed later. If you choose demo data, the app fills in sample sections, tags,
+Newsroom email (the destination of messages from the Contact page), Name in Google News, and the **Site theme** (Portal, Magazine, Minimal, Pulse, Harian or
+Sorot). All of these can be changed later. If you choose demo data, the app fills in sample sections, tags,
 topics, three demo authors, articles with images, comments, two sample ads, and several pages. Remove the demo data
 when you have finished trying things out (see the [General admin guide](00-umum-admin.md)).
 
@@ -578,6 +578,9 @@ when the theme is switched.
 | **Portal** | A classic news portal: date bar, brand-coloured section menu, breaking-news ticker, big headline, most-read column on the side |
 | **Magazine** | An editorial magazine: a centred serif masthead, a mosaic of large photos with the headline over the picture, a three-column grid |
 | **Minimal** | Text first: one narrow column, a text menu, headline lists instead of photo grids, fast to read on phones |
+| **Pulse** | A digital newsroom: dark header, pulsing ticker, the latest stories as a timeline with the time up front |
+| **Harian** | A daily newspaper: centred nameplate, three-column front page, sections as ruled columns |
+| **Sorot** | Photo-led: a wide hero with the headline on the picture, a wall of tall photo cards |
 
 Options shared by all three themes (the **Theme options** card):
 

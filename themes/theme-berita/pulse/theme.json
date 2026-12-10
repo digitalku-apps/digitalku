@@ -1,0 +1,77 @@
+{
+    "name": "pulse",
+    "title": {
+        "id": "Pulse",
+        "en": "Pulse",
+        "ar": "نبض"
+    },
+    "description": {
+        "id": "Untuk redaksi digital: header gelap, ticker berdenyut, headline dengan daftar samping, dan berita terbaru sebagai linimasa dengan waktu di depan. Palet grafit dan koral.",
+        "en": "Made for a digital-first newsroom: a dark header, a pulsing ticker, a headline with a side list and the latest stories as a timeline with the time up front. Graphite and coral palette.",
+        "ar": "لغرفة أخبار رقمية: ترويسة داكنة، شريط عاجل نابض، عنوان رئيسي بقائمة جانبية وآخر الأخبار كخط زمني. لوحة ألوان غرافيت ومرجاني."
+    },
+    "version": "1.0.0",
+    "app": "app-berita",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "list",
+        "article",
+        "page",
+        "contact"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "show_tanggal": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan tanggal hari ini",
+                "en": "Show today's date",
+                "ar": "إظهار تاريخ اليوم"
+            },
+            "default": true
+        },
+        "show_breaking": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan ticker breaking news",
+                "en": "Show breaking-news ticker",
+                "ar": "إظهار شريط الأخبار العاجلة"
+            },
+            "default": true
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {
+                "id": "Tentang media (footer)",
+                "en": "About the publication (footer)",
+                "ar": "عن الوسيلة الإعلامية (التذييل)"
+            },
+            "help": {
+                "id": "Kalimat singkat di footer. Kosongkan untuk memakai tagline.",
+                "en": "A short line in the footer. Leave empty to use the tagline.",
+                "ar": "عبارة قصيرة في التذييل. اتركها فارغة لاستخدام الشعار."
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand media",
+                "en": "Use the publication brand colours",
+                "ar": "استخدام ألوان هوية المنصة"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

@@ -1,0 +1,77 @@
+{
+    "name": "harian",
+    "title": {
+        "id": "Harian",
+        "en": "Harian",
+        "ar": "يومية"
+    },
+    "description": {
+        "id": "Untuk koran harian: nama koran di tengah dengan garis ganda, baris tanggal, halaman depan tiga kolom (terbaru, berita utama, terpopuler), lalu rubrik sebagai kolom bergaris. Palet tinta, teal, dan bata.",
+        "en": "Made for a daily newspaper: a centred nameplate between double rules, a dateline, a three-column front page (latest, lead story, most read), then sections as ruled columns. Ink, teal and brick palette.",
+        "ar": "لصحيفة يومية: اسم الصحيفة في الوسط بين خطين مزدوجين، سطر التاريخ، صفحة أولى بثلاثة أعمدة ثم الأقسام كأعمدة مفصولة بخطوط. لوحة حبر وتركواز وطوبي."
+    },
+    "version": "1.0.0",
+    "app": "app-berita",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "list",
+        "article",
+        "page",
+        "contact"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "show_tanggal": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan tanggal hari ini",
+                "en": "Show today's date",
+                "ar": "إظهار تاريخ اليوم"
+            },
+            "default": true
+        },
+        "show_breaking": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan ticker breaking news",
+                "en": "Show breaking-news ticker",
+                "ar": "إظهار شريط الأخبار العاجلة"
+            },
+            "default": true
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {
+                "id": "Tentang media (footer)",
+                "en": "About the publication (footer)",
+                "ar": "عن الوسيلة الإعلامية (التذييل)"
+            },
+            "help": {
+                "id": "Kalimat singkat di footer. Kosongkan untuk memakai tagline.",
+                "en": "A short line in the footer. Leave empty to use the tagline.",
+                "ar": "عبارة قصيرة في التذييل. اتركها فارغة لاستخدام الشعار."
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand media",
+                "en": "Use the publication brand colours",
+                "ar": "استخدام ألوان هوية المنصة"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

@@ -227,7 +227,10 @@
       "enum": [
         "portal",
         "magazine",
-        "minimal"
+        "minimal",
+        "pulse",
+        "harian",
+        "sorot"
       ],
       "description": "Theme situs. Bila kosong, theme yang dipilih di bagian app dipertahankan."
     },
@@ -264,7 +267,10 @@
           "enum": [
             "portal",
             "magazine",
-            "minimal"
+            "minimal",
+        "pulse",
+        "harian",
+        "sorot"
           ],
           "description": "Theme situs yang diaktifkan saat instalasi."
         }

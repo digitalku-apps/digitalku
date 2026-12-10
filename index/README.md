@@ -82,7 +82,7 @@ Every repository below is generated automatically from the monorepo. Issues and 
 |---|---|
 | [`theme-siakad-kampus`](https://github.com/digitalku-apps/theme-siakad-kampus) | classic, modern, minimal, portal, executive, admission |
 | [`theme-ecommerce`](https://github.com/digitalku-apps/theme-ecommerce) | classic, modern, minimal, atelier, voltage, pasar, bloom, nest |
-| [`theme-berita`](https://github.com/digitalku-apps/theme-berita) | portal, magazine, minimal |
+| [`theme-berita`](https://github.com/digitalku-apps/theme-berita) | portal, magazine, minimal, pulse, harian, sorot |
 | [`theme-webdesa`](https://github.com/digitalku-apps/theme-webdesa) | asri, modern, minimal |
 
 ## Principles in brief

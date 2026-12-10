@@ -548,6 +548,9 @@ return [
         'theme_portal' => 'Portal — portal berita klasik dengan ticker dan kolom terpopuler',
         'theme_magazine' => 'Magazine — tampilan majalah dengan foto besar dan judul serif',
         'theme_minimal' => 'Minimal — satu kolom, ringan, fokus pada teks',
+        'theme_pulse' => 'Pulse — redaksi digital, linimasa berita langsung',
+        'theme_harian' => 'Harian — koran harian, halaman depan tiga kolom',
+        'theme_sorot' => 'Sorot — berita foto, dinding gambar',
         'done' => 'Identitas media disimpan; theme :theme aktif.',
     ],
 ];

@@ -8,6 +8,11 @@ One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in 
 | `portal` | A classic news portal: date bar, brand-coloured section menu, breaking-news ticker, big headline, most-read column on the side |
 | `magazine` | An editorial magazine: a centred serif masthead, a mosaic of large photos with the headline over the picture, a three-column grid |
 | `minimal` | Text first: one narrow column, a text menu, headline lists instead of photo grids, side blocks placed at the bottom |
+| `pulse` | A digital newsroom: a dark header, a pulsing breaking-news ticker, the latest stories as a timeline feed with the time up front; graphite and coral |
+| `harian` | A daily newspaper: a centred nameplate between double rules, a three-column front page (latest, lead story, most read), sections as ruled columns; ink, teal and brick |
+| `sorot` | Photo-led: a wide hero with the headline over the picture, a wall of tall photo cards, sections as rows of photos; black, white and magenta |
+
+The category themes (`pulse`, `harian`, `sorot`) ship their own palette and a `brand_colors` option (default off) that switches to the brand variables from core.
 
 Short rules: no PHP (only Blade, CSS, JS, images), no `@php`. Plain CSS with no build step, logical properties only (RTL).
 Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,

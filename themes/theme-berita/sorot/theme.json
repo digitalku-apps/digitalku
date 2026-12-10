@@ -1,0 +1,77 @@
+{
+    "name": "sorot",
+    "title": {
+        "id": "Sorot",
+        "en": "Sorot",
+        "ar": "تسليط"
+    },
+    "description": {
+        "id": "Untuk berita berbasis foto: hero lebar dengan judul di atas gambar, dinding foto tegak dengan judul di atas foto, dan rubrik sebagai baris foto. Palet hitam, putih, dan magenta.",
+        "en": "Made for photo-led stories: a wide hero with the headline over the picture, a wall of tall photo cards with the title on the image, and sections as rows of photos. Black, white and magenta palette.",
+        "ar": "لأخبار تقودها الصور: واجهة عريضة بالعنوان فوق الصورة، جدار من بطاقات صور طويلة وأقسام كصفوف صور. لوحة ألوان أسود وأبيض وأرجواني."
+    },
+    "version": "1.0.0",
+    "app": "app-berita",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "list",
+        "article",
+        "page",
+        "contact"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "show_tanggal": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan tanggal hari ini",
+                "en": "Show today's date",
+                "ar": "إظهار تاريخ اليوم"
+            },
+            "default": true
+        },
+        "show_breaking": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan ticker breaking news",
+                "en": "Show breaking-news ticker",
+                "ar": "إظهار شريط الأخبار العاجلة"
+            },
+            "default": true
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {
+                "id": "Tentang media (footer)",
+                "en": "About the publication (footer)",
+                "ar": "عن الوسيلة الإعلامية (التذييل)"
+            },
+            "help": {
+                "id": "Kalimat singkat di footer. Kosongkan untuk memakai tagline.",
+                "en": "A short line in the footer. Leave empty to use the tagline.",
+                "ar": "عبارة قصيرة في التذييل. اتركها فارغة لاستخدام الشعار."
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand media",
+                "en": "Use the publication brand colours",
+                "ar": "استخدام ألوان هوية المنصة"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

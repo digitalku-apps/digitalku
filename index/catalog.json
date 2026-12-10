@@ -331,6 +331,45 @@
             "en": "A quiet, text-first look: one narrow column, a text menu, headline lists instead of photo grids, fast to read on phones."
           },
           "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/minimal/screenshot.png"
+        },
+        {
+          "name": "pulse",
+          "version": "1.0.0",
+          "title": {
+            "id": "Pulse",
+            "en": "Pulse"
+          },
+          "description": {
+            "id": "Untuk redaksi digital: header gelap, ticker berdenyut, headline dengan daftar samping, dan berita terbaru sebagai linimasa dengan waktu di depan. Palet grafit dan koral.",
+            "en": "Made for a digital-first newsroom: a dark header, a pulsing ticker, a headline with a side list and the latest stories as a timeline with the time up front. Graphite and coral palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/pulse/screenshot.png"
+        },
+        {
+          "name": "harian",
+          "version": "1.0.0",
+          "title": {
+            "id": "Harian",
+            "en": "Harian"
+          },
+          "description": {
+            "id": "Untuk koran harian: nama koran di tengah dengan garis ganda, baris tanggal, halaman depan tiga kolom (terbaru, berita utama, terpopuler), lalu rubrik sebagai kolom bergaris. Palet tinta, teal, dan bata.",
+            "en": "Made for a daily newspaper: a centred nameplate between double rules, a dateline, a three-column front page (latest, lead story, most read), then sections as ruled columns. Ink, teal and brick palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/harian/screenshot.png"
+        },
+        {
+          "name": "sorot",
+          "version": "1.0.0",
+          "title": {
+            "id": "Sorot",
+            "en": "Sorot"
+          },
+          "description": {
+            "id": "Untuk berita berbasis foto: hero lebar dengan judul di atas gambar, dinding foto tegak dengan judul di atas foto, dan rubrik sebagai baris foto. Palet hitam, putih, dan magenta.",
+            "en": "Made for photo-led stories: a wide hero with the headline over the picture, a wall of tall photo cards with the title on the image, and sections as rows of photos. Black, white and magenta palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/sorot/screenshot.png"
         }
       ],
       "admin_path": "/admin",

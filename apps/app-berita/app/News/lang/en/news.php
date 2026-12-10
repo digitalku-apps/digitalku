@@ -548,6 +548,9 @@ return [
         'theme_portal' => 'Portal — classic news portal with a ticker and most-read column',
         'theme_magazine' => 'Magazine — magazine look with large photos and serif headlines',
         'theme_minimal' => 'Minimal — single column, light, text first',
+        'theme_pulse' => 'Pulse — digital newsroom, live timeline',
+        'theme_harian' => 'Harian — daily paper, three-column front page',
+        'theme_sorot' => 'Sorot — photo-led news, image wall',
         'done' => 'Publication identity saved; theme :theme is active.',
     ],
 ];

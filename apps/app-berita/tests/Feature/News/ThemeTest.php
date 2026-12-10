@@ -13,7 +13,7 @@ uses(RefreshDatabase::class);
 
 it('ships three valid news themes', function () {
     $themes = app(ThemeManager::class);
-    foreach (['portal', 'magazine', 'minimal'] as $name) {
+    foreach (['portal', 'magazine', 'minimal', 'pulse', 'harian', 'sorot'] as $name) {
         $theme = $themes->find($name);
         expect($theme)->not->toBeNull()
             ->and($theme->app)->toBe('app-berita')
@@ -41,4 +41,4 @@ it('renders every public page in every theme with the attribution footer', funct
     $this->get('/cari?q=pemerintah')->assertOk()->assertSee('data-form-cari', false);
     $this->get('/halaman/redaksi')->assertOk()->assertSee('data-redaksi', false);
     $this->get('/kontak')->assertOk()->assertSee('data-form-kontak', false)->assertSee('Powered by');
-})->with(['portal', 'magazine', 'minimal']);
+})->with(['portal', 'magazine', 'minimal', 'pulse', 'harian', 'sorot']);

@@ -37,7 +37,7 @@ it('saves the publication details and activates the chosen theme', function () {
         ->and(setting('general.identity.email'))->toBe('redaksi@x.test')
         ->and(setting('berita.media.nama_google_news'))->toBe('Kabar')
         ->and(app(ThemeManager::class)->current()?->name)->toBe('magazine')
-        ->and((new BeritaStep)->rules($context)['theme'])->toContain('in:portal,magazine,minimal');
+        ->and((new BeritaStep)->rules($context)['theme'])->toContain('in:portal,magazine,minimal,pulse,harian,sorot');
 
     (new BeritaStep)->handle(['tagline' => null, 'theme' => 'portal'], $context);
     expect(Portal::tagline())->toBeNull();

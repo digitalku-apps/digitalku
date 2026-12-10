@@ -14,7 +14,7 @@ use Digitalku\Modules\Installer\Steps\StepField;
 /** Installer step (spec 40 §14): publication identity and the frontend theme. */
 class BeritaStep extends Step
 {
-    public const array THEMES = ['portal', 'magazine', 'minimal'];
+    public const array THEMES = ['portal', 'magazine', 'minimal', 'pulse', 'harian', 'sorot'];
 
     public function key(): string
     {
