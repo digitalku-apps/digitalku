@@ -44,6 +44,10 @@ rm -rf node_modules
 
 echo "▶ Membersihkan file development"
 rm -rf tests phpunit.xml .phpunit.cache AGENTS.md CLAUDE.md .claude .ai .mcp.json boost.json phpstan.neon.dist
+# Tes dan dokumentasi paket Digitalku tidak dipakai saat berjalan (fixture tes berisi file PHP; mengurangi jumlah file di shared hosting).
+rm -rf vendor/digitalku-apps/*/tests vendor/digitalku-apps/*/docs
+# Pasang produksi: installer menyalin .env.example menjadi .env, jadi jangan tinggalkan mode development.
+sed -i.bak -E 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/' .env.example && rm -f .env.example.bak
 find storage -type f ! -name .gitignore -delete
 
 echo "▶ Membuat zip"

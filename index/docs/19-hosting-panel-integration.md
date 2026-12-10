@@ -29,6 +29,7 @@ and where to find it. A change to the contracts below must be mentioned in the r
 | Locking | `storage/installed.lock` exists once installed; `/install` answers 404. |
 | Release assets | `app-<name>-v<version>.{zip,zip.sha256,zip.sig,json}` and one fixed Ed25519 public key. |
 | Theme | The theme choice lives in the app section (`catalog.json` → `install.theme_field`, e.g. `desa_identitas.theme`). A top-level `theme` key is optional; when present, it wins. |
+| Guide files | Panels read guide URLs from `catalog.json` (`general_guide.<lang>.url` for the general admin guide, `apps[].guide.<lang>.url` per app) and must not hard-code file names. The files are `guides/{en,id}/00-general-admin.md`, `berita.md`, `ecommerce.md`, `siakad-kampus.md`, `webdesa.md`. Renaming one is a contract change and is mentioned in the release notes (the general guide was `00-umum-admin.md` before December 2026). |
 | Guide anchor | Every app guide has the heading `### Setup order after installation` (English, anchor `#setup-order-after-installation`) and `### Urutan menyiapkan setelah instalasi` (Indonesian, anchor `#urutan-menyiapkan-setelah-instalasi`); guarded by `tools/build/check-index.sh`. |
 
 ## Status of an installed site
@@ -49,7 +50,7 @@ php artisan dk:about --json
 
 ## `catalog.json`
 
-One file for all apps, versioned through `schema_version`. Each entry of `apps[]`:
+One file for all apps, versioned through `schema_version`. The top-level `general_guide` holds the URL of the general admin guide per language (`en`, `id`). Each entry of `apps[]`:
 
 | Key | Contents |
 |---|---|
@@ -69,7 +70,7 @@ desktop screenshots 1440×900, phone 390×844, PNG.
 
 `tools/build/check-index.sh` (run by CI) fails when: an app is missing from `catalog.json` or its `latest` differs
 from `app.json`; the theme list in the catalog or the schema enum differs from the `themes/` folders; a theme has no
-`screenshot.png`; a screenshot in the catalog does not exist in `apps/*/docs/screenshots/`; a guide's anchor heading is missing in either language.
+`screenshot.png`; a screenshot in the catalog does not exist in `apps/*/docs/screenshots/`; a guide's anchor heading is missing in either language; `general_guide` is missing or points to a file that does not exist.
 
 When releasing an app, update `latest` and `release` in `catalog.json` in the same commit as `app.json`.
 If a release adds a required key to the installation answers, change its schema in the same commit.

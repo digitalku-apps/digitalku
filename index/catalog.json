@@ -1,6 +1,14 @@
 {
   "schema_version": 1,
   "description": "Katalog app Digitalku yang bisa dibaca mesin (panel hosting, situs pemasaran). Dijaga sinkron oleh tools/build/check-index.sh.",
+  "general_guide": {
+    "en": {
+      "url": "https://github.com/digitalku-apps/index/blob/main/guides/en/00-general-admin.md"
+    },
+    "id": {
+      "url": "https://github.com/digitalku-apps/index/blob/main/guides/id/00-general-admin.md"
+    }
+  },
   "apps": [
     {
       "app": "app-webdesa",

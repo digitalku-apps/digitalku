@@ -46,6 +46,14 @@ CATALOG="$ROOT/index/catalog.json"
 if ! jq -e . "$CATALOG" >/dev/null 2>&1; then
   echo "✗ index/catalog.json tidak ada atau bukan JSON valid"; status=1
 else
+  for lang in en id; do
+    general=$(jq -r --arg l "$lang" '.general_guide[$l].url // empty' "$CATALOG")
+    if [[ -z "$general" ]]; then
+      echo "✗ catalog.json: general_guide.$lang.url belum ada"; status=1
+    elif [[ ! -f "$ROOT/index/guides/$lang/$(basename "$general")" ]]; then
+      echo "✗ catalog.json: general_guide.$lang menunjuk berkas yang tidak ada: $(basename "$general")"; status=1
+    fi
+  done
   for json in "$ROOT"/apps/*/app.json; do
     name=$(jq -r '.name' "$json"); version=$(jq -r '.version' "$json"); short=${name#app-}
     entry=$(jq -c --arg n "$name" '.apps[] | select(.app == $n)' "$CATALOG")
