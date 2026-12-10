@@ -1,6 +1,6 @@
 {
     "name": "app-berita",
     "title": { "id": "Portal Berita", "en": "News Portal" },
-    "version": "1.0.1",
+    "version": "1.0.2",
     "requires": { "core": "^0.1" }
 }
