@@ -935,6 +935,11 @@ return [
             'theme_classic' => 'Klasik — toko serba ada',
             'theme_modern' => 'Modern — hero bergradasi, kartu membulat',
             'theme_minimal' => 'Minimal — hitam-putih dan lapang',
+            'theme_atelier' => 'Atelier — fashion, serif raksasa, foto tegak',
+            'theme_voltage' => 'Voltage — teknologi, header gelap, kartu spesifikasi',
+            'theme_pasar' => 'Pasar — makanan, hero stiker, label harga',
+            'theme_bloom' => 'Bloom — kecantikan, bingkai lengkung, warna pastel',
+            'theme_nest' => 'Nest — rumah & furnitur, hero ruang pamer',
             'done' => 'Data toko disimpan, tampilan :theme aktif.',
         ],
         'asal' => [

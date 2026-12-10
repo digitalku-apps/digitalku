@@ -1,0 +1,118 @@
+{
+    "name": "executive",
+    "title": {
+        "id": "Executive",
+        "en": "Executive",
+        "ar": "تنفيذي"
+    },
+    "description": {
+        "id": "Gaya korporat modern: hero gelap berhuruf besar, strip angka kampus melayang, daftar program studi rapi, kisi pengumuman, dan ajakan masuk SIAKAD. Palet arang, ungu, dan tosca.",
+        "en": "Modern corporate style: a dark, large-type hero, a floating campus-figures strip, a clean study programme list, an announcement grid and a SIAKAD sign-in call to action. Charcoal, violet and teal palette.",
+        "ar": "نمط مؤسسي حديث: واجهة داكنة بخط كبير، شريط أرقام عائم، قائمة أنيقة للبرامج الدراسية، شبكة إعلانات ودعوة لتسجيل الدخول. لوحة ألوان فحمية وبنفسجية وفيروزية."
+    },
+    "version": "1.0.0",
+    "app": "app-siakad-kampus",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "news",
+        "news-detail",
+        "page",
+        "contact",
+        "pmb",
+        "pmb-status"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "hero_title": {
+            "type": "text",
+            "label": {
+                "id": "Judul hero",
+                "en": "Hero title",
+                "ar": "عنوان الواجهة"
+            },
+            "help": {
+                "id": "Kosongkan untuk memakai nama institusi.",
+                "en": "Leave empty to use the institution name.",
+                "ar": "اتركه فارغًا لاستخدام اسم المؤسسة."
+            }
+        },
+        "hero_subtitle": {
+            "type": "text",
+            "label": {
+                "id": "Subjudul hero",
+                "en": "Hero subtitle",
+                "ar": "العنوان الفرعي"
+            },
+            "help": {
+                "id": "Kosongkan untuk teks bawaan.",
+                "en": "Leave empty for the default text.",
+                "ar": "اتركه فارغًا للنص الافتراضي."
+            }
+        },
+        "show_stats": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan angka kampus",
+                "en": "Show campus figures",
+                "ar": "إظهار أرقام الجامعة"
+            },
+            "default": true
+        },
+        "show_cta": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan ajakan masuk SIAKAD",
+                "en": "Show SIAKAD sign-in call to action",
+                "ar": "إظهار دعوة تسجيل الدخول إلى SIAKAD"
+            },
+            "default": true
+        },
+        "cta_title": {
+            "type": "text",
+            "label": {
+                "id": "Judul ajakan masuk",
+                "en": "Call to action title",
+                "ar": "عنوان الدعوة"
+            },
+            "help": {
+                "id": "Kosongkan untuk teks bawaan.",
+                "en": "Leave empty for the default text.",
+                "ar": "اتركه فارغًا للنص الافتراضي."
+            }
+        },
+        "cta_text": {
+            "type": "textarea",
+            "label": {
+                "id": "Teks ajakan masuk",
+                "en": "Call to action text",
+                "ar": "نص الدعوة"
+            },
+            "help": {
+                "id": "Opsional.",
+                "en": "Optional.",
+                "ar": "اختياري."
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand institusi",
+                "en": "Use the institution brand colours",
+                "ar": "استخدام ألوان هوية المؤسسة"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

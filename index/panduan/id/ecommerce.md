@@ -87,7 +87,7 @@ Catatan penting dari aturan izin:
 Installer menampilkan dua langkah khusus toko:
 
 1. **Toko**: Telepon toko, Email toko, Nomor WhatsApp, Rekening transfer, dan **Tampilan etalase**
-   (Klasik, Modern, atau Minimal). Semua bisa diubah lagi di Pengaturan.
+   (Klasik, Modern, Minimal, Atelier, Voltage, Pasar, Bloom, atau Nest). Semua bisa diubah lagi di Pengaturan.
 2. **Alamat pengiriman**: alamat asal paket untuk menghitung ongkir kurir. Boleh dilewati dan diisi
    nanti di **Pengaturan → Pengiriman**.
 
@@ -598,8 +598,13 @@ Ada tiga theme, bisa dipilih saat instalasi atau diganti kapan saja di **Pengatu
 | **Klasik** (`classic`) | Toko serba ada: bar atas gelap, kolom cari besar, bar kategori berwarna brand, kartu berbingkai. |
 | **Modern** (`modern`) | Header lengket, hero bergradasi warna brand, kontrol membulat, kartu dengan bayangan lembut. |
 | **Minimal** (`minimal`) | Hitam-putih dan lapang, nama toko di tengah, garis tipis, tipografi besar. |
+| **Atelier** (`atelier`) | Fashion: nama toko di tengah, judul serif raksasa bersanding satu produk potret, kategori sebagai indeks tipografis, foto tegak tanpa bingkai. Porselen, aubergine, oxblood. |
+| **Voltage** (`voltage`) | Teknologi dan gadget: header gelap dengan kolom cari lebar, hero menyorot satu produk di atas kertas grid, kategori sebagai bilah filter, kartu bergaya lembar spesifikasi. Grafit, biru sinyal, amber. |
+| **Pasar** (`pasar`) | Makanan dan kebutuhan harian: hero hijau bergaya stiker, kategori lingkaran foto, harga di label kuning pada tiap foto. Hijau daun, cabai, kunyit. |
+| **Bloom** (`bloom`) | Kecantikan dan perawatan kulit: pastel lembut, produk unggulan dalam bingkai lengkung, kategori pil berwarna, kartu berbentuk lengkung dengan teks di tengah. Plum, murbei, sage. |
+| **Nest** (`nest`) | Rumah dan furnitur: hero ruang pamer dengan label ala galeri, kategori ubin ruangan, kartu lanskap dengan deskripsi singkat. Beton, kenari, kuningan. |
 
-Opsi yang sama di ketiga theme: **Judul hero**, **Slogan hero**, **Gambar hero** (rasio 4:3 disarankan),
+Opsi yang sama di semua theme: **Judul hero**, **Slogan hero**, **Gambar hero** (rasio 4:3 disarankan),
 **Tampilkan keunggulan toko**, **Tampilkan bar pengumuman**, dan **Teks pengumuman**. Semua theme mendukung tampilan ponsel.
 
 ![Tampilan ponsel](https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/mobile.png)

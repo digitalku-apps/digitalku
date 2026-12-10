@@ -227,7 +227,10 @@
       "enum": [
         "classic",
         "modern",
-        "minimal"
+        "minimal",
+        "portal",
+        "executive",
+        "admission"
       ],
       "description": "Theme situs. Bila kosong, theme yang dipilih di bagian app dipertahankan."
     },

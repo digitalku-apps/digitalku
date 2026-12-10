@@ -508,6 +508,71 @@
             "en": "Black-and-white and airy: large type, hairlines, product photos take the stage."
           },
           "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/minimal/screenshot.png"
+        },
+        {
+          "name": "atelier",
+          "version": "1.0.0",
+          "title": {
+            "id": "Atelier",
+            "en": "Atelier"
+          },
+          "description": {
+            "id": "Untuk fashion: nama toko di tengah, judul serif raksasa bersanding satu produk potret, kategori sebagai indeks tipografis, dan foto produk tegak 3:4 tanpa bingkai. Palet porselen, aubergine, dan oxblood.",
+            "en": "Made for fashion: a centred wordmark, an oversized serif headline beside one portrait product, categories as a typographic index and tall unframed 3:4 product photos. Porcelain, aubergine and oxblood palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/atelier/screenshot.png"
+        },
+        {
+          "name": "voltage",
+          "version": "1.0.0",
+          "title": {
+            "id": "Voltage",
+            "en": "Voltage"
+          },
+          "description": {
+            "id": "Untuk teknologi dan gadget: header gelap dengan kolom cari lebar, hero yang menyorot satu produk di atas kertas grid, kategori sebagai bilah filter, dan kartu produk bergaya lembar spesifikasi. Palet grafit, biru sinyal, dan amber.",
+            "en": "Made for tech and gadgets: a dark command-bar header, a hero that spotlights one product on grid paper, categories as a filter bar and spec-sheet product cards. Graphite, signal-blue and amber palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/voltage/screenshot.png"
+        },
+        {
+          "name": "pasar",
+          "version": "1.0.0",
+          "title": {
+            "id": "Pasar",
+            "en": "Pasar"
+          },
+          "description": {
+            "id": "Untuk makanan dan kebutuhan harian: hero hijau bergaya stiker, kategori sebagai lingkaran foto, dan kartu produk dengan harga di label kuning yang menempel di foto. Palet hijau daun, cabai, dan kunyit.",
+            "en": "Made for food and everyday goods: a green sticker-style hero, categories as round photo chips and product cards with the price on a yellow tag stuck to the photo. Leaf-green, chilli and turmeric palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/pasar/screenshot.png"
+        },
+        {
+          "name": "bloom",
+          "version": "1.0.0",
+          "title": {
+            "id": "Bloom",
+            "en": "Bloom"
+          },
+          "description": {
+            "id": "Untuk kecantikan dan perawatan kulit: permukaan pastel lembut, hero dengan produk unggulan dalam bingkai lengkung, kategori sebagai pil berwarna, dan kartu produk berbentuk lengkung dengan teks di tengah. Palet plum, murbei, dan sage.",
+            "en": "Made for beauty and skincare: soft pastel surfaces, a hero with the featured product in an arch frame, categories as tinted pills and arch-topped product cards with centred text. Plum, mulberry and sage palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/bloom/screenshot.png"
+        },
+        {
+          "name": "nest",
+          "version": "1.0.0",
+          "title": {
+            "id": "Nest",
+            "en": "Nest"
+          },
+          "description": {
+            "id": "Untuk rumah dan furnitur: hero ruang pamer dengan produk unggulan berlabel seperti galeri, kategori sebagai ubin ruangan, dan kartu produk lanskap dengan deskripsi singkat. Palet beton, kenari, dan kuningan.",
+            "en": "Made for home and furniture: a showroom hero with the featured product tagged like a gallery piece, categories as room tiles and landscape product cards with a short description. Concrete, walnut and brass palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-ecommerce/main/nest/screenshot.png"
         }
       ],
       "admin_path": "/admin",
@@ -676,6 +741,45 @@
             "en": "A calm editorial style: large serif headlines, off-white paper, hairline rules and generous whitespace; announcements laid out like a magazine list with dates in the margin."
           },
           "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-siakad-kampus/main/minimal/screenshot.png"
+        },
+        {
+          "name": "portal",
+          "version": "1.0.0",
+          "title": {
+            "id": "Portal",
+            "en": "Portal"
+          },
+          "description": {
+            "id": "Gaya portal berita kampus: bilah utilitas di atas, pengumuman utama dengan kolom samping, pita angka kampus berlatar gelap, daftar pengumuman bertanggal, dan kisi program studi. Palet hijau hutan dan emas.",
+            "en": "Campus news-portal style: utility top bar, a featured announcement with a side column, a dark campus-figures band, dated announcement rows and a study programme grid. Forest green and gold palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-siakad-kampus/main/portal/screenshot.png"
+        },
+        {
+          "name": "executive",
+          "version": "1.0.0",
+          "title": {
+            "id": "Executive",
+            "en": "Executive"
+          },
+          "description": {
+            "id": "Gaya korporat modern: hero gelap berhuruf besar, strip angka kampus melayang, daftar program studi rapi, kisi pengumuman, dan ajakan masuk SIAKAD. Palet arang, ungu, dan tosca.",
+            "en": "Modern corporate style: a dark, large-type hero, a floating campus-figures strip, a clean study programme list, an announcement grid and a SIAKAD sign-in call to action. Charcoal, violet and teal palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-siakad-kampus/main/executive/screenshot.png"
+        },
+        {
+          "name": "admission",
+          "version": "1.0.0",
+          "title": {
+            "id": "Admission",
+            "en": "Admission"
+          },
+          "description": {
+            "id": "Gaya penerimaan mahasiswa baru: hero hangat dengan tombol PMB, pencari program studi (filter jenjang dan kata kunci), kartu angka kampus, kartu pengumuman, dan footer bersudut bulat. Palet mawar dan amber.",
+            "en": "Admissions-first style: a warm hero with an admissions button, a study programme finder (level and keyword filter), campus-figure cards, announcement cards and a rounded footer. Rose and amber palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-siakad-kampus/main/admission/screenshot.png"
         }
       ],
       "admin_path": "/admin",

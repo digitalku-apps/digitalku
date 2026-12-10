@@ -935,6 +935,11 @@ return [
             'theme_classic' => 'Classic — department store',
             'theme_modern' => 'Modern — gradient hero, rounded cards',
             'theme_minimal' => 'Minimal — black-and-white and airy',
+            'theme_atelier' => 'Atelier — fashion, oversized serif, tall photos',
+            'theme_voltage' => 'Voltage — tech, dark header, spec-sheet cards',
+            'theme_pasar' => 'Pasar — food, sticker hero, price tags',
+            'theme_bloom' => 'Bloom — beauty, arch frames, soft pastels',
+            'theme_nest' => 'Nest — home & furniture, showroom hero',
             'done' => 'Store details saved, :theme look active.',
         ],
         'asal' => [

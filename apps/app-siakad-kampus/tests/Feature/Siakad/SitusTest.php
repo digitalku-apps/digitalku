@@ -40,7 +40,7 @@ it('shows only public, published announcements on the website in every theme', f
     foreach ([$internal, $nanti, $lewat] as $hidden) {
         $this->get(route('situs.pengumuman.baca', $hidden->id))->assertNotFound();
     }
-})->with([null, 'classic', 'modern', 'minimal']);
+})->with([null, 'classic', 'modern', 'minimal', 'portal', 'executive', 'admission']);
 
 it('keeps the language prefix in the links of a non-default language', function () {
     pakaiTheme('modern');
@@ -78,7 +78,7 @@ it('publishes website pages with sanitized content, in the menu and per language
     $this->get(route('situs.halaman', 'profil'))->assertOk()->assertSee('<h2>Visi</h2>', false)->assertSee('Unggul')->assertDontSee('<script>alert(1)</script>', false);
     $this->get('/en/halaman/profil')->assertOk()->assertSee('Excellent')->assertSee('Profile');
     $this->get(route('situs.halaman', 'sejarah'))->assertOk()->assertSee('Berdiri 1990');
-})->with([null, 'classic', 'modern', 'minimal']);
+})->with([null, 'classic', 'modern', 'minimal', 'portal', 'executive', 'admission']);
 
 it('lets admins manage pages and refuses reserved or taken addresses', function () {
     $admin = siakadUser('admin');
@@ -111,4 +111,4 @@ it('shows the contact page from the identity and contact settings, with only saf
 
     settings()->set('kampus.kontak.peta', 'https://evil.example/embed');
     $this->get(route('situs.kontak'))->assertOk()->assertDontSee('evil.example', false);
-})->with([null, 'classic', 'modern', 'minimal']);
+})->with([null, 'classic', 'modern', 'minimal', 'portal', 'executive', 'admission']);

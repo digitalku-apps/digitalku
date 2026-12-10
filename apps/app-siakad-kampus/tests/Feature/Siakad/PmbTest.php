@@ -51,7 +51,7 @@ it('shows the public form only while a wave is open, in every theme', function (
     $this->get('/')->assertSee(route('situs.pmb'), false);
     $this->get('/en/pmb')->assertOk()->assertSee('New Student Registration');
     $this->get('/pmb/status')->assertOk()->assertSee('Cek status pendaftaran');
-})->with([null, 'classic', 'modern', 'minimal']);
+})->with([null, 'classic', 'modern', 'minimal', 'portal', 'executive', 'admission']);
 
 it('registers an applicant with private files, numbers them and lets them check the status', function () {
     $a = prodi('55201');

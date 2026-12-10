@@ -36,7 +36,7 @@ it('saves store details, activates the chosen theme and stores the shipping orig
         ->and(setting('toko.pembayaran.rekening'))->toContain('BRI 456')
         ->and(app(ThemeManager::class)->current()?->name)->toBe('modern')
         ->and(setting('shipping.origin.kota'))->toBe('Bandung');
-    expect((new TokoStep)->rules($context)['theme'])->toContain('in:classic,modern,minimal');
+    expect((new TokoStep)->rules($context)['theme'])->toContain('in:classic,modern,minimal,atelier,voltage,pasar,bloom,nest');
 });
 
 it('creates a silent demo store and removes it completely, pictures included', function () {

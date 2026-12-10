@@ -15,7 +15,7 @@ use Digitalku\Modules\Installer\Steps\StepField;
  */
 class TokoStep extends Step
 {
-    public const array THEMES = ['classic', 'modern', 'minimal'];
+    public const array THEMES = ['classic', 'modern', 'minimal', 'atelier', 'voltage', 'pasar', 'bloom', 'nest'];
 
     public function key(): string
     {

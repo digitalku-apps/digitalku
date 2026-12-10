@@ -87,7 +87,7 @@ Important notes from the permission rules:
 The installer shows two store-specific steps:
 
 1. **Store**: Store phone, Store email, WhatsApp number, Transfer accounts, and the **Storefront look**
-   (Classic, Modern or Minimal). All can be changed later in Settings.
+   (Classic, Modern, Minimal, Atelier, Voltage, Pasar, Bloom or Nest). All can be changed later in Settings.
 2. **Shipping address**: the origin address of parcels for calculating courier shipping. It may be skipped and filled in
    later in **Settings → Shipping**.
 
@@ -598,8 +598,13 @@ There are three themes, which can be chosen during installation or changed any t
 | **Classic** (`classic`) | A department store: a dark top bar, a large search box, a brand-coloured category bar, bordered cards. |
 | **Modern** (`modern`) | A sticky header, a brand-gradient hero, rounded controls, cards with soft shadows. |
 | **Minimal** (`minimal`) | Black-and-white and airy, the store name centred, hairlines, large typography. |
+| **Atelier** (`atelier`) | Fashion: a centred wordmark, an oversized serif headline beside one portrait product, categories as a typographic index, tall unframed photos. Porcelain, aubergine and oxblood. |
+| **Voltage** (`voltage`) | Tech and gadgets: a dark header with a wide search bar, a hero spotlighting one product on grid paper, categories as a filter bar, spec-sheet cards. Graphite, signal blue and amber. |
+| **Pasar** (`pasar`) | Food and everyday goods: a green sticker-style hero, round photo categories, the price on a yellow tag on each photo. Leaf green, chilli and turmeric. |
+| **Bloom** (`bloom`) | Beauty and skincare: soft pastels, the featured product in an arch frame, tinted category pills, arch-topped cards with centred text. Plum, mulberry and sage. |
+| **Nest** (`nest`) | Home and furniture: a showroom hero with a gallery-style tag, room-tile categories, landscape cards with a short description. Concrete, walnut and brass. |
 
-Options shared by all three themes: **Hero title**, **Hero tagline**, **Hero image** (a 4:3 ratio is recommended),
+Options shared by all themes: **Hero title**, **Hero tagline**, **Hero image** (a 4:3 ratio is recommended),
 **Show store highlights**, **Show announcement bar** and **Announcement text**. All themes support phone view.
 
 ![Phone view](https://raw.githubusercontent.com/digitalku-apps/app-ecommerce/main/docs/screenshots/mobile.png)

@@ -227,7 +227,12 @@
       "enum": [
         "classic",
         "modern",
-        "minimal"
+        "minimal",
+        "atelier",
+        "voltage",
+        "pasar",
+        "bloom",
+        "nest"
       ],
       "description": "Theme situs. Bila kosong, theme yang dipilih di bagian app dipertahankan."
     },
@@ -262,7 +267,12 @@
           "enum": [
             "classic",
             "modern",
-            "minimal"
+            "minimal",
+        "atelier",
+        "voltage",
+        "pasar",
+        "bloom",
+        "nest"
           ],
           "description": "Theme situs yang diaktifkan saat instalasi."
         }

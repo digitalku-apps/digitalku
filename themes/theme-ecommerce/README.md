@@ -8,6 +8,13 @@ One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in 
 | `classic` | A department store: a dark top bar, a large search box, a brand-coloured category bar, bordered cards |
 | `modern` | A sticky transparent header, a brand-gradient hero, rounded controls, cards with soft shadows |
 | `minimal` | Black-and-white and airy: the store name centred, hairlines, large typography, photos without frames |
+| `atelier` | Fashion: a centred wordmark, an oversized serif headline beside one portrait product, categories as a typographic index, tall 3:4 photos; porcelain, aubergine and oxblood |
+| `voltage` | Tech and gadgets: a dark command-bar header, a hero spotlighting one product on grid paper, categories as a filter bar, spec-sheet cards; graphite, signal blue and amber |
+| `pasar` | Food and everyday goods: a green sticker-style hero, round photo category chips, the price on a yellow tag stuck to the photo; leaf green, chilli and turmeric |
+| `bloom` | Beauty and skincare: soft pastel surfaces, the featured product in an arch frame, tinted category pills, arch-topped cards with centred text; plum, mulberry and sage |
+| `nest` | Home and furniture: a showroom hero with a gallery-style product tag, room-tile categories, landscape cards with a short description; concrete, walnut and brass |
+
+The category themes (`atelier`, `voltage`, `pasar`, `bloom`, `nest`) ship their own palette and offer the `brand_colors` option to use the store brand colours instead.
 
 Short rules: no PHP (only Blade, CSS, JS, images), no `@php`. Plain CSS with no build step, logical properties only (RTL).
 Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,

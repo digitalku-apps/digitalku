@@ -5,9 +5,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('ships three valid store themes', function () {
+it('ships valid store themes', function () {
     $themes = app(ThemeManager::class);
-    foreach (['classic', 'modern', 'minimal'] as $name) {
+    foreach (['classic', 'modern', 'minimal', 'atelier', 'voltage', 'pasar', 'bloom', 'nest'] as $name) {
         $theme = $themes->find($name);
         expect($theme)->not->toBeNull()
             ->and($theme->app)->toBe('app-ecommerce')
@@ -32,4 +32,4 @@ it('renders the storefront in every theme with the attribution footer', function
     $this->get('/keranjang')->assertOk()->assertSee('data-baris="'.$varian->id.'"', false)->assertSee('tk-cart-count', false)->assertSee('data-checkout', false);
     // Pages without a theme view fall back to the app's view inside the theme layout.
     $this->get('/checkout')->assertOk()->assertSee('data-checkout-form', false)->assertSee('tk-footer', false);
-})->with(['classic', 'modern', 'minimal']);
+})->with(['classic', 'modern', 'minimal', 'atelier', 'voltage', 'pasar', 'bloom', 'nest']);

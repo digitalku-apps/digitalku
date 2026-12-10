@@ -1,0 +1,118 @@
+{
+    "name": "portal",
+    "title": {
+        "id": "Portal",
+        "en": "Portal",
+        "ar": "بوابة"
+    },
+    "description": {
+        "id": "Gaya portal berita kampus: bilah utilitas di atas, pengumuman utama dengan kolom samping, pita angka kampus berlatar gelap, daftar pengumuman bertanggal, dan kisi program studi. Palet hijau hutan dan emas.",
+        "en": "Campus news-portal style: utility top bar, a featured announcement with a side column, a dark campus-figures band, dated announcement rows and a study programme grid. Forest green and gold palette.",
+        "ar": "نمط بوابة أخبار الجامعة: شريط علوي، إعلان رئيسي مع عمود جانبي، شريط أرقام داكن، قائمة إعلانات مؤرخة وشبكة البرامج الدراسية. لوحة ألوان خضراء وذهبية."
+    },
+    "version": "1.0.0",
+    "app": "app-siakad-kampus",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "news",
+        "news-detail",
+        "page",
+        "contact",
+        "pmb",
+        "pmb-status"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "hero_title": {
+            "type": "text",
+            "label": {
+                "id": "Judul hero",
+                "en": "Hero title",
+                "ar": "عنوان الواجهة"
+            },
+            "help": {
+                "id": "Kosongkan untuk memakai nama institusi.",
+                "en": "Leave empty to use the institution name.",
+                "ar": "اتركه فارغًا لاستخدام اسم المؤسسة."
+            }
+        },
+        "hero_subtitle": {
+            "type": "text",
+            "label": {
+                "id": "Subjudul hero",
+                "en": "Hero subtitle",
+                "ar": "العنوان الفرعي"
+            },
+            "help": {
+                "id": "Kosongkan untuk teks bawaan.",
+                "en": "Leave empty for the default text.",
+                "ar": "اتركه فارغًا للنص الافتراضي."
+            }
+        },
+        "show_stats": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan angka kampus",
+                "en": "Show campus figures",
+                "ar": "إظهار أرقام الجامعة"
+            },
+            "default": true
+        },
+        "show_cta": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan ajakan masuk SIAKAD",
+                "en": "Show SIAKAD sign-in call to action",
+                "ar": "إظهار دعوة تسجيل الدخول إلى SIAKAD"
+            },
+            "default": true
+        },
+        "cta_title": {
+            "type": "text",
+            "label": {
+                "id": "Judul ajakan masuk",
+                "en": "Call to action title",
+                "ar": "عنوان الدعوة"
+            },
+            "help": {
+                "id": "Kosongkan untuk teks bawaan.",
+                "en": "Leave empty for the default text.",
+                "ar": "اتركه فارغًا للنص الافتراضي."
+            }
+        },
+        "cta_text": {
+            "type": "textarea",
+            "label": {
+                "id": "Teks ajakan masuk",
+                "en": "Call to action text",
+                "ar": "نص الدعوة"
+            },
+            "help": {
+                "id": "Opsional.",
+                "en": "Optional.",
+                "ar": "اختياري."
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand institusi",
+                "en": "Use the institution brand colours",
+                "ar": "استخدام ألوان هوية المؤسسة"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

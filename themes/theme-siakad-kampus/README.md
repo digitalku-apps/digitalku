@@ -8,6 +8,11 @@ One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in 
 | `classic` | Simple, light, no build step, supports RTL |
 | `modern` | A large gradient hero, coloured campus figures, announcements as cards |
 | `minimal` | Typographic and airy (serif headings), announcements as a dated list |
+| `portal` | News-portal style: utility top bar, featured announcement with a side column, dark figures band, dated announcement rows; forest green and gold |
+| `executive` | Corporate style: dark large-type hero, floating figures strip, programme list, announcement grid; charcoal, violet and teal |
+| `admission` | Admissions-first style: warm hero with a PMB button, programme finder (level and keyword filter, a small script), promo figure cards, rounded footer; rose and amber |
+
+The three newest themes (`portal`, `executive`, `admission`) ship their own palette and also offer the `brand_colors` option to use the institution brand colours instead.
 
 Short rules: no PHP (only Blade, CSS, JS, images), no `@php`.
 Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,
