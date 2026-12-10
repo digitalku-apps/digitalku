@@ -5,8 +5,8 @@ Panduan memakai setiap app untuk staf, operator, dan pengguna akhir (bukan devel
 
 | Language | Start here |
 |---|---|
-| 🇬🇧 English | [panduan/en/README.md](en/README.md) |
-| 🇮🇩 Bahasa Indonesia | [panduan/id/README.md](id/README.md) |
+| 🇬🇧 English | [guides/en/README.md](en/README.md) |
+| 🇮🇩 Bahasa Indonesia | [guides/id/README.md](id/README.md) |
 
 Both languages contain the same guides: `00-umum-admin.md` (general admin guide), `siakad-kampus.md`,
 `ecommerce.md`, `berita.md` and `webdesa.md`. When you change one, change the other. Each app guide keeps the

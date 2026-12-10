@@ -168,11 +168,11 @@
       "admin_path": "/admin",
       "guide": {
         "en": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/webdesa.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/en/webdesa.md",
           "quickstart_anchor": "setup-order-after-installation"
         },
         "id": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/webdesa.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/id/webdesa.md",
           "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
         }
       },
@@ -375,11 +375,11 @@
       "admin_path": "/admin",
       "guide": {
         "en": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/berita.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/en/berita.md",
           "quickstart_anchor": "setup-order-after-installation"
         },
         "id": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/berita.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/id/berita.md",
           "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
         }
       },
@@ -617,11 +617,11 @@
       "admin_path": "/admin",
       "guide": {
         "en": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/ecommerce.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/en/ecommerce.md",
           "quickstart_anchor": "setup-order-after-installation"
         },
         "id": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/ecommerce.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/id/ecommerce.md",
           "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
         }
       },
@@ -824,11 +824,11 @@
       "admin_path": "/admin",
       "guide": {
         "en": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/en/siakad-kampus.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/en/siakad-kampus.md",
           "quickstart_anchor": "setup-order-after-installation"
         },
         "id": {
-          "url": "https://github.com/digitalku-apps/index/blob/main/panduan/id/siakad-kampus.md",
+          "url": "https://github.com/digitalku-apps/index/blob/main/guides/id/siakad-kampus.md",
           "quickstart_anchor": "urutan-menyiapkan-setelah-instalasi"
         }
       },

@@ -1,8 +1,8 @@
-# Kebijakan Keamanan
+# Security Policy
 
-Jangan laporkan celah keamanan lewat issue publik.
+Do not report security vulnerabilities through public issues.
 
-Kirim laporan secara privat melalui **GitHub Security Advisories** di repo ini
-(tab *Security* → *Report a vulnerability*). Sertakan versi, langkah reproduksi, dan dampaknya.
+Send reports privately through **GitHub Security Advisories** on this repository
+(the *Security* tab → *Report a vulnerability*). Include the version, steps to reproduce, and the impact.
 
-Kami akan merespons dalam 3 hari kerja.
+We will respond within 3 working days.

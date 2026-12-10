@@ -1,81 +1,81 @@
-# 22 — Siakad Kampus: fitur lanjutan (setelah MVP)
+# 22 — Siakad Kampus: advanced features (after the MVP)
 
-Status: dikerjakan · 2026-12-03 (default dipilih Claude, permintaan "selesaikan fitur 9")
+Status: in progress · 2026-12-03 (defaults chosen by Claude, on the request "finish feature 9")
 
-Melengkapi spec 20. Kode tetap di `app/Siakad/...`, tabel `sia_*`, permission `siakad.*`.
+Completes spec 20. The code stays in `app/Siakad/...`, tables `sia_*`, permissions `siakad.*`.
 
-## 1. Kuesioner dosen (EDOM)
+## 1. Lecturer questionnaire (EDOM)
 
-- Mahasiswa menilai **setiap dosen pengampu** tiap kelas di KRS **disetujui** semester aktif, sekali, skala 1–5 + saran opsional.
-- Pertanyaan dikelola di **Data master → Pertanyaan EDOM** (per bahasa, kelompok, urutan, aktif). Migrasi mengisi 8 pertanyaan standar.
-- Anonim: `sia_edom_isi` hanya mencatat siapa sudah mengisi (mencegah dobel); jawaban di `sia_edom_respon` tanpa mahasiswa.
-- Hasil (rata-rata per pertanyaan, saran acak) tampil hanya bila responden ≥ **minimal responden** (bawaan 3).
-  Dosen: kelas sendiri (**Mengajar → Hasil kuesioner**); staf `siakad.edom.view`: sesuai cakupan data (**Akademik → Rekap EDOM**).
-- Pengaturan **Akademik → Kuesioner dosen**: buka pengisian (bawaan mati), wajib isi sebelum KHS (bawaan mati), minimal responden.
-  Bila wajib: KHS semester aktif & transkrip semester itu tersembunyi (IPK sampai semester sebelumnya) sampai semua kuesioner diisi.
-- Permission: `siakad.edom.{view,create,update,delete}` (staf), `siakad.edom.isi` (mahasiswa), `siakad.edom.hasil` (dosen).
+- Students rate **each teaching lecturer** of every class in their **approved** KRS for the active semester, once, on a 1–5 scale + an optional suggestion.
+- The questions are managed in **Master data → EDOM Questions** (per language, group, order, active). A migration fills in 8 standard questions.
+- Anonymous: `sia_edom_isi` only records who has filled it in (to prevent duplicates); answers in `sia_edom_respon` carry no student.
+- Results (the average per question, random suggestions) are shown only when respondents ≥ the **minimum respondents** (default 3).
+  Lecturers: their own classes (**Teaching → Questionnaire results**); staff with `siakad.edom.view`: according to data scope (**Academic → EDOM summary**).
+- The **Academic → Lecturer questionnaire** settings: open filling in (default off), required before the KHS (default off), minimum respondents.
+  If required: the active semester's KHS & that semester's transcript are hidden (IPK up to the previous semester) until all questionnaires are filled in.
+- Permissions: `siakad.edom.{view,create,update,delete}` (staff), `siakad.edom.isi` (students), `siakad.edom.hasil` (lecturers).
 
-## 2. Penerimaan mahasiswa baru (PMB)
+## 2. New student admissions (PMB)
 
-- **Gelombang** (`sia_pmb_gelombang`, Data master → Gelombang PMB): nama, angkatan, mulai–selesai (inklusif), biaya (info), keterangan, aktif.
-  Formulir publik terbuka bila ada gelombang aktif yang tanggalnya mencakup hari ini; menu situs "PMB" muncul otomatis. Gelombang berpendaftar tidak bisa dihapus.
-- **Formulir publik** `/pmb` (theme page `pmb`, fallback app): biodata, kontak, sekolah asal, pilihan prodi 1 (wajib) & 2 (opsional, beda), kelas program,
-  pas foto (≤ 2 MB) & ijazah/SKL (≤ 5 MB) di disk **privat**, pernyataan. Anti-spam: honeypot + batas 5 pendaftaran/jam per IP.
-  Nomor `PMB{angkatan}-{urut 4 digit}`; email konfirmasi (gagal kirim tidak membatalkan pendaftaran).
-- **Cek status** `/pmb/status` (theme page `pmb-status`): nomor + tanggal lahir (batas 20 cek/10 menit per IP); menampilkan status, prodi diterima, catatan keputusan, langkah berikutnya.
-- **Alur** (Akademik → PMB, `siakad.pmb.update`): baru → diverifikasi → diterima (di salah satu pilihan, catatan opsional) / ditolak; keputusan dikirim via email.
-  **Jadikan mahasiswa**: NIM disarankan `angkatan + kode prodi + urut 3 digit` (divalidasi pola NIM & unik), membuat mahasiswa aktif (status masuk baru, jalur "PMB {gelombang}") + akun login (kredensial tampil sekali).
-- Cakupan data: pendaftar mengikuti **prodi pilihan 1** (kaprodi hanya prodinya). Berkas hanya dibuka staf yang boleh melihat pendaftar.
-- Permission `siakad.pmb.{view,create,update,delete}`: BAAK/admin penuh, kaprodi lihat.
-- Di luar cakupan: pembayaran online biaya pendaftaran (menunggu `module-payment`), tes/ujian online, kuota per prodi.
+- **Waves** (`sia_pmb_gelombang`, Master data → PMB Waves): name, cohort, start–end (inclusive), fee (info), notes, active.
+  The public form is open when there is an active wave whose dates include today; the "PMB" site menu appears automatically. A wave with applicants cannot be deleted.
+- **Public form** `/pmb` (theme page `pmb`, app fallback): biodata, contact, previous school, programme choice 1 (required) & 2 (optional, different), programme class,
+  a passport photo (≤ 2 MB) & diploma/SKL (≤ 5 MB) on the **private** disk, a declaration. Anti-spam: a honeypot + a limit of 5 registrations/hour per IP.
+  Number `PMB{cohort}-{4-digit sequence}`; a confirmation email (a failed send does not cancel the registration).
+- **Status check** `/pmb/status` (theme page `pmb-status`): number + date of birth (a limit of 20 checks/10 minutes per IP); shows the status, the accepted programme, the decision note, and next steps.
+- **Flow** (Academic → PMB, `siakad.pmb.update`): new → verified → accepted (in one of the choices, an optional note) / rejected; the decision is sent by email.
+  **Make a student**: the suggested NIM is `cohort + programme code + 3-digit sequence` (validated against the NIM pattern & unique), which creates an active student (entry status new, path "PMB {wave}") + a login account (credentials are shown once).
+- Data scope: applicants follow the **first-choice programme** (a kaprodi only sees their programme). Files can only be opened by staff who may see applicants.
+- Permissions `siakad.pmb.{view,create,update,delete}`: BAAK/admin full, kaprodi view.
+- Out of scope: online payment of the registration fee (waiting for `module-payment`), online tests/exams, quota per programme.
 
-## 3. Wisuda & yudisium
+## 3. Graduation & yudisium
 
-- **Periode wisuda** (`sia_wisuda_periode`, Data master → Periode wisuda): nama, tanggal & tempat wisuda, masa pendaftaran (inklusif), keterangan, aktif. Periode berpeserta tidak bisa dihapus.
-- **Mahasiswa** (Akademik saya → Wisuda, `siakad.wisuda.daftar`): melihat syarat — status aktif, SKS lulus ≥ `prodi.sks_lulus`, IPK ≥ minimal (bawaan 2,00),
-  tidak ada tagihan belum lunas (bisa dimatikan) — lalu mendaftar dengan judul tugas akhir pada periode terbuka. Satu pendaftaran berjalan; yang ditolak boleh mengajukan ulang.
-  IPK/SKS/predikat dicatat saat mendaftar.
-- **Staf** (Akademik → Wisuda & yudisium, `siakad.wisuda.update`): setujui/tolak dengan catatan (tampil ke mahasiswa); hapus pengajuan (`delete`).
-  **Yudisium** per periode: nomor SK + tanggal → semua peserta disetujui (dalam cakupan) yang belum yudisium mendapat IPK/SKS/predikat final, SK di peserta & mahasiswa
-  (`nomor_sk_yudisium`, `tanggal_sk_yudisium`), status mahasiswa **lulus** (riwayat status, akun mengikuti aturan status). Peserta yang sudah yudisium tidak bisa diubah.
-- **Predikat** (SN-Dikti sarjana): > 3,50 dengan pujian, 3,01–3,50 sangat memuaskan, 2,76–3,00 memuaskan; di bawahnya tanpa predikat. Syarat masa studi untuk "dengan pujian" belum dihitung.
-- **Cetak** daftar peserta disetujui per periode (urut prodi, NIM).
-- Pengaturan **Akademik → Wisuda**: IPK minimal, wajib lunas. Cakupan data: prodi mahasiswa; mahasiswa hanya miliknya.
-- Permission `siakad.wisuda.{view,create,update,delete,daftar}`: BAAK/admin penuh, kaprodi lihat, mahasiswa daftar.
-- Di luar cakupan: nomor ijazah/cetak ijazah & SKPI, biaya wisuda otomatis, undangan.
+- **Graduation periods** (`sia_wisuda_periode`, Master data → Graduation Periods): name, graduation date & venue, registration window (inclusive), notes, active. A period with participants cannot be deleted.
+- **Students** (My Academics → Graduation, `siakad.wisuda.daftar`): see the requirements — active status, passed credits ≥ `prodi.sks_lulus`, IPK ≥ the minimum (default 2.00),
+  no unpaid bills (can be turned off) — then register with a final project title in an open period. One running registration; a rejected one may be resubmitted.
+  The IPK/credits/predicate are recorded at registration.
+- **Staff** (Academic → Graduation & yudisium, `siakad.wisuda.update`): approve/reject with a note (shown to the student); delete a submission (`delete`).
+  **Yudisium** per period: an SK number + date → all approved participants (within scope) who have not had yudisium get the final IPK/credits/predicate, the SK on the participant & student
+  (`nomor_sk_yudisium`, `tanggal_sk_yudisium`), and the student status **graduated** (status history, the account follows the status rules). A participant who has had yudisium cannot be changed.
+- **Predicate** (SN-Dikti bachelor): > 3.50 with honours (cum laude), 3.01–3.50 very satisfactory, 2.76–3.00 satisfactory; below that no predicate. The study-duration requirement for "with honours" is not calculated yet.
+- **Print** the list of approved participants per period (ordered by programme, NIM).
+- The **Academic → Graduation** settings: minimum IPK, require paid in full. Data scope: the student's programme; a student only their own.
+- Permissions `siakad.wisuda.{view,create,update,delete,daftar}`: BAAK/admin full, kaprodi view, students register.
+- Out of scope: diploma number/diploma printing & SKPI, automatic graduation fees, invitations.
 
-### 3a. Cetak ijazah
+### 3a. Diploma printing
 
-- Peserta yang sudah yudisium: staf mengisi **nomor ijazah** (PIN PDDikti, unik; disimpan di mahasiswa, ikut Feeder lulus/keluar), lalu **cetak ijazah** satuan atau semua lulusan per periode
-  (A4 lanskap, satu lembar per lulusan, "Simpan sebagai PDF" dari browser).
-- Isi: nama PT, kode PT, nomor ijazah, nama, NIM, tempat/tanggal lahir, fakultas, prodi, tanggal lulus + nomor SK yudisium, IPK & predikat, gelar (`prodi.gelar`).
-- Pengaturan **Kampus → Ijazah**: kota penerbitan, hingga 2 penanda tangan (jabatan, nama, NIP/NIDN; bawaan "Rektor"). Penanda tangan per fakultas belum didukung.
-- Di luar cakupan: blanko berpengaman/hologram, SKPI, tanda tangan elektronik.
+- For participants who have had yudisium: staff fill in the **diploma number** (a PDDikti PIN, unique; stored on the student, included in the Feeder graduated/left data), then **print the diploma** individually or for all graduates per period
+  (A4 landscape, one sheet per graduate, "Save as PDF" from the browser).
+- Contents: university name, university code, diploma number, name, NIM, place/date of birth, faculty, programme, graduation date + yudisium SK number, IPK & predicate, title (`prodi.gelar`).
+- The **Campus → Diploma** settings: the issuing city, up to 2 signatories (position, name, NIP/NIDN; default "Rector"). A signatory per faculty is not supported yet.
+- Out of scope: secured blanks/holograms, SKPI, electronic signatures.
 
 ## 4. Alumni & tracer study
 
-- Lulusan (status **lulus**, akun tetap aktif) mengisi **Tracer study** (menu Akademik saya, hanya tampil untuk lulusan; `siakad.tracer.isi`) dan boleh memperbarui kapan saja (satu isian per lulusan, `sia_tracer`).
-- Pertanyaan inti tracer study nasional: status (bekerja, wiraswasta, studi lanjut, mencari kerja, belum memungkinkan bekerja); bila bekerja/wiraswasta: waktu tunggu (bulan),
-  instansi, jenis & tingkat instansi, jabatan, kota, kesesuaian bidang (5 skala), pendapatan (rentang, opsional); bila studi lanjut: perguruan tinggi; kontak & saran.
-  Jawaban yang tidak relevan dikosongkan saat status berubah.
-- **Akademik → Alumni & tracer study** (`siakad.tracer.view`, cakupan prodi): indikator per prodi/tahun lulus — tingkat respons, terserap (bekerja/wiraswasta/studi lanjut),
-  rata-rata waktu tunggu & % ≤ 6 bulan, % bidang sesuai (erat/sangat erat) — plus distribusi status & kesesuaian, dan tabel lulusan (filter belum mengisi, ekspor).
-- Di luar cakupan: kuesioner pengguna lulusan (employer), pengingat otomatis, pelaporan ke portal tracer Kemdikbud.
+- Graduates (status **graduated**, the account stays active) fill in the **Tracer study** (a My Academics menu, only shown to graduates; `siakad.tracer.isi`) and may update it at any time (one entry per graduate, `sia_tracer`).
+- The core questions of the national tracer study: status (employed, self-employed, further study, seeking work, not yet able to work); if employed/self-employed: waiting time (months),
+  organisation, organisation type & level, position, city, field relevance (5-point scale), income (a range, optional); if in further study: the university; contact & suggestions.
+  Answers that are no longer relevant are cleared when the status changes.
+- **Academic → Alumni & tracer study** (`siakad.tracer.view`, programme scope): indicators per programme/graduation year — response rate, absorbed (employed/self-employed/further study),
+  average waiting time & % ≤ 6 months, % field matching (close/very close) — plus the distribution of status & relevance, and a table of graduates (filter those who have not filled in, export).
+- Out of scope: a graduate-user (employer) questionnaire, automatic reminders, reporting to the Kemdikbud tracer portal.
 
-## 5. Presensi mandiri (`module-attendance`)
+## 5. Self-attendance (`module-attendance`)
 
-- Modul generik (dipakai juga Siakad Sekolah nanti): app mendaftarkan sumber `AttendanceSource`; Siakad Kampus memakai `siakad.pertemuan` (`App\Siakad\Presensi\PertemuanSource`).
-- Dosen pengampu (atau staf yang boleh mengubah presensi) membuka **presensi mandiri** di halaman pertemuan: kode 6 karakter + QR, lama sesi, opsi kode berganti berkala & batas lokasi.
-- Mahasiswa peserta (KRS disetujui, status aktif) presensi lewat menu **Presensi mandiri** atau memindai QR → status **hadir** (keterangan "Presensi mandiri").
-- Saat sesi ditutup (manual/kedaluwarsa): peserta yang belum presensi dan masih "hadir" bawaan tanpa keterangan menjadi **alpa**; izin/sakit/berketerangan tidak diubah. Dosen tetap bisa mengoreksi.
-- Permission: `attendance.sessions.host` (dosen, BAAK), `attendance.sessions.checkin` (mahasiswa), `attendance.sessions.settings` (BAAK). Pengaturan di kategori Presensi mandiri.
+- A generic module (also used by Siakad Sekolah later): the app registers an `AttendanceSource`; Siakad Kampus uses `siakad.pertemuan` (`App\Siakad\Presensi\PertemuanSource`).
+- The teaching lecturer (or staff who may change attendance) opens **self-attendance** on the meeting page: a 6-character code + QR, session length, options for a periodically changing code & a location limit.
+- Participating students (approved KRS, active status) check in through the **Self-attendance** menu or by scanning the QR → status **present** (note "Self-attendance").
+- When the session is closed (manually/expired): participants who have not checked in and are still default "present" without a note become **absent**; permitted/sick/with-a-note are not changed. The lecturer can still correct it.
+- Permissions: `attendance.sessions.host` (lecturers, BAAK), `attendance.sessions.checkin` (students), `attendance.sessions.settings` (BAAK). The settings are in the Self-attendance category.
 
-## 6. Pembayaran online (`module-payment`, Midtrans)
+## 6. Online payment (`module-payment`, Midtrans)
 
-- Modul generik: app mendaftarkan resolver per jenis tagihan (`PayableResolver`); Siakad Kampus memakai `siakad.tagihan` (`App\Siakad\Keuangan\Online\TagihanPayable`).
-- Mahasiswa pemilik tagihan terbuka melihat kartu **Bayar online** di detail tagihan (hanya bila Midtrans aktif & server key diisi): jumlah = sisa tagihan dikurangi bukti transfer yang masih menunggu,
-  dibulatkan ke rupiah. Diarahkan ke halaman Snap (VA, e-wallet/QRIS, kartu — sesuai akun Midtrans).
-- Konfirmasi hanya dari Midtrans (notifikasi bertanda tangan + cek status API, jumlah dicocokkan): dicatat sebagai pembayaran **diterima** metode `online` dengan nomor kuitansi,
-  tagihan dihitung ulang; sekali saja walau notifikasi berulang. Bila tagihan sudah lunas lebih dulu, dana tidak diterapkan dan dicatat di audit (refund oleh keuangan).
-- Pengaturan **Pembayaran → Midtrans** (sandbox/production, server key terenkripsi, batas waktu, metode); URL notifikasi ditampilkan untuk ditempel di dashboard Midtrans. Role keuangan melihat **Transaksi pembayaran**.
-- Di luar cakupan: biaya pendaftaran PMB online, cicilan terjadwal, refund otomatis.
+- A generic module: the app registers a resolver per bill type (`PayableResolver`); Siakad Kampus uses `siakad.tagihan` (`App\Siakad\Keuangan\Online\TagihanPayable`).
+- A student who owns an open bill sees a **Pay online** card on the bill detail (only if Midtrans is active & the server key is filled in): the amount = the remaining bill minus transfer receipts still waiting,
+  rounded to the rupiah. They are directed to the Snap page (VA, e-wallet/QRIS, card — according to the Midtrans account).
+- Confirmation only comes from Midtrans (a signed notification + an API status check, the amount matched): recorded as a payment **accepted** with method `online` and a receipt number,
+  and the bill is recalculated; only once even if the notification repeats. If the bill was already paid in full first, the funds are not applied and are noted in the audit (a refund by finance).
+- The **Payment → Midtrans** settings (sandbox/production, an encrypted server key, time limit, methods); the notification URL is shown to paste into the Midtrans dashboard. The finance role sees **Payment transactions**.
+- Out of scope: online PMB registration fees, scheduled instalments, automatic refunds.

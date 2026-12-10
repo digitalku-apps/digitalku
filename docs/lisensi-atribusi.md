@@ -1,41 +1,41 @@
-# Lisensi & Atribusi
+# License & Attribution
 
-Semua aplikasi Digitalku (core, app, modul, theme) dirilis dengan **AGPL-3.0-only** ditambah satu syarat tambahan
-sesuai Pasal 7(b): credit atribusi wajib dipertahankan.
+All Digitalku software (core, apps, modules, themes) is released under **AGPL-3.0-only** plus one additional term
+under Section 7(b): the attribution credit must be kept.
 
-## Apa yang wajib
-- Setiap halaman web (admin dan situs publik) menampilkan **"Powered by Digitalku"** dengan tautan ke https://www.digitalku.com.
-- Credit dirender otomatis oleh core di semua layout bawaan. Theme cukup memanggil `<x-dk::theme.body />`.
-- Email, PDF, ekspor Excel, dan respons API **tidak** wajib memuat credit.
+## What is required
+- Every web page (admin and public site) shows **"Powered by Digitalku"** with a link to https://www.digitalku.com.
+- The credit is rendered automatically by core in all bundled layouts. A theme only needs to call `<x-dk::theme.body />`.
+- Emails, PDFs, Excel exports, and API responses are **not** required to carry the credit.
 
-## Yang boleh
-- Memakai, mengubah, dan mendistribusikan ulang aplikasi secara gratis, termasuk untuk kebutuhan komersial.
-- Mengganti logo, nama aplikasi, warna, dan theme.
-- Memindahkan posisi credit atau menyesuaikan gayanya (ukuran, warna) selama tetap terlihat dan terbaca.
+## What is allowed
+- Using, modifying, and redistributing the software for free, including for commercial use.
+- Changing the logo, application name, colours, and theme.
+- Moving the credit or adjusting its style (size, colour) as long as it stays visible and legible.
 
-## Yang tidak boleh
-- Menghapus, menyembunyikan, atau mengubah teks/tautan credit.
-- Menghapus pemberitahuan lisensi dari kode sumber.
+## What is not allowed
+- Removing, hiding, or altering the credit text or link.
+- Removing the licence notices from the source code.
 
-## Apa yang terjadi bila credit hilang
-1. Aplikasi mendeteksi halaman tanpa credit, mencatatnya di Audit log, dan mengirim notifikasi ke Super Admin.
-2. Admin melihat banner peringatan berisi batas waktu; status juga tampil di **Alat → Kesehatan**.
-3. Bila tidak diperbaiki dalam **3 hari**, bagian yang bermasalah (situs publik atau admin) berhenti melayani dengan
-   halaman 503 yang menjelaskan alasannya. Bagian lain tetap berjalan sehingga admin bisa memperbaikinya.
-4. Begitu credit kembali tampil, aplikasi pulih otomatis tanpa perlu menghubungi siapa pun.
+## What happens if the credit is missing
+1. The application detects a page without the credit, records it in the Audit log, and notifies the Super Admin.
+2. Admins see a warning banner with a deadline; the status is also shown under **Tools → Health**.
+3. If it is not fixed within **3 days**, the affected part (public site or admin) stops serving and shows a
+   503 page explaining why. The other part keeps running so that an admin can fix the problem.
+4. As soon as the credit is shown again, the application recovers automatically without contacting anyone.
 
-Konsekuensi ini dijelaskan di `LICENSE`, README, halaman **Tentang**, dan langkah persetujuan di installer.
+These consequences are explained in `LICENSE`, the README, the **About** page, and the approval step of the installer.
 
 ## FAQ
-**Apakah ada pelacakan atau pengiriman data ke Digitalku?**
-Tidak. Semua pemeriksaan berjalan lokal di server Anda. Tidak ada data yang dikirim ke luar.
+**Is there any tracking or data sent to Digitalku?**
+No. All checks run locally on your server. No data is sent out.
 
-**Credit hilang karena saya membuat theme sendiri. Bagaimana memperbaikinya?**
-Pastikan layout memanggil `<x-dk::theme.body />` sebelum `</body>`, atau `<x-dk::credit />` di footer.
+**The credit is missing because I built my own theme. How do I fix it?**
+Make sure the layout calls `<x-dk::theme.body />` before `</body>`, or `<x-dk::credit />` in the footer.
 
-**Bisakah credit dihapus dengan izin khusus?**
-Hubungi Digitalku melalui https://www.digitalku.com untuk menanyakan lisensi terpisah.
+**Can the credit be removed with special permission?**
+Contact Digitalku through https://www.digitalku.com to ask about a separate licence.
 
-**Apakah kode yang saya ubah juga harus dibuka?**
-Ya, sesuai AGPL-3.0: bila aplikasi yang diubah dijalankan untuk pengguna melalui jaringan, kode sumbernya harus
-tersedia bagi pengguna tersebut.
+**Does the code I modify also have to be published?**
+Yes, under AGPL-3.0: if a modified application is run for users over a network, its source code must be
+available to those users.

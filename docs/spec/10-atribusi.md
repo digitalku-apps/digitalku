@@ -1,50 +1,50 @@
-# 10 — Credit Footer (Atribusi)
+# 10 — Credit Footer (Attribution)
 
-Status: disepakati · 2026-12-01
-Lokasi: `core/src/Attribution/`
+Status: agreed · 2026-12-01
+Location: `core/src/Attribution/`
 
-## 1. Isi credit
-| | Nilai |
+## 1. Credit content
+| | Value |
 |---|---|
-| Teks | **Powered by Digitalku** |
-| Tautan | **https://www.digitalku.com** |
-| Tampil di | **halaman web saja**: admin, frontend, login/auth, installer, halaman error/maintenance |
-| Tidak tampil di | email, PDF/export |
+| Text | **Powered by Digitalku** |
+| Link | **https://www.digitalku.com** |
+| Shown on | **web pages only**: admin, frontend, login/auth, installer, error/maintenance pages |
+| Not shown on | email, PDF/export |
 
 ## 2. Rendering
-- Dirender oleh **core** di semua layout. Theme tidak mengatur dan tidak bisa menghapusnya.
-- Gaya (warna, ukuran) menyesuaikan theme agar menyatu dengan desain. **Teks dan tautan tetap.**
-- Theme menyediakan slot posisi footer. Jika slot tidak ada, core menyisipkan credit di akhir halaman.
+- Rendered by **core** in every layout. The theme does not control it and cannot remove it.
+- The style (colour, size) adapts to the theme so it blends with the design. **The text and link stay fixed.**
+- A theme provides a footer position slot. If the slot is missing, core inserts the credit at the end of the page.
 
-## 3. Dasar hukum
-- Lisensi **AGPL-3.0 + syarat tambahan Pasal 7(b)**: atribusi "Powered by Digitalku" beserta tautannya wajib dipertahankan pada semua salinan dan turunan, di footer setiap halaman web.
-- Teks syarat ini ada di `LICENSE` setiap repo.
+## 3. Legal basis
+- The licence is **AGPL-3.0 + an additional term under Section 7(b)**: the "Powered by Digitalku" attribution and its link must be kept in all copies and derivatives, in the footer of every web page.
+- The text of this term is in the `LICENSE` of every repo.
 
-## 4. Penegakan bertahap
-Jika credit dihapus, disembunyikan, atau diubah:
+## 4. Staged enforcement
+If the credit is removed, hidden, or changed:
 
-| Waktu | Akibat |
+| Time | Consequence |
 |---|---|
-| Saat terdeteksi | Banner merah di admin: credit hilang/berubah, kembalikan dalam 3 hari |
-| Selama 3 hari | Aplikasi tetap berjalan normal, banner tetap tampil. Notifikasi ke Super Admin |
-| Setelah 3 hari | **Aplikasi berhenti melayani** dan menampilkan halaman 503 "pelanggaran atribusi lisensi" |
-| Credit dikembalikan | Aplikasi langsung normal kembali, hitungan direset |
+| When detected | A red banner in the admin: the credit is missing/changed, restore it within 3 days |
+| During the 3 days | The application keeps running normally, the banner stays visible. A notification to the Super Admin |
+| After 3 days | **The application stops serving** and shows a 503 page "licence attribution violation" |
+| Credit restored | The application is immediately normal again, the count is reset |
 
-- Status atribusi tampil di halaman Health ([09](09-operasional.md) §6).
-- Kejadian (terdeteksi, dipulihkan, 503) dicatat di audit log.
+- The attribution status appears on the Health page ([09](09-operasional.md) §6).
+- Events (detected, restored, 503) are recorded in the audit log.
 
-## 5. Pemberitahuan ke pengguna (wajib, transparan)
-Konsekuensi di atas **diberitahukan secara jelas sebelum dan saat pemakaian**, supaya tidak ada yang terkejut:
+## 5. Notice to users (mandatory, transparent)
+The consequences above are **clearly communicated before and during use**, so nobody is surprised:
 
-| Tempat | Isi |
+| Place | Content |
 |---|---|
-| `LICENSE` | Syarat atribusi Pasal 7(b) |
-| `README.md` setiap repo | Bagian "Atribusi": credit wajib, dan **mengubah atau menghapus credit akan membuat aplikasi menampilkan peringatan lalu berhenti melayani setelah 3 hari** |
-| Dokumentasi (`docs/`) | Halaman "Lisensi & Atribusi" dengan penjelasan lengkap dan FAQ |
-| Installer, langkah 1 | Ringkasan lisensi + kalimat yang sama, dengan **centang "Saya memahami dan menyetujui"** sebelum lanjut |
-| Admin → Sistem → Tentang | Versi, lisensi, dan ketentuan atribusi |
-| Banner pelanggaran | Menjelaskan apa yang terjadi, kapan batasnya, dan cara memulihkan |
+| `LICENSE` | The Section 7(b) attribution term |
+| `README.md` of every repo | An "Attribution" section: the credit is required, and **changing or removing it makes the application show a warning and then stop serving after 3 days** |
+| Documentation (`docs/`) | A "License & Attribution" page with a full explanation and FAQ |
+| Installer, step 1 | A licence summary + the same sentence, with an **"I understand and agree" checkbox** before continuing |
+| Admin → System → About | Version, licence, and attribution terms |
+| The violation banner | Explains what happens, when the deadline is, and how to recover |
 
-## 6. Catatan
-- Karena kode open source, pengaman teknis bisa dilepas oleh orang yang sengaja melakukannya. **Perlindungan utama adalah lisensi**; penegakan teknis adalah lapisan tambahan.
-- Detail implementasi penegakan didokumentasikan di kode, tidak di spesifikasi ini.
+## 6. Notes
+- Because the code is open source, the technical safeguards can be removed by someone who does so deliberately. **The main protection is the licence**; technical enforcement is an extra layer.
+- The enforcement implementation details are documented in the code, not in this spec.

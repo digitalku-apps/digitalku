@@ -1,17 +1,17 @@
-name: Usulan fitur
-description: Usulkan fitur atau perbaikan
+name: Feature request
+description: Suggest a feature or improvement
 labels: [enhancement]
 body:
   - type: dropdown
     id: area
     attributes:
-      label: Bagian
-      options: [core, app-siakad-kampus, module, theme, lainnya]
+      label: Area
+      options: [core, app-siakad-kampus, module, theme, other]
     validations: { required: true }
   - type: textarea
     id: problem
-    attributes: { label: Masalah yang ingin diselesaikan }
+    attributes: { label: Problem to solve }
     validations: { required: true }
   - type: textarea
     id: proposal
-    attributes: { label: Usulan solusi }
+    attributes: { label: Proposed solution }

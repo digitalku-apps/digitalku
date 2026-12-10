@@ -1,15 +1,15 @@
-## Ringkasan
-<!-- Apa yang diubah dan kenapa -->
+## Summary
+<!-- What changed and why -->
 
-## Bagian yang terdampak
+## Affected parts
 - [ ] core
 - [ ] module: …
 - [ ] app: …
 - [ ] theme: …
 
 ## Checklist
-- [ ] Test ditambahkan/diperbarui dan lulus
-- [ ] `pint`, `phpstan` lulus
-- [ ] Teks UI lewat `__()` dan ada di `lang/id` + `lang/en`
-- [ ] Hanya kelas Tailwind logis (`ms-`, `pe-`, `start-`, …)
-- [ ] Spesifikasi di `docs/spec/` diperbarui jika perilaku berubah
+- [ ] Tests added/updated and passing
+- [ ] `pint` and `phpstan` pass
+- [ ] UI text goes through `__()` and exists in `lang/id` + `lang/en`
+- [ ] Only logical Tailwind classes (`ms-`, `pe-`, `start-`, …)
+- [ ] The spec in `docs/spec/` is updated if behaviour changed

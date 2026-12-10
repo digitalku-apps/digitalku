@@ -5,7 +5,7 @@
 #  - versi terbaru setiap app tercatat di index/docs/18-matriks-versi.md
 #  - index/catalog.json: tiap app ada, `latest` = app.json, theme & screenshot sesuai folder, panduan ada
 #  - index/schema/install.<app>.schema.json ada dan daftar theme-nya sama dengan folder theme
-#  - panduan dua bahasa (index/panduan/en dan /id): berkas sama di keduanya, dan tiap panduan app punya judul
+#  - panduan dua bahasa (index/guides/en dan /id): berkas sama di keduanya, dan tiap panduan app punya judul
 #    "Setup order after installation" / "Urutan menyiapkan setelah instalasi" (dipakai panel hosting sebagai anchor)
 #  - tiap theme punya screenshot.png
 set -euo pipefail
@@ -35,11 +35,11 @@ for json in "$ROOT"/apps/*/app.json; do
   fi
 done
 
-for f in "$ROOT"/index/panduan/en/*.md; do
-  [[ -f "$ROOT/index/panduan/id/$(basename "$f")" ]] || { echo "✗ panduan/id/$(basename "$f") belum ada (padanan panduan/en)"; status=1; }
+for f in "$ROOT"/index/guides/en/*.md; do
+  [[ -f "$ROOT/index/guides/id/$(basename "$f")" ]] || { echo "✗ guides/id/$(basename "$f") belum ada (padanan guides/en)"; status=1; }
 done
-for f in "$ROOT"/index/panduan/id/*.md; do
-  [[ -f "$ROOT/index/panduan/en/$(basename "$f")" ]] || { echo "✗ panduan/en/$(basename "$f") belum ada (padanan panduan/id)"; status=1; }
+for f in "$ROOT"/index/guides/id/*.md; do
+  [[ -f "$ROOT/index/guides/en/$(basename "$f")" ]] || { echo "✗ guides/en/$(basename "$f") belum ada (padanan guides/id)"; status=1; }
 done
 
 CATALOG="$ROOT/index/catalog.json"
@@ -84,11 +84,11 @@ else
       if [[ -z "$guide" ]]; then
         echo "✗ catalog.json: panduan $lang untuk $name belum ada"; status=1; continue
       fi
-      guide_file="$ROOT/index/panduan/$lang/$(basename "$guide")"
-      if [[ "$guide" != *"/panduan/$lang/"* || ! -f "$guide_file" ]]; then
-        echo "✗ catalog.json: panduan $lang $guide tidak ada di index/panduan/$lang/"; status=1
+      guide_file="$ROOT/index/guides/$lang/$(basename "$guide")"
+      if [[ "$guide" != *"/guides/$lang/"* || ! -f "$guide_file" ]]; then
+        echo "✗ catalog.json: panduan $lang $guide tidak ada di index/guides/$lang/"; status=1
       elif ! grep -qxF "$heading" "$guide_file"; then
-        echo "✗ panduan/$lang/$(basename "$guide_file"): judul '$heading' hilang (anchor panel hosting)"; status=1
+        echo "✗ guides/$lang/$(basename "$guide_file"): judul '$heading' hilang (anchor panel hosting)"; status=1
       fi
       [[ "$anchor" == "$want_anchor" ]] || { echo "✗ catalog.json: quickstart_anchor $lang $name harus $want_anchor"; status=1; }
     done

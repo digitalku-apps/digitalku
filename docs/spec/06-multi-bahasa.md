@@ -1,104 +1,104 @@
-# 06 — Multi-bahasa
+# 06 — Multi-language
 
-Status: disepakati · 2026-11-30
-Lokasi: `core/src/Localization/` · Basis: Laravel localization + `spatie/laravel-translatable`
+Status: agreed · 2026-11-30
+Location: `core/src/Localization/` · Basis: Laravel localization + `spatie/laravel-translatable`
 
-## 1. Bahasa
-| Kode | Nama | Arah | Status bawaan |
+## 1. Languages
+| Code | Name | Direction | Built-in status |
 |---|---|---|---|
-| `id` | Bahasa Indonesia | LTR | lengkap, default |
-| `en` | English | LTR | lengkap |
-| `ar` | العربية | **RTL** | tersedia (file terjemahan disertakan) |
+| `id` | Bahasa Indonesia | LTR | complete, default |
+| `en` | English | LTR | complete |
+| `ar` | العربية | **RTL** | available (translation files included) |
 
-- Bahasa lain bisa ditambah dengan menambah file `lang/{kode}/` di core, modul, dan app.
-- Metadata bahasa: kode, nama, nama asli, arah (`ltr`/`rtl`), format tanggal default.
-- Settings **Bahasa**: bahasa default dan bahasa yang aktif.
-- Tidak ada terjemahan otomatis (Google Translate/DeepL).
+- Other languages can be added by adding `lang/{code}/` files in core, modules, and apps.
+- Language metadata: code, name, native name, direction (`ltr`/`rtl`), default date format.
+- The **Language** settings: the default language and the active languages.
+- No automatic translation (Google Translate/DeepL).
 
-## 2. Bahasa UI
-### Sumber teks
-Urutan prioritas (yang di atas menimpa yang di bawah):
-1. Ubahan dari halaman **Terjemahan** (database)
-2. File `lang/` milik app
-3. File `lang/` milik modul (namespace `payment::`)
-4. File `lang/` milik core (namespace `dk::`)
+## 2. UI language
+### Text sources
+Priority order (higher overrides lower):
+1. Overrides from the **Translations** page (database)
+2. The app's `lang/` files
+3. The module's `lang/` files (namespace `payment::`)
+4. Core's `lang/` files (namespace `dk::`)
 
-### Penentuan bahasa
-| Area | Urutan |
+### Choosing the language
+| Area | Order |
 |---|---|
-| Admin | preferensi user → bahasa default |
-| Frontend | awalan URL → bahasa default |
-| Email & notifikasi | bahasa penerima → bahasa default |
-| CLI | bahasa default |
+| Admin | user preference → default language |
+| Frontend | URL prefix → default language |
+| Email & notifications | recipient's language → default language |
+| CLI | default language |
 
-- Pemilih bahasa ada di topbar admin dan di frontend (komponen yang dipakai theme).
-- Frontend **tidak** mengalihkan otomatis berdasarkan bahasa browser (buruk untuk SEO). Sebagai gantinya muncul bar saran: "Halaman ini tersedia dalam English".
+- The language switcher is in the admin topbar and in the frontend (a component the theme uses).
+- The frontend does **not** redirect automatically based on the browser language (bad for SEO). Instead a suggestion bar appears: "This page is available in English".
 
-### Halaman Terjemahan (admin)
-- Daftar teks per namespace (core, tiap modul, app) dengan kolom per bahasa aktif.
-- Filter: "belum diterjemahkan", "sudah diubah". Kotak cari.
-- Edit langsung di tabel. Ubahan disimpan di database, jadi **file asli tidak diubah dan tidak tertimpa saat update**.
-- Tombol "kembalikan ke teks asli" per baris.
-- Export/import JSON per bahasa (untuk dikerjakan penerjemah di luar app).
-- Hak akses: `core.translations.update`.
+### Translations page (admin)
+- A list of texts per namespace (core, each module, the app) with a column per active language.
+- Filters: "untranslated", "changed". A search box.
+- Edit directly in the table. Changes are stored in the database, so the **original files are not modified and are not overwritten on update**.
+- A "restore original text" button per row.
+- JSON export/import per language (for a translator to work on outside the app).
+- Permission: `core.translations.update`.
 
-Tabel `dk_translations`:
+Table `dk_translations`:
 
-| Kolom | Catatan |
+| Column | Notes |
 |---|---|
 | `locale` | |
 | `namespace` | `dk`, `payment`, `*` (app) |
-| `group` | nama file, mis. `auth` |
+| `group` | file name, e.g. `auth` |
 | `key` | |
 | `value` | |
 
-Semua ubahan dimuat ke cache per bahasa.
+All overrides are loaded into the cache per language.
 
-## 3. Bahasa konten
-- Kolom konten yang bisa diterjemahkan disimpan sebagai JSON (`{"id": "...", "en": "..."}`) memakai `spatie/laravel-translatable`.
-- Contoh: judul & isi berita, halaman, menu frontend, nama prodi/fakultas, nama produk.
-- Data master yang bersifat resmi (mis. nama mahasiswa, NIM) **tidak** diterjemahkan.
-- Di form, field yang bisa diterjemahkan tampil dengan **tab bahasa**. Tab yang belum terisi diberi tanda.
-- Hanya bahasa default yang wajib diisi.
-- Terjemahan kosong → tampil versi bahasa default.
-- Slug juga per bahasa: `/berita/wisuda-2026` dan `/en/news/graduation-2026`.
+## 3. Content language
+- Translatable content columns are stored as JSON (`{"id": "...", "en": "..."}`) using `spatie/laravel-translatable`.
+- Examples: news titles & bodies, pages, frontend menus, study programme/faculty names, product names.
+- Official master data (e.g. student names, NIM) is **not** translated.
+- In forms, translatable fields appear with **language tabs**. Tabs that are not filled in are marked.
+- Only the default language is required.
+- An empty translation → the default-language version is shown.
+- Slugs are per language too: `/berita/wisuda-2026` and `/en/news/graduation-2026`.
 
-## 4. URL frontend
-- **Bahasa default tanpa awalan**, bahasa lain dengan awalan:
+## 4. Frontend URLs
+- **The default language has no prefix**, other languages do:
   - `id` (default): `/berita/wisuda-2026`
   - `en`: `/en/news/graduation-2026`
   - `ar`: `/ar/...`
-- Mengganti bahasa default di settings ikut mengubah bahasa mana yang tanpa awalan. Ini mengubah URL, jadi ada peringatan sebelum disimpan.
-- Alamat dengan awalan bahasa default (mis. `/id/berita/...` saat default `id`) dialihkan permanen (301) ke alamat tanpa awalan; awalan bahasa yang tidak aktif → 404.
-- Tag `hreflang` dan `<link rel="alternate">` di setiap halaman.
-- Sitemap per bahasa (oleh `module-seo`).
-- URL admin **tidak** memakai awalan bahasa.
+- Changing the default language in settings also changes which language has no prefix. This changes URLs, so there is a warning before saving.
+- Addresses with the default-language prefix (e.g. `/id/berita/...` when the default is `id`) are permanently redirected (301) to the address without the prefix; the prefix of an inactive language → 404.
+- `hreflang` tags and `<link rel="alternate">` on every page.
+- A sitemap per language (by `module-seo`).
+- Admin URLs do **not** use a language prefix.
 
-## 5. Dukungan RTL
-- `<html lang="{kode}" dir="{ltr|rtl}">` di semua layout (admin, auth, installer, frontend).
-- **UI kit wajib memakai properti logis Tailwind**: `ms-*`/`me-*`, `ps-*`/`pe-*`, `start-*`/`end-*`, `text-start`/`text-end`. Kelas arah tetap seperti `ml-*`, `left-*`, `text-left` **dilarang**. Aturan ini dicek otomatis di CI.
-- Saat RTL, tampilan dicerminkan:
-  - Sidebar admin pindah ke kanan.
-  - **Drawer muncul dari sisi kiri** (sisi "akhir" dalam RTL).
-  - Ikon panah dibalik.
-- Angka, kode, dan input teknis (email, URL, NIM) tetap LTR.
-- Theme wajib menyatakan dukungan RTL di `theme.json` (`"rtl": true`). Kalau theme aktif tidak mendukung RTL, admin diperingatkan saat mengaktifkan bahasa RTL.
-- Font Arab dari Google Fonts (mis. Noto Naskh Arabic / IBM Plex Sans Arabic) dipakai otomatis untuk bahasa `ar`.
+## 5. RTL support
+- `<html lang="{code}" dir="{ltr|rtl}">` in every layout (admin, auth, installer, frontend).
+- **The UI kit must use Tailwind logical properties**: `ms-*`/`me-*`, `ps-*`/`pe-*`, `start-*`/`end-*`, `text-start`/`text-end`. Fixed-direction classes such as `ml-*`, `left-*`, `text-left` are **forbidden**. This rule is checked automatically in CI.
+- In RTL the display is mirrored:
+  - The admin sidebar moves to the right.
+  - **The drawer appears from the left side** (the "end" side in RTL).
+  - Arrow icons are flipped.
+- Numbers, codes, and technical inputs (email, URL, NIM) stay LTR.
+- A theme must declare RTL support in `theme.json` (`"rtl": true`). If the active theme does not support RTL, the admin is warned when enabling an RTL language.
+- Arabic fonts from Google Fonts (e.g. Noto Naskh Arabic / IBM Plex Sans Arabic) are used automatically for the `ar` language.
 
-## 6. Format regional
-- Tanggal, angka, dan mata uang diformat sesuai bahasa yang dipakai (Carbon + PHP `intl`).
-- Zona waktu dan format tanggal mengikuti preferensi user (lihat [04](04-settings.md)).
-- Ekstensi PHP `intl` masuk daftar requirement installer.
+## 6. Regional formats
+- Dates, numbers, and currency are formatted according to the language in use (Carbon + PHP `intl`).
+- The time zone and date format follow the user's preference (see [04](04-settings.md)).
+- The PHP `intl` extension is in the installer's requirement list.
 
-## 7. Aturan untuk developer
-- Semua teks UI wajib lewat `__()` / `@lang`. Tidak boleh ada teks tertanam langsung di Blade.
-- CI memeriksa:
-  - key yang ada di `id` tapi tidak ada di `en` (dan sebaliknya)
-  - key yang dipakai di kode tapi tidak ada di file bahasa
-- Perintah:
+## 7. Rules for developers
+- All UI text must go through `__()` / `@lang`. No text may be hard-coded in Blade.
+- CI checks:
+  - keys that exist in `id` but not in `en` (and vice versa)
+  - keys used in code but missing from the language files
+- Commands:
 
-| Perintah | Fungsi |
+| Command | Purpose |
 |---|---|
-| `dk:lang:missing {locale}` | Daftar key yang belum diterjemahkan |
-| `dk:lang:export {locale} {file}` | Export terjemahan (file + ubahan DB) |
-| `dk:lang:import {locale} {file}` | Import ke database |
+| `dk:lang:missing {locale}` | List keys that are not yet translated |
+| `dk:lang:export {locale} {file}` | Export translations (files + DB overrides) |
+| `dk:lang:import {locale} {file}` | Import into the database |

@@ -1,12 +1,12 @@
-# 09 — Fitur Operasional
+# 09 — Operational Features
 
-Status: disepakati · 2026-12-01
+Status: agreed · 2026-12-01
 
-| Fitur | Lokasi |
+| Feature | Location |
 |---|---|
-| Penyimpanan (disk lokal / S3 / R2) | `core` |
+| Storage (local disk / S3 / R2) | `core` |
 | Audit log | `core` |
-| Notifikasi & SMTP | `core` |
+| Notifications & SMTP | `core` |
 | Health check | `core` |
 | Maintenance mode | `core` |
 | Log viewer | `core` |
@@ -18,234 +18,234 @@ Status: disepakati · 2026-12-01
 
 ---
 
-## 1. Penyimpanan (dipakai backup & media)
-- Settings → **Penyimpanan**: daftar disk.
-  - **Lokal** (bawaan, selalu ada)
+## 1. Storage (used by backup & media)
+- Settings → **Storage**: the list of disks.
+  - **Local** (built in, always present)
   - **Amazon S3**
   - **Cloudflare R2**
-  - **S3-compatible lainnya** (MinIO, Wasabi, dll)
-- Field per disk: nama, endpoint, region, bucket, access key, secret key (terenkripsi), path awalan.
-- Tombol **Tes koneksi** (tulis, baca, hapus file uji).
-- Backup dan media masing-masing memilih disk tujuan.
-- Paket: `league/flysystem-aws-s3-v3` (R2 memakai API S3).
+  - **Other S3-compatible** (MinIO, Wasabi, etc.)
+- Fields per disk: name, endpoint, region, bucket, access key, secret key (encrypted), path prefix.
+- A **Test connection** button (write, read, delete a test file).
+- Backup and media each choose their destination disk.
+- Package: `league/flysystem-aws-s3-v3` (R2 uses the S3 API).
 
 ## 2. Audit log
 - Basis: `spatie/laravel-activitylog`.
-- Dicatat: user (dan impersonator), aksi, objek, nilai lama → baru, IP, user agent, waktu.
-- Otomatis untuk model yang memakai trait `Auditable`, plus kejadian sistem: login/gagal login, 2FA, settings, role, modul, backup, restore, update, impersonate.
-- Nilai sensitif (password, secret, token) **tidak pernah dicatat**, hanya "diubah".
-- Halaman: tabel dengan filter (user, modul, aksi, rentang tanggal), detail perubahan di drawer (diff), export.
-- **Masa simpan: bisa diatur, default 365 hari.** Data lebih lama **dihapus otomatis** oleh scheduler harian. Pilihan "simpan selamanya" tersedia.
-- Audit log tidak bisa diedit atau dihapus manual dari UI.
+- Recorded: the user (and impersonator), action, object, old → new values, IP, user agent, time.
+- Automatic for models that use the `Auditable` trait, plus system events: login/failed login, 2FA, settings, roles, modules, backup, restore, update, impersonate.
+- Sensitive values (passwords, secrets, tokens) are **never recorded**, only "changed".
+- Page: a table with filters (user, module, action, date range), change details in a drawer (diff), export.
+- **Retention: configurable, default 365 days.** Older data is **deleted automatically** by the daily scheduler. A "keep forever" option is available.
+- The audit log cannot be edited or deleted manually from the UI.
 
-## 3. Notifikasi & SMTP
-### Kanal
-| Kanal | Catatan |
+## 3. Notifications & SMTP
+### Channels
+| Channel | Notes |
 |---|---|
-| In-app | lonceng di topbar, halaman "Semua notifikasi" |
-| Email | butuh SMTP |
+| In-app | the bell in the topbar, an "All notifications" page |
+| Email | needs SMTP |
 
-- Modul/app mendaftarkan **jenis notifikasi** (mis. `siakad.krs.approved`) beserta kanal default.
-- User mengatur kanal per jenis di **Profil → Preferensi** (lihat [04](04-settings.md)).
-- Beberapa jenis bisa ditandai wajib (mis. keamanan akun), tidak bisa dimatikan.
-- Email dan notifikasi dikirim lewat queue.
-- Notifikasi in-app dihapus otomatis setelah 90 hari (bisa diatur).
+- Modules/apps register **notification types** (e.g. `siakad.krs.approved`) with their default channels.
+- Users set the channel per type in **Profile → Preferences** (see [04](04-settings.md)).
+- Some types can be marked mandatory (e.g. account security) and cannot be turned off.
+- Email and notifications are sent through the queue.
+- In-app notifications are deleted automatically after 90 days (configurable).
 
 ### SMTP
-- Settings → Email: host, port, enkripsi, username, password (terenkripsi), nama & alamat pengirim, reply-to.
-- Tombol **Tes kirim** ke alamat tertentu.
-- Template email bawaan memakai logo, warna brand, dan bahasa penerima. Credit footer ikut tampil.
-- Log pengiriman 30 hari terakhir: tujuan, subjek, status, error.
+- Settings → Email: host, port, encryption, username, password (encrypted), sender name & address, reply-to.
+- A **Send test** button to a given address.
+- The built-in email template uses the logo, brand colours, and the recipient's language. The footer credit is shown too.
+- A delivery log of the last 30 days: recipient, subject, status, error.
 
 ## 4. Backup & restore
-### Isi backup
-| Jenis | Isi |
+### Backup contents
+| Type | Contents |
 |---|---|
-| Database | dump seluruh tabel |
-| File | `storage/app` (upload, media lokal), `.env` opsional |
-| Lengkap | database + file |
+| Database | a dump of all tables |
+| Files | `storage/app` (uploads, local media), `.env` optional |
+| Full | database + files |
 
-Setiap backup berisi `manifest.json`: versi app, versi core, daftar modul + versi, driver DB, waktu, checksum.
+Every backup contains a `manifest.json`: app version, core version, the list of modules + versions, DB driver, time, checksum.
 
-### Cara membuat dump DB
-| Driver | Cara utama | Cadangan (tanpa `exec`) |
+### How the DB dump is made
+| Driver | Main method | Fallback (without `exec`) |
 |---|---|---|
-| MySQL/MariaDB | `mysqldump` | dumper PHP murni |
-| PostgreSQL | `pg_dump` | dumper PHP murni (tabel + data) |
-| SQLite | salin file | — |
+| MySQL/MariaDB | `mysqldump` | a pure PHP dumper |
+| PostgreSQL | `pg_dump` | a pure PHP dumper (tables + data) |
+| SQLite | copy the file | — |
 
-Shared hosting sering mematikan `exec`, jadi cadangan PHP murni wajib ada. Halaman Health menampilkan cara yang dipakai.
+Shared hosting often disables `exec`, so the pure PHP fallback must exist. The Health page shows which method is used.
 
-### Tujuan & jadwal
-- **Default disimpan di server (disk lokal).** Bisa juga ke S3 / R2 / S3-compatible, atau ke beberapa disk sekaligus.
-- Backup manual (tombol) dan terjadwal (harian / mingguan + jam).
-- Retensi per disk: simpan N backup terakhir dan/atau N hari. Default lokal: 7 backup terakhir.
-- Opsi enkripsi zip dengan password.
-- Notifikasi ke Super Admin jika backup gagal atau tidak berjalan sesuai jadwal.
+### Destination & schedule
+- **Stored on the server by default (local disk).** It can also go to S3 / R2 / S3-compatible, or to several disks at once.
+- Manual (button) and scheduled (daily / weekly + time) backups.
+- Retention per disk: keep the last N backups and/or N days. Local default: the last 7 backups.
+- An option to encrypt the zip with a password.
+- A notification to the Super Admin if a backup fails or does not run on schedule.
 
-### Riwayat backup
-Tabel `dk_backups`:
+### Backup history
+Table `dk_backups`:
 
-| Kolom | Catatan |
+| Column | Notes |
 |---|---|
 | `type` | database / files / full |
-| `disks` | daftar disk tujuan |
+| `disks` | the list of destination disks |
 | `path` | |
 | `size` | |
 | `checksum` | sha256 |
 | `status` | running / success / failed |
 | `trigger` | manual / scheduled / pre-update / pre-restore |
-| `created_by` | null jika terjadwal |
+| `created_by` | null if scheduled |
 | `started_at`, `finished_at` | |
 | `error` | |
-| `note` | catatan opsional |
+| `note` | optional note |
 
-Halaman **Backup**:
-- tabel riwayat dengan filter status, jenis, disk
-- **Unduh** (lokal: streaming; S3/R2: link sementara)
-- **Hapus** (konfirmasi)
-- **Restore** dari riwayat
-- **Upload** file backup dari luar untuk direstore
-- Butuh konfirmasi password untuk unduh, hapus, dan restore.
-- Hanya Super Admin (default).
+The **Backup** page:
+- a history table with filters by status, type, disk
+- **Download** (local: streaming; S3/R2: a temporary link)
+- **Delete** (confirmation)
+- **Restore** from the history
+- **Upload** an external backup file to restore
+- Requires password confirmation to download, delete, and restore.
+- Super Admin only (by default).
 
 ### Restore
-1. Pilih backup (dari riwayat atau upload).
-2. Validasi: checksum, manifest. Backup dari versi app **lebih baru** ditolak. Backup dari versi lebih lama diizinkan, migrasi dijalankan setelah restore.
-3. Konfirmasi password + ketik nama institusi.
-4. Maintenance mode aktif.
-5. **Backup otomatis kondisi saat ini** (`trigger = pre-restore`).
-6. Pulihkan database dan/atau file.
-7. Jalankan migrasi, bersihkan cache.
-8. Maintenance mode mati. Hasil dicatat di audit log.
+1. Choose a backup (from the history or an upload).
+2. Validation: checksum, manifest. A backup from a **newer** app version is rejected. A backup from an older version is allowed, and migrations run after the restore.
+3. Password confirmation + type the institution name.
+4. Maintenance mode is turned on.
+5. **An automatic backup of the current state** (`trigger = pre-restore`).
+6. Restore the database and/or files.
+7. Run migrations, clear caches.
+8. Maintenance mode is turned off. The result is recorded in the audit log.
 
-Jika gagal di tengah jalan, kondisi dikembalikan dari backup langkah 5.
+If it fails midway, the state is restored from the step 5 backup.
 
 ## 5. Self-update
-- **Manual**, dengan notifikasi.
-- Cek rilis baru dari GitHub Releases repo app (`digitalku-apps/app-*`) sekali sehari lewat scheduler, plus tombol "Cek sekarang".
-- Ada versi baru:
-  - notifikasi in-app (dan email) ke Super Admin
-  - badge di menu Sistem
-- Halaman **Update**: versi sekarang, versi baru, changelog, syarat sistem versi baru.
+- **Manual**, with notification.
+- Checks for a new release from the app repo's GitHub Releases (`digitalku-apps/app-*`) once a day through the scheduler, plus a "Check now" button.
+- When a new version exists:
+  - an in-app notification (and email) to the Super Admin
+  - a badge on the System menu
+- The **Update** page: current version, new version, changelog, the new version's system requirements.
 
-### Proses saat tombol **Update** ditekan
-1. Konfirmasi password.
-2. Pra-cek: syarat PHP/ekstensi versi baru, ruang disk, izin tulis folder.
-3. Maintenance mode aktif.
-4. **Backup lengkap otomatis** (`trigger = pre-update`).
-5. Unduh zip rilis, cocokkan **checksum sha256** dan **tanda tangan digital** rilis (kunci publik tertanam di app).
-6. Ekstrak ke folder sementara, lalu ganti file aplikasi. Yang **dipertahankan**: `.env`, `storage/`, `public/storage`, file yang diupload.
-7. Jalankan migrasi, sinkronisasi permission, bersihkan cache.
-8. Maintenance mode mati. Hasil dicatat di audit log.
+### The process when the **Update** button is pressed
+1. Password confirmation.
+2. Pre-checks: the new version's PHP/extension requirements, disk space, folder write permission.
+3. Maintenance mode is turned on.
+4. **An automatic full backup** (`trigger = pre-update`).
+5. Download the release zip, match the **sha256 checksum** and the release's **digital signature** (the public key is embedded in the app).
+6. Extract to a temporary folder, then replace the application files. What is **kept**: `.env`, `storage/`, `public/storage`, uploaded files.
+7. Run migrations, sync permissions, clear caches.
+8. Maintenance mode is turned off. The result is recorded in the audit log.
 
-Jika gagal: file dan database dikembalikan dari backup langkah 4, lalu error ditampilkan.
+If it fails: the files and database are restored from the step 4 backup, then the error is shown.
 
-- Modul ikut ter-update karena dibundel di zip app.
+- Modules are updated along with it because they are bundled in the app zip.
 
-### Update modul (disepakati 2026-12-03)
-- Update **per app, bukan per modul**. Rilis modul (mis. `module-payment` 1.2.0) belum sampai ke instalasi mana pun;
-  baru sampai setelah setiap app pemakainya merilis versi baru yang membundel modul itu. Notifikasi tetap "update app tersedia"
-  per instalasi, ke Super Admin instalasi itu.
-- Alasan: tiap rilis app teruji sebagai satu paket (core + modul + app cocok), satu backup, satu rollback; instalasi yang
-  tidak memakai modul tidak terganggu.
-- **Otomasi CI**: rilis `module-*` memicu CI tiap `app-*` yang memakainya → naikkan versi modul di composer → tes →
-  bila hijau, rilis patch app otomatis (perbaikan modul, termasuk keamanan, cepat sampai ke semua app).
-- **Manifest rilis app** mencantumkan versi core, modul, dan theme yang dibundel; halaman Update menampilkan perubahannya
-  (mis. `module-payment 1.1.0 → 1.2.0`) di samping changelog app.
-- Update modul/theme mandiri (tanpa rilis app) baru dipertimbangkan bersama registry resmi (setelah Siakad MVP), karena butuh
-  cek kompatibilitas (`requires` core/modul) dan rollback per paket.
-- Jika server tidak mengizinkan menulis file aplikasi, tampilkan panduan update manual (unggah zip lewat file manager).
+### Module updates (agreed 2026-12-03)
+- Updates are **per app, not per module**. A module release (e.g. `module-payment` 1.2.0) does not reach any installation yet;
+  it only arrives after each app that uses it releases a new version that bundles that module. The notification is still "app update available"
+  per installation, to that installation's Super Admin.
+- Reason: each app release is tested as one package (core + module + app match), with one backup and one rollback; installations that
+  do not use the module are not disturbed.
+- **CI automation**: a `module-*` release triggers the CI of every `app-*` that uses it → bump the module version in composer → test →
+  if green, release an app patch automatically (module fixes, including security fixes, reach all apps quickly).
+- The **app release manifest** lists the bundled core, module, and theme versions; the Update page shows the changes
+  (e.g. `module-payment 1.1.0 → 1.2.0`) next to the app changelog.
+- Standalone module/theme updates (without an app release) are only considered together with the official registry (after the Siakad MVP), because they need
+  compatibility checks (`requires` core/module) and per-package rollback.
+- If the server does not allow writing application files, show a manual update guide (upload the zip through the file manager).
 - CLI: `php artisan dk:update:check`, `php artisan dk:update`.
 
 ## 6. Health check
-Halaman **Sistem → Health** (status hijau/kuning/merah):
+The **System → Health** page (green/yellow/red status):
 
-| Grup | Pemeriksaan |
+| Group | Checks |
 |---|---|
-| Server | versi PHP, ekstensi, batas PHP, `exec` tersedia |
-| Folder | izin tulis, ruang disk tersisa |
-| Keamanan | `APP_DEBUG` mati di produksi, `.env` tidak bisa diakses publik, HTTPS aktif, installer terkunci |
-| Jadwal | scheduler terakhir jalan, cara jalan (cron / cadangan), antrean queue tertunda/gagal |
-| Email | SMTP terisi, tes kirim terakhir |
-| Backup | backup sukses terakhir, umur backup |
-| Update | versi sekarang vs terbaru |
-| Penyimpanan | koneksi disk S3/R2 |
-| Atribusi | status credit footer |
+| Server | PHP version, extensions, PHP limits, `exec` available |
+| Folders | write permission, remaining disk space |
+| Security | `APP_DEBUG` off in production, `.env` not publicly accessible, HTTPS active, installer locked |
+| Schedule | the scheduler last ran, how it runs (cron / fallback), pending/failed queue jobs |
+| Email | SMTP filled in, the last send test |
+| Backup | the last successful backup, backup age |
+| Update | current vs latest version |
+| Storage | the S3/R2 disk connection |
+| Attribution | the footer credit status |
 
-- Modul/app bisa menambah pemeriksaan (mis. Siakad: koneksi Feeder).
-- Pemeriksaan dijalankan harian. Status merah → notifikasi ke Super Admin.
-- Ringkasan ditampilkan sebagai widget dashboard Super Admin.
+- Modules/apps can add checks (e.g. Siakad: the Feeder connection).
+- Checks run daily. A red status → a notification to the Super Admin.
+- A summary is shown as a Super Admin dashboard widget.
 
 ## 7. Maintenance mode
-- Settings → Sistem → Maintenance: toggle, judul, pesan (multi-bahasa), perkiraan selesai.
-- Saat aktif:
-  - frontend menampilkan halaman maintenance (mengikuti theme jika theme menyediakannya)
-  - admin tetap bisa login dan bekerja
-  - API mengembalikan 503
-- Banner di admin selama maintenance aktif.
-- Daftar IP yang dikecualikan (bisa mengakses frontend).
-- CLI: `php artisan down` / `up` tetap berfungsi.
+- Settings → System → Maintenance: a toggle, title, message (multi-language), estimated completion.
+- When active:
+  - the frontend shows the maintenance page (following the theme if the theme provides one)
+  - the admin can still log in and work
+  - the API returns 503
+- A banner in the admin while maintenance is active.
+- A list of excluded IPs (which can access the frontend).
+- CLI: `php artisan down` / `up` still work.
 
 ## 8. Log viewer
-- Halaman **Sistem → Log**: daftar file log, isi per entri (level, waktu, pesan, stack trace terlipat).
-- Filter level dan tanggal, pencarian teks.
-- Unduh file, hapus file (konfirmasi).
-- Hanya Super Admin.
-- Data sensitif (password, token) disamarkan saat ditampilkan.
-- Rotasi log harian, simpan 14 hari (bisa diatur).
+- The **System → Logs** page: a list of log files, the content per entry (level, time, message, a folded stack trace).
+- Level and date filters, text search.
+- Download a file, delete a file (confirmation).
+- Super Admin only.
+- Sensitive data (passwords, tokens) is masked when displayed.
+- Daily log rotation, kept for 14 days (configurable).
 
 ## 9. Media manager
 - Basis: `spatie/laravel-medialibrary`.
-- **Default disk lokal**, bisa dipindah ke S3 / R2 / S3-compatible (dari Settings → Penyimpanan).
-- Fitur:
-  - folder
-  - upload banyak file (drag & drop)
-  - pencarian, filter tipe
-  - tampilan grid/list
-  - detail di drawer: nama, alt text (multi-bahasa), ukuran, dipakai di mana
-- Gambar: crop, rotasi, thumbnail otomatis (kecil/sedang/besar + WebP).
-- Batas ukuran dan tipe file per kategori (gambar, dokumen, video) diatur di settings.
-- File berbahaya ditolak (`.php`, `.exe`, dll). Tipe dicek dari isi file, bukan hanya ekstensi.
-- File publik vs privat. File privat hanya bisa diakses lewat link bertanda tangan.
-- Dipakai oleh field `image`/`file`, editor Tiptap, dan settings logo.
-- Pindah disk: perintah `dk:media:move {disk}` memindahkan file lama bertahap.
+- **Local disk by default**, can be moved to S3 / R2 / S3-compatible (from Settings → Storage).
+- Features:
+  - folders
+  - multiple file upload (drag & drop)
+  - search, type filter
+  - grid/list view
+  - details in a drawer: name, alt text (multi-language), size, where it is used
+- Images: crop, rotation, automatic thumbnails (small/medium/large + WebP).
+- Size and file type limits per category (images, documents, video) are set in settings.
+- Dangerous files are rejected (`.php`, `.exe`, etc.). The type is checked from the file content, not just the extension.
+- Public vs private files. Private files can only be accessed through signed links.
+- Used by the `image`/`file` fields, the Tiptap editor, and the logo settings.
+- Moving disks: the `dk:media:move {disk}` command moves old files in stages.
 
 ## 10. Import / export
-- **Export**: dari table builder (data sesuai filter & scope user) → Excel (XLSX), CSV, PDF.
-- Export besar diproses di queue, hasilnya dikirim lewat notifikasi dengan link unduh (berlaku 24 jam).
+- **Export**: from the table builder (data according to the user's filters & scope) → Excel (XLSX), CSV, PDF.
+- Large exports are processed in the queue, and the result is sent through a notification with a download link (valid for 24 hours).
 - **Import** (Excel/CSV):
-  1. Unduh template (kolom + contoh + petunjuk)
+  1. Download the template (columns + example + instructions)
   2. Upload
-  3. Pemetaan kolom
-  4. **Preview + validasi per baris** (error ditandai)
-  5. Jalankan (queue)
-  6. Laporan: berhasil / gagal + file baris gagal untuk diperbaiki
-- Mode import: tambah baru saja / tambah + perbarui (berdasarkan kunci, mis. NIM).
-- PDF memakai kop dari logo dokumen + identitas institusi.
-- Modul/app mendefinisikan importer & exporter per data.
-- Paket: `openspout/openspout`, `barryvdh/laravel-dompdf`.
+  3. Column mapping
+  4. **Preview + per-row validation** (errors are marked)
+  5. Run (queue)
+  6. Report: succeeded / failed + a file of the failed rows to fix
+- Import modes: add new only / add + update (by a key, e.g. NIM).
+- PDFs use a letterhead from the document logo + the institution identity.
+- Modules/apps define an importer & exporter per dataset.
+- Packages: `openspout/openspout`, `barryvdh/laravel-dompdf`.
 
 ## 11. API
 - Basis: `laravel/sanctum`.
-- Token dibuat user dari **Profil → Token API**:
-  - nama token
-  - **izin terbatas** (subset dari permission user)
-  - masa berlaku
-  - token hanya ditampilkan sekali
-- Admin bisa melihat dan mencabut token semua user.
-- Rate limit per token (default 60 request/menit, bisa diatur).
-- Endpoint: `/api/v1/...`. Mengikuti permission dan data scope pemilik token.
-- Dokumentasi OpenAPI otomatis di `/admin/api-docs` (hanya user login).
-- API bisa dimatikan total dari settings.
-- Setiap request yang mengubah data dicatat di audit log.
+- Tokens are created by the user from **Profile → API Tokens**:
+  - token name
+  - **limited abilities** (a subset of the user's permissions)
+  - expiry
+  - the token is only shown once
+- An admin can view and revoke all users' tokens.
+- Rate limit per token (default 60 requests/minute, configurable).
+- Endpoint: `/api/v1/...`. Follows the token owner's permissions and data scope.
+- Automatic OpenAPI documentation at `/admin/api-docs` (logged-in users only).
+- The API can be turned off entirely from settings.
+- Every request that changes data is recorded in the audit log.
 
-## 12. Ringkasan masa simpan (bisa diatur)
+## 12. Retention summary (configurable)
 | Data | Default |
 |---|---|
-| Audit log | 365 hari, hapus otomatis |
-| Notifikasi in-app | 90 hari |
-| Log email | 30 hari |
-| File log Laravel | 14 hari |
-| Backup lokal | 7 backup terakhir |
-| Link export | 24 jam |
+| Audit log | 365 days, deleted automatically |
+| In-app notifications | 90 days |
+| Email log | 30 days |
+| Laravel log files | 14 days |
+| Local backups | the last 7 backups |
+| Export links | 24 hours |

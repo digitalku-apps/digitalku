@@ -56,7 +56,7 @@ Code must be portable across all four databases (e.g. PostgreSQL rejects `FOR UP
 - **One commit = one complete step** with tests. Commit message: `<package>: <summary>` in Indonesian.
 - **No new third-party dependencies** without the owner's approval. Check the license (it must be redistributable).
 - Do not edit the split repos; all changes go through the monorepo.
-- **Documentation:** `index/` and package READMEs are in English; a user guide change must be made in both `panduan/en/` and `panduan/id/`.
+- **Documentation:** `index/` and package READMEs are in English; a user guide change must be made in both `guides/en/` and `guides/id/`.
 
 ## Admin UI rules (mandatory)
 

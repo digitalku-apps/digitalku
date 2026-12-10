@@ -10,8 +10,8 @@ For the full explanation, see [README.md](README.md) and the [docs/](docs/) fold
 - Stack: PHP 8.4+, Laravel 13, Livewire 4, Alpine, Tailwind v4, Pest, Larastan (level 6+), Pint.
 - The database must stay portable: SQLite, MySQL 8, MariaDB 10.6+, PostgreSQL 14+.
 - UI languages: id (default), en, ar (RTL). Documentation (`index/` and package READMEs) is written in English; the
-  user guides in `panduan/` exist in English (`panduan/en/`) and Indonesian (`panduan/id/`). Specifications in
-  `docs/spec/` are in Indonesian. Commit messages are in Indonesian.
+  user guides in `guides/` exist in English (`guides/en/`) and Indonesian (`guides/id/`). Specifications in
+  `docs/spec/` are in English. Commit messages are in Indonesian.
 - Single-tenant, shared-hosting ready. Distribution is a complete zip (no Composer/Node on the server).
 
 ## Monorepo folder map
@@ -63,12 +63,12 @@ For the full explanation, see [README.md](README.md) and the [docs/](docs/) fold
 | Core API (permissions, menu, settings, tables, forms, widgets, notifications) | [10-api-core.md](docs/10-api-core.md) |
 | Known errors | [11-troubleshooting.md](docs/11-troubleshooting.md) |
 | Architecture & diagrams | [15-arsitektur.md](docs/15-arsitektur.md) |
-| How to use an app (user's point of view) | [panduan/](panduan/README.md) |
+| How to use an app (user's point of view) | [guides/](guides/README.md) |
 | Domain terms | [17-glosarium.md](docs/17-glosarium.md) |
 | After a release: update versions | index README + [18-matriks-versi.md](docs/18-matriks-versi.md) + `catalog.json` (`latest`, `release`) (checked by `tools/build/check-index.sh`) |
 | Change installation answer keys (`dk:install --answers`) | `schema/install.<app>.schema.json` and [19](docs/19-integrasi-panel-hosting.md) |
 | Hosting panel / one-click installation | [19-integrasi-panel-hosting.md](docs/19-integrasi-panel-hosting.md) |
-| Change a user guide | edit **both** `panduan/en/` and `panduan/id/`; keep the heading `### Setup order after installation` / `### Urutan menyiapkan setelah instalasi` |
+| Change a user guide | edit **both** `guides/en/` and `guides/id/`; keep the heading `### Setup order after installation` / `### Urutan menyiapkan setelah instalasi` |
 
 ## Quick commands
 

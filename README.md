@@ -11,14 +11,14 @@ modules/     → digitalku-apps/module-*
 themes/      → digitalku-apps/theme-*
 index/       → digitalku-apps/index (documentation of the whole system, for humans & AI)
 tools/build/ → release scripts (not split)
-docs/spec/   → specifications (in Indonesian)
+docs/spec/   → specifications (in English)
 ```
 Every folder is auto-split to a read-only repo in the `digitalku-apps` GitHub org (see `split.json` and
 `.github/workflows/split.yml`). **All development, issues and pull requests happen in this monorepo.**
 
 ## Documentation
 Start from [`index/`](index/README.md): repository structure, installation, updates & releases, creating apps/modules/themes, owner tasks.
-The documentation is in English; the [user guides](index/panduan/README.md) are available in English and Indonesian.
+The documentation is in English; the [user guides](index/guides/README.md) are available in English and Indonesian.
 
 ## Work plan
 See [`TODO.md`](TODO.md) for the work list per phase and [`docs/spec/`](docs/spec/) for the specifications.

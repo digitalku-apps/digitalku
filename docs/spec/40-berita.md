@@ -1,177 +1,179 @@
-# 40 — Portal Berita
+# 40 — News Portal
 
-Status: draf · 2026-12-07 (keputusan default §15 — belum dikonfirmasi pemilik)
+Status: draft · 2026-12-07 (the default decisions in §15 — not yet confirmed by the owner)
 
-App: `apps/app-berita`. Portal berita/media online untuk redaksi kecil–menengah: penulisan dengan alur redaksi,
-rubrik, tag, iklan, komentar termoderasi, statistik baca, SEO berita (Google News, RSS).
-Gratis, single-tenant, rilis zip siap pasang (sama seperti Siakad & E-commerce).
-Memakai semua fitur core + modul Fase 2 (installer, updater, backup, media, import-export, seo, api).
+App: `apps/app-berita`. A news/online media portal for small–medium newsrooms: writing with an editorial workflow,
+sections, tags, ads, moderated comments, reading statistics, news SEO (Google News, RSS).
+Free, single-tenant, a ready-to-install zip release (the same as Siakad & E-commerce).
+Uses all core features + the Phase 2 modules (installer, updater, backup, media, import-export, seo, api).
+
+Code identifiers (statuses, table names, routes, permissions) are Indonesian where the product uses them; they are glossed in English where first mentioned.
 
 ---
 
-## 1. Lingkup MVP (1.0)
+## 1. MVP scope (1.0)
 
-| Area | Isi |
+| Area | Contents |
 |---|---|
-| Konten | artikel tipe `standar`, `foto` (galeri), `video` (embed YouTube/Vimeo); judul, slug, judul SEO, ringkasan, isi (Tiptap), gambar utama + keterangan & kredit foto, dateline (lokasi), sumber, rubrik, tag, topik, penulis & editor |
-| Redaksi | status `draf` → `review` → `terjadwal`/`terbit` → `arsip`; kirim ke editor, kembalikan dengan catatan, jadwal terbit, riwayat revisi + pulihkan, kunci sunting (satu penyunting aktif) |
-| Penanda | headline (slider beranda), breaking news (ticker), pilihan editor, artikel disematkan per rubrik |
-| Taksonomi | rubrik bertingkat (warna, urutan, tampil di menu), tag, topik/liputan khusus (halaman sendiri + gambar sampul) |
-| Penulis | profil penulis dari user admin (nama tampil, foto, bio, media sosial), halaman penulis; byline tamu (nama bebas) untuk kiriman luar |
-| Komentar | bawaan, tanpa akun pembaca (nama + email), moderasi (tahan/terbit/spam), honeypot + batas laju, balasan 1 tingkat, buka/tutup per artikel, tutup otomatis setelah N hari |
-| Iklan | slot tetap (header, sidebar, dalam artikel, bawah artikel, popup/sticky bawah opsional); banner gambar + tautan atau kode HTML (hanya super-admin); periode tayang, prioritas, hitung tayang & klik |
-| Statistik | jumlah baca per artikel (unik per pengunjung/hari, bot diabaikan), terpopuler hari/minggu/bulan, dasbor redaksi (produksi per penulis, artikel terbaca) |
-| Frontend | beranda, rubrik, tag, topik, penulis, detail artikel (bagikan, baca juga, terkait), pencarian, indeks per tanggal, halaman statis (tentang, redaksi, pedoman media siber, kontak), RSS |
-| SEO | meta/OG/Twitter per artikel, JSON-LD `NewsArticle` + `BreadcrumbList`, sitemap + **Google News sitemap** (48 jam terakhir), RSS per rubrik, canonical, `max-image-preview:large` |
-| Laporan | artikel per penulis/rubrik per periode, terpopuler, iklan (tayang, klik, CTR); ekspor (module-import-export) |
-| Frontend theme | 3 theme bawaan (`portal`, `magazine`, `minimal`) di `themes/theme-berita/`; kontrak data di README theme |
-| Installer | identitas media (nama, tagline, alamat redaksi, kontak), pilihan theme, data demo |
+| Content | articles of type `standar` (standard), `foto` (gallery), `video` (YouTube/Vimeo embed); title, slug, SEO title, summary, body (Tiptap), main image + caption & photo credit, dateline (location), source, section (rubrik), tags, topics, author & editor |
+| Editorial | status `draf` (draft) → `review` → `terjadwal` (scheduled)/`terbit` (published) → `arsip` (archived); send to the editor, return with a note, scheduled publishing, revision history + restore, edit lock (one active editor) |
+| Markers | headline (home slider), breaking news (ticker), editor's pick, articles pinned per section |
+| Taxonomy | nested sections (colour, order, shown in the menu), tags, topics/special coverage (their own page + a cover image) |
+| Authors | author profiles from admin users (display name, photo, bio, social media), an author page; a guest byline (free name) for outside submissions |
+| Comments | built in, no reader account (name + email), moderation (hold/publish/spam), honeypot + rate limit, 1-level replies, open/close per article, auto-close after N days |
+| Ads | fixed slots (header, sidebar, in-article, below article, optional popup/bottom sticky); an image banner + link or HTML code (super-admin only); display period, priority, count views & clicks |
+| Statistics | read count per article (unique per visitor/day, bots ignored), most read for the day/week/month, a newsroom dashboard (production per author, articles read) |
+| Frontend | home, section, tag, topic, author, article detail (share, read also, related), search, index by date, static pages (about, newsroom, cyber media guidelines, contact), RSS |
+| SEO | meta/OG/Twitter per article, `NewsArticle` + `BreadcrumbList` JSON-LD, a sitemap + **Google News sitemap** (the last 48 hours), RSS per section, canonical, `max-image-preview:large` |
+| Reports | articles per author/section per period, most read, ads (views, clicks, CTR); export (module-import-export) |
+| Frontend themes | 3 bundled themes (`portal`, `magazine`, `minimal`) in `themes/theme-berita/`; the data contract is in the theme README |
+| Installer | media identity (name, tagline, newsroom address, contact), theme choice, demo data |
 
-Di luar MVP: akun pembaca & langganan/paywall, newsletter, AMP, push notification, konten multi-bahasa
-(terjemahan artikel), live blog/live report, polling, kiriman artikel dari pembaca (UGC), integrasi media sosial
-otomatis (auto-post), podcast.
+Outside the MVP: reader accounts & subscriptions/paywall, newsletter, AMP, push notifications, multi-language content
+(article translation), live blog/live report, polls, reader-submitted articles (UGC), automatic social media
+integration (auto-post), podcasts.
 
-## 2. Struktur kode
+## 2. Code structure
 
-Sama dengan app lain: kode domain di dalam app (`app/News/...`, namespace `App\News\...`), per area
+The same as the other apps: the domain code lives inside the app (`app/News/...`, namespace `App\News\...`), per area
 `Artikel`, `Taksonomi`, `Redaksi`, `Penulis`, `Komentar`, `Iklan`, `Statistik`, `Halaman`, `Situs`, `Laporan`,
 `Install`, `Support`.
 
-- Tabel: prefix `news_` (mis. `news_articles`, `news_categories`, `news_comments`, `news_ads`).
-- Permission: `news.{resource}.{action}`, mis. `news.articles.publish`, `news.comments.moderate`.
-- Route admin `/admin/news/*` (nama `dk.news.admin.*`); frontend lewat theme (§11).
-- Bahasa: `app/News/lang/{id,en,ar}/news.php`, kunci sama persis di ketiga bahasa.
+- Tables: prefix `news_` (e.g. `news_articles`, `news_categories`, `news_comments`, `news_ads`).
+- Permissions: `news.{resource}.{action}`, e.g. `news.articles.publish`, `news.comments.moderate`.
+- Admin routes `/admin/news/*` (named `dk.news.admin.*`); the frontend goes through themes (§11).
+- Language: `app/News/lang/{id,en,ar}/news.php`, with exactly the same keys in all three languages.
 
-## 3. Peran
+## 3. Roles
 
-| Role | Ringkas |
+| Role | Summary |
 |---|---|
-| `super-admin`, `admin` | dari core |
-| `pemimpin-redaksi` | semua konten & penanda, terbitkan, rubrik/tag/topik, iklan, komentar, laporan, pengaturan berita |
-| `editor` | sunting & terbitkan semua artikel, penanda, tag/topik, moderasi komentar |
-| `penulis` | buat & sunting artikel **sendiri**, kirim ke review; terbitkan sendiri hanya bila diizinkan setting |
-| `kontributor` | buat draf sendiri & kirim ke review; tidak bisa terbitkan / sunting setelah terbit |
-| `iklan` | kelola iklan & lihat laporan iklan |
+| `super-admin`, `admin` | from core |
+| `pemimpin-redaksi` (editor-in-chief) | all content & markers, publish, sections/tags/topics, ads, comments, reports, news settings |
+| `editor` | edit & publish all articles, markers, tags/topics, comment moderation |
+| `penulis` (writer) | create & edit their **own** articles, send to review; publish on their own only if the setting allows |
+| `kontributor` (contributor) | create their own drafts & send to review; cannot publish / edit after publication |
+| `iklan` (ads) | manage ads & view ad reports |
 
-Kepemilikan lewat izin: tanpa `news.artikel.semua`, pengguna hanya melihat & menyunting artikel miliknya (`author_id`).
+Ownership through permission: without `news.artikel.semua`, a user only sees & edits their own articles (`author_id`).
 
-## 4. Artikel
+## 4. Articles
 
-- Kolom utama: tipe, judul, slug (unik, bisa diubah; slug lama dialihkan 301), judul SEO, ringkasan, isi (HTML
-  tersanitasi core), gambar utama (module-media) + keterangan + kredit, galeri (tipe foto), URL video (tipe video),
-  dateline, sumber (teks + URL), rubrik utama + rubrik tambahan, tag, topik, penulis (user) atau byline tamu,
-  editor, `diterbitkan_at`, `diperbarui_at` tampil, komentar dibuka, penanda (headline, breaking, pilihan),
-  `noindex` opsional.
-- URL publik: `/{rubrik}/{slug}` atau `/berita/{yyyy}/{mm}/{dd}/{slug}` (pilih di setting; default `/{rubrik}/{slug}`),
-  pengalihan 301 jika rubrik/slug berubah.
-- Isi: sisipan "Baca juga" (pilih artikel), embed (YouTube, X/Twitter, Instagram) lewat blok aman (iframe
-  whitelist), gambar dari media.
-- Revisi: tiap simpan membuat revisi (maks. N per artikel, default 30); bandingkan & pulihkan.
-- Kunci sunting: saat artikel dibuka orang lain dalam 2 menit terakhir, tampil peringatan + ambil alih.
-- Terjadwal: bukan status tersimpan — artikel `terbit` dengan `diterbitkan_at` di masa depan; tayang otomatis saat waktunya tiba
-  (query publik `status = terbit AND diterbitkan_at <= now`), tanpa bergantung pada cron.
+- Main columns: type, title, slug (unique, changeable; the old slug is redirected 301), SEO title, summary, body (HTML
+  sanitised by core), main image (module-media) + caption + credit, gallery (photo type), video URL (video type),
+  dateline, source (text + URL), main section + extra sections, tags, topics, author (user) or guest byline,
+  editor, `diterbitkan_at` (published at), the shown `diperbarui_at` (updated at), comments open, markers (headline, breaking, pick),
+  optional `noindex`.
+- Public URL: `/{section}/{slug}` or `/berita/{yyyy}/{mm}/{dd}/{slug}` (chosen in settings; default `/{section}/{slug}`),
+  with a 301 redirect if the section/slug changes.
+- Body: a "Read also" insert (choose an article), embeds (YouTube, X/Twitter, Instagram) through safe blocks (an iframe
+  whitelist), images from media.
+- Revisions: every save creates a revision (max. N per article, default 30); compare & restore.
+- Edit lock: when an article was opened by someone else within the last 2 minutes, a warning + take over is shown.
+- Scheduled: not a stored status — a `terbit` article with a future `diterbitkan_at`; it goes live automatically when the time arrives
+  (the public query `status = terbit AND diterbitkan_at <= now`), without depending on cron.
 
-## 5. Alur redaksi
+## 5. Editorial workflow
 
-| Dari → ke | Siapa |
+| From → to | Who |
 |---|---|
-| draf → review | pemilik (penulis/kontributor) |
-| review → draf (kembalikan + catatan) | editor, pemimpin-redaksi |
-| draf/review → terbit / terjadwal | editor, pemimpin-redaksi; penulis bila `news.redaksi.terbit_sendiri` |
-| terbit → arsip / draf (tarik) | editor, pemimpin-redaksi |
-| hapus (soft delete, sampah 30 hari) | pemilik untuk draf; editor ke atas untuk semua |
+| draft → review | the owner (writer/contributor) |
+| review → draft (return + note) | editor, editor-in-chief |
+| draft/review → published / scheduled | editor, editor-in-chief; a writer if `news.redaksi.terbit_sendiri` |
+| published → archive / draft (take down) | editor, editor-in-chief |
+| delete (soft delete, trash for 30 days) | the owner for drafts; editor and above for all |
 
-Catatan redaksi per artikel (internal, tidak tampil publik). Audit core mencatat perubahan status.
+Editorial notes per article (internal, not shown publicly). The core audit records status changes.
 
-## 6. Taksonomi & penulis
+## 6. Taxonomy & authors
 
-- **Rubrik**: nama, slug, induk (2 tingkat), deskripsi, warna, urutan, tampil di menu, aktif.
-- **Tag**: nama, slug; digabung (merge) & dibersihkan (tanpa artikel).
-- **Topik**: judul, slug, deskripsi, gambar sampul, aktif, urutan; artikel bisa masuk banyak topik.
-- **Profil penulis**: 1–1 dengan user admin (`news_authors`): nama tampil, slug, foto, bio, tautan sosial,
-  tampil di halaman redaksi.
+- **Sections (rubrik)**: name, slug, parent (2 levels), description, colour, order, shown in the menu, active.
+- **Tags**: name, slug; merged & cleaned up (those without articles).
+- **Topics**: title, slug, description, cover image, active, order; an article can belong to many topics.
+- **Author profile**: 1–1 with an admin user (`news_authors`): display name, slug, photo, bio, social links,
+  shown on the newsroom page.
 
-## 7. Komentar
+## 7. Comments
 
-- Form: nama, email (tidak ditampilkan), isi; balasan 1 tingkat; teks polos (tanpa HTML, tautan dibuat tidak aktif
-  atau `rel="nofollow ugc"`).
-- Mode setting: `nonaktif` | `moderasi` (default: semua ditahan dulu) | `langsung` (terbit, kecuali kata terlarang).
-- Antispam: honeypot, batas laju per IP, daftar kata terlarang, tandai spam, blokir email/IP.
-- Moderasi massal (setujui, spam, hapus); notifikasi moderator untuk komentar baru.
-- Data pribadi: email & IP disimpan untuk moderasi; dihapus otomatis untuk komentar spam > 30 hari.
+- Form: name, email (not shown), body; 1-level replies; plain text (no HTML, links are made inactive
+  or `rel="nofollow ugc"`).
+- Setting modes: `nonaktif` (off) | `moderasi` (moderation; default: everything held first) | `langsung` (published immediately, except banned words).
+- Anti-spam: a honeypot, a rate limit per IP, a banned-word list, mark as spam, block an email/IP.
+- Bulk moderation (approve, spam, delete); a moderator notification for new comments.
+- Personal data: the email & IP are stored for moderation; automatically deleted for spam comments > 30 days.
 
-## 8. Iklan
+## 8. Ads
 
-- Slot tetap yang dikenal theme: `header`, `sidebar`, `dalam_artikel` (setelah paragraf ke-N), `bawah_artikel`,
-  `beranda_tengah`, `sticky_bawah`.
-- Iklan: nama, slot, tipe `gambar` (gambar desktop + mobile, tautan, buka tab baru) atau `kode` (HTML/JS mentah —
-  hanya super-admin, karena bisa memuat skrip), mulai/selesai, prioritas, aktif.
-- Banyak iklan pada satu slot → bergiliran (acak berbobot prioritas).
-- Hitung tayang (agregat per hari) dan klik (lewat `/iklan/{id}/klik` lalu dialihkan; `rel="sponsored"`).
+- Fixed slots known to themes: `header`, `sidebar`, `dalam_artikel` (in-article, after the Nth paragraph), `bawah_artikel` (below the article),
+  `beranda_tengah` (home middle), `sticky_bawah` (bottom sticky).
+- An ad: name, slot, type `gambar` (image: a desktop + mobile image, link, open in a new tab) or `kode` (raw HTML/JS —
+  super-admin only, because it can carry scripts), start/end, priority, active.
+- Several ads in one slot → rotated (random weighted by priority).
+- Count views (aggregated per day) and clicks (through `/iklan/{id}/klik` then redirected; `rel="sponsored"`).
 
-## 9. Statistik baca
+## 9. Reading statistics
 
-- Penghitung per artikel lewat request ringan setelah halaman dimuat (tidak menghambat cache halaman);
-  unik per pengunjung per hari (cookie/hash IP+UA, tanpa menyimpan IP mentah); user-agent bot diabaikan.
-- Agregat harian `news_article_views (article_id, tanggal, jumlah)` + total di artikel.
-- Terpopuler: dihitung dari agregat 1/7/30 hari, di-cache.
-- Jumlah baca tampil di publik opsional (setting).
+- A per-article counter through a light request after the page loads (it does not block page caching);
+  unique per visitor per day (a cookie/IP+UA hash, without storing the raw IP); bot user agents are ignored.
+- A daily aggregate `news_article_views (article_id, tanggal, jumlah)` + the total on the article.
+- Most read: calculated from the 1/7/30-day aggregates, cached.
+- Showing the read count publicly is optional (a setting).
 
-## 10. Halaman statis
+## 10. Static pages
 
-- Halaman: judul, slug, isi (Tiptap), layout theme (spec 05), tampil di menu footer, aktif.
-- Installer membuat: Tentang Kami, Redaksi (daftar penulis otomatis), Pedoman Media Siber, Kontak (form kirim email
-  ke redaksi dengan honeypot + batas laju), Kebijakan Privasi.
+- A page: title, slug, body (Tiptap), theme layout (spec 05), shown in the footer menu, active.
+- The installer creates: About Us, Newsroom (an automatic list of authors), Cyber Media Guidelines, Contact (a form that emails
+  the newsroom with a honeypot + rate limit), Privacy Policy.
 
-## 11. Frontend & theme
+## 11. Frontend & themes
 
-- Paket `themes/theme-berita/` berisi `portal` (padat, banyak rubrik — ala portal nasional), `magazine`
-  (gambar besar, tipografi editorial), `minimal` (bersih, satu kolom, cepat). Presentation-only (spec 05).
-- Halaman: beranda (headline, breaking ticker, terbaru, blok per rubrik, populer, pilihan editor, topik), rubrik,
-  tag, topik, penulis, detail artikel, pencarian, indeks tanggal, halaman statis, kontak.
-- Theme menerima data siap pakai (view model) — tidak query sendiri; kontrak di README theme.
-- Tampilan cepat: gambar `loading="lazy"` + ukuran WebP dari module-media, cache halaman publik untuk tamu
-  (dibersihkan saat artikel berubah).
-- Footer atribusi dari core (tidak dihapus/dikaburkan).
+- The `themes/theme-berita/` package contains `portal` (dense, many sections — like a national portal), `magazine`
+  (large images, editorial typography), `minimal` (clean, one column, fast). Presentation-only (spec 05).
+- Pages: home (headline, breaking ticker, latest, a block per section, most read, editor's picks, topics), section,
+  tag, topic, author, article detail, search, date index, static pages, contact.
+- A theme receives ready-to-use data (a view model) — it does not query itself; the contract is in the theme README.
+- Fast display: `loading="lazy"` images + WebP sizes from module-media, public page caching for guests
+  (cleared when an article changes).
+- The attribution footer comes from core (not removed/obscured).
 
-## 12. Notifikasi
+## 12. Notifications
 
-- Editor/pemimpin-redaksi: artikel dikirim ke review; komentar baru menunggu moderasi (ringkasan, bukan per komentar).
-- Penulis: artikel diterbitkan, dikembalikan (dengan catatan), dijadwalkan.
-- Email (SMTP core) + notifikasi in-app core.
+- Editor/editor-in-chief: an article sent to review; new comments awaiting moderation (a summary, not per comment).
+- Writer: an article published, returned (with a note), scheduled.
+- Email (core SMTP) + core in-app notifications.
 
-## 13. Settings → Berita
+## 13. Settings → News
 
-Identitas media (nama, tagline, alamat redaksi, telepon, email, nama untuk Google News), format URL artikel,
-jumlah artikel per halaman, penulis boleh terbitkan sendiri, komentar (mode, tutup setelah N hari, kata terlarang),
-tampilkan jumlah baca, batas revisi, posisi iklan dalam artikel (paragraf ke-N), tombol bagikan yang tampil.
+Media identity (name, tagline, newsroom address, phone, email, name for Google News), article URL format,
+articles per page, writers may publish on their own, comments (mode, close after N days, banned words),
+show the read count, revision limit, ad position in the article (the Nth paragraph), which share buttons are shown.
 
-## 14. Installer & data demo
+## 14. Installer & demo data
 
-Langkah installer: identitas media + pilihan theme, data demo (rubrik, tag, topik, 3 penulis, ± 30 artikel
-dengan gambar buatan GD, komentar, iklan contoh, halaman statis) yang bisa dihapus (spec 07).
+Installer steps: media identity + theme choice, demo data (sections, tags, topics, 3 authors, about 30 articles
+with GD-generated images, comments, sample ads, static pages) that can be deleted (spec 07).
 
-## 15. Keputusan default (perlu konfirmasi)
+## 15. Default decisions (need confirmation)
 
-1. Kode domain di app (`App\News`, tabel `news_`, permission `news.*`), bukan modul.
-2. Konten artikel **satu bahasa** (bahasa default situs); antarmuka tetap id/en/ar. Terjemahan artikel di luar MVP.
-3. Komentar **bawaan** dengan moderasi, tanpa akun pembaca (tanpa Disqus/layanan pihak ketiga).
-4. Iklan **bawaan** (banner gambar + kode HTML khusus super-admin).
-5. Peran redaksi: `pemimpin-redaksi`, `editor`, `penulis`, `kontributor`, `iklan`.
-6. RSS + Google News sitemap termasuk MVP; AMP di luar MVP.
-7. Theme bawaan: `portal`, `magazine`, `minimal`.
-8. URL artikel default `/{rubrik}/{slug}`.
+1. The domain code lives in the app (`App\News`, tables `news_`, permissions `news.*`), not a module.
+2. Article content is **single language** (the site's default language); the interface stays id/en/ar. Article translation is outside the MVP.
+3. **Built-in** comments with moderation, no reader accounts (no Disqus/third-party service).
+4. **Built-in** ads (an image banner + HTML code for super-admin only).
+5. Newsroom roles: `pemimpin-redaksi`, `editor`, `penulis`, `kontributor`, `iklan`.
+6. RSS + the Google News sitemap are in the MVP; AMP is outside the MVP.
+7. Bundled themes: `portal`, `magazine`, `minimal`.
+8. The default article URL `/{section}/{slug}`.
 
-## 16. Urutan pengerjaan
+## 16. Build order
 
-1. Skeleton `apps/app-berita` (salin pola app-ecommerce: core, modul, CI matrix, split) + role & settings.
-2. Taksonomi (rubrik, tag, topik) + profil penulis.
-3. Artikel (editor, media, galeri/video, revisi, kunci sunting, jadwal) + alur redaksi & notifikasi.
-4. Frontend fallback (beranda, rubrik, tag, topik, penulis, artikel, cari, indeks) + halaman statis & kontak
+1. The `apps/app-berita` skeleton (copy the app-ecommerce pattern: core, modules, CI matrix, split) + roles & settings.
+2. Taxonomy (sections, tags, topics) + author profiles.
+3. Articles (editor, media, gallery/video, revisions, edit lock, scheduling) + the editorial workflow & notifications.
+4. The fallback frontend (home, section, tag, topic, author, article, search, index) + static pages & contact
    + SEO (meta, JSON-LD, sitemap, Google News sitemap, RSS).
-5. Statistik baca + terpopuler + dasbor redaksi.
-6. Komentar + moderasi.
-7. Iklan.
-8. Laporan.
-9. Theme `portal`/`magazine`/`minimal` + installer & data demo.
-10. Rilis `app-berita-v1.0.0`.
+5. Reading statistics + most read + the newsroom dashboard.
+6. Comments + moderation.
+7. Ads.
+8. Reports.
+9. The `portal`/`magazine`/`minimal` themes + installer & demo data.
+10. Release `app-berita-v1.0.0`.

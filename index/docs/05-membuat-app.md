@@ -122,4 +122,4 @@ the credit footer), installer step + demo create/remove, language parity.
 ## 8. First release
 
 Follow [03 — Updates & releases](03-update-dan-rilis.md#part-b--publishing-a-new-version-maintainers). Add the app to the table
-in the index repo README, to `index/catalog.json`, to `index/schema/`, and write user guides in `index/panduan/en/` and `index/panduan/id/`.
+in the index repo README, to `index/catalog.json`, to `index/schema/`, and write user guides in `index/guides/en/` and `index/guides/id/`.

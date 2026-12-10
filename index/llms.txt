@@ -2,7 +2,7 @@
 
 > A family of open-source Laravel 13 applications (AGPL-3.0) for Indonesian institutions: Campus Academic System (Siakad Kampus), Online Store + POS, News Portal, Village Website (Web Desa). All are built on one core package, developed in a single monorepo (github.com/digitalku-apps/digitalku) and split into read-only repos core, app-*, module-*, theme-* in the digitalku-apps org. Single-tenant, shared-hosting ready, PHP 8.4+, MySQL/MariaDB/PostgreSQL/SQLite, languages id/en/ar.
 
-All code changes are made in the monorepo. Themes are Blade/CSS/JS only, no PHP. A module must not depend on an app. Documentation is in English; user guides exist in English (panduan/en) and Indonesian (panduan/id); specifications are in Indonesian.
+All code changes are made in the monorepo. Themes are Blade/CSS/JS only, no PHP. A module must not depend on an app. Documentation is in English; user guides exist in English (guides/en) and Indonesian (guides/id); specifications are in Indonesian.
 
 ## Documentation
 
@@ -33,13 +33,13 @@ All code changes are made in the monorepo. Themes are Blade/CSS/JS only, no PHP.
 
 ## User guides (English)
 
-- [General admin guide](https://github.com/digitalku-apps/index/blob/main/panduan/en/00-umum-admin.md): login, 2FA, users, roles, settings, themes, media, backup, update
-- [Campus Academic System](https://github.com/digitalku-apps/index/blob/main/panduan/en/siakad-kampus.md)
-- [Online Store](https://github.com/digitalku-apps/index/blob/main/panduan/en/ecommerce.md)
-- [News Portal](https://github.com/digitalku-apps/index/blob/main/panduan/en/berita.md)
-- [Village Website](https://github.com/digitalku-apps/index/blob/main/panduan/en/webdesa.md)
+- [General admin guide](https://github.com/digitalku-apps/index/blob/main/guides/en/00-umum-admin.md): login, 2FA, users, roles, settings, themes, media, backup, update
+- [Campus Academic System](https://github.com/digitalku-apps/index/blob/main/guides/en/siakad-kampus.md)
+- [Online Store](https://github.com/digitalku-apps/index/blob/main/guides/en/ecommerce.md)
+- [News Portal](https://github.com/digitalku-apps/index/blob/main/guides/en/berita.md)
+- [Village Website](https://github.com/digitalku-apps/index/blob/main/guides/en/webdesa.md)
 
-Indonesian versions: [panduan/id](https://github.com/digitalku-apps/index/tree/main/panduan/id).
+Indonesian versions: [guides/id](https://github.com/digitalku-apps/index/tree/main/guides/id).
 
 ## Specifications (Indonesian)
 

@@ -1,194 +1,196 @@
-# 50 — Web Desa
+# 50 — Village Website (Web Desa)
 
-Status: draf · 2026-12-07 (keputusan default §16 — belum dikonfirmasi pemilik)
+Status: draft · 2026-12-07 (the default decisions in §16 — not yet confirmed by the owner)
 
-App: `apps/app-webdesa`. Situs resmi pemerintah desa/kelurahan: profil & informasi publik (kabar desa, pemerintahan,
-potensi & UMKM, galeri, agenda, transparansi APBDes, statistik) plus layanan warga (pengajuan surat online,
-pengaduan) dengan data penduduk minimal untuk verifikasi.
-Gratis, single-tenant (satu desa per instalasi), rilis zip siap pasang (sama seperti app lain).
-Memakai semua fitur core + modul Fase 2 (installer, updater, backup, media, import-export, seo, api).
+App: `apps/app-webdesa`. The official website of a village/sub-district government: a profile & public information (village news, government,
+potential & MSMEs, gallery, agenda, APBDes transparency, statistics) plus resident services (online letter requests,
+complaints) with minimal population data for verification.
+Free, single-tenant (one village per installation), a ready-to-install zip release (the same as the other apps).
+Uses all core features + the Phase 2 modules (installer, updater, backup, media, import-export, seo, api).
+
+Indonesian administrative terms are kept where the product uses them: desa (village), kelurahan (urban sub-district), dusun/RW/RT (hamlet/neighbourhood units), APBDes (village budget), Perdes (village regulation), RPJMDes/RKPDes (village development plans), NIK (national ID number), KK (family card), UMKM (MSMEs), BPD (village consultative body). Code identifiers (statuses, tables, routes, permissions) are Indonesian where the product uses them.
 
 ---
 
-## 1. Lingkup MVP (1.0)
+## 1. MVP scope (1.0)
 
-| Area | Isi |
+| Area | Contents |
 |---|---|
-| Profil desa | identitas (nama desa, kecamatan, kabupaten, provinsi, kode desa Kemendagri, kode pos), sejarah, visi & misi, geografis (luas, batas wilayah, peta embed), wilayah administratif (dusun/RW/RT), logo & foto kantor |
-| Pemerintahan | perangkat desa (nama, jabatan, foto, NIP/NIPD opsional, urutan, masa jabatan), BPD & lembaga desa (LPM, PKK, Karang Taruna, dll.) dengan pengurus, struktur organisasi |
-| Kabar desa | artikel (judul, slug, isi Tiptap, gambar, kategori, status draf/terbit, jadwal terbit), pengumuman (dengan masa tayang, bisa disematkan), agenda kegiatan (tanggal, waktu, lokasi) |
-| Potensi & UMKM | potensi desa (wisata, pertanian, dll. — judul, kategori, foto, isi, lokasi), lapak UMKM warga (produk, harga, foto, pemilik, tombol WhatsApp — tanpa transaksi) |
-| Galeri | album foto (dari module-media) dan video (embed YouTube) |
-| Transparansi | APBDes per tahun (pendapatan, belanja per bidang, pembiayaan; anggaran vs realisasi) dengan infografis; dokumen publik (Perdes, RPJMDes, RKPDes, laporan, SK — unggah PDF, kategori, tahun) |
-| Statistik | statistik penduduk agregat (jumlah, jenis kelamin, kelompok umur, dusun, pendidikan, pekerjaan, agama, status perkawinan) dihitung otomatis dari data penduduk — **tanpa** data pribadi di publik; bisa disembunyikan per kategori |
-| Penduduk | data minimal untuk layanan: NIK (terenkripsi), No. KK, nama, jenis kelamin, tempat & tanggal lahir, alamat (dusun/RW/RT), agama, pendidikan, pekerjaan, status perkawinan, status hidup/pindah; impor dari Excel (module-import-export) |
-| Layanan surat | jenis surat dengan templat (placeholder data penduduk & isian tambahan), pengajuan online oleh warga (verifikasi NIK + tanggal lahir), alur diajukan → diproses → selesai/ditolak, nomor surat otomatis, PDF berkop + tanda tangan kepala desa + kode QR verifikasi, cek keaslian surat publik, pembuatan surat langsung di kantor |
-| Pengaduan | form publik (nama, kontak, kategori, isi, foto), kode tiket untuk cek status, balasan petugas, tampil publik opsional (identitas disamarkan), notifikasi petugas |
-| Frontend | beranda, profil, pemerintahan, kabar/pengumuman/agenda, potensi, UMKM, galeri, transparansi, statistik, layanan (ajukan & cek surat, pengaduan), halaman statis, kontak |
-| SEO | meta/OG per halaman, JSON-LD `GovernmentOrganization` + `NewsArticle`, sitemap, RSS kabar desa |
-| Frontend theme | 3 theme bawaan (`asri`, `modern`, `minimal`) di `themes/theme-webdesa/`; kontrak data di README theme |
-| Installer | identitas desa, kepala desa, pilihan theme, data demo |
+| Village profile | identity (village name, sub-district (kecamatan), regency (kabupaten), province, Kemendagri village code, postal code), history, vision & mission, geography (area, boundaries, embedded map), administrative regions (dusun/RW/RT), logo & office photo |
+| Government | village officials (name, position, photo, optional NIP/NIPD, order, term), BPD & village institutions (LPM, PKK, Karang Taruna, etc.) with their board, organisation structure |
+| Village news | articles (title, slug, Tiptap body, image, category, draft/published status, scheduled publishing), announcements (with a display period, can be pinned), activity agenda (date, time, location) |
+| Potential & MSMEs | village potential (tourism, agriculture, etc. — title, category, photo, body, location), residents' MSME stalls (products, price, photo, owner, a WhatsApp button — no transactions) |
+| Gallery | photo albums (from module-media) and videos (YouTube embed) |
+| Transparency | the APBDes per year (revenue, spending per field, financing; budget vs realisation) with infographics; public documents (Perdes, RPJMDes, RKPDes, reports, SK — PDF upload, category, year) |
+| Statistics | aggregate population statistics (count, sex, age group, dusun, education, occupation, religion, marital status) calculated automatically from the population data — **no** personal data in public; can be hidden per category |
+| Population | minimal data for services: NIK (encrypted), KK number, name, sex, place & date of birth, address (dusun/RW/RT), religion, education, occupation, marital status, alive/moved status; import from Excel (module-import-export) |
+| Letter services | letter types with templates (population data placeholders & extra fields), online requests by residents (NIK + date of birth verification), the flow requested → processing → completed/rejected, an automatic letter number, a PDF with letterhead + the village head's signature + a verification QR code, a public letter authenticity check, creating a letter directly at the office |
+| Complaints | a public form (name, contact, category, body, photo), a ticket code to check status, officer replies, optional public display (identity masked), officer notifications |
+| Frontend | home, profile, government, news/announcements/agenda, potential, MSMEs, gallery, transparency, statistics, services (request & check a letter, complaints), static pages, contact |
+| SEO | meta/OG per page, `GovernmentOrganization` + `NewsArticle` JSON-LD, sitemap, village news RSS |
+| Frontend themes | 3 bundled themes (`asri`, `modern`, `minimal`) in `themes/theme-webdesa/`; the data contract is in the theme README |
+| Installer | village identity, village head, theme choice, demo data |
 
-Di luar MVP: kependudukan lengkap (mutasi lahir/mati/pindah/datang, riwayat KK), akun warga, bantuan sosial,
-keuangan desa (SISKEUDES), peta GIS interaktif, integrasi Dapodik/Prodeskel/SIAK, tanda tangan elektronik
-tersertifikasi (BSrE), antrean layanan, SMS/WhatsApp gateway, multi-desa.
+Outside the MVP: full civil registration (births/deaths/moves in/out, KK history), resident accounts, social assistance,
+village finance (SISKEUDES), interactive GIS maps, Dapodik/Prodeskel/SIAK integration, certified electronic
+signatures (BSrE), service queues, an SMS/WhatsApp gateway, multi-village.
 
-## 2. Struktur kode
+## 2. Code structure
 
-Sama dengan app lain: kode domain di dalam app (`app/Desa/...`, namespace `App\Desa\...`), per area
+The same as the other apps: the domain code lives inside the app (`app/Desa/...`, namespace `App\Desa\...`), per area
 `Profil`, `Pemerintahan`, `Kabar`, `Potensi`, `Galeri`, `Transparansi`, `Penduduk`, `Statistik`, `Surat`,
 `Pengaduan`, `Halaman`, `Situs`, `Install`, `Support`.
 
-- Tabel: prefix `desa_` (mis. `desa_penduduk`, `desa_surat`, `desa_pengaduan`, `desa_apbdes`).
-- Permission: `desa.{resource}.{action}`, mis. `desa.surat.proses`, `desa.penduduk.view`.
-- Route admin `/admin/desa/*` (nama `dk.desa.admin.*`); frontend lewat theme (§12).
-- Bahasa: `app/Desa/lang/{id,en,ar}/desa.php`, kunci sama persis di ketiga bahasa.
+- Tables: prefix `desa_` (e.g. `desa_penduduk`, `desa_surat`, `desa_pengaduan`, `desa_apbdes`).
+- Permissions: `desa.{resource}.{action}`, e.g. `desa.surat.proses`, `desa.penduduk.view`.
+- Admin routes `/admin/desa/*` (named `dk.desa.admin.*`); the frontend goes through themes (§12).
+- Language: `app/Desa/lang/{id,en,ar}/desa.php`, with exactly the same keys in all three languages.
 
-## 3. Peran
+## 3. Roles
 
-| Role | Ringkas |
+| Role | Summary |
 |---|---|
-| `super-admin`, `admin` | dari core |
-| `kepala-desa` | melihat semua, menyetujui & menandatangani surat, laporan; tidak wajib mengelola konten |
-| `sekretaris` | semua fitur desa (konten, pemerintahan, transparansi, penduduk, surat, pengaduan, pengaturan desa) |
-| `operator` | konten situs (kabar, pengumuman, agenda, potensi, UMKM, galeri, dokumen), profil & pemerintahan |
-| `pelayanan` | penduduk (lihat/ubah), surat (proses), pengaduan (tanggapi) |
-| `penulis` | kabar desa milik sendiri (draf; terbit bila diizinkan setting) |
+| `super-admin`, `admin` | from core |
+| `kepala-desa` (village head) | views everything, approves & signs letters, reports; not required to manage content |
+| `sekretaris` (secretary) | all village features (content, government, transparency, population, letters, complaints, village settings) |
+| `operator` | site content (news, announcements, agenda, potential, MSMEs, gallery, documents), profile & government |
+| `pelayanan` (service) | population (view/edit), letters (process), complaints (respond) |
+| `penulis` (writer) | their own village news (draft; published if the setting allows) |
 
-Data penduduk hanya bisa dilihat pemegang `desa.penduduk.view`; ekspor penduduk dengan izin terpisah
-(`desa.penduduk.export`) dan dicatat audit.
+Population data can only be seen by holders of `desa.penduduk.view`; population export has a separate permission
+(`desa.penduduk.export`) and is audited.
 
-## 4. Profil & pemerintahan
+## 4. Profile & government
 
-- Profil: satu set data (settings card "Profil desa") + halaman sejarah, visi-misi, geografis (isi Tiptap).
-- Wilayah: dusun → RW → RT (nama, ketua); dipakai alamat penduduk dan statistik per dusun.
-- Perangkat desa: nama, jabatan, foto, NIP/NIPD, pendidikan, mulai/selesai menjabat, urutan, aktif; satu
-  ditandai **kepala desa** (dipakai di tanda tangan surat).
-- Lembaga: nama, singkatan, deskripsi, logo, pengurus (nama, jabatan, foto).
+- Profile: one set of data (the "Village profile" settings card) + pages for history, vision-mission, geography (Tiptap content).
+- Regions: dusun → RW → RT (name, head); used by resident addresses and statistics per dusun.
+- Village officials: name, position, photo, NIP/NIPD, education, start/end of term, order, active; one
+  is marked **village head** (used in letter signatures).
+- Institutions: name, abbreviation, description, logo, board (name, position, photo).
 
-## 5. Kabar, pengumuman, agenda
+## 5. News, announcements, agenda
 
-- Artikel: judul, slug (unik; slug lama dialihkan 301), ringkasan, isi (HTML tersanitasi core), gambar utama +
-  keterangan, kategori (satu tingkat), status `draf`/`terbit` (+ `diterbitkan_at` masa depan = terjadwal), penulis.
-- Pengumuman: judul, isi, mulai/selesai tayang, disematkan (tampil di beranda/ticker), lampiran opsional.
-- Agenda: judul, deskripsi, mulai/selesai (tanggal-waktu), lokasi, penyelenggara; agenda lewat tetap tampil di arsip.
+- Articles: title, slug (unique; the old slug is redirected 301), summary, body (HTML sanitised by core), main image +
+  caption, category (one level), status `draf`/`terbit` (+ a future `diterbitkan_at` = scheduled), author.
+- Announcements: title, body, start/end display, pinned (shown on the home page/ticker), an optional attachment.
+- Agenda: title, description, start/end (date-time), location, organiser; a past agenda item is still shown in the archive.
 
-## 6. Potensi & UMKM
+## 6. Potential & MSMEs
 
-- Potensi: judul, slug, kategori (wisata, pertanian, peternakan, perikanan, kerajinan, lainnya — bisa ditambah),
-  ringkasan, isi, galeri foto, lokasi (teks + tautan peta), aktif.
-- UMKM: nama usaha, pemilik, kategori, deskripsi, foto, nomor WhatsApp, alamat, produk (nama, harga, foto);
-  tampil di katalog publik, tombol "Pesan via WhatsApp" — tanpa keranjang/pembayaran.
+- Potential: title, slug, category (tourism, agriculture, livestock, fisheries, crafts, other — extendable),
+  summary, body, photo gallery, location (text + a map link), active.
+- MSMEs: business name, owner, category, description, photo, WhatsApp number, address, products (name, price, photo);
+  shown in a public catalogue, with an "Order via WhatsApp" button — no cart/payment.
 
-## 7. Galeri
+## 7. Gallery
 
-- Album: judul, deskripsi, sampul, foto (module-media, urutkan, keterangan), tanggal kegiatan.
-- Video: judul, URL YouTube/Vimeo (embed aman, sama seperti app-berita).
+- Albums: title, description, cover, photos (module-media, ordering, captions), activity date.
+- Videos: title, YouTube/Vimeo URL (a safe embed, the same as app-berita).
 
-## 8. Transparansi
+## 8. Transparency
 
-- APBDes per tahun anggaran: baris `pendapatan`/`belanja`/`pembiayaan` dengan kelompok/bidang, uraian, anggaran,
-  realisasi; status `rancangan`/`ditetapkan`/`perubahan`; impor dari Excel.
-- Publik: ringkasan (total pendapatan, belanja, surplus/defisit, % realisasi), grafik per bidang (Chart.js), tabel
-  rinci, pilih tahun.
-- Dokumen publik: judul, kategori (Perdes, Perkades, RPJMDes, RKPDes, APBDes, LPPD, SK, lainnya), tahun, nomor,
-  berkas PDF, tanggal terbit; unduhan dihitung.
+- The APBDes per budget year: `pendapatan` (revenue)/`belanja` (spending)/`pembiayaan` (financing) rows with a group/field, description, budget,
+  realisation; status `rancangan` (draft)/`ditetapkan` (set)/`perubahan` (amended); import from Excel.
+- Public: a summary (total revenue, spending, surplus/deficit, % realisation), a chart per field (Chart.js), a detailed
+  table, a year selector.
+- Public documents: title, category (Perdes, Perkades, RPJMDes, RKPDes, APBDes, LPPD, SK, other), year, number,
+  a PDF file, publish date; downloads are counted.
 
-## 9. Penduduk
+## 9. Population
 
-- Kolom §1. NIK disimpan **terenkripsi** (cast `encrypted`) + kolom hash HMAC untuk pencarian & keunikan;
-  tampil tersamar (`3201********0001`) kecuali saat dibuka pemegang izin.
-- Impor Excel/CSV (validasi NIK 16 digit, KK 16 digit, tanggal lahir), ekspor dengan izin khusus.
-- Status: `hidup`, `meninggal`, `pindah` (tanpa riwayat mutasi di MVP); hanya `hidup` yang dihitung di statistik
-  dan bisa mengajukan surat.
-- Pencarian dan filter (dusun, RT, jenis kelamin, umur); halaman detail dengan riwayat surat.
+- The columns in §1. The NIK is stored **encrypted** (the `encrypted` cast) + an HMAC hash column for search & uniqueness;
+  shown masked (`3201********0001`) except when opened by a permission holder.
+- Excel/CSV import (validating a 16-digit NIK, a 16-digit KK, the date of birth), export with a special permission.
+- Status: `hidup` (alive), `meninggal` (deceased), `pindah` (moved) (no movement history in the MVP); only `hidup` is counted in statistics
+  and can request letters.
+- Search and filters (dusun, RT, sex, age); a detail page with the letter history.
 
-## 10. Layanan surat
+## 10. Letter services
 
-- Jenis surat: nama, kode (untuk nomor), templat isi (Tiptap) dengan placeholder `{nama}`, `{nik}`, `{ttl}`,
-  `{alamat}`, `{pekerjaan}`, … dan isian tambahan per jenis (mis. keperluan, nama usaha), syarat (teks),
-  bisa diajukan online (ya/tidak), perlu persetujuan kepala desa (ya/tidak), aktif.
-  Bawaan: Surat Keterangan Domisili, Keterangan Usaha, Keterangan Tidak Mampu, Pengantar SKCK,
-  Keterangan Kelahiran, Keterangan Kematian, Pengantar Nikah (N1), Keterangan Umum.
-- Pengajuan online: warga memasukkan NIK + tanggal lahir (dicocokkan dengan data penduduk hidup), memilih jenis,
-  mengisi isian & lampiran; honeypot + batas laju; mendapat kode pelacakan. Tidak ada data pribadi yang
-  ditampilkan sebelum NIK & tanggal lahir cocok.
-- Alur: `diajukan` → `diproses` (petugas cek, bisa ubah isian) → [`menunggu_ttd` bila perlu persetujuan] →
-  `selesai` (nomor diberikan, PDF dibuat) / `ditolak` (alasan). Cek status publik via kode (tanpa data pribadi
-  selain nama jenis surat & status).
-- Nomor surat: format di setting, mis. `{kode}/{urut}/{bulan_romawi}/{tahun}`, urut per tahun per jenis atau global.
-- PDF: kop desa (logo, nama, alamat), isi templat terisi, tanggal, jabatan + nama kepala desa (atau a.n./plh.),
-  gambar tanda tangan & stempel opsional, kode QR ke `/surat/cek/{kode}` yang menampilkan keaslian (jenis, nomor,
-  tanggal, nama tersamar). Surat selesai bisa diunduh warga lewat kode pelacakan + tanggal lahir.
-- Surat langsung (warga datang ke kantor): petugas memilih penduduk & jenis → langsung `selesai`.
-- Arsip surat keluar dengan filter & ekspor; audit core mencatat perubahan status.
+- Letter types: name, code (for the number), a content template (Tiptap) with placeholders `{nama}`, `{nik}`, `{ttl}`,
+  `{alamat}`, `{pekerjaan}`, … and extra fields per type (e.g. purpose, business name), requirements (text),
+  can be requested online (yes/no), needs the village head's approval (yes/no), active.
+  Defaults: Domicile Certificate, Business Certificate, Poverty Certificate, SKCK Cover Letter,
+  Birth Certificate Statement, Death Certificate Statement, Marriage Cover Letter (N1), General Statement.
+- Online request: the resident enters the NIK + date of birth (matched with the living population data), chooses a type,
+  fills in the fields & attachments; a honeypot + rate limit; gets a tracking code. No personal data is
+  shown before the NIK & date of birth match.
+- Flow: `diajukan` (requested) → `diproses` (processing; an officer checks, can change the fields) → [`menunggu_ttd` (awaiting signature) if approval is needed] →
+  `selesai` (completed; a number is assigned, the PDF is generated) / `ditolak` (rejected; with a reason). A public status check by code (no personal data
+  other than the letter type name & status).
+- Letter number: the format is in settings, e.g. `{code}/{sequence}/{roman_month}/{year}`, the sequence per year per type or global.
+- PDF: the village letterhead (logo, name, address), the filled template content, date, the village head's position + name (or on behalf of/acting),
+  an optional signature & stamp image, a QR code to `/surat/cek/{code}` that shows authenticity (type, number,
+  date, masked name). A completed letter can be downloaded by the resident through the tracking code + date of birth.
+- Direct letter (the resident comes to the office): an officer chooses the resident & type → immediately `selesai`.
+- An outgoing letter archive with filters & export; the core audit records status changes.
 
-## 11. Pengaduan
+## 11. Complaints
 
-- Form publik: nama, kontak (telepon/email), kategori (infrastruktur, pelayanan, keamanan, sosial, lainnya),
-  judul, isi, foto (maks. 3), tampilkan publik (ya/tidak); honeypot + batas laju; kode tiket.
-- Status `baru` → `diproses` → `selesai`/`ditolak`; tanggapan petugas (tampil ke pelapor via kode tiket).
-- Daftar publik (opsional per pengaduan dan setting): judul, isi, tanggapan, status — nama disamarkan, kontak tidak tampil.
-- Notifikasi ringkasan ke petugas (`pelayanan`, `sekretaris`) untuk pengaduan & pengajuan surat baru.
+- Public form: name, contact (phone/email), category (infrastructure, service, security, social, other),
+  title, body, photos (max. 3), show publicly (yes/no); a honeypot + rate limit; a ticket code.
+- Status `baru` (new) → `diproses` (processing) → `selesai` (completed)/`ditolak` (rejected); officer responses (shown to the reporter through the ticket code).
+- A public list (optional per complaint and setting): title, body, response, status — the name is masked, the contact is not shown.
+- A summary notification to officers (`pelayanan`, `sekretaris`) for new complaints & letter requests.
 
-## 12. Frontend & theme
+## 12. Frontend & themes
 
-- Paket `themes/theme-webdesa/` berisi `asri` (hijau, ramah, nuansa desa — banner foto besar, ikon layanan),
-  `modern` (bersih, kartu, gradasi warna brand), `minimal` (ringan, teks dulu, cepat di ponsel murah).
+- The `themes/theme-webdesa/` package contains `asri` (green, friendly, a village feel — a big photo banner, service icons),
+  `modern` (clean, cards, gradients of the brand colour), `minimal` (light, text first, fast on cheap phones).
   Presentation-only (spec 05).
-- Halaman: beranda (sambutan kepala desa, pengumuman, kabar terbaru, agenda, statistik singkat, potensi, layanan
-  cepat, galeri), profil (sejarah, visi-misi, geografis, wilayah), pemerintahan, lembaga, kabar (daftar/kategori/detail),
-  pengumuman, agenda, potensi, UMKM, galeri, transparansi (APBDes, dokumen), statistik, layanan (ajukan surat, cek
-  status, cek keaslian, pengaduan), halaman statis, kontak.
-- Theme menerima data siap pakai (view model) — tidak query sendiri; kontrak di README theme.
-- Footer atribusi dari core (tidak dihapus/dikaburkan).
+- Pages: home (the village head's greeting, announcements, latest news, agenda, brief statistics, potential, quick
+  services, gallery), profile (history, vision-mission, geography, regions), government, institutions, news (list/category/detail),
+  announcements, agenda, potential, MSMEs, gallery, transparency (APBDes, documents), statistics, services (request a letter, check
+  status, check authenticity, complaints), static pages, contact.
+- A theme receives ready-to-use data (a view model) — it does not query itself; the contract is in the theme README.
+- The attribution footer comes from core (not removed/obscured).
 
-## 13. Notifikasi
+## 13. Notifications
 
-- Petugas: pengajuan surat baru, pengaduan baru (ringkasan, maks. sejam sekali); kepala desa: surat menunggu tanda tangan.
-- Warga: tanpa akun — status dicek lewat kode; email opsional bila warga mengisi email (surat selesai/ditolak,
-  pengaduan ditanggapi).
-- Email (SMTP core) + notifikasi in-app core.
+- Officers: a new letter request, a new complaint (a summary, at most once an hour); the village head: letters awaiting signature.
+- Residents: no account — the status is checked by code; an optional email if the resident fills in an email (letter completed/rejected,
+  complaint responded to).
+- Email (core SMTP) + core in-app notifications.
 
-## 14. Settings → Desa
+## 14. Settings → Village
 
-Profil desa (nama, jenis desa/kelurahan, kecamatan, kabupaten, provinsi, kode desa, kode pos, alamat kantor, telepon,
-email, jam layanan, peta embed), sambutan kepala desa, layanan (pengajuan surat online aktif, format nomor surat,
-urut nomor per jenis/global, tanda tangan & stempel), pengaduan (aktif, tampil publik), statistik (kategori yang tampil),
-kabar (per halaman, penulis boleh terbitkan sendiri).
+The village profile (name, type village/sub-district, kecamatan, kabupaten, province, village code, postal code, office address, phone,
+email, service hours, embedded map), the village head's greeting, services (online letter requests enabled, letter number format,
+number sequence per type/global, signature & stamp), complaints (enabled, shown publicly), statistics (which categories are shown),
+news (per page, writers may publish on their own).
 
-## 15. Installer & data demo
+## 15. Installer & demo data
 
-Langkah installer: identitas desa (nama, kecamatan, kabupaten, provinsi), kepala desa, pilihan theme, data demo
-(wilayah 3 dusun, perangkat desa, lembaga, ± 15 kabar, pengumuman, agenda, potensi, UMKM, galeri, APBDes 2 tahun,
-dokumen, ± 200 penduduk fiktif dengan NIK fiktif, beberapa surat & pengaduan) yang bisa dihapus (spec 07).
+Installer steps: village identity (name, kecamatan, kabupaten, province), village head, theme choice, demo data
+(3 dusun regions, village officials, institutions, about 15 news items, announcements, agenda, potential, MSMEs, gallery, 2 years of APBDes,
+documents, about 200 fictional residents with fictional NIKs, some letters & complaints) that can be deleted (spec 07).
 
-## 16. Keputusan default (perlu konfirmasi)
+## 16. Default decisions (need confirmation)
 
-1. Cakupan: **situs profil + layanan** (surat online, pengaduan) dengan data penduduk minimal; kependudukan lengkap
-   (mutasi, KK, bansos) di luar MVP.
-2. Kode domain di app (`App\Desa`, tabel `desa_`, permission `desa.*`), bukan modul.
-3. Statistik penduduk dihitung otomatis dari data penduduk (agregat saja di publik).
-4. Warga tanpa akun: pengajuan surat diverifikasi NIK + tanggal lahir, dilacak dengan kode.
-5. NIK terenkripsi + hash untuk pencarian; tampil tersamar.
-6. Tanda tangan surat: gambar tanda tangan + kode QR verifikasi (bukan TTE tersertifikasi).
-7. Peran: `kepala-desa`, `sekretaris`, `operator`, `pelayanan`, `penulis`.
-8. Theme bawaan: `asri`, `modern`, `minimal`.
-9. Konten satu bahasa (bahasa default situs); antarmuka id/en/ar.
+1. Scope: a **profile site + services** (online letters, complaints) with minimal population data; full civil registration
+   (movements, KK, social assistance) is outside the MVP.
+2. The domain code lives in the app (`App\Desa`, tables `desa_`, permissions `desa.*`), not a module.
+3. Population statistics are calculated automatically from the population data (aggregates only in public).
+4. Residents without accounts: letter requests are verified by NIK + date of birth, and tracked with a code.
+5. The NIK is encrypted + a hash for search; shown masked.
+6. Letter signature: a signature image + a verification QR code (not a certified electronic signature).
+7. Roles: `kepala-desa`, `sekretaris`, `operator`, `pelayanan`, `penulis`.
+8. Bundled themes: `asri`, `modern`, `minimal`.
+9. Content is single language (the site's default language); the interface is id/en/ar.
 
-## 17. Urutan pengerjaan
+## 17. Build order
 
-Setiap tahap 2–8 mencakup admin **dan** halaman publik fallback (`resources/views/frontend`) untuk area itu.
+Each of stages 2–8 covers the admin **and** the fallback public pages (`resources/views/frontend`) for that area.
 
-1. Skeleton `apps/app-webdesa` (salin pola app-berita: core, modul, CI matrix, split) + role & settings + beranda.
-2. Profil desa, wilayah, perangkat & lembaga.
-3. Kabar, pengumuman, agenda (+ RSS).
-4. Potensi, UMKM, galeri.
-5. Transparansi (APBDes + dokumen publik).
-6. Penduduk (+ impor/ekspor) + statistik.
-7. Layanan surat (jenis & templat, pengajuan online, alur, nomor, PDF + QR, cek keaslian).
-8. Pengaduan.
-9. Halaman statis & kontak + SEO (meta, JSON-LD, sitemap).
-10. Laporan & dasbor desa.
-11. Theme `asri`/`modern`/`minimal` + installer & data demo.
-12. Rilis `app-webdesa-v1.0.0`.
+1. The `apps/app-webdesa` skeleton (copy the app-berita pattern: core, modules, CI matrix, split) + roles & settings + home.
+2. Village profile, regions, officials & institutions.
+3. News, announcements, agenda (+ RSS).
+4. Potential, MSMEs, gallery.
+5. Transparency (APBDes + public documents).
+6. Population (+ import/export) + statistics.
+7. Letter services (types & templates, online requests, flow, number, PDF + QR, authenticity check).
+8. Complaints.
+9. Static pages & contact + SEO (meta, JSON-LD, sitemap).
+10. Reports & the village dashboard.
+11. The `asri`/`modern`/`minimal` themes + installer & demo data.
+12. Release `app-webdesa-v1.0.0`.

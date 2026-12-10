@@ -11,14 +11,14 @@ new app, module or theme, and what the organization owner has to do.
 > [`digitalku-apps/digitalku`](https://github.com/digitalku-apps/digitalku) (the `index/` folder).
 > Change the documentation in the monorepo, not here.
 
-**Languages:** the documentation is in English. The [user guides](panduan/README.md) are available in
-[English](panduan/en/README.md) and [Indonesian](panduan/id/README.md) (Bahasa Indonesia).
+**Languages:** the documentation is in English. The [user guides](guides/README.md) are available in
+[English](guides/en/README.md) and [Indonesian](guides/id/README.md) (Bahasa Indonesia).
 
 ## Start here
 
 | I want to… | Read |
 |---|---|
-| **Learn to use an app (staff, operators, citizens)** | **[User guides](panduan/en/README.md)** ([Indonesian](panduan/id/README.md)) |
+| **Learn to use an app (staff, operators, citizens)** | **[User guides](guides/en/README.md)** ([Indonesian](guides/id/README.md)) |
 | Understand the repository and package layout | [Repository structure](docs/01-struktur-repository.md) |
 | Install an app on a server / hosting | [Installation](docs/02-instalasi.md) |
 | Update an installation, or publish a new release | [Updates & releases](docs/03-update-dan-rilis.md) |
@@ -41,7 +41,7 @@ new app, module or theme, and what the organization owner has to do.
 | Contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Work as an AI agent | [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt) |
 
-> File names in `docs/` and `panduan/` keep their Indonesian names (`panduan` = guide) so that existing links keep working.
+> File names in `docs/` keep their Indonesian names (for example `13-panduan-operator.md`) so that existing links keep working.
 
 ## Repository map in the `digitalku-apps` org
 
@@ -96,7 +96,7 @@ Every repository below is generated automatically from the monorepo. Issues and 
 
 ## Specifications
 
-The full specifications live in the monorepo, folder [`docs/spec/`](https://github.com/digitalku-apps/digitalku/tree/main/docs/spec). They are written in Indonesian:
+The full specifications live in the monorepo, folder [`docs/spec/`](https://github.com/digitalku-apps/digitalku/tree/main/docs/spec). They are written in English:
 
 | Spec | Topic |
 |---|---|

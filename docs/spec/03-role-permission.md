@@ -1,29 +1,29 @@
-# 03 — Role, Permission, Data Scope & Impersonate
+# 03 — Roles, Permissions, Data Scope & Impersonate
 
-Status: disepakati · 2026-11-30
-Lokasi: `core/src/Access/` · Basis: `spatie/laravel-permission`
+Status: agreed · 2026-11-30
+Location: `core/src/Access/` · Basis: `spatie/laravel-permission`
 
-## 1. Role
-### Role bawaan core
-| Role | Hak | Aturan |
+## 1. Roles
+### Core built-in roles
+| Role | Rights | Rules |
 |---|---|---|
-| `super-admin` | Semua (bypass semua permission & scope) | Tidak bisa dihapus/diubah. Minimal 1 user aktif. |
-| `admin` | Semua kecuali: kelola modul, backup/restore, kelola Super Admin | Tidak bisa dihapus. Permission bisa diubah. |
-| `user` | Profil & dashboard | Role default untuk akun baru. |
+| `super-admin` | Everything (bypasses all permissions & scopes) | Cannot be deleted/changed. At least 1 active user. |
+| `admin` | Everything except: manage modules, backup/restore, manage Super Admins | Cannot be deleted. Permissions can be changed. |
+| `user` | Profile & dashboard | The default role for new accounts. |
 
-- App menambah role sendiri lewat registry. Contoh Siakad kampus: `baak`, `kaprodi`, `dosen`, `mahasiswa`, `keuangan`.
-- Role dari app/modul ditandai `is_system`: tidak bisa dihapus, tapi permission-nya boleh diubah admin.
-- Admin bisa membuat role kustom dari UI.
-- **Satu user boleh punya banyak role.** Hak akhirnya = gabungan (union) semua role.
+- An app adds its own roles through the registry. Campus Siakad example: `baak`, `kaprodi`, `dosen`, `mahasiswa`, `keuangan`.
+- Roles from an app/module are marked `is_system`: they cannot be deleted, but an admin may change their permissions.
+- An admin can create custom roles from the UI.
+- **One user may have many roles.** The effective rights = the union of all roles.
 
-## 2. Permission
-- Format: `{modul}.{resource}.{aksi}`
+## 2. Permissions
+- Format: `{module}.{resource}.{action}`
   - `core.users.create`
   - `payment.transactions.view`
   - `siakad.nilai.update`
-- Aksi standar: `view`, `create`, `update`, `delete`, `export`, `import`. Aksi khusus boleh ditambah (mis. `siakad.krs.approve`).
+- Standard actions: `view`, `create`, `update`, `delete`, `export`, `import`. Special actions may be added (e.g. `siakad.krs.approve`).
 
-### Pendaftaran
+### Registration
 ```php
 public function permissions(PermissionRegistry $p): void
 {
@@ -31,45 +31,45 @@ public function permissions(PermissionRegistry $p): void
       ->resource('transactions', ['view', 'export'])
       ->resource('gateways', ['view', 'update']);
 
-    $p->grant('admin', 'payment.*');   // default untuk role
+    $p->grant('admin', 'payment.*');   // default for a role
 }
 ```
 
-### Sinkronisasi
-- Dijalankan saat modul diaktifkan/di-update dan lewat `php artisan dk:permissions:sync`.
-- Menambah permission baru dan memberi default ke role.
-- Permission milik modul yang di-uninstall ikut dihapus.
-- **Tidak menimpa** perubahan yang sudah dibuat admin.
+### Sync
+- Runs when a module is enabled/updated and through `php artisan dk:permissions:sync`.
+- Adds new permissions and gives defaults to roles.
+- Permissions that belong to an uninstalled module are removed too.
+- **Does not overwrite** changes an admin has made.
 
 ### UI
-- Halaman role: daftar role dan jumlah user per role.
-- Edit role (drawer kanan): matriks centang yang dikelompokkan per modul → resource → aksi, dengan centang per grup.
+- The role page: a list of roles and the number of users per role.
+- Edit role (right-hand drawer): a checkbox matrix grouped by module → resource → action, with a checkbox per group.
 
 ## 3. Data scope
-Membatasi **data mana** yang boleh dilihat, di luar soal **aksi apa** yang boleh dilakukan.
+Limits **which data** may be seen, apart from **which actions** may be done.
 
-### Konsep
-- **Jenis scope** didaftarkan oleh app.
-  - Siakad kampus: `fakultas`, `prodi`
-  - Siakad sekolah: `kelas`
-  - Web desa: `dusun`
-- **Penugasan scope** menempel pada pasangan user + role.
+### Concept
+- **Scope types** are registered by the app.
+  - Campus Siakad: `fakultas`, `prodi`
+  - School Siakad: `kelas`
+  - Village website: `dusun`
+- A **scope assignment** is attached to a user + role pair.
   - User A, role `kaprodi`, scope `prodi` = [Informatika]
-  - User A, role `dosen`, tanpa scope (= semua yang diizinkan role)
-- **Scope `self`** (bawaan core): hanya data milik sendiri. Contoh: mahasiswa hanya melihat KRS miliknya.
+  - User A, role `dosen`, no scope (= everything the role allows)
+- The **`self` scope** (built into core): only one's own data. Example: a student only sees their own KRS.
 
-### Pendaftaran jenis scope
+### Registering scope types
 ```php
 $scopes->type('prodi', ['id' => 'Program Studi', 'en' => 'Study Program'])
        ->options(fn () => Prodi::pluck('nama', 'id'));
 
 $scopes->type('fakultas', ['id' => 'Fakultas', 'en' => 'Faculty'])
        ->options(fn () => Fakultas::pluck('nama', 'id'))
-       ->expandsTo('prodi', fn (array $ids) =>               // hierarki
+       ->expandsTo('prodi', fn (array $ids) =>               // hierarchy
            Prodi::whereIn('fakultas_id', $ids)->pluck('id')->all());
 ```
 
-### Pemakaian di model
+### Use in a model
 ```php
 class Mahasiswa extends Model
 {
@@ -77,69 +77,69 @@ class Mahasiswa extends Model
 
     public function dataScopeColumns(): array
     {
-        return ['prodi' => 'prodi_id', 'self' => 'user_id'];   // jenis scope → kolom
+        return ['prodi' => 'prodi_id', 'self' => 'user_id'];   // scope type → column
     }
 
-    // opsional: hanya role pemegang permission ini yang dihitung
+    // optional: only roles that hold this permission are counted
     public function dataScopePermission(): ?string
     {
         return 'siakad.mahasiswa.view';
     }
 }
 ```
-- Global scope otomatis memfilter query sesuai scope user yang sedang login.
-- Beberapa role: hasilnya gabungan (OR) dari semua scope.
-- Role tanpa scope untuk model itu = tidak dibatasi.
-- `super-admin` selalu bypass.
-- Bisa dimatikan sementara untuk proses sistem (job, CLI): `Mahasiswa::withoutDataScope()`.
-- Policy/gate juga memeriksa scope untuk satu record (mis. edit nilai mahasiswa prodi lain → ditolak).
+- A global scope automatically filters queries according to the signed-in user's scopes.
+- Several roles: the result is the union (OR) of all scopes.
+- A role with no scope for that model = not restricted.
+- `super-admin` always bypasses.
+- Can be turned off temporarily for system processes (jobs, CLI): `Mahasiswa::withoutDataScope()`.
+- Policies/gates also check the scope for a single record (e.g. editing the grades of a student in another study programme → denied).
 
-### Skema
+### Schema
 `dk_role_scopes`
 
-| Kolom | Catatan |
+| Column | Notes |
 |---|---|
 | `user_id` | |
 | `role_id` | |
 | `scope_type` | `prodi`, `fakultas`, `self`, ... |
-| `scope_ids` | JSON array, mis. `[3, 7]` |
+| `scope_ids` | a JSON array, e.g. `[3, 7]` |
 
 ### UI
-- Saat memberi role ke user (drawer kanan), muncul pilihan scope jika role itu memakai scope.
-- Contoh: role Kaprodi → pilih prodi.
+- When giving a role to a user (right-hand drawer), a scope choice appears if that role uses scopes.
+- Example: the Kaprodi role → choose the study programme.
 
-## 4. Impersonate (login sebagai user lain)
-### Aturan
-- Butuh permission `core.users.impersonate`. Default hanya `super-admin` dan `admin`.
-- **Tidak bisa** impersonate `super-admin`.
-- `admin` tidak bisa impersonate `admin` lain.
-- Butuh konfirmasi password sebelum mulai.
-- Tidak melewati tantangan 2FA user target (admin sudah terverifikasi dengan 2FA-nya sendiri).
-- Berhenti otomatis setelah 30 menit.
+## 4. Impersonate (log in as another user)
+### Rules
+- Requires the `core.users.impersonate` permission. By default only `super-admin` and `admin`.
+- **Cannot** impersonate a `super-admin`.
+- An `admin` cannot impersonate another `admin`.
+- Requires password confirmation before starting.
+- Does not pass through the target user's 2FA challenge (the admin is already verified with their own 2FA).
+- Stops automatically after 30 minutes.
 
-### Selama impersonate
-- Banner merah permanen: "Anda masuk sebagai {nama} — Kembali ke akun saya".
-- Aksi yang **diblokir**:
-  - ganti password/email
-  - mengubah 2FA
-  - melihat recovery code
-  - impersonate lagi
-  - mengelola role
-- Audit log mencatat setiap aksi dengan `causer` = user target dan `impersonator_id` = admin asli.
-- Mulai dan selesai impersonate juga dicatat di audit log.
-- Notifikasi login perangkat baru tidak dikirim ke user target.
+### While impersonating
+- A permanent red banner: "You are signed in as {name} — Back to my account".
+- **Blocked** actions:
+  - changing the password/email
+  - changing 2FA
+  - viewing recovery codes
+  - impersonating again
+  - managing roles
+- The audit log records every action with `causer` = the target user and `impersonator_id` = the original admin.
+- The start and end of impersonation are also recorded in the audit log.
+- The new-device login notification is not sent to the target user.
 
-## 5. Halaman
-| Halaman | Bentuk |
+## 5. Pages
+| Page | Form |
 |---|---|
-| Daftar role | Tabel |
-| Buat/edit role + matriks permission | Drawer kanan (lebar) |
-| Hapus role | Konfirmasi (modal tengah) |
-| Beri role + scope ke user | Drawer kanan (dari halaman user) |
-| Mulai impersonate | Konfirmasi password (modal tengah) |
+| Role list | Table |
+| Create/edit role + permission matrix | Right-hand drawer (wide) |
+| Delete role | Confirmation (centred modal) |
+| Give a role + scope to a user | Right-hand drawer (from the user page) |
+| Start impersonating | Password confirmation (centred modal) |
 
-## 6. Perintah CLI
-| Perintah | Fungsi |
+## 6. CLI commands
+| Command | Purpose |
 |---|---|
-| `dk:permissions:sync` | Sinkronisasi permission dari registry |
-| `dk:role:assign {username} {role}` | Beri role (darurat / skrip) |
+| `dk:permissions:sync` | Sync permissions from the registry |
+| `dk:role:assign {username} {role}` | Give a role (emergency / scripts) |

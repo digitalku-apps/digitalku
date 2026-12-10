@@ -151,20 +151,20 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 </laravel-boost-guidelines>
 
-# Aturan proyek Digitalku (di luar blok Boost; diutamakan bila bertentangan)
+# Digitalku project rules (outside the Boost block; these take precedence on conflict)
 
-- Monorepo `digitalku-apps/digitalku`: `core/` (paket `digitalku-apps/core`), `apps/`, `modules/`, `themes/`. App ini memakai core lewat path repository. Spesifikasi: `docs/spec/50-webdesa.md`.
-- Kode desa di `app/Desa` (namespace `App\Desa`), per area: Profil, Pemerintahan, Kabar, Potensi, Galeri, Transparansi, Penduduk, Statistik, Surat, Pengaduan, Halaman, Situs, Laporan, Install, Support. Route admin di `app/Desa/routes/admin.php` (`/admin/desa/*`, nama `dk.desa.admin.*`), migrasi di `app/Desa/database/migrations` dengan prefiks tabel `desa_`.
-- UI admin: Blade + Livewire + komponen `x-dk::*` dari core (bukan Filament). Tailwind v4 dengan kelas logis (`ms-`, `pe-`, `text-start`) agar RTL (ar) benar. Form tambah/ubah memakai drawer kanan.
-- Bahasa: setiap teks lewat `__()`; kunci di `app/Desa/lang/{id,en,ar}/desa.php` harus sama persis di ketiga bahasa.
-- Hak akses: permission `desa.{resource}.{action}`, didaftarkan di `DesaServiceProvider`. Penulis hanya melihat & menyunting kabar miliknya; selalu uji akses lintas (peran lain / tamu ditolak).
-- Data pribadi warga: NIK disimpan terenkripsi (+ hash untuk pencarian) dan tampil tersamar; data penduduk hanya untuk pemegang `desa.penduduk.view`; halaman publik hanya menampilkan agregat atau data tersamar; layanan publik (surat, pengaduan) tidak membocorkan data sebelum verifikasi (NIK + tanggal lahir / kode).
-- Setiap halaman baru: beri `data-help="{{ __('…') }}"` pada fitur khususnya (tombol Bantuan di topbar menyorotnya); kunci teks di ketiga bahasa. Aksi baris tabel > 3 otomatis jadi menu hamburger (dari core).
-- Error sistem: core otomatis menampilkan toast + email support (`config('dk.support.email')`, default support@digitalku.com) untuk request gagal dan halaman 5xx; kontak support juga selalu tampil di footer admin dan halaman login. Jangan menelan exception diam-diam; pesan error buatan sendiri sertakan `__('dk::ui.error.support', ['email' => config('dk.support.email')])`.
-- Kartu angka/info pakai `x-dk::stat-card` (warna solid sesuai `variant`); kartu sebaris wajib beda `variant` (primary/info/accent/success; status: warning/danger/success). Jangan kartu putih polos buatan sendiri.
-- Pengaturan lewat `setting('desa.…')`, didefinisikan sebagai settings card di provider.
-- Isi kabar, halaman & templat surat disanitasi core sebelum disimpan/ditampilkan; isian publik (pengajuan, pengaduan) teks polos.
-- Tidak menambah dependency tanpa alasan kuat dan persetujuan.
-- Sebelum selesai: `vendor/bin/pest`, `vendor/bin/phpstan analyse` (Larastan level 6, tanpa ignore/baseline baru), `vendor/bin/pint`, cek paritas bahasa, dan cek alur utama di browser. File di `core/` diformat dengan pint milik core.
-- Data uji manual untuk cek browser boleh dibuat lewat tinker, lalu dibersihkan kembali. Test memakai helper bersama di `tests/Feature/Desa/helpers.php`.
-- Atribusi footer dan lisensi: jangan dihapus atau dikaburkan; implementasi transparan.
+- Monorepo `digitalku-apps/digitalku`: `core/` (package `digitalku-apps/core`), `apps/`, `modules/`, `themes/`. This app uses core through a path repository. Specification: `docs/spec/50-webdesa.md`.
+- The village code is in `app/Desa` (namespace `App\Desa`), per area: Profil, Pemerintahan, Kabar, Potensi, Galeri, Transparansi, Penduduk, Statistik, Surat, Pengaduan, Halaman, Situs, Laporan, Install, Support. Admin routes are in `app/Desa/routes/admin.php` (`/admin/desa/*`, named `dk.desa.admin.*`), migrations in `app/Desa/database/migrations` with the table prefix `desa_`.
+- Admin UI: Blade + Livewire + the `x-dk::*` components from core (not Filament). Tailwind v4 with logical classes (`ms-`, `pe-`, `text-start`) so RTL (ar) is correct. Add/edit forms use the right-hand drawer.
+- Language: all text goes through `__()`; the keys in `app/Desa/lang/{id,en,ar}/desa.php` must be exactly the same in all three languages.
+- Access: permissions `desa.{resource}.{action}`, registered in `DesaServiceProvider`. A writer only sees & edits their own news; always test cross access (another role / a guest is denied).
+- Residents' personal data: the NIK is stored encrypted (+ a hash for search) and shown masked; population data is only for holders of `desa.penduduk.view`; public pages only show aggregates or masked data; public services (letters, complaints) do not leak data before verification (NIK + date of birth / code).
+- Every new page: give its special features `data-help="{{ __('…') }}"` (the Help button in the topbar highlights them); keep the text keys in all three languages. Table row actions > 3 automatically become a hamburger menu (from core).
+- System errors: core automatically shows a toast + the support email (`config('dk.support.email')`, default support@digitalku.com) for failed requests and 5xx pages; the support contact is also always shown in the admin footer and the login page. Never swallow exceptions silently; include `__('dk::ui.error.support', ['email' => config('dk.support.email')])` in error messages you write yourself.
+- Number/info cards use `x-dk::stat-card` (a solid colour according to `variant`); cards in the same row must have different `variant`s (primary/info/accent/success; status: warning/danger/success). Do not make your own plain white cards.
+- Settings go through `setting('desa.…')`, defined as a settings card in the provider.
+- News bodies, pages & letter templates are sanitised by core before being saved/displayed; public input (requests, complaints) is plain text.
+- Do not add dependencies without a strong reason and approval.
+- Before finishing: `vendor/bin/pest`, `vendor/bin/phpstan analyse` (Larastan level 6, no new ignores/baseline), `vendor/bin/pint`, a language parity check, and a check of the main flow in the browser. Files in `core/` are formatted with core's own pint.
+- Manual test data for browser checks may be created through tinker, then cleaned up again. Tests use the shared helper in `tests/Feature/Desa/helpers.php`.
+- Footer attribution and licence: do not remove or obscure them; the implementation is transparent.

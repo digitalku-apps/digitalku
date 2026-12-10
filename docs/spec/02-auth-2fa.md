@@ -1,139 +1,139 @@
 # 02 — Auth & 2FA
 
-Status: disepakati · 2026-11-30
-Lokasi: `core/src/Auth/` · Basis: implementasi sendiri + `pragmarx/google2fa` + `bacon/bacon-qr-code`
+Status: agreed · 2026-11-30
+Location: `core/src/Auth/` · Basis: in-house implementation + `pragmarx/google2fa` + `bacon/bacon-qr-code`
 
-> Revisi 2026-12-01: Fortify tidak dipakai. Email OTP, paksa setup per role, dan rute di dalam paket core lebih sederhana ditulis sendiri. Library TOTP/QR sama dengan yang dipakai Fortify.
+> Revision 2026-12-01: Fortify is not used. Email OTP, forced setup per role, and routes inside the core package are simpler to write in-house. The TOTP/QR libraries are the same ones Fortify uses.
 
 ## 1. Login
-- Login dengan **username + password**.
-- Tidak ada registrasi publik. Akun dibuat oleh admin, lewat import, atau oleh modul/app (mis. Siakad membuat akun mahasiswa).
-- App boleh menentukan format username. Contoh: Siakad memakai NIM untuk mahasiswa dan NIP/NIDN untuk dosen.
-- Username unik, huruf kecil, `[a-z0-9._-]`, 3–50 karakter.
-- Opsi "ingat saya".
-- Akun dengan `is_active = false` tidak bisa login.
+- Login with **username + password**.
+- No public registration. Accounts are created by an admin, through import, or by a module/app (e.g. Siakad creates student accounts).
+- An app may define the username format. Example: Siakad uses the NIM for students and the NIP/NIDN for lecturers.
+- The username is unique, lowercase, `[a-z0-9._-]`, 3–50 characters.
+- A "remember me" option.
+- An account with `is_active = false` cannot log in.
 
 ### Rate limit
-- 5 percobaan gagal per menit per kombinasi username + IP.
-- Melebihi batas: terkunci 1 menit, terus naik bertahap.
-- Percobaan gagal dicatat di audit log.
+- 5 failed attempts per minute per username + IP combination.
+- Over the limit: locked for 1 minute, increasing step by step.
+- Failed attempts are recorded in the audit log.
 
-### Lupa password
-- Reset lewat email: masukkan username, link reset dikirim ke email user.
-- Hanya bisa jika user punya email **dan** SMTP sudah dikonfigurasi. Jika tidak, tampilkan pesan "hubungi admin".
-- Admin bisa me-reset password user dari halaman manajemen user.
+### Forgot password
+- Reset by email: enter the username, and a reset link is sent to the user's email.
+- Only possible if the user has an email **and** SMTP is configured. Otherwise show a "contact the admin" message.
+- An admin can reset a user's password from the user management page.
 
 ## 2. Two-Factor Authentication
-### Metode
-| Metode | Cara kerja |
+### Methods
+| Method | How it works |
 |---|---|
-| **TOTP** | Aplikasi authenticator (Google Authenticator, Authy, dll). Setup via QR code + konfirmasi kode. |
-| **Email OTP** | Kode 6 digit dikirim ke email user saat login. |
+| **TOTP** | An authenticator app (Google Authenticator, Authy, etc.). Set up via QR code + code confirmation. |
+| **Email OTP** | A 6-digit code is sent to the user's email at login. |
 
-- User memilih salah satu metode.
-- Kedua metode memberi **8 recovery code** sekali pakai, bisa dibuat ulang.
-- Email OTP hanya tersedia jika user punya email terverifikasi dan SMTP sudah dikonfigurasi.
-- Rekomendasi yang ditampilkan di UI: TOTP lebih aman, karena email OTP ikut bobol jika email user diretas.
+- The user chooses one of the methods.
+- Both methods give **8 single-use recovery codes**, which can be regenerated.
+- Email OTP is only available if the user has a verified email and SMTP is configured.
+- The recommendation shown in the UI: TOTP is more secure, because email OTP is compromised along with the user's email if that is hacked.
 
-### Aturan email OTP
-- Kode 6 digit, berlaku 10 menit.
-- Disimpan dalam bentuk hash.
-- Maksimal 5 kali salah, setelah itu kode hangus dan harus minta kode baru.
-- Kirim ulang: jeda 60 detik, maksimal 5 kali per 15 menit.
+### Email OTP rules
+- A 6-digit code, valid for 10 minutes.
+- Stored as a hash.
+- At most 5 wrong attempts, after which the code expires and a new one must be requested.
+- Resend: a 60-second delay, at most 5 times per 15 minutes.
 
-### Wajib 2FA
-- Diatur per role di Settings → Keamanan.
-- Default: **tidak wajib** untuk semua role (termasuk Super Admin); admin bisa mewajibkan per role.
-- User wajib yang belum setup: setelah login langsung diarahkan ke halaman setup 2FA dan tidak bisa membuka halaman lain sampai selesai.
+### Required 2FA
+- Configured per role in Settings → Security.
+- Default: **not required** for any role (including Super Admin); an admin can require it per role.
+- A required user who has not set it up: after login they are sent straight to the 2FA setup page and cannot open any other page until it is done.
 
-### Peringatan
-- Tidak ada banner selama 2FA belum aktif (2FA opsional); status dan ajakan mengaktifkan ada di Profil → Keamanan.
+### Warning
+- There is no banner while 2FA is not active (2FA is optional); the status and a prompt to enable it are in Profile → Security.
 
-### Reset 2FA
-- Admin bisa me-reset 2FA milik user lain. Butuh konfirmasi password admin dan tercatat di audit log.
-- Hanya Super Admin yang bisa me-reset 2FA milik Admin atau Super Admin lain.
-- Darurat (semua Super Admin terkunci): `php artisan dk:2fa:reset {username}`.
+### Resetting 2FA
+- An admin can reset another user's 2FA. It requires the admin's password confirmation and is recorded in the audit log.
+- Only a Super Admin can reset the 2FA of another Admin or Super Admin.
+- Emergency (all Super Admins locked out): `php artisan dk:2fa:reset {username}`.
 
-## 3. Keamanan sesi
-- Driver sesi: `database`, supaya daftar sesi aktif bisa ditampilkan.
-- Halaman profil menampilkan perangkat/sesi aktif (browser, OS, IP, terakhir aktif) dan tombol "keluar dari perangkat lain".
-- Login dari perangkat baru: notifikasi email (jika user punya email dan SMTP aktif) + notifikasi in-app.
-- Konfirmasi ulang password (berlaku 15 menit) sebelum aksi sensitif:
-  - ganti email atau password
-  - mengubah atau mematikan 2FA
-  - melihat recovery code
+## 3. Session security
+- Session driver: `database`, so the list of active sessions can be shown.
+- The profile page shows active devices/sessions (browser, OS, IP, last active) and a "log out other devices" button.
+- Login from a new device: an email notification (if the user has an email and SMTP is active) + an in-app notification.
+- Password re-confirmation (valid for 15 minutes) before sensitive actions:
+  - changing the email or password
+  - changing or disabling 2FA
+  - viewing recovery codes
   - backup & restore
-  - mengubah role atau permission
-  - aksi pada modul (aktifkan, nonaktifkan, uninstall)
-- Ganti password: semua sesi lain otomatis di-logout.
+  - changing a role or permission
+  - module actions (enable, disable, uninstall)
+- Changing the password: all other sessions are logged out automatically.
 
-## 4. Pengaturan
-Kategori **Keamanan**:
+## 4. Settings
+The **Security** category:
 
 | Card | Field | Default |
 |---|---|---|
-| Password | Panjang minimal | 8 |
-| | Wajib huruf besar / angka / simbol | ya / ya / tidak |
-| | Tolak password yang pernah bocor (HIBP) | tidak (butuh internet) |
-| Two-Factor | Role yang wajib 2FA | (kosong — tidak wajib) |
-| | Metode yang diizinkan | TOTP, Email |
-| Sesi | Masa berlaku sesi (menit) | 120 |
-| | Notifikasi login perangkat baru | ya |
-| Login | Batas percobaan gagal / menit | 5 |
+| Password | Minimum length | 8 |
+| | Require uppercase / digit / symbol | yes / yes / no |
+| | Reject leaked passwords (HIBP) | no (needs internet) |
+| Two-Factor | Roles that require 2FA | (empty — not required) |
+| | Allowed methods | TOTP, Email |
+| Session | Session lifetime (minutes) | 120 |
+| | New-device login notification | yes |
+| Login | Failed-attempt limit / minute | 5 |
 
-## 5. Skema data
-### `users` (kolom tambahan)
-| Kolom | Tipe | Catatan |
+## 5. Data schema
+### `users` (extra columns)
+| Column | Type | Notes |
 |---|---|---|
-| `username` | string(50), unique | identitas login |
-| `email` | string, unique, **nullable** | untuk reset password & email OTP |
+| `username` | string(50), unique | login identity |
+| `email` | string, unique, **nullable** | for password reset & email OTP |
 | `email_verified_at` | timestamp, nullable | |
-| `two_factor_method` | enum(`totp`, `email`), nullable | null = belum aktif |
-| `two_factor_secret` | text, encrypted, nullable | khusus TOTP |
+| `two_factor_method` | enum(`totp`, `email`), nullable | null = not active |
+| `two_factor_secret` | text, encrypted, nullable | TOTP only |
 | `two_factor_recovery_codes` | text, encrypted, nullable | |
 | `two_factor_confirmed_at` | timestamp, nullable | |
 | `is_active` | boolean | |
-| `locale` | string(10), nullable | bahasa pilihan user |
+| `locale` | string(10), nullable | the user's chosen language |
 | `last_login_at`, `last_login_ip` | | |
 
 ### `dk_user_devices`
-| Kolom | Catatan |
+| Column | Notes |
 |---|---|
 | `user_id` | |
-| `fingerprint` | hash dari user agent + IP subnet |
+| `fingerprint` | a hash of the user agent + IP subnet |
 | `user_agent` | |
 | `ip` | |
 | `first_seen_at`, `last_seen_at` | |
 
-Kode email OTP disimpan di cache (hash + jumlah percobaan + waktu kedaluwarsa). Tidak perlu tabel.
+Email OTP codes are stored in the cache (hash + attempt count + expiry time). No table is needed.
 
-## 6. Alur login
+## 6. Login flow
 ```
 username + password
-  ├─ gagal → rate limit, audit log
-  └─ benar
-       ├─ akun nonaktif → tolak
-       ├─ 2FA aktif
-       │    ├─ TOTP  → minta kode authenticator / recovery code
-       │    └─ Email → kirim OTP → minta kode / recovery code
-       │         └─ benar → masuk
-       └─ 2FA belum aktif
-            ├─ role wajib 2FA → paksa ke halaman setup 2FA
-            └─ tidak wajib → masuk + banner peringatan
-  setelah masuk: catat perangkat → perangkat baru? kirim notifikasi
+  ├─ wrong → rate limit, audit log
+  └─ correct
+       ├─ inactive account → reject
+       ├─ 2FA active
+       │    ├─ TOTP  → ask for an authenticator code / recovery code
+       │    └─ Email → send OTP → ask for a code / recovery code
+       │         └─ correct → sign in
+       └─ 2FA not active
+            ├─ role requires 2FA → force to the 2FA setup page
+            └─ not required → sign in + warning banner
+  after sign-in: record the device → new device? send a notification
 ```
 
-## 7. Halaman
-| Halaman | Bentuk |
+## 7. Pages
+| Page | Form |
 |---|---|
-| Login, tantangan 2FA, lupa password, reset password | Layout auth (tanpa sidebar) |
-| Setup 2FA (pilih metode, QR, konfirmasi, recovery code) | Halaman penuh |
-| Profil → Keamanan (password, 2FA, perangkat) | Halaman, aksi edit di drawer kanan |
-| Konfirmasi password | Halaman auth (modal tengah menyusul) |
+| Login, 2FA challenge, forgot password, reset password | Auth layout (no sidebar) |
+| 2FA setup (choose method, QR, confirmation, recovery codes) | Full page |
+| Profile → Security (password, 2FA, devices) | A page, edit actions in the right-hand drawer |
+| Password confirmation | Auth page (centred modal to follow) |
 
-## 8. Perintah CLI
-| Perintah | Fungsi |
+## 8. CLI commands
+| Command | Purpose |
 |---|---|
-| `dk:2fa:reset {username}` | Reset 2FA (darurat) |
-| `dk:user:password {username}` | Set password baru |
-| `dk:user:unlock {username}` | Buka kunci rate limit |
+| `dk:2fa:reset {username}` | Reset 2FA (emergency) |
+| `dk:user:password {username}` | Set a new password |
+| `dk:user:unlock {username}` | Clear the rate-limit lock |

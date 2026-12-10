@@ -1,34 +1,34 @@
 # 04 — Settings Registry
 
-Status: disepakati · 2026-11-30
-Lokasi: `core/src/Settings/`
+Status: agreed · 2026-11-30
+Location: `core/src/Settings/`
 
-## 1. Struktur
-**Kategori → Card → Field**
+## 1. Structure
+**Category → Card → Field**
 
-Kategori bawaan core:
+Core's built-in categories:
 
-| Kategori | Card |
+| Category | Cards |
 |---|---|
-| Umum | Identitas (nama institusi, alamat, kontak), Regional (zona waktu, format tanggal, mata uang) |
-| Branding | Logo & favicon, Warna, Font |
-| Tampilan | Theme frontend, Footer |
-| Keamanan | Password, Two-Factor, Sesi, Login (lihat [02](02-auth-2fa.md)) |
-| Email | SMTP, Pengirim, Tes kirim |
-| Bahasa | Bahasa default, Bahasa aktif |
-| Notifikasi | Kanal default per jenis notifikasi |
-| Sistem | Maintenance, Log |
+| General | Identity (institution name, address, contact), Regional (time zone, date format, currency) |
+| Branding | Logo & favicon, Colours, Font |
+| Appearance | Frontend theme, Footer |
+| Security | Password, Two-Factor, Session, Login (see [02](02-auth-2fa.md)) |
+| Email | SMTP, Sender, Send test |
+| Language | Default language, Active languages |
+| Notifications | Default channel per notification type |
+| System | Maintenance, Logs |
 
-Modul dan app menambah kategori atau card sendiri, mis. Akademik (Siakad) atau Pembayaran (`module-payment`).
+Modules and apps add their own categories or cards, e.g. Academic (Siakad) or Payment (`module-payment`).
 
-### Yang **tidak** masuk settings (tetap di `.env`)
+### What does **not** belong in settings (stays in `.env`)
 - `APP_KEY`, `APP_ENV`, `APP_DEBUG`, `APP_URL`
-- Kredensial database
-- Driver cache/session/queue
+- Database credentials
+- Cache/session/queue drivers
 
-Settings SMTP dan sejenisnya menimpa config Laravel saat boot.
+SMTP and similar settings override the Laravel config at boot.
 
-## 2. Pendaftaran
+## 2. Registration
 ```php
 public function settings(SettingsRegistry $s): void
 {
@@ -43,100 +43,100 @@ public function settings(SettingsRegistry $s): void
             ->visibleWhen('enabled', true);
           $c->secret('server_key')->rules('required_if:enabled,true');
           $c->action('test', ['id' => 'Tes koneksi', 'en' => 'Test connection'], TestMidtrans::class);
-          $c->keywords(['gateway', 'api key']);          // untuk pencarian
+          $c->keywords(['gateway', 'api key']);          // for search
       });
 }
 ```
-Key akhir: `{kategori}.{card}.{field}`, mis. `payment.midtrans.server_key`.
+The final key: `{category}.{card}.{field}`, e.g. `payment.midtrans.server_key`.
 
-## 3. Tipe field
-| Tipe | Catatan |
+## 3. Field types
+| Type | Notes |
 |---|---|
 | `text`, `textarea`, `number`, `email`, `url` | |
 | `toggle` | |
-| `select`, `multiselect`, `radio` | opsi statis atau closure |
-| `color` | dengan preview |
-| `image`, `file` | disimpan via media manager |
-| `secret` | terenkripsi, tidak pernah ditampilkan ulang (hanya "sudah diisi") |
+| `select`, `multiselect`, `radio` | static options or a closure |
+| `color` | with a preview |
+| `image`, `file` | stored through the media manager |
+| `secret` | encrypted, never shown again (only "already set") |
 | `json`, `key-value`, `repeater` | |
-| `timezone`, `locale`, `currency` | daftar bawaan |
-| `custom` | komponen Livewire sendiri |
+| `timezone`, `locale`, `currency` | built-in lists |
+| `custom` | your own Livewire component |
 
-Setiap field bisa diberi:
-- `label`, `help` (multi-bahasa)
+Every field can be given:
+- `label`, `help` (multi-language)
 - `default`
-- `rules` (validasi Laravel)
-- `visibleWhen` (tampil berdasarkan field lain)
+- `rules` (Laravel validation)
+- `visibleWhen` (shown depending on another field)
 - `readonly`
-- `userOverridable` (lihat bagian 5)
+- `userOverridable` (see section 5)
 
-## 4. Penyimpanan & akses
-### Tabel `dk_settings`
-| Kolom | Catatan |
+## 4. Storage & access
+### Table `dk_settings`
+| Column | Notes |
 |---|---|
-| `key` | unique, `{kategori}.{card}.{field}` |
+| `key` | unique, `{category}.{card}.{field}` |
 | `value` | JSON |
 | `is_encrypted` | |
 | `updated_by` | |
 | `updated_at` | |
 
-- **Hanya nilai yang diubah yang disimpan.** Nilai default berasal dari registry. Reset ke default = hapus baris.
-- Semua settings dimuat sekali per request dari cache, lalu cache dibersihkan setiap kali ada yang disimpan.
+- **Only changed values are stored.** Default values come from the registry. Resetting to default = deleting the row.
+- All settings are loaded once per request from the cache, and the cache is cleared every time something is saved.
 
-### Akses di kode
+### Access in code
 ```php
 setting('general.identity.name');
 setting('payment.midtrans.enabled', false);
 settings()->set('general.identity.name', 'Universitas X');
 ```
 
-## 5. Preferensi per user
-- Field yang ditandai `userOverridable` punya nilai global (default) dan **boleh ditimpa oleh tiap user**.
-- Preferensi per user bawaan core:
+## 5. Per-user preferences
+- A field marked `userOverridable` has a global value (the default) and **may be overridden by each user**.
+- Core's built-in per-user preferences:
 
-| Preferensi | Default diambil dari |
+| Preference | Default taken from |
 |---|---|
-| Bahasa | `language.default.locale` |
-| Mode tampilan (terang/gelap/ikut sistem) | `branding.colors.mode` |
-| Zona waktu | `general.regional.timezone` |
-| Format tanggal | `general.regional.date_format` |
-| Kepadatan tabel (padat/normal) | `appearance.admin.density` |
-| Notifikasi (kanal per jenis) | `notifications.defaults.*` |
+| Language | `language.default.locale` |
+| Display mode (light/dark/follow system) | `branding.colors.mode` |
+| Time zone | `general.regional.timezone` |
+| Date format | `general.regional.date_format` |
+| Table density (compact/normal) | `appearance.admin.density` |
+| Notifications (channel per type) | `notifications.defaults.*` |
 
-- Modul/app boleh menambah preferensi sendiri.
-- Diatur user di **Profil → Preferensi**, dengan tombol "pakai default sistem" per item.
+- Modules/apps may add their own preferences.
+- The user sets them in **Profile → Preferences**, with a "use system default" button per item.
 
-### Tabel `dk_user_settings`
-| Kolom | Catatan |
+### Table `dk_user_settings`
+| Column | Notes |
 |---|---|
 | `user_id` | |
-| `key` | sama dengan key settings global |
+| `key` | same as the global settings key |
 | `value` | JSON |
 
-### Akses
+### Access
 ```php
-preference('general.regional.timezone');           // user login → fallback global
+preference('general.regional.timezone');           // signed-in user → global fallback
 preference('general.regional.timezone', $user);
 ```
 
-## 6. Halaman settings
-- Kiri: daftar kategori (difilter sesuai permission). Kanan: card-card kategori terpilih.
-- **Tiap card punya tombol Simpan sendiri** dan validasi sendiri.
-- Ada indikator "belum disimpan" saat ada perubahan.
-- Menu titik tiga di tiap card berisi **Kembalikan ke default** (dengan konfirmasi modal tengah).
-- Aksi card (mis. "Tes kirim email") ditampilkan sebagai tombol di card. Hasilnya muncul di toast.
+## 6. The settings page
+- Left: the list of categories (filtered by permission). Right: the cards of the selected category.
+- **Each card has its own Save button** and its own validation.
+- An "unsaved" indicator appears when there are changes.
+- The three-dot menu on each card contains **Restore defaults** (with a centred modal confirmation).
+- Card actions (e.g. "Send test email") are shown as buttons in the card. The result appears in a toast.
 
-### Pencarian
-- Kotak cari di atas daftar kategori. Shortcut: `/`.
-- Mencari di label kategori, card, field, teks bantuan, dan `keywords`, dalam semua bahasa aktif.
-- Hasil berupa daftar `Kategori › Card › Field`. Klik → pindah ke kategori itu, scroll ke card, field disorot.
-- Hanya menampilkan settings yang boleh diakses user.
+### Search
+- A search box above the category list. Shortcut: `/`.
+- Searches category, card, and field labels, help text, and `keywords`, in all active languages.
+- The results are a list of `Category › Card › Field`. Click → switch to that category, scroll to the card, and highlight the field.
+- Only shows settings the user may access.
 
 ## 7. Export & import
 ### Export
-- Pilih kategori yang mau diekspor (default: semua) → file `settings-{tanggal}.json`.
-- **Secret tidak ikut diekspor secara default**, karena terenkripsi dengan `APP_KEY` instalasi asal.
-- Opsi "sertakan secret": butuh konfirmasi password. Secret diekspor dalam bentuk terbuka dengan peringatan bahwa file harus dijaga.
+- Choose the categories to export (default: all) → a `settings-{date}.json` file.
+- **Secrets are not exported by default**, because they are encrypted with the source installation's `APP_KEY`.
+- An "include secrets" option: requires password confirmation. Secrets are exported in clear text with a warning that the file must be protected.
 
 Format:
 ```json
@@ -154,20 +154,20 @@ Format:
 ```
 
 ### Import
-- Upload file JSON → **preview perbedaan** di drawer kanan (nilai lama → nilai baru) dengan centang per item.
-- Validasi dengan aturan field masing-masing. Key yang tidak dikenal (modul belum terpasang) ditampilkan dan dilewati.
-- Diterapkan setelah konfirmasi, lalu dicatat di audit log.
+- Upload a JSON file → a **diff preview** in the right-hand drawer (old value → new value) with a checkbox per item.
+- Validated with each field's own rules. Unknown keys (module not installed) are shown and skipped.
+- Applied after confirmation, then recorded in the audit log.
 
-## 8. Keamanan & audit
-- Hak akses per kategori (mis. `core.settings.security`, `core.settings.email`).
-- Setiap perubahan tercatat di audit log: key, nilai lama, nilai baru, pengubah. **Nilai secret tidak dicatat**, hanya "diubah".
-- Kategori Keamanan & Sistem butuh konfirmasi password sebelum menyimpan.
+## 8. Security & audit
+- Access rights per category (e.g. `core.settings.security`, `core.settings.email`).
+- Every change is recorded in the audit log: key, old value, new value, who changed it. **Secret values are not recorded**, only "changed".
+- The Security & System categories require password confirmation before saving.
 
-## 9. Perintah CLI
-| Perintah | Fungsi |
+## 9. CLI commands
+| Command | Purpose |
 |---|---|
-| `dk:settings:get {key}` | Lihat nilai |
-| `dk:settings:set {key} {value}` | Ubah nilai |
+| `dk:settings:get {key}` | View a value |
+| `dk:settings:set {key} {value}` | Change a value |
 | `dk:settings:export {file}` | Export |
 | `dk:settings:import {file}` | Import |
-| `dk:settings:cache-clear` | Bersihkan cache |
+| `dk:settings:cache-clear` | Clear the cache |

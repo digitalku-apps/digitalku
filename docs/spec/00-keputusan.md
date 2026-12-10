@@ -1,23 +1,23 @@
-# 00 — Ringkasan Keputusan Platform
+# 00 — Platform Decisions Summary
 
-Status: disepakati · 2026-11-30
+Status: agreed · 2026-11-30
 
-## Tujuan
-Kumpulan aplikasi Laravel open source, gratis, siap dipasang di hosting (termasuk shared hosting). Satu instalasi = satu institusi (single-tenant).
+## Goal
+A set of open source, free Laravel applications, ready to install on hosting (including shared hosting). One installation = one institution (single-tenant).
 
-## Aplikasi
-| App | Catatan |
+## Apps
+| App | Notes |
 |---|---|
-| `app-siakad-kampus` | Perguruan tinggi + integrasi Neo Feeder PDDikti — **dibangun pertama** |
-| `app-siakad-sekolah` | SD–SMA + integrasi Dapodik |
-| `app-ecommerce` | Toko online mirip WooCommerce + kasir |
-| `app-berita` | Portal berita |
-| `app-webdesa` | Web desa |
+| `app-siakad-kampus` | Higher education + Neo Feeder PDDikti integration — **built first** |
+| `app-siakad-sekolah` | Primary–secondary school (SD–SMA) + Dapodik integration |
+| `app-ecommerce` | Online store similar to WooCommerce + point of sale |
+| `app-berita` | News portal |
+| `app-webdesa` | Village website |
 
-## Repositori
-- Pengembangan di **satu monorepo**.
-- Tiap folder di-**auto-split** (splitsh, GitHub Action) ke repo sendiri di org GitHub **`digitalku-apps`**.
-- Prefix repo: `core`, `app-*`, `module-*`, `theme-*`.
+## Repositories
+- Development happens in **one monorepo**.
+- Each folder is **auto-split** (splitsh, GitHub Action) into its own repo in the **`digitalku-apps`** GitHub org.
+- Repo prefixes: `core`, `app-*`, `module-*`, `theme-*`.
 
 ```
 digitalku/
@@ -26,37 +26,37 @@ digitalku/
 ├── modules/   module-installer, module-updater, module-backup, module-media,
 │              module-import-export, module-seo, module-api, module-payment,
 │              module-shipping, module-feeder, module-dapodik
-├── themes/    theme-<app>/ (template sebagai folder: classic/, modern/, ...)
+├── themes/    theme-<app>/ (templates as folders: classic/, modern/, ...)
 ├── tools/build/
 ├── docs/
 └── .github/workflows/
 ```
 
-Aturan: **modular selalu**. Modul hanya bergantung pada `core` atau modul lain, tidak pernah pada app.
+Rule: **always modular**. A module only depends on `core` or other modules, never on an app.
 
-## Lisensi & atribusi
-- **AGPL-3.0 + syarat tambahan Pasal 7(b)**: atribusi "Powered by Digitalku" di footer wajib dipertahankan.
-- Credit footer dirender oleh core (bukan theme).
-- Jika credit dihapus: banner peringatan di admin, lalu setelah 3 hari aplikasi berhenti melayani (503).
-- Aplikasi gratis penuh. Theme premium mungkin ada di masa depan.
+## License & attribution
+- **AGPL-3.0 + additional term under Section 7(b)**: the "Powered by Digitalku" attribution in the footer must be kept.
+- The footer credit is rendered by core (not by the theme).
+- If the credit is removed: a warning banner in the admin, then after 3 days the application stops serving (503).
+- The applications are fully free. Premium themes may exist in the future.
 
-## Fitur wajib di semua app
-**Fondasi**
-- Login + 2FA (TOTP, recovery code, peringatan jika belum aktif)
-- Settings per kategori → card
-- Brand theme color (CSS variables, logo, favicon, dark mode)
-- Installer CLI + web (bahasa, database, admin, theme)
-- Multi bahasa (UI + konten)
-- Database pilihan: MySQL/MariaDB/PostgreSQL/SQLite
-- Theme engine (template bisa diganti kapan saja)
+## Features required in every app
+**Foundation**
+- Login + 2FA (TOTP, recovery codes, a warning if not enabled)
+- Settings per category → cards
+- Brand theme colour (CSS variables, logo, favicon, dark mode)
+- CLI + web installer (language, database, admin, theme)
+- Multi-language (UI + content)
+- Choice of database: MySQL/MariaDB/PostgreSQL/SQLite
+- Theme engine (templates can be switched at any time)
 
-**Operasional**
-- Role & permission
+**Operations**
+- Roles & permissions
 - Audit log
-- Manajemen user & profil
+- User management & profile
 - Dashboard
-- Notifikasi (in-app + email)
-- Konfigurasi SMTP
+- Notifications (in-app + email)
+- SMTP configuration
 - Self-update
 - Backup & restore
 - Health / requirement check
@@ -67,28 +67,28 @@ Aturan: **modular selalu**. Modul hanya bergantung pada `core` atau modul lain, 
 - API (Sanctum)
 - Log viewer
 
-**Tidak termasuk**
-- Notifikasi WhatsApp
+**Not included**
+- WhatsApp notifications
 - Multi-tenant
-- Payment gateway di core (hanya `module-payment`, dipakai app tertentu)
+- Payment gateway in core (only `module-payment`, used by specific apps)
 
 ## UI
-- Admin: UI kit sendiri (Blade + Livewire + Alpine + Tailwind v4). **Tanpa Filament.**
-- **Semua modal = drawer kanan**, kecuali dialog konfirmasi (modal tengah).
-- **Tombol Bantuan di setiap halaman admin** (topbar). Diklik → tur yang menyorot fitur satu per satu. Elemen fitur diberi `data-help="…"` (opsional `data-help-title`); komponen core (header, toolbar tabel, aksi baris, topbar, menu) sudah diberi, halaman baru wajib menambah `data-help` untuk fitur khususnya, teks lewat `__()` di id/en/ar.
-- **Aksi baris tabel lebih dari 3 → satu menu hamburger** (aksi berbahaya paling bawah); 3 atau kurang tetap ikon.
-- **Sidebar mengingat posisi scroll** antar halaman dan selalu menampilkan item aktif.
-- **Upload selalu memberi kabar**: berkas melebihi batas (PHP/Livewire) ditolak dengan pesan berisi batasnya; unggahan gagal tampil sebagai toast.
-- **Error sistem selalu memberi peringatan + kontak support** (`support@digitalku.com`, bisa diganti `DK_SUPPORT_EMAIL` / `config('dk.support.email')`): request admin gagal (HTTP 5xx atau koneksi putus) → toast merah berisi email support (dari core, otomatis di semua app/modul); halaman error 5xx juga menampilkannya. Kontak support juga selalu tampil di footer admin dan halaman login. Jangan menelan exception diam-diam; error yang ditangani sendiri tetap menyebut kontak support lewat `__('dk::ui.error.support', ['email' => config('dk.support.email')])`.
-- **Kartu info (stat-card) berwarna solid** (latar penuh, teks putih, tanpa transparansi), bukan putih polos, dan **kartu sebaris tidak satu warna**: tiap kartu diberi `variant` berbeda (primary/info/accent/success, status pakai warning/danger/success). Konten biasa tetap `dk-card` putih.
-- Admin satu tampilan seragam. Yang bisa diubah hanya warna brand, logo, dan dark mode.
+- Admin: our own UI kit (Blade + Livewire + Alpine + Tailwind v4). **No Filament.**
+- **Every modal = a right-hand drawer**, except confirmation dialogs (centred modal).
+- **A Help button on every admin page** (topbar). Clicking it starts a tour that highlights features one by one. Feature elements carry `data-help="…"` (optional `data-help-title`); core components (header, table toolbar, row actions, topbar, menu) already have it, and a new page must add `data-help` for its own special features, with text through `__()` in id/en/ar.
+- **More than 3 table row actions → a single hamburger menu** (dangerous actions at the bottom); 3 or fewer stay as icons.
+- **The sidebar remembers its scroll position** between pages and always shows the active item.
+- **Uploads always give feedback**: files over the limit (PHP/Livewire) are rejected with a message stating the limit; a failed upload appears as a toast.
+- **System errors always show a warning + support contact** (`support@digitalku.com`, changeable with `DK_SUPPORT_EMAIL` / `config('dk.support.email')`): a failed admin request (HTTP 5xx or a dropped connection) → a red toast with the support email (from core, automatic in every app/module); 5xx error pages also show it. The support contact is also always shown in the admin footer and the login page. Never swallow exceptions silently; errors you handle yourself must still mention the support contact through `__('dk::ui.error.support', ['email' => config('dk.support.email')])`.
+- **Info cards (stat-card) have solid colours** (full background, white text, no transparency), not plain white, and **cards in the same row do not share one colour**: each card gets a different `variant` (primary/info/accent/success; status uses warning/danger/success). Regular content stays a white `dk-card`.
+- The admin has one uniform look. Only the brand colour, logo, and dark mode can be changed.
 
-## Theme
-- Theme hanya **tampilan**: Blade + CSS + aset + `theme.json`, tanpa PHP.
-- Hanya untuk frontend publik.
-- Semua theme dibuat oleh pemilik proyek. Pihak lain hanya bisa mengajukan permintaan.
-- Registry resmi + download dari dalam app: **setelah Siakad MVP**. MVP memakai 2–3 theme bawaan.
+## Themes
+- A theme is **presentation only**: Blade + CSS + assets + `theme.json`, no PHP.
+- For the public frontend only.
+- All themes are made by the project owner. Others can only submit requests.
+- Official registry + download from inside the app: **after the Siakad MVP**. The MVP uses 2–3 bundled themes.
 
-## Distribusi
-- End-user menerima **zip per app** berisi core + modul + `vendor/` + aset hasil build.
-- Server tidak membutuhkan Composer, Node, maupun Git.
+## Distribution
+- End users receive a **zip per app** containing core + modules + `vendor/` + built assets.
+- The server does not need Composer, Node, or Git.

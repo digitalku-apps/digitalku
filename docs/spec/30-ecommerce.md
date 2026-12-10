@@ -1,192 +1,194 @@
-# 30 — E-commerce (toko online + kasir)
+# 30 — E-commerce (online store + point of sale)
 
-Status: draf · 2026-12-05 (keputusan default §16 — belum dikonfirmasi pemilik)
+Status: draft · 2026-12-05 (the default decisions in §16 — not yet confirmed by the owner)
 
-App: `apps/app-ecommerce`. Toko online mirip WooCommerce **plus** kasir (POS) dengan stok yang sama.
-Bukan integrasi WooCommerce. Gratis, single-tenant, rilis zip siap pasang (sama seperti Siakad).
-Memakai semua fitur core + modul Fase 2, `module-payment` (Midtrans, sudah ada) dan
-`module-shipping` (baru, §9).
+App: `apps/app-ecommerce`. An online store similar to WooCommerce **plus** a point of sale (POS) with the same stock.
+It is not a WooCommerce integration. Free, single-tenant, a ready-to-install zip release (the same as Siakad).
+Uses all core features + the Phase 2 modules, `module-payment` (Midtrans, already exists) and
+`module-shipping` (new, §9).
+
+Code identifiers (order statuses, table names, routes, permissions) are Indonesian where the product uses them; they are glossed in English where first mentioned.
 
 ---
 
-## 1. Lingkup MVP (1.0)
+## 1. MVP scope (1.0)
 
-| Area | Isi |
+| Area | Contents |
 |---|---|
-| Katalog | kategori (bertingkat), merek, produk sederhana & bervariasi (atribut → varian), SKU, barcode, berat & dimensi, galeri (module-media), harga coret, produk digital (unduhan) |
-| Stok | stok per varian, kelola/tidak kelola stok, batas stok menipis, riwayat mutasi (masuk, keluar, penyesuaian, penjualan, retur), stok opname |
-| Toko online | beranda, katalog + filter (kategori, harga, merek, atribut), pencarian, detail produk, keranjang, checkout (tamu atau akun), cek status pesanan |
-| Pelanggan | daftar mandiri (email + verifikasi), login, alamat tersimpan, riwayat pesanan, wishlist, unduhan produk digital |
-| Pesanan | status (§7), pembayaran online (Midtrans) atau transfer manual + konfirmasi bukti, invoice PDF, catatan, pembatalan & pengembalian stok, refund manual |
-| Pengiriman | `module-shipping`: tarif manual (flat, per zona, per berat, ambil di toko) + driver API (Biteship) opsional; nomor resi & lacak |
-| Promo | kupon (persen/nominal, gratis ongkir, minimal belanja, batas pakai total & per pelanggan, periode, produk/kategori tertentu) |
-| Pajak | PPN opsional (harga termasuk/belum termasuk pajak), satu tarif global di MVP |
-| Kasir (POS) | layar penuh, scan barcode, cari produk, keranjang, diskon per baris/total, pelanggan opsional, bayar tunai/QRIS/transfer/kartu (dicatat), kembalian, struk thermal 58/80 mm, shift buka/tutup + setor kas, retur |
-| Laporan | penjualan per hari/produk/kategori/kanal (online vs kasir), stok, kupon, kas per shift; ekspor (module-import-export) |
-| Frontend | 3 theme bawaan (`classic`, `modern`, `minimal`) di `themes/theme-ecommerce/`; kontrak data di README theme |
-| Installer | identitas toko, mata uang (IDR), alamat asal pengiriman, data demo (produk contoh) |
+| Catalogue | categories (nested), brands, simple & variable products (attributes → variants), SKU, barcode, weight & dimensions, gallery (module-media), strikethrough price, digital products (downloads) |
+| Stock | stock per variant, manage/do not manage stock, low-stock threshold, movement history (in, out, adjustment, sale, return), stock opname |
+| Online store | home page, catalogue + filters (category, price, brand, attributes), search, product detail, cart, checkout (guest or account), order status check |
+| Customers | self registration (email + verification), login, saved addresses, order history, wishlist, digital product downloads |
+| Orders | statuses (§7), online payment (Midtrans) or manual transfer + receipt confirmation, PDF invoice, notes, cancellation & stock return, manual refund |
+| Shipping | `module-shipping`: manual rates (flat, per zone, per weight, store pickup) + an optional API driver (Biteship); tracking number & tracking |
+| Promotions | coupons (percent/amount, free shipping, minimum purchase, total & per-customer usage limit, period, specific products/categories) |
+| Tax | optional VAT/PPN (prices including/excluding tax), one global rate in the MVP |
+| POS | full screen, barcode scanning, product search, cart, discount per line/total, optional customer, pay by cash/QRIS/transfer/card (recorded), change, 58/80 mm thermal receipt, shift open/close + cash deposit, returns |
+| Reports | sales per day/product/category/channel (online vs POS), stock, coupons, cash per shift; export (module-import-export) |
+| Frontend | 3 bundled themes (`classic`, `modern`, `minimal`) in `themes/theme-ecommerce/`; the data contract is in the theme README |
+| Installer | store identity, currency (IDR), shipping origin address, demo data (sample products) |
 
-Di luar MVP: multi gudang/cabang, marketplace multi-penjual, langganan/produk berulang,
-poin/loyalti, ulasan produk berfoto, tarif pajak per wilayah, multi mata uang, sinkron marketplace.
+Outside the MVP: multiple warehouses/branches, multi-seller marketplace, subscriptions/recurring products,
+points/loyalty, photo product reviews, per-region tax rates, multiple currencies, marketplace sync.
 
-## 2. Struktur kode
+## 2. Code structure
 
-Sama dengan Siakad: kode domain di dalam app (`app/Shop/...`, namespace `App\Shop\...`), per area
+The same as Siakad: the domain code lives inside the app (`app/Shop/...`, namespace `App\Shop\...`), per area
 `Katalog`, `Stok`, `Pelanggan`, `Keranjang`, `Pesanan`, `Promo`, `Kasir`, `Laporan`, `Support`.
 
-- Tabel: prefix `shop_` (mis. `shop_products`, `shop_orders`).
-- Permission: `shop.{resource}.{action}`, mis. `shop.products.update`, `shop.pos.sell`.
-- Route admin `/admin/shop/*` (nama `dk.shop.admin.*`); frontend lewat theme (§12).
-- Bahasa: `app/Shop/lang/{id,en,ar}/shop.php`, kunci sama persis di ketiga bahasa.
-- `module-shipping` paket terpisah (dipakai app lain kelak); bergantung hanya pada core + kontrak.
+- Tables: prefix `shop_` (e.g. `shop_products`, `shop_orders`).
+- Permissions: `shop.{resource}.{action}`, e.g. `shop.products.update`, `shop.pos.sell`.
+- Admin routes `/admin/shop/*` (named `dk.shop.admin.*`); the frontend goes through themes (§12).
+- Language: `app/Shop/lang/{id,en,ar}/shop.php`, with exactly the same keys in all three languages.
+- `module-shipping` is a separate package (to be used by other apps later); it depends only on core + the contract.
 
-## 3. Peran
+## 3. Roles
 
-| Role | Ringkas |
+| Role | Summary |
 |---|---|
-| `super-admin`, `admin` | dari core |
-| `manajer-toko` | katalog, stok, pesanan, promo, laporan, pengaturan toko |
-| `staf-gudang` | stok, opname, proses & kirim pesanan (resi) |
-| `kasir` | POS: jual, retur (dibatasi), buka/tutup shift sendiri |
-| `cs` | lihat pesanan & pelanggan, ubah status terbatas, catatan |
+| `super-admin`, `admin` | from core |
+| `manajer-toko` (store manager) | catalogue, stock, orders, promotions, reports, store settings |
+| `staf-gudang` (warehouse staff) | stock, opname, process & ship orders (tracking number) |
+| `kasir` (cashier) | POS: sell, returns (limited), open/close their own shift |
+| `cs` (customer service) | view orders & customers, limited status changes, notes |
 
-Pelanggan **bukan** user admin (§6).
+Customers are **not** admin users (§6).
 
-## 4. Katalog
+## 4. Catalogue
 
-- **Kategori**: nama (translatable), slug, induk, gambar, urutan, aktif.
-- **Merek**: nama, slug, logo.
-- **Atribut** global (Warna, Ukuran) dengan nilai; produk bervariasi memilih atribut → kombinasi varian.
-- **Produk**: tipe `sederhana` | `bervariasi` | `digital`; nama, slug, deskripsi (Tiptap, translatable),
-  ringkasan, kategori (banyak), merek, status (`draf`, `terbit`, `arsip`), unggulan, SEO (module-seo).
-- **Varian** (produk sederhana = 1 varian bawaan): SKU unik, barcode unik, harga, harga coret,
-  harga modal (untuk laba), berat (gram), dimensi, stok, kelola stok ya/tidak, izinkan pesan saat habis.
-- **Produk digital**: file privat (disk non-publik) atau URL; batas unduh & masa berlaku tautan;
-  tautan bertanda tangan per item pesanan.
-- Impor/ekspor produk & stok (Excel/CSV) lewat module-import-export.
+- **Categories**: name (translatable), slug, parent, image, order, active.
+- **Brands**: name, slug, logo.
+- Global **attributes** (Colour, Size) with values; a variable product picks attributes → variant combinations.
+- **Products**: type `sederhana` (simple) | `bervariasi` (variable) | `digital`; name, slug, description (Tiptap, translatable),
+  summary, categories (many), brand, status (`draf` draft, `terbit` published, `arsip` archived), featured, SEO (module-seo).
+- **Variants** (a simple product = 1 default variant): a unique SKU, a unique barcode, price, strikethrough price,
+  cost price (for profit), weight (grams), dimensions, stock, manage stock yes/no, allow ordering when out of stock.
+- **Digital products**: a private file (a non-public disk) or URL; a download limit & link validity;
+  a signed link per order item.
+- Product & stock import/export (Excel/CSV) through module-import-export.
 
-## 5. Stok
+## 5. Stock
 
-- Mutasi tercatat di `shop_stock_movements` (varian, jumlah ±, jenis, referensi pesanan/opname/retur, user).
-  Stok varian = hasil mutasi; tidak pernah diubah langsung tanpa mutasi.
-- Stok **dipesan** saat pesanan dibuat (status `menunggu-bayar`), dilepas otomatis bila pesanan kedaluwarsa
-  (batas bayar default 24 jam, setting) atau dibatalkan.
-- Kasir mengurangi stok saat transaksi selesai.
-- Stok menipis → notifikasi ke manajer & widget dasbor.
-- Stok opname: hitung fisik per varian → selisih jadi mutasi `penyesuaian`.
-- Penguncian baris (`lockForUpdate`) saat checkout agar stok tidak minus pada pembelian bersamaan.
+- Movements are recorded in `shop_stock_movements` (variant, ± amount, type, order/opname/return reference, user).
+  A variant's stock = the result of movements; it is never changed directly without a movement.
+- Stock is **reserved** when an order is created (status `menunggu-bayar`, awaiting payment), and released automatically if the order expires
+  (the default payment limit is 24 hours, a setting) or is cancelled.
+- The POS reduces stock when a transaction is completed.
+- Low stock → a notification to the manager & a dashboard widget.
+- Stock opname: count physically per variant → the difference becomes an `penyesuaian` (adjustment) movement.
+- Row locking (`lockForUpdate`) at checkout so stock does not go negative on simultaneous purchases.
 
-## 6. Pelanggan
+## 6. Customers
 
-- Tabel `shop_customers` + guard `customer` terpisah (session), login di `/akun/masuk`.
-- Daftar mandiri dengan email + verifikasi email; lupa password; bisa dimatikan di setting (tamu saja).
-- Checkout tamu diizinkan (setting); pesanan tamu bisa ditautkan ke akun saat daftar dengan email yang sama.
-- Alamat tersimpan (banyak, satu utama), riwayat pesanan, wishlist, unduhan.
-- Admin: daftar pelanggan, detail (pesanan, total belanja), nonaktifkan akun, ekspor.
-- Data pribadi: pelanggan bisa hapus akun (pesanan tetap ada dengan data anonim).
+- A `shop_customers` table + a separate `customer` guard (session), login at `/akun/masuk`.
+- Self registration with email + email verification; forgot password; can be turned off in settings (guests only).
+- Guest checkout is allowed (a setting); a guest order can be linked to the account when registering with the same email.
+- Saved addresses (many, one primary), order history, wishlist, downloads.
+- Admin: a customer list, detail (orders, total spend), deactivate an account, export.
+- Personal data: a customer can delete their account (the orders remain with anonymised data).
 
-## 7. Keranjang, checkout & pesanan
+## 7. Cart, checkout & orders
 
-- Keranjang di session (tamu) / DB (pelanggan login), digabung saat login.
-- Checkout: alamat → metode kirim (§9) → kupon → metode bayar → ringkasan → buat pesanan.
-- Harga, ongkir, diskon & pajak dihitung ulang di server saat pesanan dibuat; pesanan menyimpan salinan
-  (nama produk, SKU, harga) agar tidak berubah bila produk diedit.
-- Nomor pesanan: `INV/{YYYYMMDD}/{urut}` (format di setting).
-- **Status**: `menunggu-bayar` → `dibayar` → `diproses` → `dikirim` → `selesai`;
-  cabang: `dibatalkan`, `kedaluwarsa`, `dikembalikan`. Produk digital/ambil di toko melewati `dikirim`.
-  Setiap perubahan dicatat (riwayat + audit) dan memicu email ke pelanggan.
-- Pembatalan oleh pelanggan hanya saat `menunggu-bayar`; admin kapan pun sebelum `selesai` (stok kembali).
-- Invoice/nota PDF (dompdf yang sudah dipakai core/Siakad).
-- Cek status pesanan untuk tamu: nomor pesanan + email.
+- The cart is in the session (guest) / DB (logged-in customer), merged at login.
+- Checkout: address → shipping method (§9) → coupon → payment method → summary → create the order.
+- Prices, shipping, discounts & tax are recalculated on the server when the order is created; the order stores a copy
+  (product name, SKU, price) so it does not change if the product is edited.
+- Order number: `INV/{YYYYMMDD}/{sequence}` (the format is in settings).
+- **Statuses**: `menunggu-bayar` (awaiting payment) → `dibayar` (paid) → `diproses` (processing) → `dikirim` (shipped) → `selesai` (completed);
+  branches: `dibatalkan` (cancelled), `kedaluwarsa` (expired), `dikembalikan` (returned). Digital/store-pickup products skip `dikirim`.
+  Every change is recorded (history + audit) and triggers an email to the customer.
+- Cancellation by the customer only while `menunggu-bayar`; by an admin at any time before `selesai` (stock returns).
+- A PDF invoice/receipt (the dompdf already used by core/Siakad).
+- Order status check for guests: order number + email.
 
-## 8. Pembayaran
+## 8. Payment
 
-- **Online**: `module-payment` (Midtrans Snap). App mendaftarkan resolver `shop.order`:
-  akses = pemilik pesanan (pelanggan login) atau token rahasia pesanan (tamu); jumlah = total belum dibayar;
-  `paid()` → status `dibayar`; `failed()`/kedaluwarsa → lepas stok.
-- **Transfer manual**: daftar rekening di setting; pelanggan unggah bukti; admin verifikasi → `dibayar`.
-- **COD**: opsional (setting), dibayar saat `selesai`.
-- Kasir mencatat pembayaran di transaksi POS (tidak lewat gateway); QRIS dinamis via Midtrans opsional.
+- **Online**: `module-payment` (Midtrans Snap). The app registers the `shop.order` resolver:
+  access = the order owner (a logged-in customer) or the order's secret token (a guest); the amount = the unpaid total;
+  `paid()` → status `dibayar`; `failed()`/expiry → release stock.
+- **Manual transfer**: a list of bank accounts in settings; the customer uploads a receipt; an admin verifies → `dibayar`.
+- **COD**: optional (a setting), paid at `selesai`.
+- The POS records payments in the POS transaction (not through a gateway); dynamic QRIS through Midtrans is optional.
 
-## 9. `module-shipping` (paket baru)
+## 9. `module-shipping` (a new package)
 
-Kontrak umum agar app lain bisa memakai:
+A general contract so other apps can use it:
 
-- `ShippingDriver` (interface): `rates(Origin, Destination, Parcel): list<Rate>`, opsional
-  `CreatesShipments` (buat pengiriman → resi) dan `TracksShipments` (lacak resi).
-- Driver bawaan:
-  - **Manual** (selalu ada): flat, per zona (provinsi/kota), per berat (kelipatan kg), gratis di atas nominal,
-    **ambil di toko**.
-  - **Biteship** (opsional, aktif bila API key diisi; mode sandbox): ongkir banyak kurir, buat order + resi, lacak.
-- Data wilayah Indonesia (provinsi/kota/kecamatan/kode pos) untuk alamat & zona: dari driver API bila aktif,
-  dan tabel wilayah bawaan (dataset terbuka, dikemas di modul) untuk tarif manual.
-- Settings: alamat asal, kurir yang ditampilkan, API key (terenkripsi, tidak pernah ke log), markup ongkir.
-- Pesanan menyimpan kurir, layanan, ongkir, resi; halaman lacak untuk pelanggan.
+- `ShippingDriver` (interface): `rates(Origin, Destination, Parcel): list<Rate>`, optional
+  `CreatesShipments` (create a shipment → tracking number) and `TracksShipments` (track a tracking number).
+- Built-in drivers:
+  - **Manual** (always present): flat, per zone (province/city), per weight (multiples of kg), free above an amount,
+    **store pickup**.
+  - **Biteship** (optional, active when the API key is filled in; sandbox mode): shipping rates from many couriers, create an order + tracking number, tracking.
+- Indonesian region data (province/city/district/postal code) for addresses & zones: from the API driver if active,
+  and a built-in region table (an open dataset, packaged in the module) for manual rates.
+- Settings: origin address, couriers shown, API key (encrypted, never in logs), shipping markup.
+- An order stores the courier, service, shipping cost, tracking number; a tracking page for customers.
 
-## 10. Promo
+## 10. Promotions
 
-- Kupon: kode, jenis (persen / nominal / gratis ongkir), nilai, maksimal potongan, minimal belanja,
-  produk/kategori yang berlaku atau dikecualikan, batas pakai total & per pelanggan, periode, aktif.
-- Satu kupon per pesanan di MVP. Validasi ulang saat pesanan dibuat.
-- Harga coret per varian (dengan periode opsional).
+- Coupons: code, type (percent / amount / free shipping), value, maximum discount, minimum purchase,
+  the products/categories that apply or are excluded, total & per-customer usage limit, period, active.
+- One coupon per order in the MVP. Re-validated when the order is created.
+- A strikethrough price per variant (with an optional period).
 
-## 11. Kasir (POS)
+## 11. POS (point of sale)
 
-- Halaman layar penuh di admin (`/admin/shop/kasir`), dioptimalkan untuk keyboard + scanner barcode
-  (scanner = input keyboard), layar sentuh, dan tablet.
-- Wajib buka shift (modal awal kas) sebelum jual; tutup shift: hitung kas fisik → selisih tercatat.
-- Transaksi: tambah item (scan/cari), ubah qty, diskon baris/total (batas % per role), pelanggan opsional,
-  pembayaran campuran (tunai + non-tunai), kembalian.
-- Struk: cetak lewat dialog print browser (CSS 58/80 mm), logo & footer struk dari setting; cetak ulang.
-- Retur kasir: pilih transaksi → item → stok kembali + kas keluar (butuh izin `shop.pos.refund`).
-- Transaksi kasir tercatat sebagai pesanan kanal `kasir` (status langsung `selesai`) agar laporan menyatu.
-- Offline penuh **tidak** di MVP (butuh koneksi ke server).
+- A full-screen page in the admin (`/admin/shop/kasir`), optimised for keyboard + barcode scanner
+  (a scanner = keyboard input), touch screens, and tablets.
+- A shift must be opened (opening cash) before selling; closing a shift: count the physical cash → the difference is recorded.
+- Transaction: add items (scan/search), change qty, discount per line/total (a % limit per role), optional customer,
+  mixed payment (cash + non-cash), change.
+- Receipt: printed through the browser print dialog (58/80 mm CSS), the receipt logo & footer from settings; reprint.
+- POS returns: choose a transaction → items → stock returns + cash out (requires the `shop.pos.refund` permission).
+- POS transactions are recorded as orders on the `kasir` channel (status immediately `selesai`) so reports are unified.
+- Full offline is **not** in the MVP (it needs a connection to the server).
 
-## 12. Frontend & theme
+## 12. Frontend & themes
 
-- Paket `themes/theme-ecommerce/` berisi `classic`, `modern`, `minimal` (presentation-only, spec 05).
-- Halaman: beranda (banner, kategori, produk unggulan/terbaru), katalog, kategori, pencarian, detail produk,
-  keranjang, checkout, status pesanan, akun (masuk, daftar, alamat, pesanan, wishlist, unduhan),
-  halaman statis, kontak.
-- Theme menerima data siap pakai (view model) — tidak query sendiri; kontrak di README theme.
-- SEO: meta/OG produk & kategori, sitemap, data terstruktur `Product` (JSON-LD).
-- Footer atribusi dari core (tidak dihapus/dikaburkan).
+- The `themes/theme-ecommerce/` package contains `classic`, `modern`, `minimal` (presentation-only, spec 05).
+- Pages: home (banner, categories, featured/latest products), catalogue, category, search, product detail,
+  cart, checkout, order status, account (login, register, addresses, orders, wishlist, downloads),
+  static pages, contact.
+- A theme receives ready-to-use data (a view model) — it does not query itself; the contract is in the theme README.
+- SEO: product & category meta/OG, sitemap, `Product` structured data (JSON-LD).
+- The attribution footer comes from core (not removed/obscured).
 
-## 13. Notifikasi
+## 13. Notifications
 
-- Pelanggan: pesanan dibuat, menunggu bayar (pengingat), dibayar, dikirim (resi), selesai, dibatalkan.
-- Admin/manajer: pesanan baru, bukti transfer masuk, stok menipis.
-- Email (SMTP core); kanal lain menyusul.
+- Customer: order created, awaiting payment (a reminder), paid, shipped (tracking number), completed, cancelled.
+- Admin/manager: a new order, a transfer receipt received, low stock.
+- Email (core SMTP); other channels follow.
 
-## 14. Settings → Toko
+## 14. Settings → Store
 
-Identitas toko (nama, alamat, telepon, email), mata uang & format, pajak, batas bayar, checkout tamu,
-registrasi pelanggan, rekening transfer, COD, format nomor pesanan, struk kasir (logo, footer, lebar),
-batas diskon kasir, stok menipis default.
+Store identity (name, address, phone, email), currency & format, tax, payment limit, guest checkout,
+customer registration, transfer bank accounts, COD, order number format, POS receipt (logo, footer, width),
+POS discount limit, default low stock.
 
-## 15. Installer & data demo
+## 15. Installer & demo data
 
-Langkah installer: identitas toko, alamat asal pengiriman, data demo (± 20 produk contoh dengan varian,
-kategori, kupon, pelanggan & pesanan contoh) yang bisa dihapus (spec 07).
+Installer steps: store identity, shipping origin address, demo data (about 20 sample products with variants,
+categories, coupons, sample customers & orders) that can be deleted (spec 07).
 
-## 16. Keputusan default (perlu konfirmasi)
+## 16. Default decisions (need confirmation)
 
-1. Pelanggan: tabel & guard terpisah (`shop_customers`, guard `customer`), daftar mandiri + checkout tamu.
-2. Ongkir: tarif manual selalu ada + driver API **Biteship** opsional; driver lain bisa ditambah.
-3. MVP termasuk **kasir**, **kupon**, **produk digital**. Multi gudang/cabang di luar MVP.
-4. Mata uang IDR saja di MVP; pajak satu tarif global.
-5. Kode domain di app (`App\Shop`, tabel `shop_`), bukan modul; `module-shipping` modul terpisah.
+1. Customers: a separate table & guard (`shop_customers`, guard `customer`), self registration + guest checkout.
+2. Shipping: manual rates are always present + an optional **Biteship** API driver; other drivers can be added.
+3. The MVP includes the **POS**, **coupons**, **digital products**. Multiple warehouses/branches are outside the MVP.
+4. IDR only in the MVP; one global tax rate.
+5. The domain code lives in the app (`App\Shop`, tables `shop_`), not a module; `module-shipping` is a separate module.
 
-## 17. Urutan pengerjaan
+## 17. Build order
 
-1. Skeleton `apps/app-ecommerce` (salin pola app-siakad-kampus: core, modul, CI matrix, split) + role & settings.
-2. Katalog (kategori, merek, atribut, produk & varian, media) + stok & mutasi.
-3. Pelanggan (guard, daftar, verifikasi, alamat).
-4. Keranjang & checkout + pesanan + transfer manual.
-5. `module-shipping` (manual + wilayah) → integrasi checkout; driver Biteship.
-6. Pembayaran online (resolver `shop.order`).
-7. Kupon & pajak.
-8. Kasir (shift, transaksi, struk, retur).
-9. Laporan & dasbor.
-10. Theme `classic`/`modern`/`minimal` + installer & data demo.
-11. Rilis `app-ecommerce-v1.0.0`.
+1. The `apps/app-ecommerce` skeleton (copy the app-siakad-kampus pattern: core, modules, CI matrix, split) + roles & settings.
+2. Catalogue (categories, brands, attributes, products & variants, media) + stock & movements.
+3. Customers (guard, registration, verification, addresses).
+4. Cart & checkout + orders + manual transfer.
+5. `module-shipping` (manual + regions) → checkout integration; the Biteship driver.
+6. Online payment (the `shop.order` resolver).
+7. Coupons & tax.
+8. The POS (shift, transaction, receipt, returns).
+9. Reports & dashboard.
+10. The `classic`/`modern`/`minimal` themes + installer & demo data.
+11. Release `app-ecommerce-v1.0.0`.
