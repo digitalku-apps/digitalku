@@ -378,6 +378,45 @@
             "en": "Made for photo-led stories: a wide hero with the headline over the picture, a wall of tall photo cards with the title on the image, and sections as rows of photos. Black, white and magenta palette."
           },
           "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/sorot/screenshot.png"
+        },
+        {
+          "name": "ledger",
+          "version": "1.0.0",
+          "title": {
+            "id": "Ledger",
+            "en": "Ledger"
+          },
+          "description": {
+            "id": "Untuk media bisnis & keuangan: papan tiga kolom (terpopuler, berita utama, pita waktu terbaru), tajuk serif, ticker gelap. Palet navy dan hijau zamrud.",
+            "en": "Made for business and finance media: a three-column board (most read, lead story, a timestamped tape of the latest), serif headlines and a dark ticker. Navy and emerald palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/ledger/screenshot.png"
+        },
+        {
+          "name": "arena",
+          "version": "1.0.0",
+          "title": {
+            "id": "Arena",
+            "en": "Arena"
+          },
+          "description": {
+            "id": "Untuk berita olahraga: header biru tegas, deretan sorotan bernomor seperti papan skor, kartu berita besar dan judul rubrik berpita oranye. Palet biru royal dan oranye.",
+            "en": "Made for sports news: a strong blue header, a numbered scoreboard strip of top stories, big story cards and section headings on an orange ribbon. Royal blue and orange palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/arena/screenshot.png"
+        },
+        {
+          "name": "lokal",
+          "version": "1.0.0",
+          "title": {
+            "id": "Lokal",
+            "en": "Lokal"
+          },
+          "description": {
+            "id": "Untuk berita daerah dan komunitas: nuansa hangat dan ramah, menu rubrik berbentuk kapsul, kartu bersudut membulat, tiap rubrik di panel berwarna lembut. Palet hijau hutan dan kuning kunyit.",
+            "en": "Made for regional and community news: a warm, friendly feel, a pill-shaped section menu, rounded cards and every section on a softly tinted panel. Forest green and marigold palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-berita/main/lokal/screenshot.png"
         }
       ],
       "admin_path": "/admin",

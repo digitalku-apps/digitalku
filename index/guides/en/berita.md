@@ -83,8 +83,8 @@ Important details of the app's rules:
 ### During installation
 
 During installation, the installer shows the **Publication identity** step with: Tagline, Newsroom address, Newsroom phone,
-Newsroom email (the destination of messages from the Contact page), Name in Google News, and the **Site theme** (Portal, Magazine, Minimal, Pulse, Harian or
-Sorot). All of these can be changed later. If you choose demo data, the app fills in sample sections, tags,
+Newsroom email (the destination of messages from the Contact page), Name in Google News, and the **Site theme** (Portal, Magazine, Minimal, Pulse, Harian, Sorot,
+Ledger, Arena or Lokal). All of these can be changed later. If you choose demo data, the app fills in sample sections, tags,
 topics, three demo authors, articles with images, comments, two sample ads, and several pages. Remove the demo data
 when you have finished trying things out (see the [General admin guide](00-general-admin.md)).
 
@@ -581,6 +581,9 @@ when the theme is switched.
 | **Pulse** | A digital newsroom: dark header, pulsing ticker, the latest stories as a timeline with the time up front |
 | **Harian** | A daily newspaper: centred nameplate, three-column front page, sections as ruled columns |
 | **Sorot** | Photo-led: a wide hero with the headline on the picture, a wall of tall photo cards |
+| **Ledger** | Business & finance: a three-column board, serif headlines, a dark ticker; navy and emerald |
+| **Arena** | Sports: a blue header, a numbered scoreboard strip of top stories, section headings on an orange ribbon |
+| **Lokal** | Regional & community news: a warm feel, a pill-shaped section menu, sections on softly tinted panels |
 
 Options shared by all three themes (the **Theme options** card):
 

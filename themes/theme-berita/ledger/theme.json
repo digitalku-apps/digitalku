@@ -1,0 +1,77 @@
+{
+    "name": "ledger",
+    "title": {
+        "id": "Ledger",
+        "en": "Ledger",
+        "ar": "دفتر"
+    },
+    "description": {
+        "id": "Untuk media bisnis & keuangan: papan tiga kolom (terpopuler, berita utama, pita waktu terbaru), tajuk serif, ticker gelap. Palet navy dan hijau zamrud.",
+        "en": "Made for business and finance media: a three-column board (most read, lead story, a timestamped tape of the latest), serif headlines and a dark ticker. Navy and emerald palette.",
+        "ar": "لوسائل الإعلام الاقتصادية والمالية: لوحة بثلاثة أعمدة (الأكثر قراءة، الخبر الرئيسي، شريط زمني للأحدث)، عناوين بخط سيريف وشريط داكن. لوحة كحلية وزمردية."
+    },
+    "version": "1.0.0",
+    "app": "app-berita",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "list",
+        "article",
+        "page",
+        "contact"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "show_tanggal": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan tanggal hari ini",
+                "en": "Show today's date",
+                "ar": "إظهار تاريخ اليوم"
+            },
+            "default": true
+        },
+        "show_breaking": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan ticker breaking news",
+                "en": "Show breaking-news ticker",
+                "ar": "إظهار شريط الأخبار العاجلة"
+            },
+            "default": true
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {
+                "id": "Tentang media (footer)",
+                "en": "About the publication (footer)",
+                "ar": "عن الوسيلة الإعلامية (التذييل)"
+            },
+            "help": {
+                "id": "Kalimat singkat di footer. Kosongkan untuk memakai tagline.",
+                "en": "A short line in the footer. Leave empty to use the tagline.",
+                "ar": "عبارة قصيرة في التذييل. اتركها فارغة لاستخدام الشعار."
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand media",
+                "en": "Use the publication brand colours",
+                "ar": "استخدام ألوان هوية المنصة"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

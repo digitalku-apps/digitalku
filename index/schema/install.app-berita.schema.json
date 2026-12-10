@@ -230,7 +230,10 @@
         "minimal",
         "pulse",
         "harian",
-        "sorot"
+        "sorot",
+        "ledger",
+        "arena",
+        "lokal"
       ],
       "description": "Theme situs. Bila kosong, theme yang dipilih di bagian app dipertahankan."
     },
@@ -270,7 +273,10 @@
             "minimal",
         "pulse",
         "harian",
-        "sorot"
+        "sorot",
+        "ledger",
+        "arena",
+        "lokal"
           ],
           "description": "Theme situs yang diaktifkan saat instalasi."
         }

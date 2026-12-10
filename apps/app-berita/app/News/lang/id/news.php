@@ -551,6 +551,9 @@ return [
         'theme_pulse' => 'Pulse — redaksi digital, linimasa berita langsung',
         'theme_harian' => 'Harian — koran harian, halaman depan tiga kolom',
         'theme_sorot' => 'Sorot — berita foto, dinding gambar',
+        'theme_ledger' => 'Ledger — bisnis & keuangan, papan tiga kolom',
+        'theme_arena' => 'Arena — olahraga, papan skor sorotan',
+        'theme_lokal' => 'Lokal — berita daerah, hangat dan ramah',
         'done' => 'Identitas media disimpan; theme :theme aktif.',
     ],
 ];

@@ -551,6 +551,9 @@ return [
         'theme_pulse' => 'Pulse — digital newsroom, live timeline',
         'theme_harian' => 'Harian — daily paper, three-column front page',
         'theme_sorot' => 'Sorot — photo-led news, image wall',
+        'theme_ledger' => 'Ledger — business & finance, three-column board',
+        'theme_arena' => 'Arena — sports, scoreboard of top stories',
+        'theme_lokal' => 'Lokal — regional news, warm and friendly',
         'done' => 'Publication identity saved; theme :theme is active.',
     ],
 ];

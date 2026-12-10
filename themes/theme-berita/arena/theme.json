@@ -1,0 +1,77 @@
+{
+    "name": "arena",
+    "title": {
+        "id": "Arena",
+        "en": "Arena",
+        "ar": "أرينا"
+    },
+    "description": {
+        "id": "Untuk berita olahraga: header biru tegas, deretan sorotan bernomor seperti papan skor, kartu berita besar dan judul rubrik berpita oranye. Palet biru royal dan oranye.",
+        "en": "Made for sports news: a strong blue header, a numbered scoreboard strip of top stories, big story cards and section headings on an orange ribbon. Royal blue and orange palette.",
+        "ar": "للأخبار الرياضية: ترويسة زرقاء قوية، شريط مرقّم للأخبار البارزة كلوحة النتائج، بطاقات كبيرة وعناوين أقسام على شريط برتقالي. لوحة أزرق ملكي وبرتقالي."
+    },
+    "version": "1.0.0",
+    "app": "app-berita",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "list",
+        "article",
+        "page",
+        "contact"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "show_tanggal": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan tanggal hari ini",
+                "en": "Show today's date",
+                "ar": "إظهار تاريخ اليوم"
+            },
+            "default": true
+        },
+        "show_breaking": {
+            "type": "toggle",
+            "label": {
+                "id": "Tampilkan ticker breaking news",
+                "en": "Show breaking-news ticker",
+                "ar": "إظهار شريط الأخبار العاجلة"
+            },
+            "default": true
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {
+                "id": "Tentang media (footer)",
+                "en": "About the publication (footer)",
+                "ar": "عن الوسيلة الإعلامية (التذييل)"
+            },
+            "help": {
+                "id": "Kalimat singkat di footer. Kosongkan untuk memakai tagline.",
+                "en": "A short line in the footer. Leave empty to use the tagline.",
+                "ar": "عبارة قصيرة في التذييل. اتركها فارغة لاستخدام الشعار."
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand media",
+                "en": "Use the publication brand colours",
+                "ar": "استخدام ألوان هوية المنصة"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

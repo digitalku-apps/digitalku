@@ -11,8 +11,11 @@ One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in 
 | `pulse` | A digital newsroom: a dark header, a pulsing breaking-news ticker, the latest stories as a timeline feed with the time up front; graphite and coral |
 | `harian` | A daily newspaper: a centred nameplate between double rules, a three-column front page (latest, lead story, most read), sections as ruled columns; ink, teal and brick |
 | `sorot` | Photo-led: a wide hero with the headline over the picture, a wall of tall photo cards, sections as rows of photos; black, white and magenta |
+| `ledger` | Business & finance: a three-column board (most read, lead story, timestamped tape of the latest), serif headlines, a dark ticker; navy and emerald |
+| `arena` | Sports: a blue header, a numbered scoreboard strip of the top stories, big story cards, section headings on an orange ribbon; royal blue and orange |
+| `lokal` | Regional & community news: a warm feel, a pill-shaped section menu, rounded cards, sections on softly tinted panels; forest green and marigold |
 
-The category themes (`pulse`, `harian`, `sorot`) ship their own palette and a `brand_colors` option (default off) that switches to the brand variables from core.
+The category themes (`pulse`, `harian`, `sorot`, `ledger`, `arena`, `lokal`) ship their own palette and a `brand_colors` option (default off) that switches to the brand variables from core.
 
 Short rules: no PHP (only Blade, CSS, JS, images), no `@php`. Plain CSS with no build step, logical properties only (RTL).
 Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`,

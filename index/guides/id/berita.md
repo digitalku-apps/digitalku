@@ -83,8 +83,8 @@ Rincian penting dari aturan app:
 ### Saat instalasi
 
 Saat instalasi, installer menampilkan langkah **Identitas media** berisi: Tagline, Alamat redaksi, Telepon redaksi,
-Email redaksi (tujuan pesan dari halaman Kontak), Nama untuk Google News, dan **Theme situs** (Portal, Magazine, Minimal, Pulse, Harian, atau
-Sorot). Semua isian ini bisa diubah lagi nanti. Bila Anda memilih data demo, app mengisi contoh rubrik, tag,
+Email redaksi (tujuan pesan dari halaman Kontak), Nama untuk Google News, dan **Theme situs** (Portal, Magazine, Minimal, Pulse, Harian, Sorot,
+Ledger, Arena, atau Lokal). Semua isian ini bisa diubah lagi nanti. Bila Anda memilih data demo, app mengisi contoh rubrik, tag,
 topik, tiga penulis demo, artikel bergambar, komentar, dua iklan contoh, dan beberapa halaman. Hapus data demo bila
 sudah selesai mencoba (lihat [Panduan umum admin](00-general-admin.md)).
 
@@ -581,6 +581,9 @@ saat theme diganti.
 | **Pulse** | Redaksi digital: header gelap, ticker berdenyut, berita terbaru sebagai linimasa dengan waktu di depan |
 | **Harian** | Koran harian: nama koran di tengah, halaman depan tiga kolom, rubrik sebagai kolom bergaris |
 | **Sorot** | Berbasis foto: hero lebar dengan judul di atas gambar, dinding kartu foto tegak |
+| **Ledger** | Bisnis & keuangan: papan tiga kolom, judul serif, ticker gelap; navy dan hijau zamrud |
+| **Arena** | Olahraga: header biru, deretan sorotan bernomor seperti papan skor, judul rubrik berpita oranye |
+| **Lokal** | Berita daerah & komunitas: nuansa hangat, menu rubrik berbentuk kapsul, rubrik di panel berwarna lembut |
 
 Opsi yang sama di ketiga theme (kartu **Opsi theme**):
 
