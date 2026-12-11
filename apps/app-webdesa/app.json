@@ -1,6 +1,6 @@
 {
     "name": "app-webdesa",
     "title": { "id": "Web Desa", "en": "Village Website" },
-    "version": "1.0.2",
+    "version": "1.0.3",
     "requires": { "core": "^0.1" }
 }

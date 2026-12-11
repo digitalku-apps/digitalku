@@ -12,9 +12,11 @@ The core, module and theme versions bundled in each app release. The top row per
 | `app-ecommerce` | 1.0.2 | 2026-12-10 | 0.1.0 | same as 1.0.1 | theme-ecommerce 1.1.0 | Production .env.example, https login/admin URLs, smaller zip (no package tests/docs) |
 | `app-ecommerce` | 1.0.1 | 2026-12-10 | 0.1.0 | same as 1.0.0 | theme-ecommerce 1.1.0 | New themes atelier, voltage, pasar, bloom, nest; installer links public/storage reliably |
 | `app-ecommerce` | 1.0.0 | 2026-12-05 | 0.1.0 | api, backup, import-export, installer, media, payment, seo, shipping, updater — all 0.1.0 | theme-ecommerce 1.1.0 | First release |
+| `app-berita` | 1.0.3 | 2026-12-11 | 0.1.0 | same as 1.0.2 | theme-berita 1.0.0 | New themes ledger, arena, lokal |
 | `app-berita` | 1.0.2 | 2026-12-10 | 0.1.0 | same as 1.0.1 | theme-berita 1.0.0 | Production .env.example, https login/admin URLs, smaller zip (no package tests/docs) |
 | `app-berita` | 1.0.1 | 2026-12-10 | 0.1.0 | same as 1.0.0 | theme-berita 1.0.0 | New themes pulse, harian, sorot; installer links public/storage reliably |
 | `app-berita` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — all 0.1.0 | theme-berita 1.0.0 | First release |
+| `app-webdesa` | 1.0.3 | 2026-12-11 | 0.1.0 | same as 1.0.2 | theme-webdesa 1.0.0 | New themes pesisir, tani, wisata |
 | `app-webdesa` | 1.0.2 | 2026-12-10 | 0.1.0 | same as 1.0.1 | theme-webdesa 1.0.0 | Production .env.example, https login/admin URLs, smaller zip (no package tests/docs) |
 | `app-webdesa` | 1.0.1 | 2026-12-10 | 0.1.0 | same as 1.0.0 | theme-webdesa 1.0.0 | Installer links public/storage reliably |
 | `app-webdesa` | 1.0.0 | 2026-12-08 | 0.1.0 | api, backup, import-export, installer, media, seo, updater — all 0.1.0 | theme-webdesa 1.0.0 | First release |
