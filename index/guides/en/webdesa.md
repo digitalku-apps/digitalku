@@ -74,7 +74,7 @@ Good to know:
 
 The installer asks the **Village & look** step: type (Village/Ward), sub-district (kecamatan), regency/city, province,
 office address, phone, office email (the destination of messages from the Contact page), the **name of the village head / lurah**, and the
-**site theme** (Asri, Modern or Minimal). The village head's name is immediately created as an official marked
+**site theme** (Asri, Modern, Minimal, Pesisir, Tani or Wisata). The village head's name is immediately created as an official marked
 *Village head* (position "Kepala Desa" or "Lurah") so letters can be signed. The installer can also fill in
 demo data; how to remove it is in the general admin guide.
 
@@ -648,6 +648,9 @@ living residents are shown. The categories shown are set in
 | **Asri** | Green and friendly: a large village-office photo banner, quick-service icons, picture news cards |
 | **Modern** | Blue and bold: a dark header, a split banner, population figures below the banner, square service cards |
 | **Minimal** | Text first: no banner photo, news as a list of headlines, light on a weak signal |
+| **Pesisir** | Coastal villages: a wave-edged photo banner, service icons floating below it, population figures in large tiles |
+| **Tani** | Farming villages: a split banner, a bold strip of village figures, services as outlined stamps |
+| **Wisata** | Tourism villages: a full-width photo banner, attractions first in a photo mosaic, news as a clean list |
 
 Theme options in **Settings → Appearance → Theme options: …**:
 

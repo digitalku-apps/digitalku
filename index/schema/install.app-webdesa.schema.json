@@ -227,7 +227,10 @@
       "enum": [
         "asri",
         "modern",
-        "minimal"
+        "minimal",
+        "pesisir",
+        "tani",
+        "wisata"
       ],
       "description": "Theme situs. Bila kosong, theme yang dipilih di bagian app dipertahankan."
     },
@@ -280,7 +283,10 @@
           "enum": [
             "asri",
             "modern",
-            "minimal"
+            "minimal",
+            "pesisir",
+            "tani",
+            "wisata"
           ],
           "description": "Theme situs yang diaktifkan saat instalasi."
         }

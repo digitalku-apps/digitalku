@@ -171,6 +171,45 @@
             "en": "Clean and light: text first, news as a list without pictures, quick to load on a weak signal."
           },
           "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-webdesa/main/minimal/screenshot.png"
+        },
+        {
+          "name": "pesisir",
+          "version": "1.0.0",
+          "title": {
+            "id": "Pesisir",
+            "en": "Pesisir"
+          },
+          "description": {
+            "id": "Untuk desa pesisir dan nelayan: banner foto dengan tepi melengkung seperti ombak, ikon layanan mengambang di bawahnya, angka kependudukan dalam ubin besar. Palet biru laut, aqua, dan kuning pasir.",
+            "en": "Made for coastal and fishing villages: a photo banner with a wave-curved edge, service icons floating just below it, population figures in large tiles. Deep sea, aqua and sand-yellow palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-webdesa/main/pesisir/screenshot.png"
+        },
+        {
+          "name": "tani",
+          "version": "1.0.0",
+          "title": {
+            "id": "Tani",
+            "en": "Tani"
+          },
+          "description": {
+            "id": "Untuk desa pertanian: banner terbelah (teks di panel hijau zaitun, foto di sisi lain), data desa dalam jalur angka tebal, layanan berbentuk cap bergaris tegas. Palet zaitun, cokelat tanah, dan kuning panen.",
+            "en": "Made for farming villages: a split banner (text on an olive panel, the photo beside it), village figures in a bold number strip, services as firmly outlined stamps. Olive, soil-brown and harvest-yellow palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-webdesa/main/tani/screenshot.png"
+        },
+        {
+          "name": "wisata",
+          "version": "1.0.0",
+          "title": {
+            "id": "Wisata",
+            "en": "Wisata"
+          },
+          "description": {
+            "id": "Untuk desa wisata: banner foto selebar layar dengan judul serif besar, potensi desa tampil lebih dulu dalam mosaik foto, kabar sebagai daftar bersih. Palet raspberi, plum gelap, dan emas.",
+            "en": "Made for tourism villages: a full-width photo banner with a large serif title, village attractions up front in a photo mosaic, news as a clean list. Raspberry, dark plum and gold palette."
+          },
+          "screenshot": "https://raw.githubusercontent.com/digitalku-apps/theme-webdesa/main/wisata/screenshot.png"
         }
       ],
       "admin_path": "/admin",

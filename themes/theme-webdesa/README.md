@@ -8,12 +8,17 @@ One folder = one theme. The theme contract: `docs/spec/05-branding-theme.md` in 
 | `asri` | Green and friendly: a large photo banner of the village office, quick-service icons, picture news cards, an announcements & events column on the side |
 | `modern` | Blue and bold: a dark header, a split banner (the title beside the photo), population figures right below the banner, square service cards |
 | `minimal` | Text first: no banner photo, news as a list of headlines without pictures, few rules, light on a weak signal |
+| `pesisir` | Coastal villages: a photo banner with a wave-curved edge, service icons floating below it, population figures in large tiles; deep sea, aqua and sand |
+| `tani` | Farming villages: a split banner (olive text panel beside the photo), a bold number strip of village figures, services as outlined stamps; olive, soil and harvest yellow |
+| `wisata` | Tourism villages: a full-width photo banner with a large serif title, attractions first in a photo mosaic, news as a clean list; raspberry, plum and gold |
 
 Short rules: no PHP (only Blade, CSS, JS, images), no `@php`. Plain CSS with no build step, logical properties only (RTL).
 Allowed helpers: `setting()`, `theme_option()`, `asset_theme()`, `theme_layout()`, `menu()`, `__()`, and the components `<x-dk::...>`.
 A layout must call `<x-dk::theme.head />` in `<head>` and `<x-dk::theme.body />` before `</body>`, and the footer must contain `<x-dk::credit />`.
 
-Theme options (Settings → Appearance): `hero_judul`, `hero_gambar` (asri, modern; empty = the office photo from the Village profile), `footer_tentang`.
+The new themes (`pesisir`, `tani`, `wisata`) ship their own palette and a `brand_colors` option (default off) that switches to the brand variables from core.
+
+Theme options (Settings → Appearance): `hero_judul`, `hero_gambar` (asri, modern, pesisir, tani, wisata; empty = the office photo from the Village profile), `footer_tentang`.
 
 ## Pages the theme does not have to make
 

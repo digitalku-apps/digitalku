@@ -13,7 +13,7 @@ use Digitalku\Modules\Installer\Steps\StepField;
 /** Installer step (spec 50 §15): village identity, the village head and the frontend theme. */
 class DesaStep extends Step
 {
-    public const array THEMES = ['asri', 'modern', 'minimal'];
+    public const array THEMES = ['asri', 'modern', 'minimal', 'pesisir', 'tani', 'wisata'];
 
     public function key(): string
     {

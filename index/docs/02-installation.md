@@ -104,7 +104,7 @@ App-specific sections (key = step name):
 | Campus Academic System | `siakad_akademik` | `nama_pt`, `tahun`, `jenis` (`ganjil`/`genap`) |
 | Online Store | `shop_toko` | `theme` (`classic`/`modern`/`minimal`) |
 | News Portal | `news_media` | `theme` (`portal`/`magazine`/`minimal`) |
-| Village Website | `desa_identitas` | `jenis` (`desa`/`kelurahan`), `theme` (`asri`/`modern`/`minimal`) |
+| Village Website | `desa_identitas` | `jenis` (`desa`/`kelurahan`), `theme` (`asri`/`modern`/`minimal`/`pesisir`/`tani`/`wisata`) |
 
 The output is JSON (status per step, demo accounts if any, the cron line, `version`, `login_url`, `admin_url`). The answers-file schema of each app is in [`schema/`](../schema/); for hosting panels see [19 — Hosting panel integration](19-hosting-panel-integration.md). A missing section makes that step fail
 with a clear message; run again after completing the file and the installer resumes.

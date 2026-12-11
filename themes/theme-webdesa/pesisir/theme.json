@@ -1,0 +1,78 @@
+{
+    "name": "pesisir",
+    "title": {
+        "id": "Pesisir",
+        "en": "Pesisir",
+        "ar": "ساحلي"
+    },
+    "description": {
+        "id": "Untuk desa pesisir dan nelayan: banner foto dengan tepi melengkung seperti ombak, ikon layanan mengambang di bawahnya, angka kependudukan dalam ubin besar. Palet biru laut, aqua, dan kuning pasir.",
+        "en": "Made for coastal and fishing villages: a photo banner with a wave-curved edge, service icons floating just below it, population figures in large tiles. Deep sea, aqua and sand-yellow palette.",
+        "ar": "للقرى الساحلية وقرى الصيد: لافتة صورة بحافة منحنية كالموج، أيقونات خدمات عائمة أسفلها، وأرقام السكان في بلاطات كبيرة. لوحة أزرق بحري وأكوامارين وأصفر رملي."
+    },
+    "version": "1.0.0",
+    "app": "app-webdesa",
+    "requires": {
+        "core": "*"
+    },
+    "author": "Digitalku",
+    "rtl": true,
+    "pages": [
+        "home",
+        "kabar-list",
+        "kabar"
+    ],
+    "layouts": [
+        "default"
+    ],
+    "options": {
+        "hero_judul": {
+            "type": "text",
+            "label": {
+                "id": "Judul banner beranda",
+                "en": "Home banner title",
+                "ar": "عنوان لافتة الصفحة الرئيسية"
+            },
+            "help": {
+                "id": "Kosongkan untuk \"Selamat datang di …\".",
+                "en": "Leave empty for \"Welcome to …\".",
+                "ar": "اتركه فارغًا لعبارة \"مرحبًا بكم في …\"."
+            }
+        },
+        "hero_gambar": {
+            "type": "image",
+            "label": {
+                "id": "Gambar banner",
+                "en": "Banner image",
+                "ar": "صورة اللافتة"
+            },
+            "help": {
+                "id": "Kosongkan untuk memakai foto kantor desa dari Profil desa.",
+                "en": "Leave empty to use the village office photo from the village profile.",
+                "ar": "اتركها فارغة لاستخدام صورة مكتب القرية من ملف القرية."
+            }
+        },
+        "footer_tentang": {
+            "type": "textarea",
+            "label": {
+                "id": "Tentang desa (footer)",
+                "en": "About the village (footer)",
+                "ar": "عن القرية (التذييل)"
+            }
+        },
+        "brand_colors": {
+            "type": "toggle",
+            "label": {
+                "id": "Pakai warna brand desa",
+                "en": "Use the village brand colours",
+                "ar": "استخدام ألوان هوية القرية"
+            },
+            "help": {
+                "id": "Matikan untuk palet bawaan theme ini.",
+                "en": "Turn off for this theme's own palette.",
+                "ar": "أوقفه لاستخدام لوحة ألوان القالب."
+            },
+            "default": false
+        }
+    }
+}

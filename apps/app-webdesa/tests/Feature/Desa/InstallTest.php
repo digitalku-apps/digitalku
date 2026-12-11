@@ -49,7 +49,7 @@ it('saves the village identity and head, and activates the chosen theme', functi
         ->and(Perangkat::kepalaDesa()?->nama)->toBe('H. Sukarman')
         ->and(Perangkat::kepalaDesa()?->jabatan)->toBe('Kepala Desa')
         ->and(app(ThemeManager::class)->current()?->name)->toBe('modern')
-        ->and((new DesaStep)->rules($context)['theme'])->toContain('in:asri,modern,minimal');
+        ->and((new DesaStep)->rules($context)['theme'])->toContain('in:asri,modern,minimal,pesisir,tani,wisata');
 
     // Running it again renames the head instead of adding a second one.
     (new DesaStep)->handle(['kepala_desa' => 'Hj. Aminah', 'theme' => 'asri'] + $input, $context);

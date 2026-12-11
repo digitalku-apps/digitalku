@@ -74,7 +74,7 @@ Hal yang perlu diketahui:
 
 Penginstal menanyakan langkah **Desa & tampilan**: jenis (Desa/Kelurahan), kecamatan, kabupaten/kota, provinsi,
 alamat kantor, telepon, email kantor (tujuan pesan dari halaman Kontak), **nama kepala desa / lurah**, dan
-**theme situs** (Asri, Modern, atau Minimal). Nama kepala desa langsung dibuat sebagai perangkat bertanda
+**theme situs** (Asri, Modern, Minimal, Pesisir, Tani, atau Wisata). Nama kepala desa langsung dibuat sebagai perangkat bertanda
 *Kepala desa* (jabatan "Kepala Desa" atau "Lurah") agar surat bisa ditandatangani. Penginstal juga bisa mengisi
 data demo; cara menghapusnya ada di panduan umum admin.
 

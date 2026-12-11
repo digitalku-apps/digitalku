@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-it('ships three valid village themes', function () {
+it('ships valid village themes', function () {
     $themes = app(ThemeManager::class);
-    foreach (['asri', 'modern', 'minimal'] as $name) {
+    foreach (['asri', 'modern', 'minimal', 'pesisir', 'tani', 'wisata'] as $name) {
         $theme = $themes->find($name);
         expect($theme)->not->toBeNull()
             ->and($theme->app)->toBe('app-webdesa')
@@ -44,4 +44,4 @@ it('renders every public page in every theme with the attribution footer', funct
         '/transparansi', '/transparansi/dokumen', '/statistik', '/layanan', '/layanan/surat', '/pengaduan', '/pengaduan/buat', '/halaman/tentang-situs', '/kontak'] as $url) {
         $this->get($url)->assertOk()->assertSee('wd '.$name, false)->assertSee('Powered by');
     }
-})->with(['asri', 'modern', 'minimal']);
+})->with(['asri', 'modern', 'minimal', 'pesisir', 'tani', 'wisata']);
