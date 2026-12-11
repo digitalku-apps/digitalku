@@ -55,17 +55,17 @@
           "en": "Citizen complaints"
         }
       ],
-      "latest": "1.0.3",
+      "latest": "1.0.4",
       "release": {
         "repo": "https://github.com/digitalku-apps/app-webdesa",
-        "tag": "v1.0.3",
+        "tag": "v1.0.4",
         "assets": {
-          "zip": "app-webdesa-v1.0.3.zip",
-          "sha256": "app-webdesa-v1.0.3.zip.sha256",
-          "signature": "app-webdesa-v1.0.3.zip.sig",
-          "manifest": "app-webdesa-v1.0.3.json"
+          "zip": "app-webdesa-v1.0.4.zip",
+          "sha256": "app-webdesa-v1.0.4.zip.sha256",
+          "signature": "app-webdesa-v1.0.4.zip.sig",
+          "manifest": "app-webdesa-v1.0.4.json"
         },
-        "download_base": "https://github.com/digitalku-apps/app-webdesa/releases/download/v1.0.3/"
+        "download_base": "https://github.com/digitalku-apps/app-webdesa/releases/download/v1.0.4/"
       },
       "screenshots": [
         {
@@ -271,17 +271,17 @@
           "en": "News SEO: Google News sitemap and RSS"
         }
       ],
-      "latest": "1.0.3",
+      "latest": "1.0.4",
       "release": {
         "repo": "https://github.com/digitalku-apps/app-berita",
-        "tag": "v1.0.3",
+        "tag": "v1.0.4",
         "assets": {
-          "zip": "app-berita-v1.0.3.zip",
-          "sha256": "app-berita-v1.0.3.zip.sha256",
-          "signature": "app-berita-v1.0.3.zip.sig",
-          "manifest": "app-berita-v1.0.3.json"
+          "zip": "app-berita-v1.0.4.zip",
+          "sha256": "app-berita-v1.0.4.zip.sha256",
+          "signature": "app-berita-v1.0.4.zip.sig",
+          "manifest": "app-berita-v1.0.4.json"
         },
-        "download_base": "https://github.com/digitalku-apps/app-berita/releases/download/v1.0.3/"
+        "download_base": "https://github.com/digitalku-apps/app-berita/releases/download/v1.0.4/"
       },
       "screenshots": [
         {
@@ -517,17 +517,17 @@
           "en": "Point of sale with the same stock"
         }
       ],
-      "latest": "1.0.2",
+      "latest": "1.0.4",
       "release": {
         "repo": "https://github.com/digitalku-apps/app-ecommerce",
-        "tag": "v1.0.2",
+        "tag": "v1.0.4",
         "assets": {
-          "zip": "app-ecommerce-v1.0.2.zip",
-          "sha256": "app-ecommerce-v1.0.2.zip.sha256",
-          "signature": "app-ecommerce-v1.0.2.zip.sig",
-          "manifest": "app-ecommerce-v1.0.2.json"
+          "zip": "app-ecommerce-v1.0.4.zip",
+          "sha256": "app-ecommerce-v1.0.4.zip.sha256",
+          "signature": "app-ecommerce-v1.0.4.zip.sig",
+          "manifest": "app-ecommerce-v1.0.4.json"
         },
-        "download_base": "https://github.com/digitalku-apps/app-ecommerce/releases/download/v1.0.2/"
+        "download_base": "https://github.com/digitalku-apps/app-ecommerce/releases/download/v1.0.4/"
       },
       "screenshots": [
         {
@@ -759,17 +759,17 @@
           "en": "Neo Feeder PDDikti sync"
         }
       ],
-      "latest": "1.0.3",
+      "latest": "1.0.4",
       "release": {
         "repo": "https://github.com/digitalku-apps/app-siakad-kampus",
-        "tag": "v1.0.3",
+        "tag": "v1.0.4",
         "assets": {
-          "zip": "app-siakad-kampus-v1.0.3.zip",
-          "sha256": "app-siakad-kampus-v1.0.3.zip.sha256",
-          "signature": "app-siakad-kampus-v1.0.3.zip.sig",
-          "manifest": "app-siakad-kampus-v1.0.3.json"
+          "zip": "app-siakad-kampus-v1.0.4.zip",
+          "sha256": "app-siakad-kampus-v1.0.4.zip.sha256",
+          "signature": "app-siakad-kampus-v1.0.4.zip.sig",
+          "manifest": "app-siakad-kampus-v1.0.4.json"
         },
-        "download_base": "https://github.com/digitalku-apps/app-siakad-kampus/releases/download/v1.0.3/"
+        "download_base": "https://github.com/digitalku-apps/app-siakad-kampus/releases/download/v1.0.4/"
       },
       "screenshots": [
         {
