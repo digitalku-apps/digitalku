@@ -5,9 +5,14 @@
     <h1>{{ __('desa::desa.situs.menu_agenda') }}</h1>
     <h2>{{ __('desa::desa.situs.agenda_mendatang') }}</h2>
     @forelse ($mendatang as $a)
-        <article data-agenda style="margin-block-end:1rem"><strong>{{ $a['judul'] }}</strong><br>
-            <span class="fb-meta"><time datetime="{{ $a['mulai_iso'] }}">{{ $a['mulai'] }}</time>@if ($a['selesai']) – {{ $a['selesai'] }}@endif @if ($a['lokasi']) · {{ $a['lokasi'] }}@endif @if ($a['penyelenggara']) · {{ $a['penyelenggara'] }}@endif</span>
-            @if ($a['deskripsi'])<br>{{ $a['deskripsi'] }}@endif</article>
+        <article data-agenda class="fb-event">
+            <div class="fb-date" aria-hidden="true"><b>{{ $a['hari'] }}</b><span>{{ $a['bulan'] }}</span></div>
+            <div class="fb-event-body">
+                <strong>{{ $a['judul'] }}</strong>
+                <p class="fb-meta"><time datetime="{{ $a['mulai_iso'] }}">{{ $a['mulai'] }}</time>@if ($a['selesai']) – {{ $a['selesai'] }}@endif @if ($a['lokasi']) · {{ $a['lokasi'] }}@endif @if ($a['penyelenggara']) · {{ $a['penyelenggara'] }}@endif</p>
+                @if ($a['deskripsi'])<p>{{ $a['deskripsi'] }}</p>@endif
+            </div>
+        </article>
     @empty
         <p class="fb-meta">{{ __('desa::desa.situs.agenda_kosong') }}</p>
     @endforelse

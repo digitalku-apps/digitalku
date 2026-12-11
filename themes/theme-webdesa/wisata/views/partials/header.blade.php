@@ -25,11 +25,23 @@
             <details class="wd-nav-toggle"><summary>@include('theme::partials.icon', ['i' => 'menu']){{ __('desa::desa.situs.menu') }}</summary></details>
             <ul class="wd-nav-list">
                 @foreach ($desa['menu'] as $m)
-                    <li><a href="{{ $m['url'] }}" @if (url()->current() === $m['url']) aria-current="page" @endif>{{ $m['label'] }}</a></li>
+                    @if ($m['utama'] ?? $loop->index < 6)
+                        <li><a href="{{ $m['url'] }}" @if (url()->current() === $m['url']) aria-current="page" @endif>{{ $m['label'] }}</a></li>
+                    @endif
                 @endforeach
-                @foreach (menu('header') as $item)
-                    <li><a href="{{ $item['url'] }}" @if ($item['target']) target="{{ $item['target'] }}" @endif>{{ $item['label'] }}</a></li>
-                @endforeach
+                <li class="wd-nav-more">
+                    <button type="button" class="wd-nav-more-btn" aria-haspopup="true">{{ __('desa::desa.situs.menu_lainnya') }} <span aria-hidden="true">▾</span></button>
+                    <ul class="wd-nav-sub">
+                        @foreach ($desa['menu'] as $m)
+                            @unless ($m['utama'] ?? $loop->index < 6)
+                                <li><a href="{{ $m['url'] }}" @if (url()->current() === $m['url']) aria-current="page" @endif>{{ $m['label'] }}</a></li>
+                            @endunless
+                        @endforeach
+                        @foreach (menu('header') as $item)
+                            <li><a href="{{ $item['url'] }}" @if ($item['target']) target="{{ $item['target'] }}" @endif>{{ $item['label'] }}</a></li>
+                        @endforeach
+                    </ul>
+                </li>
             </ul>
         </div>
     </nav>

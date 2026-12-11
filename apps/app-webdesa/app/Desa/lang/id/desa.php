@@ -215,6 +215,7 @@ return [
         'atas_nama' => 'Atas nama',
         'ditandatangani' => 'Ditandatangani',
         'menu_pengaduan' => 'Pengaduan',
+        'menu_lainnya' => 'Lainnya',
         'buat_pengaduan' => 'Buat pengaduan',
         'pengaduan_intro' => 'Sampaikan keluhan, saran, atau laporan tentang desa. Simpan kode tiket untuk melihat tanggapan petugas.',
         'pengaduan_tutup' => 'Pengaduan online sedang ditutup. Silakan datang ke kantor desa.',

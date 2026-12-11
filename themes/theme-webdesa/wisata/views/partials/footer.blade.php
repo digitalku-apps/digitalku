@@ -4,6 +4,7 @@
             <p class="wd-footer-name">{{ $desa['nama'] }}</p>
             @if ($tentang = theme_option('footer_tentang'))<p>{{ $tentang }}</p>@elseif ($desa['wilayah'])<p>{{ $desa['wilayah'] }}</p>@endif
         </div>
+        @if (array_filter($desa['kontak']))
         <div>
             <h2 class="wd-footer-title">{{ __('desa::desa.situs.menu_kontak') }}</h2>
             <ul class="wd-footer-list">
@@ -13,6 +14,7 @@
                 @if ($desa['kontak']['jam_layanan'])<li>@include('theme::partials.icon', ['i' => 'clock']){{ $desa['kontak']['jam_layanan'] }}</li>@endif
             </ul>
         </div>
+        @endif
         <nav aria-label="{{ __('desa::desa.situs.layanan_cepat') }}">
             <h2 class="wd-footer-title">{{ __('desa::desa.situs.menu_layanan') }}</h2>
             <ul class="wd-footer-list">

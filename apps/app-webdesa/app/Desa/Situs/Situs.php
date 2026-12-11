@@ -75,13 +75,13 @@ class Situs
                 'kontak' => Url::to('kontak'),
             ],
             'menu' => [
-                ['label' => __('desa::desa.situs.menu_beranda'), 'url' => Url::to('home')],
-                ['label' => __('desa::desa.situs.menu_profil'), 'url' => Url::to('profil')],
-                ['label' => __('desa::desa.situs.menu_pemerintahan'), 'url' => Url::to('pemerintahan')],
+                ['label' => __('desa::desa.situs.menu_beranda'), 'url' => Url::to('home'), 'utama' => true],
+                ['label' => __('desa::desa.situs.menu_profil'), 'url' => Url::to('profil'), 'utama' => true],
+                ['label' => __('desa::desa.situs.menu_pemerintahan'), 'url' => Url::to('pemerintahan'), 'utama' => true],
                 ['label' => __('desa::desa.situs.menu_lembaga'), 'url' => Url::to('lembaga')],
-                ['label' => __('desa::desa.situs.menu_kabar'), 'url' => Url::to('kabar')],
-                ['label' => __('desa::desa.situs.menu_pengumuman'), 'url' => Url::to('pengumuman')],
-                ['label' => __('desa::desa.situs.menu_agenda'), 'url' => Url::to('agenda')],
+                ['label' => __('desa::desa.situs.menu_kabar'), 'url' => Url::to('kabar'), 'utama' => true],
+                ['label' => __('desa::desa.situs.menu_pengumuman'), 'url' => Url::to('pengumuman'), 'utama' => true],
+                ['label' => __('desa::desa.situs.menu_agenda'), 'url' => Url::to('agenda'), 'utama' => true],
                 ['label' => __('desa::desa.situs.menu_potensi'), 'url' => Url::to('potensi')],
                 ['label' => __('desa::desa.situs.menu_umkm'), 'url' => Url::to('umkm')],
                 ['label' => __('desa::desa.situs.menu_galeri'), 'url' => Url::to('galeri')],
@@ -91,7 +91,7 @@ class Situs
                 ['label' => __('desa::desa.situs.menu_pengaduan'), 'url' => Url::to('pengaduan')],
                 ...Halaman::query()->terbit()->where('tampil_menu', true)->orderBy('urutan')->orderBy('judul')->get(['judul', 'slug'])
                     ->map(fn (Halaman $h) => ['label' => $h->judul, 'url' => Url::to('halaman', ['slug' => $h->slug])])->all(),
-                ['label' => __('desa::desa.situs.menu_kontak'), 'url' => Url::to('kontak')],
+                ['label' => __('desa::desa.situs.menu_kontak'), 'url' => Url::to('kontak'), 'utama' => true],
             ],
             'pengumuman_sematan' => Pengumuman::query()->tayang()->where('disematkan', true)->orderByDesc('mulai')->limit(3)->get()
                 ->map(fn (Pengumuman $p) => ['judul' => $p->judul, 'url' => Url::to('pengumuman').'#pengumuman-'.$p->id])->all(),

@@ -215,6 +215,7 @@ return [
         'atas_nama' => 'In the name of',
         'ditandatangani' => 'Signed by',
         'menu_pengaduan' => 'Complaints',
+        'menu_lainnya' => 'More',
         'buat_pengaduan' => 'Submit a complaint',
         'pengaduan_intro' => 'Send a complaint, suggestion or report about the village. Keep the ticket code to see the staff response.',
         'pengaduan_tutup' => 'Online complaints are closed for now. Please visit the village office.',

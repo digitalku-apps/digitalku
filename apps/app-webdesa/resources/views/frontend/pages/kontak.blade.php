@@ -4,11 +4,11 @@
 
 @section('content')
     <h1>{{ __('desa::desa.situs.menu_kontak') }}</h1>
-    <dl data-kontak style="display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem">
-        @if ($kontak['alamat'])<dt class="fb-meta">{{ __('desa::desa.kontak.alamat') }}</dt><dd style="margin:0">{{ $kontak['alamat'] }}</dd>@endif
-        @if ($kontak['telepon'])<dt class="fb-meta">{{ __('desa::desa.kontak.telepon') }}</dt><dd style="margin:0" dir="ltr"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $kontak['telepon']) }}">{{ $kontak['telepon'] }}</a></dd>@endif
-        @if ($kontak['email'])<dt class="fb-meta">{{ __('desa::desa.kontak.email') }}</dt><dd style="margin:0"><a href="mailto:{{ $kontak['email'] }}">{{ $kontak['email'] }}</a></dd>@endif
-        @if ($kontak['jam_layanan'])<dt class="fb-meta">{{ __('desa::desa.kontak.jam_layanan') }}</dt><dd style="margin:0">{{ $kontak['jam_layanan'] }}</dd>@endif
+    <dl data-kontak class="fb-contact">
+        @if ($kontak['alamat'])<div class="fb-contact-item"><dt class="fb-meta">{{ __('desa::desa.kontak.alamat') }}</dt><dd>{{ $kontak['alamat'] }}</dd></div>@endif
+        @if ($kontak['telepon'])<div class="fb-contact-item"><dt class="fb-meta">{{ __('desa::desa.kontak.telepon') }}</dt><dd dir="ltr"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $kontak['telepon']) }}">{{ $kontak['telepon'] }}</a></dd></div>@endif
+        @if ($kontak['email'])<div class="fb-contact-item"><dt class="fb-meta">{{ __('desa::desa.kontak.email') }}</dt><dd><a href="mailto:{{ $kontak['email'] }}">{{ $kontak['email'] }}</a></dd></div>@endif
+        @if ($kontak['jam_layanan'])<div class="fb-contact-item"><dt class="fb-meta">{{ __('desa::desa.kontak.jam_layanan') }}</dt><dd>{{ $kontak['jam_layanan'] }}</dd></div>@endif
     </dl>
     @if (! array_filter($kontak) && ! $peta && ! $bisa_kirim)
         <p class="fb-meta" data-kontak-kosong>{{ __('desa::desa.kontak.kosong') }}</p>

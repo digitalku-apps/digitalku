@@ -186,3 +186,14 @@ body.nw { margin: 0; font-family: var(--nw-font); font-size: 1.0625rem; line-hei
     .nw-nav-toggle[open] ~ .nw-nav-list { display: flex; }
     .nw-sub { position: static; display: block; border: 0; box-shadow: none; padding-inline-start: 1rem; }
 }
+
+/* Logo: smaller, wins over the global img reset */
+.nw img.nw-brand-logo { block-size: 2.25rem; inline-size: auto; max-block-size: none; max-inline-size: none; }
+@media (max-width: 40rem) { .nw img.nw-brand-logo { block-size: 1.75rem; } }
+
+/* Language switch: compact segmented pill (ID | EN) with a globe */
+.nw .nw-locales { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .1rem; padding: .15rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; font-size: .75rem; white-space: nowrap; }
+.nw .nw-locales::before { content: ""; inline-size: .95rem; block-size: .95rem; margin-inline: .35rem .1rem; background: currentColor; opacity: .7; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 9h-3a15 15 0 0 0-1.2-5.2A8 8 0 0 1 18.9 11ZM12 4c.9 1.2 1.7 3.2 2 7H10c.3-3.8 1.1-5.8 2-7ZM4.3 13h3a15 15 0 0 0 1.2 5.2A8 8 0 0 1 4.3 13Zm3-2h-3a8 8 0 0 1 4.2-5.2A15 15 0 0 0 7.3 11ZM12 20c-.9-1.2-1.7-3.2-2-7h4c-.3 3.8-1.1 5.8-2 7Zm2.5-1.8A15 15 0 0 0 15.700 13h3a8 8 0 0 1-4.2 5.2Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 9h-3a15 15 0 0 0-1.2-5.2A8 8 0 0 1 18.9 11ZM12 4c.9 1.2 1.7 3.2 2 7H10c.3-3.8 1.1-5.8 2-7ZM4.3 13h3a15 15 0 0 0 1.2 5.2A8 8 0 0 1 4.3 13Zm3-2h-3a8 8 0 0 1 4.2-5.2A15 15 0 0 0 7.3 11ZM12 20c-.9-1.2-1.7-3.2-2-7h4c-.3 3.8-1.1 5.8-2 7Zm2.5-1.8A15 15 0 0 0 15.700 13h3a8 8 0 0 1-4.2 5.2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.nw .nw-locales a { font-size: 0; padding: .2rem .55rem; border-radius: 999px; line-height: 1; text-decoration: none; }
+.nw .nw-locales a::after { content: attr(hreflang); font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.nw .nw-locales a[aria-current] { background: color-mix(in srgb, currentColor 20%, transparent); font-weight: 700; text-decoration: none; }

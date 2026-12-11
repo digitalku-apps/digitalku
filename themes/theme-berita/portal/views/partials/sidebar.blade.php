@@ -12,7 +12,7 @@
             @foreach ($pilihan as $a)@include('theme::partials.card', ['a' => $a, 'gaya' => 'kecil'])@endforeach
         </section>
     @endif
-    @if ($topik ?? [])
+    @if (($topik ?? []) && array_is_list($topik))
         <section class="nw-box" data-home-topik>
             <h2 class="nw-box-title">{{ __('news::news.situs.topik') }}</h2>
             <ul class="nw-chips">@foreach ($topik as $t)<li><a href="{{ $t['url'] }}">#{{ $t['judul'] }}</a></li>@endforeach</ul>

@@ -17,19 +17,13 @@
        aria-label="Sidebar">
     <div class="flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 px-5 dark:border-gray-800">
         <a href="{{ Route::has('dk.admin.dashboard') ? route('dk.admin.dashboard') : url('/') }}" class="flex min-w-0 items-center gap-3">
-            @if ($logoIcon)
-                <img src="{{ $logoIcon }}" alt="" class="size-8 shrink-0 rounded">
+            @if ($logoIcon || $logo)
+                <img src="{{ $logoIcon ?: $logo }}" alt="" class="size-8 shrink-0 rounded object-contain dark:hidden">
+                <img src="{{ $logoIcon ?: ($logoDark ?: $logo) }}" alt="" class="hidden size-8 shrink-0 rounded object-contain dark:block">
             @else
                 <span class="inline-flex size-8 shrink-0 items-center justify-center rounded bg-primary-600 font-bold text-primary-fg">{{ mb_substr($appName, 0, 1) }}</span>
             @endif
-            <span class="truncate font-heading text-base font-semibold" :class="{ 'lg:hidden': $store.dkSidebar.collapsed }">
-                @if ($logo)
-                    <img src="{{ $logo }}" alt="{{ $appName }}" class="h-7 dark:hidden">
-                    <img src="{{ $logoDark ?: $logo }}" alt="{{ $appName }}" class="hidden h-7 dark:block">
-                @else
-                    {{ $appName }}
-                @endif
-            </span>
+            <span class="truncate font-heading text-base font-semibold" :class="{ 'lg:hidden': $store.dkSidebar.collapsed }">{{ $appName }}</span>
         </a>
     </div>
 

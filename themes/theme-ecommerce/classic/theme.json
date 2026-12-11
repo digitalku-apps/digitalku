@@ -67,6 +67,20 @@
                 "ar": "صورة منتج أو لافتة ترويجية (يُفضّل نسبة 4:3)."
             }
         },
+        "kategori_posisi": {
+            "type": "select",
+            "label": {
+                "id": "Kategori di beranda",
+                "en": "Home categories",
+                "ar": "فئات الصفحة الرئيسية"
+            },
+            "options": {
+                "left": {"id": "Sidebar kiri", "en": "Left sidebar", "ar": "الشريط الجانبي الأيسر"},
+                "right": {"id": "Sidebar kanan", "en": "Right sidebar", "ar": "الشريط الجانبي الأيمن"},
+                "none": {"id": "Tanpa kategori", "en": "No categories", "ar": "بدون فئات"}
+            },
+            "default": "left"
+        },
         "show_keunggulan": {
             "type": "toggle",
             "label": {

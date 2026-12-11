@@ -10,7 +10,7 @@
     @if ($perangkat)
         <div class="fb-grid" data-perangkat>
             @foreach ($perangkat as $p)
-                <figure style="margin:0">@if ($p['foto'])<img src="{{ $p['foto'] }}" alt="" loading="lazy">@endif
+                <figure class="fb-person">@if ($p['foto'])<img src="{{ $p['foto'] }}" alt="" loading="lazy">@else<span class="fb-person-ph" aria-hidden="true">{{ mb_strtoupper(mb_substr($p['nama'], 0, 1)) }}</span>@endif
                     <figcaption><strong>{{ $p['nama'] }}</strong><br><span class="fb-meta">{{ $p['jabatan'] }}</span></figcaption></figure>
             @endforeach
         </div>
